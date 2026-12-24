@@ -43,7 +43,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                     <?php if($default['de_tax_flag_use']) { ?>
                     <input type="hidden" name="it_notax[<?php echo $i; ?>]" value="<?php echo $item['it_notax']; ?>">
                     <?php } ?>
-                    <b><?php echo stripslashes($item['it_name']); ?></b>
+                    <b><?php echo get_text(stripslashes($item['it_name'])); ?></b>
                     <?php if ($item['options']) { ?><div class="sod_opt"><?php echo $item['options']; ?></div><?php } ?>
                     <?php if ($item['use_coupon']) { ?><button type="button" class="cp_btn">쿠폰적용</button><?php } ?>
                 </div>

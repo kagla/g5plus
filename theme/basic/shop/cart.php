@@ -71,7 +71,7 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
             $a2 = '</b></a>';
             $image = get_it_image($row['it_id'], 80, 80);
 
-            $it_name = $a1 . stripslashes($row['it_name']) . $a2;
+            $it_name = $a1 . get_text(stripslashes($row['it_name'])) . $a2;
             $it_options = print_item_options($row['it_id'], $s_cart_id);
             if($it_options) {
                 $mod_options = '<div class="sod_option_btn"><button type="button" class="mod_options">선택사항수정</button></div>';

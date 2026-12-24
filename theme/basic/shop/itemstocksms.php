@@ -15,7 +15,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
     <div class="form_01">
         <ul>
             <li class="prd_name">
-                <?php echo $it['it_name']; ?>
+                <?php echo get_text(stripslashes($it['it_name'])); ?>
             </li>
             <li>
                 <label for="ss_hp" class="sound_only">휴대폰번호<strong> 필수</strong></label>

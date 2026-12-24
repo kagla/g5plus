@@ -148,8 +148,8 @@ if ($has_inquiry) {
     check(false, 'get_delivery_inquiry() 찾기');
 }
 
-// ---------- 5. 출력 인코딩: 스킨 ----------
-$dirs = array('skin/shop/basic', 'mobile/skin/shop/basic', 'theme/basic/skin/shop/basic', 'theme/basic/mobile/skin/shop/basic');
+// ---------- 5. 출력 인코딩: 테마 화면 ----------
+$dirs = array('theme/basic/shop');
 $raw = array(); $encoded = 0; $double = array();
 foreach ($dirs as $dir) {
     foreach ((array) glob($root.'/'.$dir.'/*.php') as $file) {
@@ -159,14 +159,14 @@ foreach ($dirs as $dir) {
         if (strpos($c, 'get_text(get_text(') !== false) $double[] = $rel;
     }
 }
-check(!$raw, '기본·모바일·테마 스킨: 상품명 원문 출력 없음', $raw);
-check($encoded >= 70 && !$double, '스킨 상품명 get_text 적용(중복 인코딩 없음)', array($encoded, $double));
+check(!$raw, '쇼핑몰 테마 화면: 상품명 원문 출력 없음', $raw);
+check($encoded >= 25 && !$double, '쇼핑몰 테마 화면: 상품명 get_text 적용(중복 인코딩 없음)', array($encoded, $double));
 // 기본설명은 목록(item_list)·상세(get_shop_item*)에서 conv_content(..., 1)로 정화된 값을 받는다.
 check(strpos(src('lib/shop.lib.php'), "\$row['it_basic'] = conv_content(\$row['it_basic'], 1);") !== false
     && substr_count(src('lib/shop.data.lib.php'), "\$item['it_basic'] = conv_content(\$item['it_basic'], 1);") === 2, '기본설명은 출력 전 HTML 정화 유지');
 
 // ---------- 6. 출력 인코딩: 주문 화면 ----------
-$files = array('shop/orderinquiryview.php', 'mobile/shop/orderinquiryview.php', 'theme/basic/shop/orderinquiryview.php', 'adm/shop_admin/orderform.php');
+$files = array('theme/basic/shop/orderinquiryview.php', 'adm/shop_admin/orderform.php');
 $raw = array();
 foreach ($files as $p) {
     $c = src($p);

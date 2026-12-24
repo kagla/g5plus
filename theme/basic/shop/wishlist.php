@@ -45,16 +45,16 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
                     <?php } else { //품절이 아니면 체크할수 있도록한다 ?>
                     <div class="chk_box">
                     	<input type="checkbox" name="chk_it_id[<?php echo $i; ?>]" value="1" id="chk_it_id_<?php echo $i; ?>" onclick="out_cd_check(this, '<?php echo $out_cd; ?>');" class="selec_chk">
-                    	<label for="chk_it_id_<?php echo $i; ?>"><span></span><b class="sound_only"><?php echo $row['it_name']; ?></b></label>
+                    	<label for="chk_it_id_<?php echo $i; ?>"><span></span><b class="sound_only"><?php echo get_text(stripslashes($row['it_name'])); ?></b></label>
                     </div>
                     <?php } ?>
                     <input type="hidden" name="it_id[<?php echo $i; ?>]" value="<?php echo $row['it_id']; ?>">
                     <input type="hidden" name="io_type[<?php echo $row['it_id']; ?>][0]" value="0">
                     <input type="hidden" name="io_id[<?php echo $row['it_id']; ?>][0]" value="">
-                    <input type="hidden" name="io_value[<?php echo $row['it_id']; ?>][0]" value="<?php echo $row['it_name']; ?>">
+                    <input type="hidden" name="io_value[<?php echo $row['it_id']; ?>][0]" value="<?php echo get_text($row['it_name']); ?>">
                     <input type="hidden" name="ct_qty[<?php echo $row['it_id']; ?>][0]" value="1">
                 </div>
-                <a href="<?php echo shop_item_url($row['it_id']); ?>" class="info_link"><?php echo stripslashes($row['it_name']); ?></a>
+                <a href="<?php echo shop_item_url($row['it_id']); ?>" class="info_link"><?php echo get_text(stripslashes($row['it_name'])); ?></a>
                 <div class="info_date"><?php echo $row['wi_time']; ?></div>
                 <a href="./wishupdate.php?w=d&amp;wi_id=<?php echo $row['wi_id']; ?>&amp;token=<?php echo $wish_delete_token; ?>" onclick="return g5_post_href(this.href);" class="wish_del"><i class="fa fa-trash" aria-hidden="true"></i><span class="sound_only">삭제</span></a>
            </div>
