@@ -430,3 +430,37 @@ function install_record_migrations($table_prefix)
     }
     return '';
 }
+
+// 서버에서 .htaccess 주소 규칙이 동작하는지 시험할 폴더를 만든다.
+// 규칙을 허용하지 않는 서버는 이 폴더에서만 오류가 나고 사이트에는 영향이 없다.
+if( ! function_exists('install_make_rewrite_check') ){
+    function install_make_rewrite_check($data_path) {
+        $dir = $data_path.'/rewrite_check';
+
+        if (!is_dir($dir) && !@mkdir($dir, G5_DIR_PERMISSION)) {
+            return false;
+        }
+
+        return @file_put_contents($dir.'/check.txt', 'rewrite-ok') !== false
+            && @file_put_contents($dir.'/.htaccess', "RewriteEngine On\nRewriteRule ^check$ check.txt [L]\n") !== false;
+    }
+}
+
+if( ! function_exists('install_remove_rewrite_check') ){
+    function install_remove_rewrite_check($data_path) {
+        $dir = $data_path.'/rewrite_check';
+
+        @unlink($dir.'/check.txt');
+        @unlink($dir.'/.htaccess');
+        @rmdir($dir);
+    }
+}
+
+// 설치하는 사이트의 주소. (예: http://example.com/g5)
+if( ! function_exists('install_site_url') ){
+    function install_site_url() {
+        $base = str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME'])));
+
+        return 'http://localhost'.rtrim($base, '/');
+    }
+}

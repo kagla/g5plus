@@ -21,9 +21,9 @@ set_session('ss_qa_write_token', $token);
 $g5['title'] = $qaconfig['qa_title'];
 include_once('./qahead.php');
 
-$skin_file = $qa_skin_path.'/write.skin.php';
+$theme_file = $qa_theme_path.'/write.php';
 
-if(is_file($skin_file)) {
+if(is_file($theme_file)) {
     /*==========================
     $w == a : 답변
     $w == r : 추가질문
@@ -142,9 +142,9 @@ if(is_file($skin_file)) {
 
     $action_url = https_url(G5_BBS_DIR).'/qawrite_update.php';
 
-    include_once($skin_file);
+    include_once($theme_file);
 } else {
-    echo '<div>'.str_replace(G5_PATH.'/', '', $skin_file).'이 존재하지 않습니다.</div>';
+    echo '<div>'.str_replace(G5_PATH.'/', '', $theme_file).'이 존재하지 않습니다.</div>';
 }
 
 include_once('./qatail.php');

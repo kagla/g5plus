@@ -19,7 +19,7 @@ $mshop_categories = get_shop_category_array(true);
 
 <div id="category" class="menu">
     <div class="menu_wr">
-        <?php echo outlogin('shop_basic'); // 외부 로그인 ?>
+        <?php echo outlogin('shop_mobile'); // 외부 로그인 ?>
 
         <div class="content">
             <?php

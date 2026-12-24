@@ -1,42 +1,12 @@
 <?php
 if (!defined('_GNUBOARD_')) exit;
 
-function get_social_skin_path(){
-    global $config;
-
-    static $skin_path = '';
-
-    if( $skin_path ){
-        return $skin_path;
-    }
-
-    if( $config['cf_theme'] ){
-        $cf_theme = trim($config['cf_theme']);
-        $dir = G5_SOCIAL_LOGIN_DIR;
-
-        $theme_path = G5_PATH.'/'.G5_THEME_DIR.'/'.$cf_theme;
-
-        if(G5_IS_MOBILE) {
-            $skin_path = $theme_path.'/'.G5_MOBILE_DIR.'/'.G5_SKIN_DIR.'/'.$dir;
-            if(!is_dir($skin_path))
-                $skin_path = $theme_path.'/'.G5_SKIN_DIR.'/'.$dir;
-        } else {
-            $skin_path = $theme_path.'/'.G5_SKIN_DIR.'/'.$dir;
-        }
-    }
-
-    if( ! ($skin_path && is_dir($skin_path)) ){
-        $skin_path = G5_SOCIAL_SKIN_PATH;
-    }
-
-    return $skin_path;
+function get_social_theme_path(){
+    return get_theme_path('social');
 }
 
-function get_social_skin_url(){
-
-    $skin_path = get_social_skin_path();
-
-    return str_replace(G5_PATH, G5_URL, $skin_path);
+function get_social_theme_url(){
+    return get_theme_url('social');
 }
 
 function get_social_convert_id($identifier, $service)
@@ -818,7 +788,7 @@ function social_is_edit_page($url=''){
         $p = @parse_url($url);
         $host = preg_replace('/:[0-9]+$/', '', $_SERVER['HTTP_HOST']);
 
-        if ( isset($p['host']) && ($p['host'] === $host) && preg_match('/register_form\.php$/i', $url) ){
+        if ( isset($p['host']) && ($p['host'] === $host) && preg_match('/register_form(?:\.php)?$/i', $url) ){
             return true;
         }
     }
@@ -929,7 +899,7 @@ function social_login_link_account($mb_id, $is_buffer=false, $is_type=''){
         if( G5_SOCIAL_USE_POPUP )
             $self_url = G5_SOCIAL_LOGIN_URL.'/popup.php';
 
-        include(get_social_skin_path().'/social_u_register_form.skin.php');
+        include(get_social_theme_path().'/social_u_register_form.php');
     }
 
     $html = ob_get_clean();

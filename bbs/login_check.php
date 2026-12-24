@@ -60,7 +60,7 @@ if ( is_use_email_certify() && !preg_match("/[1-9]/", $mb['mb_email_certify'])) 
 
 run_event('login_session_before', $mb, $is_social_login);
 
-@include_once($member_skin_path.'/login_check.skin.php');
+@include_once($member_theme_path.'/login_check.php');
 
 if (! (defined('SKIP_SESSION_REGENERATE_ID') && SKIP_SESSION_REGENERATE_ID)) {
     session_regenerate_id(false);
@@ -176,7 +176,7 @@ if(function_exists('set_cart_id')){
     $add_cart_where = '';
 
     // 장바구니에서 주문하기를 하는 경우
-    if (strpos($link, 'orderform.php') !== false) {
+    if (g5_url_page_name($link) === 'orderform') {
         $add_cart_where = " and ct_select_time < '".date('Y-m-d H:i:s', strtotime('-1 hour', G5_SERVER_TIME))."' ";
     }
 

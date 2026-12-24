@@ -76,6 +76,6 @@ if(isset($page) && $page){
     $list_link .= '&amp;page='.(int) $page;
 }
 
-include_once($member_skin_path.'/memo_view.skin.php');
+include_once($member_theme_path.'/memo_view.php');
 
 include_once(G5_PATH.'/tail.sub.php');

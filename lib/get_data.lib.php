@@ -428,6 +428,11 @@ function get_bo_table_banned_word(){
         $folders[] = basename($dir);
     }
 
+    // 최상위 폴더에 있는 페이지는 확장자 없는 주소와 겹친다. (예: /index)
+    foreach(glob(G5_PATH.'/*.php') as $file) {
+        $folders[] = basename($file, '.php');
+    }
+
     return run_replace('get_bo_table_banned_word', $folders);
 }
 

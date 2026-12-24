@@ -212,7 +212,7 @@ if( $cert_enc_use == "Y" )
 else if( $cert_enc_use != "Y" )
 {
     // 암호화 인증 안함
-    if( G5_IS_MOBILE ){
+    if( is_mobile() ){
         echo '<script>'.PHP_EOL;
         echo 'window.parent.$("#cert_info").css("display", "");'.PHP_EOL;
         echo 'window.parent.$("#kcp_cert" ).css("display", "none");'.PHP_EOL;

@@ -29,8 +29,6 @@ $row = sql_fetch($sql);
 
 
 $board_default = array(
-'bo_mobile_subject'=>'',
-'bo_device'=>'',
 'bo_use_category'=>0,
 'bo_category_list'=>'',
 'bo_admin'=>'',
@@ -66,8 +64,6 @@ $board_default = array(
 'bo_use_captcha'=>0,
 'bo_content_head'=>'',
 'bo_content_tail'=>'',
-'bo_mobile_content_head'=>'',
-'bo_mobile_content_tail'=>'',
 'bo_insert_content'=>'',
 'bo_sort_field'=>'',
 );
@@ -102,13 +98,9 @@ if ($w == '') {
     $board['bo_gallery_cols'] = 4;
     $board['bo_gallery_width'] = 202;
     $board['bo_gallery_height'] = 150;
-    $board['bo_mobile_gallery_width'] = 125;
-    $board['bo_mobile_gallery_height'] = 100;
     $board['bo_table_width'] = 100;
     $board['bo_page_rows'] = $config['cf_page_rows'];
-    $board['bo_mobile_page_rows'] = $config['cf_page_rows'];
     $board['bo_subject_len'] = 60;
-    $board['bo_mobile_subject_len'] = 30;
     $board['bo_new'] = 24;
     $board['bo_hot'] = 100;
     $board['bo_image_width'] = 600;
@@ -117,7 +109,6 @@ if ($w == '') {
     $board['bo_reply_order'] = 1;
     $board['bo_use_search'] = 1;
     $board['bo_skin'] = 'basic';
-    $board['bo_mobile_skin'] = 'basic';
     $board['gr_id'] = $gr_id;
     $board['bo_use_secret'] = 0;
     $board['bo_include_head'] = '_head.php';
@@ -203,30 +194,6 @@ $pg_anchor = '<ul class="anchor">
             <th scope="row"><label for="bo_subject">게시판 제목<strong class="sound_only">필수</strong></label></th>
             <td colspan="2">
                 <input type="text" name="bo_subject" value="<?php echo get_text($board['bo_subject']) ?>" id="bo_subject" required class="required frm_input" size="80" maxlength="120">
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_subject">모바일 게시판 제목</label></th>
-            <td colspan="2">
-                <?php echo help("모바일에서 보여지는 게시판 제목이 다른 경우에 입력합니다. 입력이 없으면 기본 게시판 제목이 출력됩니다.") ?>
-                <input type="text" name="bo_mobile_subject" value="<?php echo get_text($board['bo_mobile_subject']) ?>" id="bo_mobile_subject" class="frm_input" size="80" maxlength="120">
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_device">접속기기</label></th>
-            <td>
-                <?php echo help("PC 와 모바일 사용을 구분합니다.") ?>
-                <select id="bo_device" name="bo_device">
-                    <option value="both"<?php echo get_selected($board['bo_device'], 'both'); ?>>PC와 모바일에서 모두 사용</option>
-                    <option value="pc"<?php echo get_selected($board['bo_device'], 'pc'); ?>>PC 전용</option>
-                    <option value="mobile"<?php echo get_selected($board['bo_device'], 'mobile'); ?>>모바일 전용</option>
-                </select>
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_device" value="1" id="chk_grp_device">
-                <label for="chk_grp_device">그룹적용</label>
-                <input type="checkbox" name="chk_all_device" value="1" id="chk_all_device">
-                <label for="chk_all_device">전체적용</label>
             </td>
         </tr>
         <tr>
@@ -825,27 +792,15 @@ $pg_anchor = '<ul class="anchor">
         </colgroup>
         <tbody>
             <tr>
-            <th scope="row"><label for="bo_skin">스킨 디렉토리<strong class="sound_only">필수</strong></label></th>
+            <th scope="row"><label for="bo_skin">목록 형태</label></th>
             <td>
-                <?php echo get_skin_select('board', 'bo_skin', 'bo_skin', $board['bo_skin'], 'required'); ?>
+                <?php echo get_board_list_form_select('bo_skin', 'bo_skin', $board['bo_skin']); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_grp_skin" value="1" id="chk_grp_skin">
                 <label for="chk_grp_skin">그룹적용</label>
                 <input type="checkbox" name="chk_all_skin" value="1" id="chk_all_skin">
                 <label for="chk_all_skin">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_skin">모바일<br>스킨 디렉토리<strong class="sound_only">필수</strong></label></th>
-            <td>
-                <?php echo get_mobile_skin_select('board', 'bo_mobile_skin', 'bo_mobile_skin', $board['bo_mobile_skin'], 'required'); ?>
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_skin" value="1" id="chk_grp_mobile_skin">
-                <label for="chk_grp_mobile_skin">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_skin" value="1" id="chk_all_mobile_skin">
-                <label for="chk_all_mobile_skin">전체적용</label>
             </td>
         </tr>
         <?php if ($is_admin === 'super') {   // 슈퍼관리자인 경우에만 수정 가능 ?>
@@ -913,30 +868,6 @@ $pg_anchor = '<ul class="anchor">
                 <label for="chk_all_content_tail">전체적용</label>
             </td>
         </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_content_head">모바일 상단 내용</label></th>
-            <td>
-                <?php echo editor_html("bo_mobile_content_head", get_text(html_purifier($board['bo_mobile_content_head']), 0)); ?>
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_content_head" value="1" id="chk_grp_mobile_content_head">
-                <label for="chk_grp_mobile_content_head">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_content_head" value="1" id="chk_all_mobile_content_head">
-                <label for="chk_all_mobile_content_head">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_content_tail">모바일 하단 내용</label></th>
-            <td>
-                <?php echo editor_html("bo_mobile_content_tail", get_text(html_purifier($board['bo_mobile_content_tail']), 0)); ?>
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_content_tail" value="1" id="chk_grp_mobile_content_tail">
-                <label for="chk_grp_mobile_content_tail">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_content_tail" value="1" id="chk_all_mobile_content_tail">
-                <label for="chk_all_mobile_content_tail">전체적용</label>
-            </td>
-        </tr>
         <?php }     //end if $is_admin === 'super' ?>
          <tr>
             <th scope="row"><label for="bo_insert_content">글쓰기 기본 내용</label></th>
@@ -964,19 +895,6 @@ $pg_anchor = '<ul class="anchor">
             </td>
         </tr>
         <tr>
-            <th scope="row"><label for="bo_mobile_subject_len">모바일 제목 길이<strong class="sound_only">필수</strong></label></th>
-            <td>
-                <?php echo help('목록에서의 제목 글자수. 잘리는 글은 … 로 표시') ?>
-                <input type="text" name="bo_mobile_subject_len" value="<?php echo $board['bo_mobile_subject_len'] ?>" id="bo_mobile_subject_len" required class="required numeric frm_input" size="4">
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_subject_len" value="1" id="chk_grp_mobile_subject_len">
-                <label for="chk_grp_mobile_subject_len">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_subject_len" value="1" id="chk_all_mobile_subject_len">
-                <label for="chk_all_mobile_subject_len">전체적용</label>
-            </td>
-        </tr>
-        <tr>
             <th scope="row"><label for="bo_page_rows">페이지당 목록 수<strong class="sound_only">필수</strong></label></th>
             <td>
                 <input type="text" name="bo_page_rows" value="<?php echo $board['bo_page_rows'] ?>" id="bo_page_rows" required class="required numeric frm_input" size="4">
@@ -986,18 +904,6 @@ $pg_anchor = '<ul class="anchor">
                 <label for="chk_grp_page_rows">그룹적용</label>
                 <input type="checkbox" name="chk_all_page_rows" value="1" id="chk_all_page_rows">
                 <label for="chk_all_page_rows">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_page_rows">모바일 페이지당 목록 수<strong class="sound_only">필수</strong></label></th>
-            <td>
-                <input type="text" name="bo_mobile_page_rows" value="<?php echo $board['bo_mobile_page_rows'] ?>" id="bo_mobile_page_rows" required class="required numeric frm_input" size="4">
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_page_rows" value="1" id="chk_grp_mobile_page_rows">
-                <label for="chk_grp_mobile_page_rows">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_page_rows" value="1" id="chk_all_mobile_page_rows">
-                <label for="chk_all_mobile_page_rows">전체적용</label>
             </td>
         </tr>
         <tr>
@@ -1037,32 +943,6 @@ $pg_anchor = '<ul class="anchor">
                 <label for="chk_grp_gallery_height">그룹적용</label>
                 <input type="checkbox" name="chk_all_gallery_height" value="1" id="chk_all_gallery_height">
                 <label for="chk_all_gallery_height">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_gallery_width">모바일<br>갤러리 이미지 폭<strong class="sound_only">필수</strong></label></th>
-            <td>
-                <?php echo help('모바일로 접속시 갤러리 형식의 게시판 목록에서 썸네일 이미지의 폭을 설정하는 값') ?>
-                <input type="text" name="bo_mobile_gallery_width" value="<?php echo $board['bo_mobile_gallery_width'] ?>" id="bo_mobile_gallery_width" required class="required numeric frm_input" size="4">
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_gallery_width" value="1" id="chk_grp_mobile_gallery_width">
-                <label for="chk_grp_mobile_gallery_width">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_gallery_width" value="1" id="chk_all_mobile_gallery_width">
-                <label for="chk_all_mobile_gallery_width">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="bo_mobile_gallery_height">모바일<br>갤러리 이미지 높이<strong class="sound_only">필수</strong></label></th>
-            <td>
-                <?php echo help('모바일로 접속시 갤러리 형식의 게시판 목록에서 썸네일 이미지의 높이를 설정하는 값') ?>
-                <input type="text" name="bo_mobile_gallery_height" value="<?php echo $board['bo_mobile_gallery_height'] ?>" id="bo_mobile_gallery_height" required class="required numeric frm_input" size="4">
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_grp_mobile_gallery_height" value="1" id="chk_grp_mobile_gallery_height">
-                <label for="chk_grp_mobile_gallery_height">그룹적용</label>
-                <input type="checkbox" name="chk_all_mobile_gallery_height" value="1" id="chk_all_mobile_gallery_height">
-                <label for="chk_all_mobile_gallery_height">전체적용</label>
             </td>
         </tr>
         <tr>
@@ -1313,7 +1193,7 @@ $(function(){
                     return false;
                 }
 
-                var field = Array('bo_gallery_cols', 'bo_gallery_width', 'bo_gallery_height', 'bo_mobile_gallery_width', 'bo_mobile_gallery_height', 'bo_image_width');
+                var field = Array('bo_gallery_cols', 'bo_gallery_width', 'bo_gallery_height', 'bo_image_width');
                 var count = field.length;
                 var key;
 
@@ -1410,8 +1290,6 @@ function fboardform_submit(f)
 
     <?php echo get_editor_js("bo_content_head"); ?>
     <?php echo get_editor_js("bo_content_tail"); ?>
-    <?php echo get_editor_js("bo_mobile_content_head"); ?>
-    <?php echo get_editor_js("bo_mobile_content_tail"); ?>
 
     if (parseInt(f.bo_count_modify.value) < 0) {
         alert("원글 수정 불가 댓글수는 0 이상 입력하셔야 합니다.");

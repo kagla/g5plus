@@ -59,7 +59,7 @@ if (isset($write['wr_num'])) {
     $g5['title'] = get_text((string)$row['wr_subject']);
 }
 
-include_once($member_skin_path.'/password.skin.php');
+include_once($member_theme_path.'/password.php');
 
 //if ($board['bo_content_tail']) { echo html_purifier(stripslashes($board['bo_content_tail'])); }
 //if ($board['bo_include_tail'] && is_include_path_check($board['bo_content_tail'])) { @include ($board['bo_include_tail']); }

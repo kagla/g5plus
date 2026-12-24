@@ -7,7 +7,7 @@ ob_end_clean();
 
 $no = isset($_REQUEST['no']) ? (int) $_REQUEST['no'] : 0;
 
-@include_once($board_skin_path.'/download.head.skin.php');
+@include_once($board_theme_path.'/download.head.php');
 
 // 쿠키에 저장된 ID값과 넘어온 ID값을 비교하여 같지 않을 경우 오류 발생
 // 다른곳에서 링크 거는것을 방지하기 위한 코드
@@ -64,7 +64,7 @@ if ( false === run_replace('download_file_exist_check', $file_exist_check, $file
 }
 
 // 사용자 코드 실행
-@include_once($board_skin_path.'/download.skin.php');
+@include_once($board_theme_path.'/download.php');
 
 // 이미 다운로드 받은 파일인지를 검사한 후 게시물당 한번만 포인트를 차감하도록 수정
 $ss_name = 'ss_down_'.$bo_table.'_'.$wr_id;
@@ -117,7 +117,7 @@ if(preg_match("/[\xA1-\xFE][\xA1-\xFE]/", $file['bf_source'])){
 //$original = urlencode($file['bf_source']);
 $original = rawurlencode($file['bf_source']);
 
-@include_once($board_skin_path.'/download.tail.skin.php');
+@include_once($board_theme_path.'/download.tail.php');
 
 run_event('download_file_header', $file, $file_exist_check);
 

@@ -68,4 +68,4 @@ else if ($w == 'd')
     }
 }
 
-goto_url('./poll_result.php?po_id='.$po_id.'&amp;skin_dir='.$skin_dir);
+goto_url('./poll_result.php?po_id='.$po_id.'&amp;form='.$form);

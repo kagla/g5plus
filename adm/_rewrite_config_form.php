@@ -42,7 +42,7 @@ add_javascript('<script src="' . G5_JS_URL . '/remodal/remodal.js"></script>', 1
     <?php echo $pg_anchor ?>
     <div class="local_desc02 local_desc">
         <p>
-            게시판과 컨텐츠 페이지에 짧은 URL 을 사용합니다. <a href="https://sir.kr/manual/g5/286" class="btn btn_03" target="_blank" style="margin-left:10px">설정 관련 메뉴얼 보기</a>
+            게시판과 컨텐츠 페이지에 짧은 URL 을 사용합니다. Apache 서버에서는 아래 설정 코드가 적용되면 모든 주소에서 .php 확장자가 빠집니다. <a href="https://sir.kr/manual/g5/286" class="btn btn_03" target="_blank" style="margin-left:10px">설정 관련 메뉴얼 보기</a>
             <?php if ($is_use_apache && !$is_use_nginx) { ?>
                 <?php if (!$is_apache_rewrite) { ?>
                     <br><strong>Apache 서버인 경우 rewrite_module 이 비활성화 되어 있으면 짧은 주소를 사용할수 없습니다.</strong>
@@ -72,7 +72,7 @@ add_javascript('<script src="' . G5_JS_URL . '/remodal/remodal.js"></script>', 1
             <tbody>
                 <?php
                 $short_url_arrs = array(
-                    '0' => array('label' => '사용안함', 'url' => G5_URL . '/board.php?bo_table=free&wr_id=123'),
+                    '0' => array('label' => '사용안함', 'url' => g5_clean_url(G5_BBS_URL . '/board.php?bo_table=free&wr_id=123')),
                     '1' => array('label' => '숫자', 'url' => G5_URL . '/free/123'),
                     '2' => array('label' => '글 이름', 'url' => G5_URL . '/free/안녕하세요/'),
                 );

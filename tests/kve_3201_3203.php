@@ -86,10 +86,10 @@ check(true, '3203 쪽지함·보기 화면 CSPRNG 토큰 발급');
 
 // ---------- 스킨 토큰 필드 ----------
 $bad = array();
-foreach (array('skin/member/basic', 'mobile/skin/member/basic', 'theme/basic/skin/member/basic', 'theme/basic/mobile/skin/member/basic') as $dir) {
-    if (strpos(src($dir.'/member_cert_refresh.skin.php'), 'name="token" value="<?php echo isset($cert_refresh_token)') === false) $bad[] = $dir.'/member_cert_refresh';
-    if (strpos(src($dir.'/scrap_popin.skin.php'), 'name="token" value="<?php echo isset($scrap_token)') === false) $bad[] = $dir.'/scrap_popin';
+foreach (array('theme/basic/member') as $dir) {
+    if (strpos(src($dir.'/member_cert_refresh.php'), 'name="token" value="<?php echo isset($cert_refresh_token)') === false) $bad[] = $dir.'/member_cert_refresh';
+    if (strpos(src($dir.'/scrap_popin.php'), 'name="token" value="<?php echo isset($scrap_token)') === false) $bad[] = $dir.'/scrap_popin';
 }
-check(!$bad, '본인인증 갱신·스크랩 스킨 4곳씩 토큰 필드 '.implode(',', $bad));
+check(!$bad, '본인인증 갱신·스크랩 화면 토큰 필드 '.implode(',', $bad));
 
 echo 'TOTAL '.$checks."\n";

@@ -11,6 +11,11 @@ if ($is_admin != 'super') {
     alert('최고관리자만 접근 가능합니다.');
 }
 
+// 짧은 주소를 쓰는 사이트의 .htaccess 규칙이 예전 버전이면 새 규칙으로 바꾼다.
+if ($config['cf_bbs_rewrite'] && check_need_rewrite_rules()) {
+    update_rewrite_rules();
+}
+
 $is_execute = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST';
 $migration_result = array('success' => true, 'applied' => 0, 'skipped' => 0, 'errors' => array());
 $shop_install_result = null;

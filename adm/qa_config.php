@@ -12,9 +12,9 @@ $qaconfig = get_qa_config();
 
 if (empty($qaconfig)) {
     $sql = " insert into `{$g5['qa_config_table']}`
-                ( qa_title, qa_category, qa_skin, qa_mobile_skin, qa_use_email, qa_req_email, qa_use_hp, qa_req_hp, qa_use_editor, qa_subject_len, qa_mobile_subject_len, qa_page_rows, qa_mobile_page_rows, qa_image_width, qa_upload_size, qa_insert_content )
+                ( qa_title, qa_category, qa_use_email, qa_req_email, qa_use_hp, qa_req_hp, qa_use_editor, qa_subject_len, qa_page_rows, qa_image_width, qa_upload_size, qa_insert_content )
               values
-                ( '1:1문의', '회원|포인트', 'basic', 'basic', '1', '0', '1', '0', '1', '60', '30', '15', '15', '600', '1048576', '' ) ";
+                ( '1:1문의', '회원|포인트', '1', '0', '1', '0', '1', '60', '15', '600', '1048576', '' ) ";
     sql_query($sql);
 
     $qaconfig = get_qa_config();
@@ -48,18 +48,6 @@ if (empty($qaconfig)) {
                         <td>
                             <?php echo help('분류와 분류 사이는 | 로 구분하세요. (예: 질문|답변) 첫자로 #은 입력하지 마세요. (예: #질문|#답변 [X])') ?>
                             <input type="text" name="qa_category" value="<?php echo get_sanitize_input($qaconfig['qa_category']); ?>" id="qa_category" required class="required frm_input" size="70">
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="qa_skin">스킨 디렉토리<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_skin_select('qa', 'qa_skin', 'qa_skin', $qaconfig['qa_skin'], 'required'); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="qa_mobile_skin">모바일 스킨 디렉토리<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_mobile_skin_select('qa', 'qa_mobile_skin', 'qa_mobile_skin', $qaconfig['qa_mobile_skin'], 'required'); ?>
                         </td>
                     </tr>
                     <tr>
@@ -125,22 +113,9 @@ if (empty($qaconfig)) {
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="qa_mobile_subject_len">모바일 제목 길이<strong class="sound_only"> 필수</strong></label></th>
-                        <td>
-                            <?php echo help('목록에서의 제목 글자수') ?>
-                            <input type="text" name="qa_mobile_subject_len" value="<?php echo $qaconfig['qa_mobile_subject_len'] ?>" id="qa_mobile_subject_len" required class="required numeric frm_input" size="4">
-                        </td>
-                    </tr>
-                    <tr>
                         <th scope="row"><label for="qa_page_rows">페이지당 목록 수<strong class="sound_only"> 필수</strong></label></th>
                         <td>
                             <input type="text" name="qa_page_rows" value="<?php echo $qaconfig['qa_page_rows'] ?>" id="qa_page_rows" required class="required numeric frm_input" size="4">
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="qa_mobile_page_rows">모바일 페이지당 목록 수<strong class="sound_only"> 필수</strong></label></th>
-                        <td>
-                            <input type="text" name="qa_mobile_page_rows" value="<?php echo $qaconfig['qa_mobile_page_rows'] ?>" id="qa_mobile_page_rows" required class="required numeric frm_input" size="4">
                         </td>
                     </tr>
                     <tr>
@@ -195,18 +170,6 @@ if (empty($qaconfig)) {
                         <th scope="row"><label for="qa_content_tail">하단 내용</label></th>
                         <td>
                             <?php echo editor_html("qa_content_tail", get_text(html_purifier($qaconfig['qa_content_tail']), 0)); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="qa_mobile_content_head">모바일 상단 내용</label></th>
-                        <td>
-                            <?php echo editor_html("qa_mobile_content_head", get_text(html_purifier($qaconfig['qa_mobile_content_head']), 0)); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="qa_mobile_content_tail">모바일 하단 내용</label></th>
-                        <td>
-                            <?php echo editor_html("qa_mobile_content_tail", get_text(html_purifier($qaconfig['qa_mobile_content_tail']), 0)); ?>
                         </td>
                     </tr>
                     <tr>
@@ -288,8 +251,6 @@ if (empty($qaconfig)) {
     function fqaconfigform_submit(f) {
         <?php echo get_editor_js("qa_content_head"); ?>
         <?php echo get_editor_js("qa_content_tail"); ?>
-        <?php echo get_editor_js("qa_mobile_content_head"); ?>
-        <?php echo get_editor_js("qa_mobile_content_tail"); ?>
 
         if (captcha_chk) {
             <?php echo isset($captcha_js) ? $captcha_js : ''; // 캡챠 사용시 자바스크립트에서 입력된 캡챠를 검사함 ?>

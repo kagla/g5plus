@@ -21,14 +21,14 @@ if(!in_array($config['cf_theme'], $theme_dir)) {
 }
 
 $type = $_POST['type'];
-$arr_type = array('board', 'conf_skin', 'conf_member', 'shop_skin', 'shop_pc_index', 'shop_mobile_index', 'shop_etc', 'shop_event', 'shop_category');
+$arr_type = array('board', 'shop_skin', 'shop_pc_index', 'shop_mobile_index', 'shop_etc', 'shop_event', 'shop_category');
 if(!in_array($type, $arr_type)) {
     $data['error'] = '올바른 방법으로 이용해 주십시오.';
     die(json_encode($data));
 }
 
 if($type == 'board') {
-    $keys = run_replace('theme_config_load_keys', array('bo_gallery_cols', 'bo_gallery_width', 'bo_gallery_height', 'bo_mobile_gallery_width', 'bo_mobile_gallery_height', 'bo_image_width'), $type);
+    $keys = run_replace('theme_config_load_keys', array('bo_gallery_cols', 'bo_gallery_width', 'bo_gallery_height', 'bo_image_width'), $type);
     $tconfig = get_theme_config_value($config['cf_theme'], implode(',', $keys));
 
     $i = 0;
@@ -41,36 +41,6 @@ if($type == 'board') {
 
     if($i == 0)
         $data['error'] = '적용할 게시판 이미지 설정이 없습니다.';
-} else if($type == 'conf_skin') {
-    $keys = run_replace('theme_config_load_keys', array('cf_new_skin', 'cf_mobile_new_skin', 'cf_search_skin', 'cf_mobile_search_skin', 'cf_connect_skin', 'cf_mobile_connect_skin', 'cf_faq_skin', 'cf_mobile_faq_skin'), $type);
-
-    $tconfig = get_theme_config_value($config['cf_theme'], implode(',', $keys));
-
-    $i = 0;
-    foreach($keys as $val) {
-        if($tconfig[$val]) {
-            $data[$val] = preg_match('#^theme/.+$#', $tconfig[$val]) ? $tconfig[$val] : 'theme/'.$tconfig[$val];
-            $i++;
-        }
-    }
-
-    if($i == 0)
-        $data['error'] = '적용할 기본환경 스킨 설정이 없습니다.';
-} else if($type == 'conf_member') {
-    $keys = run_replace('theme_config_load_keys', array('cf_member_skin', 'cf_mobile_member_skin'), $type);
-
-    $tconfig = get_theme_config_value($config['cf_theme'], implode(',', $keys));
-
-    $i = 0;
-    foreach($keys as $val) {
-        if($tconfig[$val]) {
-            $data[$val] = preg_match('#^theme/.+$#', $tconfig[$val]) ? $tconfig[$val] : 'theme/'.$tconfig[$val];
-            $i++;
-        }
-    }
-
-    if($i == 0)
-        $data['error'] = '적용할 기본환경 회원스킨 설정이 없습니다.';
 } else if($type == 'shop_skin') {
     $keys = run_replace('theme_config_load_keys', array('de_shop_skin', 'de_shop_mobile_skin'), $type);
 

@@ -58,7 +58,7 @@ $LGD_CUSTOM_SKIN            = 'red';                            // 상점정의 
 $LGD_MERTKEY    = $config['cf_lg_mert_key'];
 $LGD_HASHDATA   = md5($LGD_MID.$LGD_BUYERSSN.$LGD_TIMESTAMP.$LGD_MERTKEY);
 $LGD_RETURNURL  = G5_PLUGIN_URL.'/lgxpay/returnurl.php';
-if( G5_IS_MOBILE ){
+if( is_mobile() ){
     $LGD_WINDOW_TYPE = 'submit';
 } else {
     $LGD_WINDOW_TYPE = 'iframe';
@@ -110,7 +110,7 @@ $_SESSION['lgd_certify'] = $payReqMap;
 <meta charset="utf-8">
 <title>LG유플러스 전자결제 본인확인서비스</title>
 <!-- 고객사 사이트가 https인 경우는 아래 http://을 https:// 으로 변경하시면 됩니다. -->
-<link rel="stylesheet" href="<?php echo G5_CSS_URL;?>/default.css">
+<link rel="stylesheet" href="<?php echo G5_THEME_CSS_URL;?>/default.css">
 <script language="javascript" src="https://xpay.tosspayments.com/xpay/js/xpay_crossplatform.js" type="text/javascript"></script>
 
 <script type="text/javascript">
@@ -125,7 +125,7 @@ $_SESSION['lgd_certify'] = $payReqMap;
 	*/
 	function launchCrossPlatform(){
 		
-        <?php if( G5_IS_MOBILE ){   //모바일이면 ?>
+        <?php if( is_mobile() ){   //모바일이면 ?>
             lgdwin = open_paymentwindow(document.getElementById(lgd_form), '<?php echo $CST_PLATFORM ?>', LGD_window_type);
         <?php } else {  //PC 이면 ?>
 		    lgdwin = openAuthonly( document.getElementById(lgd_form), "<?php echo $CST_PLATFORM; ?>", LGD_window_type, null );

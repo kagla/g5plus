@@ -13,7 +13,7 @@ $good_token_error = '올바른 방법으로 이용해 주십시오. 게시물 �
 
 run_event('bbs_good_before', $bo_table, $wr_id, $good);
 
-@include_once($board_skin_path.'/good.head.skin.php');
+@include_once($board_theme_path.'/good.head.php');
 
 // 자바스크립트 사용가능할 때
 if(isset($_POST['js']) && $_POST['js'] === "on") {
@@ -187,4 +187,4 @@ if(isset($_POST['js']) && $_POST['js'] === "on") {
 
 run_event('bbs_good_after', $bo_table, $wr_id, $good);
 
-@include_once($board_skin_path.'/good.tail.skin.php');
+@include_once($board_theme_path.'/good.tail.php');

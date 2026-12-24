@@ -2,7 +2,7 @@
 if (!defined('_GNUBOARD_')) exit;
 
 // 외부로그인
-function outlogin($skin_dir='basic')
+function outlogin($form='basic')
 {
     global $config, $member, $g5, $urlencode, $is_admin, $is_member;
     
@@ -15,26 +15,9 @@ function outlogin($skin_dir='basic')
         $point = number_format($member['mb_point']);
     }
 
-    if(preg_match('#^theme/(.+)$#', $skin_dir, $match)) {
-        if (G5_IS_MOBILE) {
-            $outlogin_skin_path = G5_THEME_MOBILE_PATH.'/'.G5_SKIN_DIR.'/outlogin/'.$match[1];
-            if(!is_dir($outlogin_skin_path))
-                $outlogin_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/outlogin/'.$match[1];
-            $outlogin_skin_url = str_replace(G5_PATH, G5_URL, $outlogin_skin_path);
-        } else {
-            $outlogin_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/outlogin/'.$match[1];
-            $outlogin_skin_url = str_replace(G5_PATH, G5_URL, $outlogin_skin_path);
-        }
-        $skin_dir = $match[1];
-    } else {
-        if (G5_IS_MOBILE) {
-            $outlogin_skin_path = G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/outlogin/'.$skin_dir;
-            $outlogin_skin_url = G5_MOBILE_URL.'/'.G5_SKIN_DIR.'/outlogin/'.$skin_dir;
-        } else {
-            $outlogin_skin_path = G5_SKIN_PATH.'/outlogin/'.$skin_dir;
-            $outlogin_skin_url = G5_SKIN_URL.'/outlogin/'.$skin_dir;
-        }
-    }
+    $form = get_theme_form('outlogin', $form);
+    $outlogin_theme_path = get_theme_path('outlogin/'.$form);
+    $outlogin_theme_url  = get_theme_url('outlogin/'.$form);
 
     // 읽지 않은 쪽지가 있다면
     if ($is_member) {
@@ -56,9 +39,9 @@ function outlogin($skin_dir='basic')
     
     ob_start();
     if ($is_member)
-        include_once ($outlogin_skin_path.'/outlogin.skin.2.php');
+        include_once ($outlogin_theme_path.'/outlogin.2.php');
     else // 로그인 전이라면
-        include_once ($outlogin_skin_path.'/outlogin.skin.1.php');
+        include_once ($outlogin_theme_path.'/outlogin.1.php');
     $content = ob_get_contents();
     ob_end_clean();
 

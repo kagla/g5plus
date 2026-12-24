@@ -5,7 +5,7 @@ if(!$is_admin)
     alert('접근 권한이 없습니다.', G5_URL);
 
 // 4.11
-@include_once($board_skin_path.'/delete_all.head.skin.php');
+@include_once($board_theme_path.'/delete_all.head.php');
 
 $count_write = 0;
 $count_comment = 0;
@@ -18,11 +18,11 @@ else // 일괄삭제
 
 $chk_count = count($tmp_array);
 
-if($chk_count > (G5_IS_MOBILE ? $board['bo_mobile_page_rows'] : $board['bo_page_rows']))
+if($chk_count > $board['bo_page_rows'])
     alert('올바른 방법으로 이용해 주십시오.');
 
 // 사용자 코드 실행
-@include_once($board_skin_path.'/delete_all.skin.php');
+@include_once($board_theme_path.'/delete_all.php');
 
 // 거꾸로 읽는 이유는 답변글부터 삭제가 되어야 하기 때문임
 for ($i=$chk_count-1; $i>=0; $i--)
@@ -155,7 +155,7 @@ if ($count_write > 0 || $count_comment > 0)
     sql_query(" update {$g5['board_table']} set bo_count_write = bo_count_write - '$count_write', bo_count_comment = bo_count_comment - '$count_comment' where bo_table = '$bo_table' ");
 
 // 4.11
-@include_once($board_skin_path.'/delete_all.tail.skin.php');
+@include_once($board_theme_path.'/delete_all.tail.php');
 
 delete_cache_latest($bo_table);
 

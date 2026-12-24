@@ -71,17 +71,17 @@ check(strpos($m[0], "\$g5['lo_location'] = '';") !== false && strpos($m[0], "\$g
 $cc = src('bbs/current_connect.php');
 check(strpos($cc, 'login_table') === false && strpos($cc, 'sql_') === false && strpos($cc, 'alert(') !== false, '3200 current_connect.php가 접속자 정보를 조회하지 않음');
 $links = array();
-foreach (array('head.php', 'theme/basic/head.php', 'mobile/head.php', 'theme/basic/mobile/head.php', 'yc4_import.php', 'yc4_import_run.php') as $f) {
+foreach (array('theme/basic/head.php', 'yc4_import.php', 'yc4_import_run.php') as $f) {
     if (strpos(src($f), 'current_connect.php') !== false) $links[] = $f;
     if (strpos(src($f), 'connect(') === false) $links[] = $f.'(접속자 수 없음)';
 }
 check(!$links, '3200 헤더 링크 제거·접속자 수 유지 '.implode(',', $links));
-$skins = array('skin/connect/basic', 'theme/basic/skin/connect/basic', 'mobile/skin/connect/basic', 'theme/basic/mobile/skin/connect/basic');
+$dirs = array('theme/basic/connect');
 $left = array();
-foreach ($skins as $d) {
-    if (file_exists($root.'/'.$d.'/current_connect.skin.php')) $left[] = $d.'/current_connect.skin.php';
-    if (strpos(src($d.'/connect.skin.php'), 'style.css') !== false) $left[] = $d.'/connect.skin.php';
+foreach ($dirs as $d) {
+    if (file_exists($root.'/'.$d.'/current_connect.php')) $left[] = $d.'/current_connect.php';
+    if (strpos(src($d.'/connect.php'), 'style.css') !== false) $left[] = $d.'/connect.php';
 }
-check(!$left, '3200 현재접속자 스킨 삭제·스타일 참조 제거 '.implode(',', $left));
+check(!$left, '3200 현재접속자 화면 삭제·스타일 참조 제거 '.implode(',', $left));
 
 echo 'TOTAL '.$checks."\n";

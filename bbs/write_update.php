@@ -184,7 +184,7 @@ if (isset($_FILES['bf_file']['name']) && is_array($_FILES['bf_file']['name'])) {
     }
 }
 
-@include_once($board_skin_path.'/write_update.head.skin.php');
+@include_once($board_theme_path.'/write_update.head.php');
 
 run_event('write_update_before', $board, $wr_id, $w, $qstr);
 
@@ -772,8 +772,8 @@ if (!($w == 'u' || $w == 'cu') && $config['cf_email_use'] && $board['bo_use_emai
 }
 
 // 사용자 코드 실행
-@include_once($board_skin_path.'/write_update.skin.php');
-@include_once($board_skin_path.'/write_update.tail.skin.php');
+@include_once($board_theme_path.'/write_update.php');
+@include_once($board_theme_path.'/write_update.tail.php');
 
 delete_cache_latest($bo_table);
 

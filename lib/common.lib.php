@@ -116,7 +116,7 @@ function goto_url($url)
         $url = safe_filter_url_host($url);
     }
 
-    $url = str_replace("&amp;", "&", $url);
+    $url = g5_clean_url(str_replace("&amp;", "&", $url));
     //echo "<script> location.replace('$url'); </script>";
 
     // 이동 주소에 제어문자(C0·DEL)가 남으면 브라우저가 앞쪽 제어문자를 무시하고 외부 주소로 해석할 수 있으므로
@@ -3333,21 +3333,6 @@ function iconv_euckr($str)
 }
 
 
-// PC 또는 모바일 사용인지를 검사
-function check_device($device)
-{
-    global $is_admin;
-
-    if ($is_admin) return;
-
-    if ($device=='pc' && G5_IS_MOBILE) {
-        alert('PC 전용 게시판입니다.', G5_URL);
-    } else if ($device=='mobile' && !G5_IS_MOBILE) {
-        alert('모바일 전용 게시판입니다.', G5_URL);
-    }
-}
-
-
 /**
  * 게시판 최신글 캐시 파일 삭제
  * @param string $bo_table 게시판 ID
@@ -3838,6 +3823,7 @@ class html_process {
             $buffer = preg_replace('#(<title[^>]*>.*?</title>)#', "$meta_tag{$nl}$1", $buffer);
         }
 
+        $buffer = g5_clean_url_html($buffer);
         $buffer = run_replace('html_process_buffer', $buffer);
 
         return $buffer;
@@ -4874,39 +4860,96 @@ function get_device_change_url()
     return get_params_merge_url($q);
 }
 
-// 스킨 path
-function get_skin_path($dir, $skin)
+// 테마 안에 있는 파일이나 폴더의 경로
+// 사용자 화면은 모두 테마에 한 벌만 두며, 선택한 테마에 없으면 기본 테마의 것을 쓴다.
+function get_theme_path($name='')
 {
-    global $config;
+    static $paths = array();
 
-    if(preg_match('#^theme/(.+)$#', $skin, $match)) { // 테마에 포함된 스킨이라면
-        $theme_path = '';
-        $cf_theme = trim($config['cf_theme']);
-
-        $theme_path = G5_PATH.'/'.G5_THEME_DIR.'/'.$cf_theme;
-        if(G5_IS_MOBILE) {
-            $skin_path = $theme_path.'/'.G5_MOBILE_DIR.'/'.G5_SKIN_DIR.'/'.$dir.'/'.$match[1];
-            if(!is_dir($skin_path))
-                $skin_path = $theme_path.'/'.G5_SKIN_DIR.'/'.$dir.'/'.$match[1];
-        } else {
-            $skin_path = $theme_path.'/'.G5_SKIN_DIR.'/'.$dir.'/'.$match[1];
-        }
-    } else {
-        if(G5_IS_MOBILE)
-            $skin_path = G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/'.$dir.'/'.$skin;
-        else
-            $skin_path = G5_SKIN_PATH.'/'.$dir.'/'.$skin;
+    $name = trim(str_replace('\\', '/', (string) $name), '/');
+    if (!preg_match('#^[\w\-./]*$#', $name) || strpos($name, '..') !== false) {
+        $name = '';
     }
 
-    return $skin_path;
+    if (!isset($paths[$name])) {
+        $path = G5_THEME_PATH.($name !== '' ? '/'.$name : '');
+        $default = G5_PATH.'/'.G5_THEME_DIR.'/'.G5_DEFAULT_THEME.($name !== '' ? '/'.$name : '');
+        $paths[$name] = (!file_exists($path) && file_exists($default)) ? $default : $path;
+    }
+
+    return $paths[$name];
 }
 
-// 스킨 url
-function get_skin_url($dir, $skin)
+// 테마 안에 있는 파일이나 폴더의 주소
+function get_theme_url($name='')
 {
-    $skin_path = get_skin_path($dir, $skin);
+    return str_replace(G5_PATH, G5_URL, get_theme_path($name));
+}
 
-    return str_replace(G5_PATH, G5_URL, $skin_path);
+// 최신글, 외부로그인처럼 모양이 여러 가지인 화면 조각의 폴더
+// 예) get_theme_form('latest', 'notice') : latest/notice, 없는 모양이면 latest/basic
+function get_theme_form($dir, $form='')
+{
+    $form = preg_replace('#^theme/#', '', (string) $form); // 예전 표기 theme/basic 도 받는다.
+
+    if (!preg_match('/^[\w\-]+$/', $form) || !is_dir(get_theme_path($dir.'/'.$form))) {
+        $form = 'basic';
+    }
+
+    return $form;
+}
+
+// 게시판 목록 파일. 목록 형태(bo_skin)가 gallery 이면 list.gallery.php, 없으면 list.php
+function get_theme_board_list($form='')
+{
+    $form = preg_replace('#^theme/#', '', (string) $form);
+
+    if ($form && $form !== 'basic' && preg_match('/^[\w\-]+$/', $form)) {
+        $file = get_theme_path('board/list.'.$form.'.php');
+        if (is_file($file)) {
+            return $file;
+        }
+    }
+
+    return get_theme_path('board/list.php');
+}
+
+// 라이트·다크 가운데 회원이 고른 색상. 고르지 않았으면 빈 값이며 기기 설정을 따른다.
+function get_color_mode()
+{
+    // 쇼핑몰 화면은 아직 라이트모드만 지원한다.
+    if (defined('_SHOP_')) {
+        return 'light';
+    }
+
+    $mode = isset($_COOKIE['ck_color_mode']) ? $_COOKIE['ck_color_mode'] : '';
+
+    return in_array($mode, array('light', 'dark'), true) ? $mode : '';
+}
+
+// 지금 요청이 쇼핑몰 화면인지 검사
+function g5_is_shop_request()
+{
+    if (!defined('G5_USE_SHOP') || !G5_USE_SHOP) {
+        return false;
+    }
+
+    // 커뮤니티를 쓰지 않으면 게시판도 쇼핑몰의 상단과 하단을 쓴다.
+    if (defined('G5_COMMUNITY_USE') && G5_COMMUNITY_USE === false) {
+        return true;
+    }
+
+    if (defined('_THEME_PREVIEW_') && isset($_GET['mode']) && in_array($_GET['mode'], array('shop', 'ca_list', 'item'), true)) {
+        return true;
+    }
+
+    $script = str_replace('\\', '/', isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '');
+    $base = (string) parse_url(G5_URL, PHP_URL_PATH);
+    if ($base !== '' && strpos($script, $base.'/') === 0) {
+        $script = substr($script, strlen($base));
+    }
+
+    return (bool) preg_match('#^/('.preg_quote(G5_MOBILE_DIR, '#').'/)?'.preg_quote(G5_SHOP_DIR, '#').'/#', $script);
 }
 
 // 발신번호 유효성 체크

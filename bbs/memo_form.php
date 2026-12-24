@@ -43,6 +43,6 @@ $g5['title'] = '쪽지 보내기';
 include_once(G5_PATH.'/head.sub.php');
 
 $memo_action_url = G5_HTTPS_BBS_URL."/memo_form_update.php";
-include_once($member_skin_path.'/memo_form.skin.php');
+include_once($member_theme_path.'/memo_form.php');
 
 include_once(G5_PATH.'/tail.sub.php');

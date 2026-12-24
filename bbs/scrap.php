@@ -57,6 +57,6 @@ for ($i=0; $row=sql_fetch_array($result); $i++) {
     $list[$i]['del_href'] = './scrap_delete.php?ms_id='.$row['ms_id'].'&amp;page='.$page.'&amp;token='.$scrap_delete_token;
 }
 
-include_once($member_skin_path.'/scrap.skin.php');
+include_once($member_theme_path.'/scrap.php');
 
 include_once(G5_PATH.'/tail.sub.php');

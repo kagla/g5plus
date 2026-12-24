@@ -746,19 +746,18 @@ if (isset($member['mb_id']) && $member['mb_id']) {
 if(defined('_THEME_PREVIEW_') && _THEME_PREVIEW_ === true)
     $config['cf_theme'] = isset($_GET['theme']) ? trim($_GET['theme']) : '';
 
-if(isset($config['cf_theme']) && trim($config['cf_theme'])) {
-    $theme_path = G5_PATH.'/'.G5_THEME_DIR.'/'.$config['cf_theme'];
-    if(is_dir($theme_path)) {
-        define('G5_THEME_PATH',        $theme_path);
-        define('G5_THEME_URL',         G5_URL.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
-        define('G5_THEME_MOBILE_PATH', $theme_path.'/'.G5_MOBILE_DIR);
-        define('G5_THEME_LIB_PATH',    $theme_path.'/'.G5_LIB_DIR);
-        define('G5_THEME_CSS_URL',     G5_THEME_URL.'/'.G5_CSS_DIR);
-        define('G5_THEME_IMG_URL',     G5_THEME_URL.'/'.G5_IMG_DIR);
-        define('G5_THEME_JS_URL',      G5_THEME_URL.'/'.G5_JS_DIR);
-    }
-    unset($theme_path);
-}
+// 사용자 화면은 모두 테마에 있으므로 테마가 없거나 잘못 지정되면 기본 테마를 쓴다.
+$config['cf_theme'] = isset($config['cf_theme']) ? trim($config['cf_theme']) : '';
+if($config['cf_theme'] === '' || !is_dir(G5_PATH.'/'.G5_THEME_DIR.'/'.$config['cf_theme']))
+    $config['cf_theme'] = G5_DEFAULT_THEME;
+
+define('G5_THEME_PATH',        G5_PATH.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
+define('G5_THEME_URL',         G5_URL.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
+define('G5_THEME_MOBILE_PATH', G5_THEME_PATH.'/'.G5_MOBILE_DIR); // 쇼핑몰 모바일 화면
+define('G5_THEME_LIB_PATH',    G5_THEME_PATH.'/'.G5_LIB_DIR);
+define('G5_THEME_CSS_URL',     G5_THEME_URL.'/'.G5_CSS_DIR);
+define('G5_THEME_IMG_URL',     G5_THEME_URL.'/'.G5_IMG_DIR);
+define('G5_THEME_JS_URL',      G5_THEME_URL.'/'.G5_JS_DIR);
 
 
 // 테마 설정 로드
@@ -772,53 +771,13 @@ if (defined('G5_USE_SHOP') && G5_USE_SHOP)
 
 //=====================================================================================
 // 사용기기 설정
-// 테마의 G5_THEME_DEVICE 설정에 따라 사용자 화면 제한됨
-// 테마에 별도 설정이 없는 경우 config.php G5_SET_DEVICE 설정에 따라 사용자 화면 제한됨
-// pc 설정 시 모바일 기기에서도 PC화면 보여짐
-// mobile 설정 시 PC에서도 모바일화면 보여짐
-// both 설정 시 접속 기기에 따른 화면 보여짐
+// 커뮤니티 화면은 소스 한 벌로 PC와 모바일을 함께 지원하므로 기기를 나누지 않는다.
+// 쇼핑몰은 아직 PC와 모바일 화면이 나뉘어 있어 쇼핑몰 화면에서만 접속 기기에 따라 고른다.
 //-------------------------------------------------------------------------------------
 $is_mobile = false;
-$set_device = true;
+$set_device = g5_is_shop_request() && G5_USE_MOBILE && G5_SET_DEVICE === 'both';
 
-if(defined('G5_THEME_DEVICE') && G5_THEME_DEVICE != '') {
-    switch(G5_THEME_DEVICE) {
-        case 'pc':
-            $is_mobile  = false;
-            $set_device = false;
-            break;
-        case 'mobile':
-            $is_mobile  = true;
-            $set_device = false;
-            break;
-        default:
-            break;
-    }
-}
-
-if(defined('G5_SET_DEVICE') && $set_device) {
-    switch(G5_SET_DEVICE) {
-        case 'pc':
-            $is_mobile  = false;
-            $set_device = false;
-            break;
-        case 'mobile':
-            $is_mobile  = true;
-            $set_device = false;
-            break;
-        default:
-            break;
-    }
-}
-//==============================================================================
-
-//==============================================================================
-// Mobile 모바일 설정
-// 쿠키에 저장된 값이 모바일이라면 브라우저 상관없이 모바일로 실행
-// 그렇지 않다면 브라우저의 HTTP_USER_AGENT 에 따라 모바일 결정
-// G5_MOBILE_AGENT : config.php 에서 선언
-//------------------------------------------------------------------------------
-if (G5_USE_MOBILE && $set_device) {
+if ($set_device) {
     if (isset($_REQUEST['device']) && $_REQUEST['device']=='pc')
         $is_mobile = false;
     else if (isset($_REQUEST['device']) && $_REQUEST['device']=='mobile')
@@ -827,11 +786,12 @@ if (G5_USE_MOBILE && $set_device) {
         $is_mobile = $_SESSION['ss_is_mobile'];
     else if (is_mobile())
         $is_mobile = true;
-} else {
-    $set_device = false;
+
+    $_SESSION['ss_is_mobile'] = $is_mobile;
+} else if (g5_is_shop_request() && G5_USE_MOBILE && G5_SET_DEVICE === 'mobile') {
+    $is_mobile = true;
 }
 
-$_SESSION['ss_is_mobile'] = $is_mobile;
 define('G5_IS_MOBILE', $is_mobile);
 define('G5_DEVICE_BUTTON_DISPLAY', $set_device);
 if (G5_IS_MOBILE) {
@@ -841,35 +801,22 @@ if (G5_IS_MOBILE) {
 
 
 //==============================================================================
-// 스킨경로
+// 화면 파일 경로
 //------------------------------------------------------------------------------
-if (G5_IS_MOBILE) {
-    $board_skin_path    = get_skin_path('board', $board['bo_mobile_skin']);
-    $board_skin_url     = get_skin_url('board', $board['bo_mobile_skin']);
-    $member_skin_path   = get_skin_path('member', $config['cf_mobile_member_skin']);
-    $member_skin_url    = get_skin_url('member', $config['cf_mobile_member_skin']);
-    $new_skin_path      = get_skin_path('new', $config['cf_mobile_new_skin']);
-    $new_skin_url       = get_skin_url('new', $config['cf_mobile_new_skin']);
-    $search_skin_path   = get_skin_path('search', $config['cf_mobile_search_skin']);
-    $search_skin_url    = get_skin_url('search', $config['cf_mobile_search_skin']);
-    $connect_skin_path  = get_skin_path('connect', $config['cf_mobile_connect_skin']);
-    $connect_skin_url   = get_skin_url('connect', $config['cf_mobile_connect_skin']);
-    $faq_skin_path      = get_skin_path('faq', $config['cf_mobile_faq_skin']);
-    $faq_skin_url       = get_skin_url('faq', $config['cf_mobile_faq_skin']);
-} else {
-    $board_skin_path    = get_skin_path('board', $board['bo_skin']);
-    $board_skin_url     = get_skin_url('board', $board['bo_skin']);
-    $member_skin_path   = get_skin_path('member', $config['cf_member_skin']);
-    $member_skin_url    = get_skin_url('member', $config['cf_member_skin']);
-    $new_skin_path      = get_skin_path('new', $config['cf_new_skin']);
-    $new_skin_url       = get_skin_url('new', $config['cf_new_skin']);
-    $search_skin_path   = get_skin_path('search', $config['cf_search_skin']);
-    $search_skin_url    = get_skin_url('search', $config['cf_search_skin']);
-    $connect_skin_path  = get_skin_path('connect', $config['cf_connect_skin']);
-    $connect_skin_url   = get_skin_url('connect', $config['cf_connect_skin']);
-    $faq_skin_path      = get_skin_path('faq', $config['cf_faq_skin']);
-    $faq_skin_url       = get_skin_url('faq', $config['cf_faq_skin']);
-}
+$board_theme_path    = get_theme_path('board');
+$board_theme_url     = get_theme_url('board');
+$member_theme_path   = get_theme_path('member');
+$member_theme_url    = get_theme_url('member');
+$new_theme_path      = get_theme_path('new');
+$new_theme_url       = get_theme_url('new');
+$search_theme_path   = get_theme_path('search');
+$search_theme_url    = get_theme_url('search');
+$faq_theme_path      = get_theme_path('faq');
+$faq_theme_url       = get_theme_url('faq');
+
+// 라이트·다크 색상은 다른 테마를 쓰거나 기본 테마의 화면으로 대신할 때에도 필요하므로 여기에서 불러온다.
+if(!defined('G5_IS_ADMIN'))
+    add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('css/color.css').'">', -10);
 //==============================================================================
 
 
@@ -906,6 +853,8 @@ if($is_member && !$is_admin && (!defined("G5_CERT_IN_PROG") || !G5_CERT_IN_PROG)
         goto_url(G5_BBS_URL."/member_cert_refresh.php");
     }
 }
+
+g5_redirect_clean_url();
 
 ob_start();
 

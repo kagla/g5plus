@@ -1,0 +1,359 @@
+@charset "utf-8";
+
+/* ### 기본 스타일 커스터마이징 시작 ### */
+/* 기본박스 */
+.mbskin {position:relative;margin:60px auto 40px;width:100%;max-width:360px;text-align:center}
+.mbskin .mbskin_box{border:1px solid var(--line);background:var(--surface)}
+.mbskin .frm_input {width:100%}
+.mbskin .btn_submit {width:100%;margin:10px 0 0;height:45px;font-weight:bold;font-size:1.25em}
+.mbskin h1 {margin:60px 0 30px;font-size:2em}
+/* ### 기본 스타일 커스터마이징 끝 ### */
+
+/* 회원가입 약관 */
+.register {margin:0 auto}
+.register:after {display:block;visibility:hidden;clear:both;content:""}
+.register .btn_confirm .btn_submit,
+.register .btn_confirm .btn_close {float:left;height:50px !important;width:49.5%;font-weight:bold;font-size:1.083em}
+.register .btn_confirm {text-align:left}
+.register .btn_confirm .btn_submit {margin-left:1%}
+
+#fregister p {position:relative;text-align:center;color:var(--danger);padding:14px 20px;line-height:1.5em;font-size:1em;background:var(--danger-soft);margin:0 0 10px;border-radius:5px;font-weight:bold}
+#fregister p:before {content:"";position:absolute;top:0;left:0;width:5px;height:100%;border-radius:5px 0 0 5px;background:var(--danger-bg)}
+#fregister p i {font-size:1.2em;vertical-align:middle}
+#fregister section {margin:10px auto 15px;border:1px solid var(--line);position:relative;border-radius:3px}
+#fregister_chkall {position:relative;text-align:center;background:var(--surface-2);line-height:50px;border:1px solid var(--line);border-radius:3px;margin-bottom:15px}
+#fregister h2 {text-align:left;padding:20px;border-bottom:1px solid var(--line);font-size:1.2em}
+#fregister textarea {display:block;padding:20px;width:100%;height:150px;background:var(--surface);border:0;line-height:1.6em}
+.fregister_terms div {padding:20px;background:var(--surface)}
+.fregister_terms table {width:100%;border-collapse:collapse;font-size:1em;}
+.fregister_terms table caption {position:absolute;font-size:0;line-height:0;overflow:hidden}
+.fregister_terms table th {background:var(--surface-2);width:33.33%;color:var(--text);padding:10px;border:1px solid var(--line)}
+.fregister_terms table td {border:1px solid var(--line);padding:10px;border-top:0}
+
+.fregister_agree {position:absolute;top:0;right:0}
+.fregister_agree input[type="checkbox"] + label {color:var(--text-2)}
+.fregister_agree input[type="checkbox"] + label:hover {color:var(--link)}
+.fregister_agree input[type="checkbox"] + label span {position:absolute;top:20px;right:15px;width:17px;height:17px;display:block;background:var(--surface);border:1px solid var(--line-strong);border-radius:3px}
+.fregister_agree input[type="checkbox"]:checked + label {color:var(--text)}
+.fregister_agree input[type="checkbox"]:checked + label span {background:url('./img/chk.png') no-repeat 50% 50% var(--primary);border-color:var(--primary);border-radius:3px}
+.fregister_agree.chk_all input[type="checkbox"] + label span {top:18px}
+
+.chk_li {padding-left:20px}
+
+#sns_register .login-sns,
+#sns_register h2 {border:0 !important}
+
+/* 회원가입 입력 */
+#register_form {background:var(--surface);margin-bottom:20px}
+#register_form h2 {padding:20px;border-bottom:1px solid var(--line)}
+.register_form_inner {background:var(--surface-2);border:1px solid var(--line);border-radius:3px}
+.register_form_inner ul {padding:20px}
+.register_form_inner label {display:block;margin-bottom:10px;line-height:24px}
+.register_form_inner label.inline {display:inline}
+
+#fregisterform .cert_desc {color:var(--link);}
+#fregisterform .cert_req {margin-left:5px;line-height:35px;}
+#fregisterform #msg_certify {margin:5px 0;padding:5px;border:1px solid var(--primary-line);background:var(--primary-soft);text-align:center}
+#fregisterform .frm_address {margin:5px 0 0}
+#fregisterform #mb_addr3 {display:inline-block;margin:5px 0 0;vertical-align:middle}
+#fregisterform #mb_addr_jibeon {display:block;margin:5px 0 0}
+#fregisterform .btn_confirm {text-align:center}
+#fregisterform .form_01 div {margin:0 0 20px}
+#fregisterform .captcha {display:block;margin:5px 0 0}
+#fregisterform .reg_mb_img_file img {max-width:100%;height:auto}
+#reg_mb_icon, #reg_mb_img {float:right}
+#fregisterform .consent-line {display: flex; margin: 0 !important;}
+#fregisterform .consent-line .chk_li {padding-left: 0;}
+#fregisterform .consent-date { margin: 5px 0 0 20px !important; }
+#fregisterform .consent-group .sub-consents {padding: 0 20px 0px}
+#fregisterform .js-open-consent {display: block; margin-left: 10px; font-size: 12px; color: var(--link); background: none; border: none; cursor: pointer; text-decoration: underline; }
+
+/* 회원가입 완료 */
+#reg_result {padding:40px 30px;text-align:center;background:var(--primary-soft);border:1px solid var(--line);border-radius:5px}
+#reg_result h2 {font-size:2em;margin:0 0 20px}
+#reg_result h2 strong {color:var(--danger)}
+#reg_result #result_email {margin:20px 0;padding:10px 50px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);line-height:2em}
+#reg_result #result_email span {display:inline-block;width:150px}
+#reg_result #result_email strong {color:var(--danger);font-size:1.2em}
+#reg_result p {line-height:1.8em}
+#reg_result .result_txt {text-align:left}
+#reg_result .btn_confirm {margin:50px 0}
+#reg_result i {font-size:3em}
+#reg_result .reg_result_p {font-size:1.25em;margin:0 0 10px;color:var(--link)}
+
+.btn_confirm_reg {margin:20px 0;text-align:center}
+.reg_btn_submit {display:inline-block;background:var(--primary);color:var(--on-primary);text-align:center;border-radius:3px;width:280px;height:57px;line-height:57px;font-size:1.2em;margin:0 auto;font-weight:bold}
+
+.mb_log_cate h2 {width:50%;float:left;padding:20px 0;text-align:center}
+.mb_log_cate .join {width:50%;float:left;padding:20px 0;text-align:center;background:var(--surface-2);color:var(--text-3)}
+.mb_log_cate:after {display:block;visibility:hidden;clear:both;content:""}
+
+.tooltip_icon {display:inline-block;vertical-align:baseline;color:var(--text-3);border:0;font-size:1.4em;background:transparent;cursor:pointer}
+.tooltip_icon:hover {color:var(--link)}
+.tooltip {position:absolute;width:auto;color:#fff;background:#000;padding:10px;font-size:small;line-height:18px;display:none;z-index:9;font-weight:normal;margin-left:15px;margin-top:10px}
+.tooltip:before {content:"";position:absolute;top:0;left:-10px;width:0;height:0;border-style:solid;border-top:0px solid transparent;border-bottom:10px solid transparent;border-left:0;border-right:10px solid #000}
+
+/* 아이디/비밀번호 찾기 */
+#find_info h3 {display:none;margin-bottom:30px;text-align:center;font-size:1.1em;}
+#find_info .new_win_con {background:var(--surface-2);}
+#find_info.cert {display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0 10px}
+#find_info.cert h3 {display:block;}
+#find_info #mb_hp_label {display:inline-block;margin-left:10px}
+#find_info p {line-height:1.5em}
+#find_info #mb_email {margin:10px 0}
+#find_info .find_btn .btn_submit {width:30%;word-break:keep-all;}
+
+/* 비밀번호 재설정 */
+#pw_reset #info_fs {margin-bottom: 10px}
+#pw_reset .frm_input {margin:10px 0 0}
+
+/* 기존 회원 본인인증 */
+#member_cert_refresh p {position:relative;text-align:center;color:var(--danger);padding:14px 20px;line-height:1.5em;font-size:1em;background:var(--danger-soft);margin:0 0 10px;border-radius:5px;font-weight:bold}
+#member_cert_refresh p:before {content:"";position:absolute;top:0;left:0;width:5px;height:100%;border-radius:5px 0 0 5px;background:var(--danger-bg)}
+#member_cert_refresh p i {font-size:1.2em;vertical-align:middle}
+#member_cert_refresh section {margin:10px auto 15px;border:1px solid var(--line);position:relative;border-radius:3px}
+#member_cert_refresh_chkall {position:relative;text-align:center;background:var(--surface-2);line-height:50px;border:1px solid var(--line);border-radius:3px;margin-bottom:15px}
+#member_cert_refresh h2 {text-align:left;padding:20px;border-bottom:1px solid var(--line);font-size:1.2em}
+#member_cert_refresh textarea {display:block;padding:20px;width:100%;height:150px;background:var(--surface);border:0;line-height:1.6em}
+#member_cert_refresh_private {position:relative}
+#member_cert_refresh_private div {padding:20px;background:var(--surface)}
+#member_cert_refresh_private table {width:100%;border-collapse:collapse;font-size:1em;}
+#member_cert_refresh_private table caption {position:absolute;font-size:0;line-height:0;overflow:hidden}
+#member_cert_refresh_private table th {background:var(--surface-2);width:33.33%;color:var(--text);padding:10px;border:1px solid var(--line);font-weight:bold;}
+#member_cert_refresh_private table td {border:1px solid var(--line);padding:10px;border-top:0}
+
+.member_cert_refresh_agree {position:absolute;top:0;right:0}
+.member_cert_refresh_agree input[type="checkbox"] + label {color:var(--text-2)}
+.member_cert_refresh_agree input[type="checkbox"] + label:hover {color:var(--link)}
+.member_cert_refresh_agree input[type="checkbox"] + label span {position:absolute;top:20px;right:15px;width:17px;height:17px;display:block;background:var(--surface);border:1px solid var(--line-strong);border-radius:3px}
+.member_cert_refresh_agree input[type="checkbox"]:checked + label {color:var(--text)}
+.member_cert_refresh_agree input[type="checkbox"]:checked + label span {background:url('./img/chk.png') no-repeat 50% 50% var(--primary);border-color:var(--primary);border-radius:3px}
+.member_cert_refresh_agree.chk_all input[type="checkbox"] + label span {top:18px}
+
+#member_cert_refresh #find_info {margin:50px 0}
+#member_cert_refresh #find_info .find_btn {padding:10px 20px;background:var(--surface)}
+#member_cert_refresh #find_info .find_btn > div {margin:10px 0}
+
+/* 로그인 */
+#mb_login {}
+#mb_login h1 {position:absolute;font-size:0;line-height:0;overflow:hidden}
+#login_fs {padding:35px}
+#mb_login #login_fs .frm_input {margin:0 0 10px}
+#mb_login #login_fs .btn_submit {margin:0 0 15px}
+
+#login_info {}
+#login_info:after {display:block;visibility:hidden;clear:both;content:""}
+#login_info .login_if_auto {float:left}
+#login_info .login_if_auto label {vertical-align:baseline;padding-left:5px}
+#login_info .login_if_lpl {float:right}
+#login_password_lost {display:inline-block;border:1px solid var(--line);color:var(--link);border-radius:2px;padding:2px 5px;line-height:20px}
+
+#mb_login_notmb {margin:30px auto;padding:20px 30px;border: 1px solid var(--line)}
+#mb_login_notmb h2 {font-size:1.25em;margin:20px 0 10px}
+#guest_privacy {border:1px solid var(--line);text-align:left;line-height:1.6em;color:var(--text-2);background:var(--surface-2);padding:10px;height:150px;margin:10px 0;overflow-y:auto}
+#mb_login_notmb .btn_submit {display:block;text-align:center;line-height:45px}
+
+#mb_login_od_wr {margin:30px auto;padding:20px 30px;border: 1px solid var(--line)}
+#mb_login_od_wr h2 {font-size:1.25em;margin:20px 0 10px}
+#mb_login_od_wr .frm_input {margin:10px 0 0}
+#mb_login_od_wr p {background:var(--surface-2);margin:20px 0 0;padding:15px 20px;line-height:1.5em}
+
+#mb_login #sns_login {margin-top:0;border-color:var(--line);padding:25px}
+#mb_login #sns_login:after {display:block;visibility:hidden;clear:both;content:""}
+#mb_login #sns_login h3 {position:absolute;font-size:0;line-height:0;overflow:hidden}
+#mb_login #sns_login .sns-wrap {margin:0 !important}
+#mb_login #sns_login .sns-icon {width:49% !important;float:left !important}
+#mb_login #sns_login .sns-icon:nth-child(odd) {margin-right:2%}
+#mb_login #sns_login .txt {font-size:0.95em;padding-left:5px !important;border-left:0 !important}
+
+/* 쪽지 */
+.memo_list {border-top:1px solid var(--line)}
+.memo_list li {border-bottom:1px solid var(--line);background:var(--surface);padding:10px 15px;list-style:none;position:relative}
+.memo_list li:after {display:block;visibility:hidden;clear:both;content:""}
+.memo_list li.read {background:var(--surface-2)}
+.memo_list li.empty_li {text-align:center;padding:20px 0;color:var(--text-2)}
+
+.memo_list .memo_li {float:left}
+.memo_list .profile_big_img {position:relative;margin-right:15px}
+.memo_list .profile_big_img img {border-radius:50%;width:52px;height:52px}
+.memo_list .memo_li.memo_name {padding-top:5px;float:none}
+.memo_list .memo_preview a{display:block;margin-right:30px;padding-top:10px;font-weight:normal !important;font-size:1.2em}
+.memo_list .memo_preview a:hover{text-decoration:underline}
+.memo_list .memo_name a,
+.memo_list .memo_name .sv_wrap {font-weight:bold}
+.memo_list .no_read {position:absolute;bottom:0;right:0;display:inline-block;background:var(--primary);border:1px solid var(--line);text-indent:-9999px;border-radius:10px;width:10px;height:10px;box-shadow:0 0 10px 3px var(--focus)}
+.memo_list .no_read {animation:blinker 1s linear infinite}
+
+@keyframes blinker {
+	50% {opacity:0}
+	}
+
+#memo_list h1#win_title {padding:10px 10px 10px 20px}
+#memo_list .memo_datetime {font-size:0.92em;color:var(--text-3)}
+#memo_list .memo_del {position:absolute;right:15px;top:15px;padding:10px;color:var(--text-3);font-size:1.4em}
+#memo_list .memo_cnt {margin-top:5px;font-weight:normal;display:inline-block;font-size:1.2em}
+#memo_list .pg_wrap {margin-top:10px;width:100%;float:inherit;text-align:center}
+
+#memo_view_contents {margin-bottom:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#memo_view_contents h2 {position:absolute;font-size:0;line-height:0;overflow:hidden}
+#memo_view_ul {margin:0;list-style:none;background:var(--surface-2)}
+#memo_view_ul:after {display:block;visibility:hidden;clear:both;content:""}
+.memo_view_li {position:relative;/*padding:10px;float:left;width:50%*/}
+
+.memo_view_li .profile_img img {display:none}
+.memo_from {position:relative;background:var(--surface);border-bottom:1px solid var(--line);padding:15px 20px}
+.memo_from li {float:left}
+.memo_from li.memo_profile img {width:40px;height:40px;border-radius:50%}
+.memo_from li:first-child {margin-right:10px}
+.memo_from li.memo_view_nick {width:80%}
+.memo_from li.memo_view_nick a {font-weight:bold !important}
+.memo_from li.memo_view_date {display:block;color:var(--text-2);line-height:24px}
+.memo_from li.memo_op_btn {position:absolute}
+.memo_from li.list_btn {right:53px;}
+.memo_from li.del_btn {right:15px;}
+.memo_from:after {display:block;visibility:hidden;clear:both;content:""}
+
+.memo_btn {width:100%}
+.memo_btn a {display:inline-block;width:50%;font-size:1em;color:var(--text-3);padding:20px}
+.memo_btn a.btn_right {float:right;text-align:right}
+.memo_btn a i {font-size:1.2em;color:var(--text-3);vertical-align:bottom}
+
+#memo_view p {padding:10px;min-height:150px;height:auto !important;height:150px;background:var(--surface);line-height:1.8em}
+#memo_view textarea {height:100px}
+
+#memo_write .form_01 {padding:20px;border-top:1px solid var(--line)}
+
+.reply_btn {display:inline-block;width:150px;height:45px;line-height:50px;padding:0 10px;font-weight:bold;background:var(--primary);color:var(--on-primary);border-radius:3px;vertical-align:bottom;margin-right:5px}
+#memo_write .reply_btn {font-size:1em}
+
+/* 스크랩 */
+#scrap li:after {display:block;visibility:hidden;clear:both;content:""}
+#scrap li {position:relative;padding:20px;border-bottom:1px solid var(--line)}
+#scrap .scrap_tit {padding-right:30px;font-weight:bold;display:block;font-size:1.083em;margin-bottom:10px;line-height:1.3em}
+#scrap .scrap_cate {float:left;display:block;color:var(--violet);background:var(--violet-soft);padding:3px;border-radius:3px;font-size:0.92em;margin-right:10px}
+#scrap .scrap_datetime {color:var(--text-3);line-height:18px}
+#scrap .scrap_del {position:absolute;top:15px;right:15px;font-size:18px;color:var(--text-3)}
+#scrap .scrap_del:hover {color:var(--link)}
+
+#scrap_do .new_win_con {padding:0 20px}
+#scrap_do textarea {width:100%;height:100px}
+#scrap_do .scrap_tit {margin-bottom:10px;background:var(--surface-2);padding:10px 15px;font-size:1.2em;font-weight:bold}
+#scrap_do label {display:block;margin:0 0 5px;font-size:1em}
+#scrap_do .win_btn:after {display:block;visibility:hidden;clear:both;content:""}
+#scrap .win_btn, #scrap_do .win_btn {margin:20px 0;text-align:center}
+#scrap_do .win_btn .btn_submit {float:inherit}
+#scrap_do .win_desc {margin:0 20px}
+
+/*포인트*/
+#point {text-align:center}
+#point h1 {text-align:left}
+#point .point_all {margin:20px 20px 15px;border-radius:5px;background:var(--primary-soft);border:1px solid var(--line);color:var(--text-2);font-size:1.083em}
+#point .point_all:after {display:block;visibility:hidden;clear:both;content:""}
+#point .point_all li {float:left;width:50%;padding:20px;text-align:left}
+#point .point_all li span {float:right;color:var(--text-2);font-weight:bold}
+#point .point_all li:last-child {border-left:1px solid var(--line)}
+#point .point_all .full_li {width:100%;border-bottom:1px solid var(--line);text-align:left}
+#point .point_all .full_li span {color:var(--text);font-weight:bold;font-size:1.2em}
+#point .point_status{background:var(--btn-dark);border:0;color:var(--on-primary);font-weight:bold;font-size:1.083em;text-align:left}
+#point .point_status:after {display:block;visibility:hidden;clear:both;content:""}
+#point .point_status span{margin-left:10px;float:right}
+
+.point_list {}
+.point_list li:first-child {border-top:1px solid var(--line)}
+.point_list li {border-bottom:1px solid var(--line);background:var(--surface);padding:15px;list-style:none;position:relative}
+.point_list li:after {display:block;visibility:hidden;clear:both;content:""}
+
+.point_list .point_use {background:var(--surface-2)}
+.point_list .point_use .point_num {font-size:1.25em;color:var(--danger);font-weight:bold;float:right}
+.point_list .point_num {font-size:1.25em;color:var(--link);font-weight:bold;position:absolute;right:15px;top:25px}
+.point_list .point_top {line-height:15px;margin:0 0 5px}
+.point_list .point_top:after {display:block;visibility:hidden;clear:both;content:""}
+.point_list .point_tit {font-weight:bold;float:left;font-size:1.083em;display:block}
+.point_list .point_date1 {float:left;color:var(--text-3)}
+.point_list .point_date {float:left;color:var(--text-3)}
+.point_list .txt_expired {color:var(--danger);margin-left:5px}
+
+#point .pg_wrap {width:100%;float:inherit;text-align:center}
+#point .btn_close {margin:20px auto}
+
+/* 회원 비밀번호 확인 */
+#mb_confirm {}
+#mb_confirm h1 {margin:60px 0 30px;font-size:2em}
+#mb_confirm p {padding:0 20px 40px;border-bottom:1px solid var(--line);font-size:1.083em;line-height:1.4em;color:var(--text-2)}
+#mb_confirm p strong {display:block;color:var(--link);font-size:1.167em;margin:0 0 5px}
+#mb_confirm fieldset {padding:50px;text-align:left}
+#mb_confirm fieldset .frm_input {background-color:var(--surface) !important}
+#mb_confirm label {letter-spacing:-0.1em}
+#mb_confirm_id {display:block;margin:5px 0 10px;font-weight:bold}
+#mb_confirm .confirm_id {font-size:0.92em;color:var(--text-2)}
+
+/* 비밀글 비밀번호 확인 */
+#pw_confirm h1 {margin:60px 20px 30px;font-size:2em}
+#pw_confirm p {padding:0 20px 40px;border-bottom:1px solid var(--line);font-size:1.083em;line-height:1.4em;color:var(--text-2)}
+#pw_confirm p strong {display:block;color:var(--link);font-size:1.167em;margin:0 0 5px}
+#pw_confirm fieldset {padding:50px;text-align:center}
+#pw_confirm fieldset .frm_input {background-color:var(--surface) !important}
+#pw_confirm label {letter-spacing:-0.1em}
+#pw_confirm_id {display:inline-block;margin-right:20px;font-weight:bold}
+#mb_confirm_id {}
+
+/* 폼메일 */
+#formmail textarea {height:100px}
+#formmail .formmail_flie {position:relative}
+#formmail .formmail_flie .file_wr {border:1px solid var(--line);background:var(--surface);color:var(--text);vertical-align:middle;border-radius:3px;padding:5px;height:40px;margin:0}
+#formmail .lb_icon {position:absolute;top:1px;left:1px;border-radius:3px 0 0 3px;height:38px;line-height:38px;width:40px;background:var(--surface);text-align:center;color:var(--text-3)}
+#formmail .frm_file {padding-left:50px}
+#formmail .frm_info {color:var(--link);font-size:0.92em}
+.chk_box {position:relative}
+.chk_box input[type="radio"] {position:absolute;top:0;left:0;width:0;height:0;opacity:0;outline:0;z-index:-1;overflow:hidden}
+.chk_box input[type="radio"] + label {position:relative;padding-left:23px;display:inline-block;color:var(--text-2)}
+.chk_box input[type="radio"] + label span {position:absolute;top:0;left:0;width:15px;height:15px;display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:50%}
+.chk_box input[type="radio"]:checked + label {color:var(--link)}
+.chk_box input[type="radio"]:checked + label span {border-color:var(--primary)}
+.chk_box input[type="radio"]:checked + label span:before {width:7px;height:7px;background:var(--primary);content:'';position:absolute;top:3px;left:3px;border-radius:50%}
+.chk_box input[type="checkbox"] + label {position:relative;color:var(--text-2)}
+.chk_box input[type="checkbox"] + label:hover {color:var(--link)}
+.chk_box input[type="checkbox"] + label span {float:left;width:15px;height:15px;display:block;background:var(--surface);border:1px solid var(--line);border-radius:3px}
+.chk_box input[type="checkbox"]:checked + label {color:var(--text)}
+.chk_box input[type="checkbox"]:checked + label span {background:url(./img/chk.png) no-repeat 50% 50% var(--primary);border-color:var(--primary);border-radius:3px}
+.selec_chk {position:absolute;top:0;left:0;width:0;height:0;opacity:0;outline:0;z-index:-1;overflow:hidden}
+
+
+/* 자기소개 */
+#profile h1 a {}
+#profile table {margin-bottom:0}
+#profile table th {text-align:left;padding:10px;width:100px}
+#profile section {color:var(--link);background:var(--surface);padding:10px;border:1px solid var(--line);margin:10px 0}
+#profile h2 {margin:0 0 5px}
+#profile .profile_name {text-align:center;font-weight:bold}
+#profile .my_profile_img {display:block;margin:20px 0 5px}
+#profile .my_profile_img img {border-radius:50%}
+#profile .profile_img img {border-radius:50%}
+#profile .profile_name .sv_wrap {font-weight:bold;text-align:left}
+
+/* 넓은 화면에서도 한 줄이 너무 길지 않게 한다 */
+.register {max-width:930px}
+.tooltip {max-width:min(320px, calc(100% - 60px))}
+
+@media (max-width: 768px) {
+    .mbskin {margin:24px auto;width:calc(100% - 32px);max-width:420px}
+    #container .mbskin {width:100%}
+    #login_fs {padding:24px 20px}
+    #mb_confirm fieldset, #pw_confirm fieldset {padding:24px 20px}
+    #mb_confirm h1, #pw_confirm h1 {margin:30px 16px 20px;font-size:1.571em}
+
+    #fregister h2, #register_form h2, #member_cert_refresh h2 {padding:16px;padding-right:50px}
+    #fregister textarea, .fregister_terms div {padding:16px}
+    .fregister_agree input[type="checkbox"] + label span {top:18px}
+    .fregister_terms table th, .fregister_terms table td {padding:8px;overflow-wrap:anywhere}
+    .register_form_inner ul {padding:16px}
+    #fregisterform .consent-line {flex-wrap:wrap}
+    #reg_mb_icon, #reg_mb_img {float:none;max-width:100%}
+    #reg_result {padding:28px 16px}
+    #reg_result #result_email {padding:10px}
+    .reg_btn_submit {width:100%}
+
+    #point .point_all {margin:12px}
+    #point .point_all li {padding:14px}
+    #scrap_do .new_win_con {padding:0 12px}
+}

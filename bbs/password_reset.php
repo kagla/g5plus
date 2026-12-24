@@ -20,6 +20,6 @@ include_once(G5_PATH.'/_head.php');
 
 $action_url = G5_HTTPS_BBS_URL."/password_reset_update.php";
 $password_reset_token = g5_get_password_reset_token($ss_cert_mb_id);
-include_once($member_skin_path.'/password_reset.skin.php');
+include_once($member_theme_path.'/password_reset.php');
 
 include_once(G5_PATH.'/_tail.php');

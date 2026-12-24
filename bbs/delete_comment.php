@@ -12,7 +12,7 @@ if (!($token && $delete_comment_token == $token))
     alert('토큰 에러로 삭제 불가합니다.');
 
 // 4.1
-@include_once($board_skin_path.'/delete_comment.head.skin.php');
+@include_once($board_theme_path.'/delete_comment.head.php');
 
 $write = sql_fetch(" select * from {$write_table} where wr_id = '{$comment_id}' ");
 
@@ -82,8 +82,8 @@ sql_query(" update {$g5['board_table']} set bo_count_comment = bo_count_comment 
 sql_query(" delete from {$g5['board_new_table']} where bo_table = '{$bo_table}' and wr_id = '{$comment_id}' ");
 
 // 사용자 코드 실행
-@include_once($board_skin_path.'/delete_comment.skin.php');
-@include_once($board_skin_path.'/delete_comment.tail.skin.php');
+@include_once($board_theme_path.'/delete_comment.php');
+@include_once($board_theme_path.'/delete_comment.tail.php');
 
 delete_cache_latest($bo_table);
 

@@ -1,11 +1,6 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
-if (G5_IS_MOBILE) {
-    include_once(G5_THEME_MOBILE_PATH.'/head.php');
-    return;
-}
-
 if(G5_COMMUNITY_USE === false) {
     define('G5_IS_COMMUNITY_PAGE', true);
     include_once(G5_THEME_SHOP_PATH.'/shop.head.php');
@@ -44,7 +39,7 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 	            <li><a href="<?php echo G5_BBS_URL ?>/faq.php">FAQ</a></li>
 	            <li><a href="<?php echo G5_BBS_URL ?>/qalist.php">Q&A</a></li>
 	            <li><a href="<?php echo G5_BBS_URL ?>/new.php">새글</a></li>
-	            <li><a class="visit">접속자<strong class="visit-num"><?php echo connect('theme/basic'); // 현재 접속자수, 테마의 스킨을 사용하려면 스킨을 theme/basic 과 같이 지정  ?></strong></a></li>
+	            <li><a class="visit">접속자<strong class="visit-num"><?php echo connect(); // 현재 접속자수 ?></strong></a></li>
 	        </ul>
 		</div>
     </div>
@@ -97,9 +92,10 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
             </fieldset>
                 
-            <?php echo popular('theme/basic'); // 인기검색어, 테마의 스킨을 사용하려면 스킨을 theme/basic 과 같이 지정  ?>
+            <?php echo popular(); // 인기검색어 ?>
         </div>
-        <ul class="hd_login">        
+        <div class="hd_user">
+        <ul class="hd_login">
             <?php if ($is_member) {  ?>
             <li><a href="<?php echo G5_BBS_URL ?>/member_confirm.php?url=<?php echo G5_BBS_URL ?>/register_form.php">정보수정</a></li>
             <li><a href="<?php echo G5_BBS_URL ?>/logout.php">로그아웃</a></li>
@@ -110,8 +106,9 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
             <li><a href="<?php echo G5_BBS_URL ?>/register.php">회원가입</a></li>
             <li><a href="<?php echo G5_BBS_URL ?>/login.php">로그인</a></li>
             <?php }  ?>
-
         </ul>
+        <button type="button" id="btn_color_mode" title="다크모드로 보기"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i></button>
+        </div>
     </div>
     
     <nav id="gnb">

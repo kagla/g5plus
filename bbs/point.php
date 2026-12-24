@@ -32,6 +32,6 @@ for ($i=0; $row=sql_fetch_array($result); $i++) {
     $list[] = $row;
 }
 
-include_once($member_skin_path.'/point.skin.php');
+include_once($member_theme_path.'/point.php');
 
 include_once(G5_PATH.'/tail.sub.php');

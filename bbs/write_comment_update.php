@@ -42,7 +42,7 @@ $wr_homepage = isset($_POST['wr_homepage']) ? addslashes(clean_xss_tags(stripsla
 if (!empty($_POST['wr_email']))
     $wr_email = get_email_address(trim($_POST['wr_email']));
 
-@include_once($board_skin_path.'/write_comment_update.head.skin.php');
+@include_once($board_theme_path.'/write_comment_update.head.php');
 
 // 비회원의 경우 이름이 누락되는 경우가 있음
 if ($is_guest) {
@@ -355,8 +355,8 @@ else if ($w == 'cu') // 댓글 수정
 }
 
 // 사용자 코드 실행
-@include_once($board_skin_path.'/write_comment_update.skin.php');
-@include_once($board_skin_path.'/write_comment_update.tail.skin.php');
+@include_once($board_theme_path.'/write_comment_update.php');
+@include_once($board_theme_path.'/write_comment_update.tail.php');
 
 delete_cache_latest($bo_table);
 

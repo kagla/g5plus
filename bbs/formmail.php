@@ -54,6 +54,6 @@ if (!isset($type))
 $type_checked[0] = $type_checked[1] = $type_checked[2] = "";
 $type_checked[$type] = 'checked';
 
-include_once($member_skin_path.'/formmail.skin.php');
+include_once($member_theme_path.'/formmail.php');
 
 include_once(G5_PATH.'/tail.sub.php');

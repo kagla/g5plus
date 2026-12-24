@@ -744,6 +744,22 @@ if ($install_file_write_error || !$install_file_closed) {
     install_fail_page($htaccess_file." 파일을 저장하지 못했습니다.\ndata 디렉토리 용량과 쓰기 권한을 확인해 주십시오.", $dblink, $install_table_prefixes);
 }
 
+// 짧은 주소 설정. 앞 단계에서 이 서버의 주소 규칙이 동작하는 것을 확인했을 때만 적용한다.
+install_remove_rewrite_check($data_path);
+
+if (!empty($_POST['use_rewrite'])) {
+    if ($g5_shop_install) {
+        define('G5_SHOP_DIR', 'shop');
+        include_once('../lib/shop.uri.lib.php');
+        add_replace('add_mod_rewrite_rules', 'add_shop_mod_rewrite_rules', 10, 3);
+    }
+
+    if (update_rewrite_rules(install_site_url())) {
+        install_query_or_fail(" update `{$table_prefix}config` set cf_bbs_rewrite = '1' ", $dblink, '짧은 주소를 설정하지 못했습니다.', $install_table_prefixes);
+        echo '<li>짧은 주소 설정 완료</li>'.PHP_EOL;
+    }
+}
+
 if($g5_shop_install) {
     $copy_files = array(
         array('./logo_img', $data_path.'/common/logo_img'),

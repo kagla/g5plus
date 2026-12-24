@@ -20,7 +20,7 @@ if ($w == "u") {
     }
 } else {
     $html_title .= ' 입력';
-    $fm = array('fm_order' => '', 'fm_subject' => '', 'fm_id' => 0, 'fm_head_html' => '', 'fm_tail_html' => '', 'fm_mobile_head_html' => '', 'fm_mobile_tail_html' => '');
+    $fm = array('fm_order' => '', 'fm_subject' => '', 'fm_id' => 0, 'fm_head_html' => '', 'fm_tail_html' => '');
 }
 
 $g5['title'] = $html_title . ' 관리';
@@ -129,18 +129,6 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
                         <?php echo editor_html('fm_tail_html', get_text(html_purifier($fm['fm_tail_html']), 0)); ?>
                     </td>
                 </tr>
-                <tr>
-                    <th scope="row">모바일상단 내용</th>
-                    <td>
-                        <?php echo editor_html('fm_mobile_head_html', get_text(html_purifier($fm['fm_mobile_head_html']), 0)); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">모바일하단 내용</th>
-                    <td>
-                        <?php echo editor_html('fm_mobile_tail_html', get_text(html_purifier($fm['fm_mobile_tail_html']), 0)); ?>
-                    </td>
-                </tr>
             </tbody>
         </table>
     </div>
@@ -156,8 +144,6 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
     function frmfaqmasterform_check(f) {
         <?php echo get_editor_js('fm_head_html'); ?>
         <?php echo get_editor_js('fm_tail_html'); ?>
-        <?php echo get_editor_js('fm_mobile_head_html'); ?>
-        <?php echo get_editor_js('fm_mobile_tail_html'); ?>
     }
 
     // document.frmfaqmasterform.fm_subject.focus();

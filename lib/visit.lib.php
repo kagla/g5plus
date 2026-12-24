@@ -2,7 +2,7 @@
 if (!defined('_GNUBOARD_')) exit;
 
 // 방문자수 출력
-function visit($skin_dir='basic')
+function visit($form='basic')
 {
     global $config, $g5;
 
@@ -18,29 +18,12 @@ function visit($skin_dir='basic')
     settype($visit[3], "integer");
     settype($visit[4], "integer");
 
-    if(preg_match('#^theme/(.+)$#', $skin_dir, $match)) {
-        if (G5_IS_MOBILE) {
-            $visit_skin_path = G5_THEME_MOBILE_PATH.'/'.G5_SKIN_DIR.'/visit/'.$match[1];
-            if(!is_dir($visit_skin_path))
-                $visit_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/visit/'.$match[1];
-            $visit_skin_url = str_replace(G5_PATH, G5_URL, $visit_skin_path);
-        } else {
-            $visit_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/visit/'.$match[1];
-            $visit_skin_url = str_replace(G5_PATH, G5_URL, $visit_skin_path);
-        }
-        $skin_dir = $match[1];
-    } else {
-        if(G5_IS_MOBILE) {
-            $visit_skin_path = G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/visit/'.$skin_dir;
-            $visit_skin_url = G5_MOBILE_URL.'/'.G5_SKIN_DIR.'/visit/'.$skin_dir;
-        } else {
-            $visit_skin_path = G5_SKIN_PATH.'/visit/'.$skin_dir;
-            $visit_skin_url = G5_SKIN_URL.'/visit/'.$skin_dir;
-        }
-    }
+    $form = get_theme_form('visit', $form);
+    $visit_theme_path = get_theme_path('visit/'.$form);
+    $visit_theme_url  = get_theme_url('visit/'.$form);
 
     ob_start();
-    include_once ($visit_skin_path.'/visit.skin.php');
+    include_once ($visit_theme_path.'/visit.php');
     $content = ob_get_contents();
     ob_end_clean();
 

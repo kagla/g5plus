@@ -16,8 +16,8 @@ $gb_poll = isset($_POST['gb_poll']) ? preg_replace('/[^0-9]/', '', $_POST['gb_po
 if(!$gb_poll)
     alert_close('항목을 선택하세요.');
 
-$post_skin_dir = isset($_POST['skin_dir']) ? clean_xss_tags($_POST['skin_dir'], 1, 1) : '';
-$result_url = G5_BBS_URL."/poll_result.php?po_id=$po_id&skin_dir={$post_skin_dir}";
+$form = get_theme_form('poll', isset($_POST['form']) && is_string($_POST['form']) ? $_POST['form'] : '');
+$result_url = G5_BBS_URL."/poll_result.php?po_id=$po_id&form={$form}";
 
 // 레이스 컨디션 방지: MyISAM은 트랜잭션을 지원하지 않으므로,
 // WHERE 조건에 중복 검증(FIND_IN_SET)을 포함한 원자적 UPDATE로 처리한다.
@@ -43,5 +43,4 @@ if (get_sql_affected_rows() <= 0) {
 
 insert_point($member['mb_id'], $po['po_point'], $po['po_id'] . '. ' . cut_str($po['po_subject'],20) . ' 투표 참여 ', '@poll', $po['po_id'], '투표');
 
-//goto_url($g5['bbs_url'].'/poll_result.php?po_id='.$po_id.'&amp;skin_dir='.$skin_dir);
 goto_url($result_url);

@@ -7,9 +7,12 @@ if (!defined('_SHOP_')) {
     $pop_division = 'shop';
 }
 
+// 커뮤니티 화면은 PC와 모바일이 같은 소스를 쓰므로 모두 출력하고, 화면 폭에 맞지 않는 팝업은 CSS로 감춘다.
+$sql_device = defined('_SHOP_') ? " and nw_device IN ( 'both', 'pc' ) " : '';
+
 $sql = " select * from {$g5['new_win_table']}
           where '".G5_TIME_YMDHIS."' between nw_begin_time and nw_end_time
-            and nw_device IN ( 'both', 'pc' ) and nw_division IN ( 'both', '".$pop_division."' )
+            {$sql_device} and nw_division IN ( 'both', '".$pop_division."' )
           order by nw_id asc ";
 $result = sql_query($sql, false);
 ?>
@@ -26,7 +29,7 @@ for ($i=0; $nw=sql_fetch_array($result); $i++)
         continue;
 ?>
 
-    <div id="hd_pops_<?php echo $nw['nw_id'] ?>" class="hd_pops" style="top:<?php echo $nw['nw_top']?>px;left:<?php echo $nw['nw_left']?>px">
+    <div id="hd_pops_<?php echo $nw['nw_id'] ?>" class="hd_pops hd_pops_<?php echo $nw['nw_device'] ?>" style="top:<?php echo $nw['nw_top']?>px;left:<?php echo $nw['nw_left']?>px">
         <div class="hd_pops_con" style="width:<?php echo $nw['nw_width'] ?>px;height:<?php echo $nw['nw_height'] ?>px">
             <?php echo conv_content($nw['nw_content'], 1); ?>
         </div>

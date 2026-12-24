@@ -73,6 +73,7 @@ define('G5_SYNDI_DIR',      'syndi');
 define('G5_PHPMAILER_DIR',  'PHPMailer');
 define('G5_SESSION_DIR',    'session');
 define('G5_THEME_DIR',      'theme');
+define('G5_DEFAULT_THEME',  'basic'); // 테마를 고르지 않았을 때 쓰는 기본 테마
 
 define('G5_GROUP_DIR',      'group');
 define('G5_CONTENT_DIR',    'content');

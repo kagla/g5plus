@@ -172,7 +172,7 @@ $member['mb_sms_date']         = isset($member['mb_sms_date']) ? $member['mb_sms
 if ($config['cf_use_addr'])
     add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
 
-include_once($member_skin_path.'/register_form.skin.php');
+include_once($member_theme_path.'/register_form.php');
 
 run_event('register_form_after', $w, $agree, $agree2);
 

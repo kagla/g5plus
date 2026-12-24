@@ -106,7 +106,7 @@ foreach (array('bbs/move_update.php' => 'G5_BBS_URL', 'bbs/new_delete.php' => "G
     check($post < $origin && $origin < $token && $token < $first_write && $admin < $post, $path.' 권한 확인 뒤, 조회·변경 전에 POST·출처·토큰 확인');
 }
 check(strpos(src('bbs/move.php'), '<input type="hidden" name="token" value="<?php echo get_token(); ?>">') !== false, '이동·복사 폼에 토큰 필드');
-foreach (array('skin/new/basic/new.skin.php', 'theme/basic/skin/new/basic/new.skin.php') as $path) {
+foreach (array('theme/basic/new/new.php') as $path) {
     $body = src($path);
     $form = pos_of($body, '<form name="fnewlist"');
     $field = pos_of($body, 'name="token"    value="<?php echo get_token(); ?>"');

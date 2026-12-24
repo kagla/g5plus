@@ -80,7 +80,7 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
         <ul class="hd_login">        
             <?php if ($is_member) {  ?>
 			<li class="shop_login">
-				<?php echo outlogin('theme/shop_basic'); // 아웃로그인 ?>	
+				<?php echo outlogin('shop_basic'); // 아웃로그인 ?>	
 			</li>
 			<li class="shop_cart"><a href="<?php echo G5_SHOP_URL; ?>/cart.php"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="sound_only">장바구니</span><span class="count"><?php echo get_boxcart_datas_count(); ?></span></a></li>
             <?php } else { ?>
@@ -114,7 +114,7 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
     <div id="tabs_con">
 	    <div class="side_mn_wr1 qk_con">
 	    	<div class="qk_con_wr">
-	    		<?php echo outlogin('theme/shop_side'); // 아웃로그인 ?>
+	    		<?php echo outlogin('shop_side'); // 아웃로그인 ?>
 		        <ul class="side_tnb">
 		        	<?php if ($is_member) { ?>
 					<li><a href="<?php echo G5_SHOP_URL; ?>/mypage.php">마이페이지</a></li>
@@ -241,7 +241,7 @@ jQuery(function ($){
             <?php } ?>
             
             <?php echo display_banner('왼쪽', 'boxbanner.skin.php'); ?>
-            <?php echo poll('theme/shop_basic'); // 설문조사 ?>
+            <?php echo poll('shop_basic'); // 설문조사 ?>
         </div>
         <?php } // end if ?>
         <?php

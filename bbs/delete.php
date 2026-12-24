@@ -11,7 +11,7 @@ if (!($token && $delete_token == $token))
 
 $count_write = $count_comment = 0;
 
-@include_once($board_skin_path.'/delete.head.skin.php');
+@include_once($board_theme_path.'/delete.head.php');
 
 if ($is_admin == 'super') // 최고관리자 통과
     ;
@@ -62,7 +62,7 @@ if ($row['cnt'] >= $board['bo_count_delete'] && !$is_admin)
 
 
 // 사용자 코드 실행
-@include_once($board_skin_path.'/delete.skin.php');
+@include_once($board_theme_path.'/delete.php');
 
 
 // 나라오름님 수정 : 원글과 코멘트수가 정상적으로 업데이트 되지 않는 오류를 잡아 주셨습니다.
@@ -136,7 +136,7 @@ sql_query(" update {$g5['board_table']} set bo_notice = '$bo_notice' where bo_ta
 if ($count_write > 0 || $count_comment > 0)
     sql_query(" update {$g5['board_table']} set bo_count_write = bo_count_write - '$count_write', bo_count_comment = bo_count_comment - '$count_comment' where bo_table = '$bo_table' ");
 
-@include_once($board_skin_path.'/delete.tail.skin.php');
+@include_once($board_theme_path.'/delete.tail.php');
 
 delete_cache_latest($bo_table);
 

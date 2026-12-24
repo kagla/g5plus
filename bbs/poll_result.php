@@ -3,7 +3,7 @@ include_once('./_common.php');
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
 
 $po_id   = isset($_REQUEST['po_id']) ? (int) $_REQUEST['po_id'] : '';
-$skin_dir = isset($skin_dir) ? clean_relative_paths(strip_tags($skin_dir)) : '';
+$form = get_theme_form('poll', isset($_REQUEST['form']) && is_string($_REQUEST['form']) ? $_REQUEST['form'] : '');
 
 $po = sql_fetch(" select * from {$g5['poll_table']} where po_id = '{$po_id}' ");
 if (!$po['po_id'])
@@ -67,7 +67,7 @@ for ($i=0; $row=sql_fetch_array($result); $i++) {
 
     $list2[$i]['del'] = '';
     if ($is_admin == 'super' || ($row['mb_id'] == $member['mb_id'] && $row['mb_id']))
-        $list2[$i]['del'] = '<a href="'.G5_BBS_URL.'/poll_etc_update.php?w=d&amp;pc_id='.$row['pc_id'].'&amp;po_id='.$po_id.'&amp;skin_dir='.$skin_dir.'" class="poll_delete">';
+        $list2[$i]['del'] = '<a href="'.G5_BBS_URL.'/poll_etc_update.php?w=d&amp;pc_id='.$row['pc_id'].'&amp;po_id='.$po_id.'&amp;form='.$form.'" class="poll_delete">';
 }
 
 // 기타의견 입력
@@ -92,30 +92,11 @@ for ($i=0; $row2=sql_fetch_array($result); $i++) {
     $list3[$i]['subject'] = cut_str($row2['po_subject'],60,"…");
 }
 
-if(preg_match('#^theme/(.+)$#', $skin_dir, $match)) {
-    if (G5_IS_MOBILE) {
-        $poll_skin_path = G5_THEME_MOBILE_PATH.'/'.G5_SKIN_DIR.'/poll/'.$match[1];
-        if(!is_dir($poll_skin_path))
-            $poll_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/poll/'.$match[1];
-        $poll_skin_url = str_replace(G5_PATH, G5_URL, $poll_skin_path);
-    } else {
-        $poll_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/poll/'.$match[1];
-        $poll_skin_url = str_replace(G5_PATH, G5_URL, $poll_skin_path);
-    }
-    //$skin_dir = $match[1];
-} else {
-    if (G5_IS_MOBILE) {
-        $poll_skin_path = G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/poll/'.$skin_dir;
-        $poll_skin_url  = G5_MOBILE_URL.'/'.G5_SKIN_DIR.'/poll/'.$skin_dir;
-    } else {
-        $poll_skin_path = G5_SKIN_PATH.'/poll/'.$skin_dir;
-        $poll_skin_url  = G5_SKIN_URL.'/poll/'.$skin_dir;
-    }
-}
+$poll_theme_path = get_theme_path('poll/'.$form);
+$poll_theme_url  = get_theme_url('poll/'.$form);
 
 include_once(G5_PATH.'/head.sub.php');
 
-if (!file_exists($poll_skin_path.'/poll_result.skin.php')) die('skin error');
-include_once ($poll_skin_path.'/poll_result.skin.php');
+include_once ($poll_theme_path.'/poll_result.php');
 
 include_once(G5_PATH.'/tail.sub.php');

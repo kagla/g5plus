@@ -18,12 +18,6 @@ if ($password_lost_policy === false) $password_lost_policy = g5_password_lost_ra
 if (!isset($config['cf_email_certify_minutes'])) {
     alert('DB 업그레이드가 필요합니다.', G5_ADMIN_URL . '/dbupgrade.php');
 }
-if (!$config['cf_faq_skin']) {
-    $config['cf_faq_skin'] = "basic";
-}
-if (!$config['cf_mobile_faq_skin']) {
-    $config['cf_mobile_faq_skin'] = "basic";
-}
 
 $g5['title'] = '환경설정';
 require_once './admin.head.php';
@@ -170,7 +164,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('목록(리스트) 한페이지당 라인수') ?>
                             <input type="text" name="cf_page_rows" value="<?php echo (int) $config['cf_page_rows'] ?>" id="cf_page_rows" class="frm_input" size="3"> 라인
                         </td>
-                        <th scope="row"><label for="cf_mobile_page_rows">모바일 한페이지당 라인수</label></th>
+                        <th scope="row"><label for="cf_mobile_page_rows">쇼핑몰 모바일<br>한페이지당 라인수</label></th>
                         <td>
                             <?php echo help('모바일 목록 한페이지당 라인수') ?>
                             <input type="text" name="cf_mobile_page_rows" value="<?php echo (int) $config['cf_mobile_page_rows'] ?>" id="cf_mobile_page_rows" class="frm_input" size="3"> 라인
@@ -179,48 +173,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_write_pages">페이지 표시 수<strong class="sound_only">필수</strong></label></th>
                         <td><input type="text" name="cf_write_pages" value="<?php echo (int) $config['cf_write_pages'] ?>" id="cf_write_pages" required class="required numeric frm_input" size="3"> 페이지씩 표시</td>
-                        <th scope="row"><label for="cf_mobile_pages">모바일 페이지 표시 수<strong class="sound_only">필수</strong></label></th>
+                        <th scope="row"><label for="cf_mobile_pages">쇼핑몰 모바일<br>페이지 표시 수<strong class="sound_only">필수</strong></label></th>
                         <td><input type="text" name="cf_mobile_pages" value="<?php echo (int) $config['cf_mobile_pages'] ?>" id="cf_mobile_pages" required class="required numeric frm_input" size="3"> 페이지씩 표시</td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_new_skin">최근게시물 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_skin_select('new', 'cf_new_skin', 'cf_new_skin', $config['cf_new_skin'], 'required'); ?>
-                        </td>
-                        <th scope="row"><label for="cf_mobile_new_skin">모바일<br>최근게시물 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_mobile_skin_select('new', 'cf_mobile_new_skin', 'cf_mobile_new_skin', $config['cf_mobile_new_skin'], 'required'); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_search_skin">검색 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_skin_select('search', 'cf_search_skin', 'cf_search_skin', $config['cf_search_skin'], 'required'); ?>
-                        </td>
-                        <th scope="row"><label for="cf_mobile_search_skin">모바일 검색 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_mobile_skin_select('search', 'cf_mobile_search_skin', 'cf_mobile_search_skin', $config['cf_mobile_search_skin'], 'required'); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_connect_skin">접속자 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_skin_select('connect', 'cf_connect_skin', 'cf_connect_skin', $config['cf_connect_skin'], 'required'); ?>
-                        </td>
-                        <th scope="row"><label for="cf_mobile_connect_skin">모바일 접속자 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_mobile_skin_select('connect', 'cf_mobile_connect_skin', 'cf_mobile_connect_skin', $config['cf_mobile_connect_skin'], 'required'); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_faq_skin">FAQ 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_skin_select('faq', 'cf_faq_skin', 'cf_faq_skin', $config['cf_faq_skin'], 'required'); ?>
-                        </td>
-                        <th scope="row"><label for="cf_mobile_faq_skin">모바일 FAQ 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_mobile_skin_select('faq', 'cf_mobile_faq_skin', 'cf_mobile_faq_skin', $config['cf_mobile_faq_skin'], 'required'); ?>
-                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_editor">에디터 선택</label></th>
@@ -325,7 +279,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             </table>
         </div>
     </section>
-    <button type="button" class="get_theme_confc btn_02 btn" data-type="conf_skin">테마 스킨설정 가져오기</button>
 
     <section id="anc_cf_board">
         <h2 class="h2_frm">게시판 기본 설정</h2>
@@ -424,16 +377,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <col>
                 </colgroup>
                 <tbody>
-                    <tr>
-                        <th scope="row"><label for="cf_member_skin">회원 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_skin_select('member', 'cf_member_skin', 'cf_member_skin', $config['cf_member_skin'], 'required'); ?>
-                        </td>
-                        <th scope="row"><label for="cf_mobile_member_skin">모바일<br>회원 스킨<strong class="sound_only">필수</strong></label></th>
-                        <td>
-                            <?php echo get_mobile_skin_select('member', 'cf_mobile_member_skin', 'cf_mobile_member_skin', $config['cf_mobile_member_skin'], 'required'); ?>
-                        </td>
-                    </tr>
                     <tr>
                         <th scope="row">홈페이지 입력</th>
                         <td>
@@ -557,7 +500,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                 </tbody>
             </table>
         </div>
-        <button type="button" class="get_theme_confc btn btn_02" data-type="conf_member">테마 회원스킨설정 가져오기</button>
     </section>
 
 
@@ -1248,43 +1190,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             }
         }).trigger("change");
 
-        $(".get_theme_confc").on("click", function() {
-            var type = $(this).data("type");
-            var msg = "기본환경 스킨 설정";
-            if (type == "conf_member")
-                msg = "기본환경 회원스킨 설정";
-
-            if (!confirm("현재 테마의 " + msg + "을 적용하시겠습니까?"))
-                return false;
-
-            $.ajax({
-                type: "POST",
-                url: "./theme_config_load.php",
-                cache: false,
-                async: false,
-                data: {
-                    type: type
-                },
-                dataType: "json",
-                success: function(data) {
-                    if (data.error) {
-                        alert(data.error);
-                        return false;
-                    }
-
-                    var field = Array('cf_member_skin', 'cf_mobile_member_skin', 'cf_new_skin', 'cf_mobile_new_skin', 'cf_search_skin', 'cf_mobile_search_skin', 'cf_connect_skin', 'cf_mobile_connect_skin', 'cf_faq_skin', 'cf_mobile_faq_skin');
-                    var count = field.length;
-                    var key;
-
-                    for (i = 0; i < count; i++) {
-                        key = field[i];
-
-                        if (data[key] != undefined && data[key] != "")
-                            $("select[name=" + key + "]").val(data[key]);
-                    }
-                }
-            });
-        });
     });
 
     // 각 요소의 초기값 저장

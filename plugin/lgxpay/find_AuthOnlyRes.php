@@ -159,7 +159,7 @@ if ($xpay->TX()) {
         //인증요청 결과 실패 DB처리
         //echo "인증요청 결과 실패 DB처리하시기 바랍니다.<br>";
 
-        if( G5_IS_MOBILE ){
+        if( is_mobile() ){
             echo '<script>'.PHP_EOL;
             echo 'window.parent.$("#cert_info").css("display", "");'.PHP_EOL;
             echo 'window.parent.$("#lgu_cert" ).css("display", "none");'.PHP_EOL;
@@ -181,7 +181,7 @@ if ($xpay->TX()) {
     echo "인증요청 결과 실패 DB처리하시기 바랍니다.<br>";
     */
 
-    if( G5_IS_MOBILE ){
+    if( is_mobile() ){
         echo '<script>'.PHP_EOL;
         echo 'window.parent.$("#cert_info").css("display", "");'.PHP_EOL;
         echo 'window.parent.$("#lgu_cert" ).css("display", "none");'.PHP_EOL;

@@ -30,6 +30,6 @@ $mb_reg_after = $row['days'];
 $mb_homepage = set_http(get_text(clean_xss_tags($mb['mb_homepage'])));
 $mb_profile = $mb['mb_profile'] ? conv_content($mb['mb_profile'],0) : '소개 내용이 없습니다.';
 
-include_once($member_skin_path.'/profile.skin.php');
+include_once($member_theme_path.'/profile.php');
 
 include_once(G5_PATH.'/tail.sub.php');

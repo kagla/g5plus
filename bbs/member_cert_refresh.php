@@ -15,6 +15,6 @@ include_once(G5_PATH.'/_head.php');
 
 $action_url = G5_HTTPS_BBS_URL."/member_cert_refresh_update.php";
 $cert_refresh_token = g5_get_form_token('cert_refresh', $member['mb_id']);
-include_once($member_skin_path.'/member_cert_refresh.skin.php');
+include_once($member_theme_path.'/member_cert_refresh.php');
 
 include_once(G5_PATH.'/_tail.php');

@@ -91,10 +91,10 @@ check(strpos($update, "\$_SESSION['ss_cert_mb_id']") === false && strpos($update
 $reset = src('bbs/password_reset.php');
 check(strpos($reset, 'g5_cert_find_member_id()') !== false && strpos($reset, 'g5_get_password_reset_token(') !== false, '재설정 화면이 만료 확인 후 토큰 발급');
 check(strpos($reset, 'g5_is_cert_find_excluded(') !== false && strpos($reset, 'g5_is_cert_find_excluded(') < strpos($reset, 'g5_get_password_reset_token('), '재설정 화면이 토큰 발급 전에 최고관리자 제외');
-$skins = array('skin/member/basic', 'theme/basic/skin/member/basic', 'mobile/skin/member/basic', 'theme/basic/mobile/skin/member/basic');
+$dirs = array('theme/basic/member');
 $bad = array();
-foreach ($skins as $d) if (!preg_match('/<input type="hidden" name="token" value="<\?php echo [^>]*\$password_reset_token/', src($d.'/password_reset.skin.php'))) $bad[] = $d;
-check(!$bad, '재설정 스킨 4곳 토큰 필드 '.implode(',', $bad));
+foreach ($dirs as $d) if (!preg_match('/<input type="hidden" name="token" value="<\?php echo [^>]*\$password_reset_token/', src($d.'/password_reset.php'))) $bad[] = $d;
+check(!$bad, '재설정 화면 토큰 필드 '.implode(',', $bad));
 $finds = array('plugin/inicert/ini_find_result.php', 'plugin/kcpcert/find_kcpcert_result.php', 'plugin/kcpcert_v2/find_kcpcert_result.php',
     'plugin/lgxpay/find_AuthOnlyRes.php');
 $bad = array();

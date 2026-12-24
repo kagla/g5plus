@@ -11,6 +11,41 @@ if (!get_session('ss_admin')) {
 }
 */
 
+// 게시판 목록 형태. 테마의 board/list.php 가 일반 목록, board/list.gallery.php 가 갤러리이다.
+// 테마에 board/list.이름.php 를 더하면 여기에도 나온다.
+function get_board_list_forms()
+{
+    $forms = array('basic' => '일반 목록');
+    $names = array('gallery' => '갤러리');
+
+    foreach (array(dirname(get_theme_path('board/list.php')), G5_THEME_PATH . '/board') as $dir) {
+        foreach ((array) glob($dir . '/list.*.php') as $file) {
+            if (preg_match('/^list\.([\w\-]+)\.php$/', basename($file), $match)) {
+                $forms[$match[1]] = isset($names[$match[1]]) ? $names[$match[1]] : $match[1];
+            }
+        }
+    }
+
+    return $forms;
+}
+
+// 게시판 목록 형태를 SELECT 형식으로 얻음
+function get_board_list_form_select($id, $name, $selected = '')
+{
+    $selected = preg_replace('#^theme/#', '', (string) $selected);
+    $forms = get_board_list_forms();
+    if (!isset($forms[$selected])) {
+        $selected = 'basic';
+    }
+
+    $str = '<select id="' . $id . '" name="' . $name . '">';
+    foreach ($forms as $value => $label) {
+        $str .= option_selected($value, $selected, $label);
+    }
+
+    return $str . '</select>';
+}
+
 // 스킨디렉토리를 SELECT 형식으로 얻음
 function get_skin_select($skin_gubun, $id, $name, $selected = '', $event = '')
 {

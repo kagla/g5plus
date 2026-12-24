@@ -114,8 +114,8 @@ check(strpos($f, 'ss_token') === false && strpos($f, "\$member_update_token = g5
 check(substr_count($f, 'g5_set_member_reconfirm($member[\'mb_id\'])') === 2 && strpos($f, "if (!(isset(\$_POST['is_update']) && \$_POST['is_update']))\n            g5_set_member_reconfirm") !== false
     && strpos($f, "} else if (\$is_social_login_modify) {\n") !== false, '3252 현재 비밀번호 확인·소셜 재인증에서만 증표 발급(is_update 제외)');
 check(strpos($f, "// 리퍼러 체크\n    referer_check();") !== false, '3252 회원가입 화면의 referer_check() 호출은 유지(문서화)');
-foreach (array('skin/member/basic', 'mobile/skin/member/basic', 'theme/basic/skin/member/basic', 'theme/basic/mobile/skin/member/basic') as $d)
-    check(strpos(src($d.'/register_form.skin.php'), '<input type="hidden" name="member_update_token" value="<?php echo isset($member_update_token) ? $member_update_token : \'\'; ?>">') !== false, '3252 스킨 토큰 필드: '.$d);
+foreach (array('theme/basic/member') as $d)
+    check(strpos(src($d.'/register_form.php'), '<input type="hidden" name="member_update_token" value="<?php echo isset($member_update_token) ? $member_update_token : \'\'; ?>">') !== false, '3252 화면 토큰 필드: '.$d);
 
 // ---------- KVE-2026-3253 KCP v1 ----------
 $cfg = src('plugin/kcpcert/kcpcert_config.php');

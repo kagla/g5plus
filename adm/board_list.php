@@ -37,7 +37,7 @@ if (!$sst) {
     $sst  = "a.gr_id, a.bo_table";
     $sod = "asc";
 }
-$allowed_sst = array('a.gr_id', 'bo_table', 'bo_skin', 'bo_mobile_skin', 'bo_subject', 'bo_use_sns', 'bo_use_search', 'bo_order', 'a.gr_id, a.bo_table');
+$allowed_sst = array('a.gr_id', 'bo_table', 'bo_skin', 'bo_subject', 'bo_use_sns', 'bo_use_search', 'bo_order', 'a.gr_id, a.bo_table');
 if ($sst && !in_array($sst, $allowed_sst)) $sst = 'a.gr_id, a.bo_table';
 if ($sod && !in_array(strtolower($sod), array('asc', 'desc'))) $sod = '';
 $sql_order = " order by $sst $sod ";
@@ -61,7 +61,7 @@ $listall = '<a href="' . $_SERVER['SCRIPT_NAME'] . '" class="ov_listall">전체�
 $g5['title'] = '게시판관리';
 require_once './admin.head.php';
 
-$colspan = 15;
+$colspan = 13;
 ?>
 
 <div class="local_ov01 local_ov">
@@ -100,8 +100,7 @@ $colspan = 15;
                     </th>
                     <th scope="col"><?php echo subject_sort_link('a.gr_id') ?>그룹</a></th>
                     <th scope="col"><?php echo subject_sort_link('bo_table') ?>TABLE</a></th>
-                    <th scope="col"><?php echo subject_sort_link('bo_skin', '', 'desc') ?>스킨</a></th>
-                    <th scope="col"><?php echo subject_sort_link('bo_mobile_skin', '', 'desc') ?>모바일<br>스킨</a></th>
+                    <th scope="col"><?php echo subject_sort_link('bo_skin', '', 'desc') ?>목록 형태</a></th>
                     <th scope="col"><?php echo subject_sort_link('bo_subject') ?>제목</a></th>
                     <th scope="col">읽기P<span class="sound_only">포인트</span></th>
                     <th scope="col">쓰기P<span class="sound_only">포인트</span></th>
@@ -110,7 +109,6 @@ $colspan = 15;
                     <th scope="col"><?php echo subject_sort_link('bo_use_sns') ?>SNS<br>사용</a></th>
                     <th scope="col"><?php echo subject_sort_link('bo_use_search') ?>검색<br>사용</a></th>
                     <th scope="col"><?php echo subject_sort_link('bo_order') ?>출력<br>순서</a></th>
-                    <th scope="col">접속기기</th>
                     <th scope="col">관리</th>
                 </tr>
             </thead>
@@ -140,12 +138,8 @@ $colspan = 15;
                             <a href="<?php echo get_pretty_url($row['bo_table']) ?>"><?php echo $row['bo_table'] ?></a>
                         </td>
                         <td>
-                            <label for="bo_skin_<?php echo $i; ?>" class="sound_only">스킨</label>
-                            <?php echo get_skin_select('board', 'bo_skin_' . $i, "bo_skin[$i]", $row['bo_skin']); ?>
-                        </td>
-                        <td>
-                            <label for="bo_mobile_skin_<?php echo $i; ?>" class="sound_only">모바일 스킨</label>
-                            <?php echo get_mobile_skin_select('board', 'bo_mobile_skin_' . $i, "bo_mobile_skin[$i]", $row['bo_mobile_skin']); ?>
+                            <label for="bo_skin_<?php echo $i; ?>" class="sound_only">목록 형태</label>
+                            <?php echo get_board_list_form_select('bo_skin_' . $i, "bo_skin[$i]", $row['bo_skin']); ?>
                         </td>
                         <td>
                             <label for="bo_subject_<?php echo $i; ?>" class="sound_only">게시판 제목<strong class="sound_only"> 필수</strong></label>
@@ -179,14 +173,6 @@ $colspan = 15;
                             <label for="bo_order_<?php echo $i; ?>" class="sound_only">출력<br>순서</label>
                             <input type="text" name="bo_order[<?php echo $i ?>]" value="<?php echo $row['bo_order'] ?>" id="bo_order_<?php echo $i ?>" class="tbl_input" size="2">
                         </td>
-                        <td class="td_mngsmall">
-                            <label for="bo_device_<?php echo $i; ?>" class="sound_only">접속기기</label>
-                            <select name="bo_device[<?php echo $i ?>]" id="bo_device_<?php echo $i ?>">
-                                <option value="both" <?php echo get_selected($row['bo_device'], 'both', true); ?>>모두</option>
-                                <option value="pc" <?php echo get_selected($row['bo_device'], 'pc'); ?>>PC</option>
-                                <option value="mobile" <?php echo get_selected($row['bo_device'], 'mobile'); ?>>모바일</option>
-                            </select>
-                        </td>
                         <td class="td_mng td_mng_m">
                             <?php echo $one_update ?>
                             <?php echo $one_copy ?>
@@ -212,7 +198,7 @@ $colspan = 15;
 
 </form>
 
-<?php echo get_paging(G5_IS_MOBILE ? $config['cf_mobile_pages'] : $config['cf_write_pages'], $page, $total_page, $_SERVER['SCRIPT_NAME'] . '?' . $qstr . '&amp;page='); ?>
+<?php echo get_paging($config['cf_write_pages'], $page, $total_page, $_SERVER['SCRIPT_NAME'] . '?' . $qstr . '&amp;page='); ?>
 
 <script>
     function fboardlist_submit(f) {

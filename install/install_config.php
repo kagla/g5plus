@@ -11,6 +11,7 @@ header('Pragma: no-cache'); // HTTP/1.0
 $g5_path['path'] = '..';
 include_once('install_common.php');
 include_once ('../config.php');
+include_once ('./install.function.php');
 $title = G5_VERSION." 초기환경설정 2/3";
 include_once ('./install.inc.php');
 
@@ -22,10 +23,12 @@ if (!isset($_POST['agree']) || $_POST['agree'] != '동의함') {
 
 $tmp_str = isset($_SERVER['SERVER_SOFTWARE']) ? $_SERVER['SERVER_SOFTWARE'] : '';
 $ajax_token = md5($tmp_str.$_SERVER['REMOTE_ADDR'].dirname(dirname(__FILE__).'/'));
+$is_rewrite_check = stripos($tmp_str, 'apache') !== false && install_make_rewrite_check('../'.G5_DATA_DIR);
 ?>
 
 
 <form id="frm_install" method="post" action="./install_db.php" autocomplete="off" onsubmit="return frm_install_submit(this)">
+<input type="hidden" name="use_rewrite" value="" id="use_rewrite">
 
 <div class="ins_inner">
     <table class="ins_frm">
@@ -135,6 +138,15 @@ $ajax_token = md5($tmp_str.$_SERVER['REMOTE_ADDR'].dirname(dirname(__FILE__).'/'
 
 <script src="../js/jquery-1.8.3.min.js"></script>
 <script>
+<?php if ($is_rewrite_check) { ?>
+// 주소 규칙이 동작하는 서버이면 설치할 때 짧은 주소를 함께 설정한다.
+jQuery.get('../<?php echo G5_DATA_DIR; ?>/rewrite_check/check', function(text) {
+    if (jQuery.trim(text) == 'rewrite-ok') {
+        jQuery('#use_rewrite').val('1');
+    }
+}, 'text');
+<?php } ?>
+
 function get_install_check_error_message(xhr)
 {
     var status = (xhr && xhr.status) ? ' (HTTP ' + xhr.status + ')' : '';

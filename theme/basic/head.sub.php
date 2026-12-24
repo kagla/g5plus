@@ -28,17 +28,18 @@ header("Pragma: no-cache"); // HTTP/1.0
 */
 ?>
 <!doctype html>
-<html lang="ko">
+<?php $color_mode = get_color_mode(); // 고른 색상이 없으면 기기 설정을 따른다. ?>
+<html lang="ko" data-color="<?php echo $color_mode ? $color_mode : 'light'; ?>" data-color-follow="<?php echo $color_mode ? 'user' : 'system'; ?>">
 <head>
 <meta charset="utf-8">
+<?php if (!$color_mode) { // 화면이 그려지기 전에 정해야 깜빡이지 않는다. ?>
+<script>if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-color", "dark");</script>
+<?php } ?>
 <?php
-if (G5_IS_MOBILE) {
-    echo '<meta name="viewport" id="meta_viewport" content="width=device-width,initial-scale=1.0,minimum-scale=0,maximum-scale=10">'.PHP_EOL;
-    echo '<meta name="HandheldFriendly" content="true">'.PHP_EOL;
+// 쇼핑몰의 PC 화면은 아직 폭이 고정되어 있어 화면 폭에 맞추지 않는다.
+if (!defined('_SHOP_') || G5_IS_MOBILE) {
+    echo '<meta name="viewport" id="meta_viewport" content="width=device-width,initial-scale=1">'.PHP_EOL;
     echo '<meta name="format-detection" content="telephone=no">'.PHP_EOL;
-} else {
-    echo '<meta http-equiv="imagetoolbar" content="no">'.PHP_EOL;
-    echo '<meta http-equiv="X-UA-Compatible" content="IE=edge">'.PHP_EOL;
 }
 
 if($config['cf_add_meta'])
@@ -46,9 +47,8 @@ if($config['cf_add_meta'])
 ?>
 <title><?php echo $g5_head_title; ?></title>
 <?php
-$shop_css = '';
-if (defined('_SHOP_')) $shop_css = '_shop';
-echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', G5_THEME_CSS_URL.'/'.(G5_IS_MOBILE?'mobile':'default').$shop_css.'.css', G5_THEME_URL)).'">'.PHP_EOL;
+$head_css = defined('_SHOP_') ? (G5_IS_MOBILE ? 'mobile_shop' : 'default_shop') : 'default';
+echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', G5_THEME_CSS_URL.'/'.$head_css.'.css', G5_THEME_URL)).'">'.PHP_EOL;
 ?>
 <!--[if lte IE 8]>
 <script src="<?php echo G5_JS_URL ?>/html5.js"></script>
@@ -81,6 +81,7 @@ if (defined('_SHOP_')) {
     }
 } else {
     add_javascript('<script src="'.G5_JS_URL.'/jquery.menu.js"></script>', 0);
+    add_javascript('<script src="'.get_theme_url('js/color_mode.js').'"></script>', 0);
 }
 add_javascript('<script src="'.G5_JS_URL.'/common.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/wrest.js"></script>', 0);

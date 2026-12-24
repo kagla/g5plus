@@ -1,0 +1,42 @@
+@charset "utf-8";
+
+/* 새글 스킨 (latest) */
+.pic_li_lt {position:relative;min-width:0;margin-bottom:20px}
+.pic_li_lt .lat_title {display:block;line-height:45px;font-size:1.2em;color:var(--link)}
+.pic_li_lt .lat_title a {color:var(--text);display:inline-block;position:relative}
+
+.pic_li_lt .lt_more {position:absolute;top:11px;right:10px;display:block;white-space:nowrap;line-height:25px;color:var(--text-3);border-radius:3px;text-align:center}
+.pic_li_lt .lt_more:hover {color:var(--text-3)}
+.pic_li_lt ul:after {display:block;visibility:hidden;clear:both;content:""}
+.pic_li_lt li {border-bottom:1px solid var(--line);margin-bottom:10px}
+.pic_li_lt li .lt_img {display:none}
+.pic_li_lt li:first-child .lt_img {display:block;margin:0 0 10px;display:block}
+.pic_li_lt li:first-child .lt_img img, .pic_li_lt li .lt_img video {width:100%;height:auto}
+.pic_li_lt li .pic_li_tit {font-weight:bold;font-size:1.2em;line-height:20px;vertical-align:middle}
+
+.pic_li_lt li .fa-heart {color:var(--danger)}
+.pic_li_lt li .fa-lock {display:inline-block;line-height:14px;width:16px;font-size:0.833em;color:var(--link);background:var(--primary-soft);text-align:center;border-radius:2px;font-size:12px;border:1px solid var(--line);vertical-align:middle}
+.pic_li_lt li .new_icon {display:inline-block;width:16px;line-height:16px;font-size:0.833em;color:var(--ok);background:var(--ok-soft);text-align:center;border-radius:2px;margin-left:2px;font-weight:bold;vertical-align:middle}
+.pic_li_lt li .hot_icon {display:inline-block;width:16px;line-height:16px;font-size:0.833em;color:var(--danger);background:var(--danger-soft);text-align:center;border-radius:2px;vertical-align:middle}
+.pic_li_lt li .fa-caret-right {color:var(--text-3)}
+.pic_li_lt li .fa-download {display:inline-block;width:16px;line-height:16px;font-size:0.833em;color:var(--warn);background:var(--warn-soft);text-align:center;border-radius:2px;vertical-align:middle}
+.pic_li_lt li .fa-link {display:inline-block;width:16px;line-height:16px;font-size:0.833em;color:var(--violet);background:var(--violet-soft);text-align:center;border-radius:2px;vertical-align:middle}
+
+.pic_li_lt .profile_img img{border-radius:50%}
+
+.lt_info {padding:10px 0}
+.lt_info .lt_nick {}
+.lt_info .lt_date {color:var(--text-3)}
+
+.pic_li_lt .empty_li {line-height:145px;color:var(--text-2);text-align:center;padding:0}
+.pic_li_lt .empty_li:before {background:none;padding:0}
+
+.pic_li_lt .lt_cmt {background:var(--primary-soft);color:var(--link);font-size:11px;height:16px;line-height:16px;padding:0 5px;border-radius:3px;vertical-align:middle}
+.pic_li_lt .lt_more {position:absolute;top:11px;right:10px;display:block;white-space:nowrap;line-height:25px;color:var(--link);border-radius:3px;text-align:center}
+.pic_li_lt .lt_more:hover {color:var(--text-3)}
+
+html[data-color="dark"] .pic_li_lt li:first-child .no_img {opacity:0.25}
+
+@media (max-width:768px) {
+    .pic_li_lt li:first-child .no_img {display:none}
+}

@@ -11,7 +11,6 @@ if (!$bo_table) {
     alert("bo_table 값이 넘어오지 않았습니다.\\nwrite.php?bo_table=code 와 같은 방식으로 넘겨 주세요.", G5_URL);
 }
 
-check_device($board['bo_device']);
 g5_require_board_access($board);
 
 $notice_array = explode(',', trim($board['bo_notice']));
@@ -163,7 +162,7 @@ else
     $write_max = (int)$board['bo_write_max'];
 }
 
-$g5['title'] = ((G5_IS_MOBILE && $board['bo_mobile_subject']) ? $board['bo_mobile_subject'] : $board['bo_subject']).' '.$title_msg;
+$g5['title'] = $board['bo_subject'].' '.$title_msg;
 
 $is_notice = false;
 $notice_checked = '';
@@ -383,14 +382,13 @@ $editor_js .= chk_editor_js('wr_content', $is_dhtml_editor);
 $autosave_count = autosave_count($member['mb_id']);
 
 include_once(G5_PATH.'/head.sub.php');
-@include_once ($board_skin_path.'/write.head.skin.php');
+@include_once ($board_theme_path.'/write.head.php');
 include_once('./board_head.php');
 
 $action_url = https_url(G5_BBS_DIR)."/write_update.php";
 
-echo '<!-- skin : '.(G5_IS_MOBILE ? $board['bo_mobile_skin'] : $board['bo_skin']).' -->';
-include_once ($board_skin_path.'/write.skin.php');
+include_once ($board_theme_path.'/write.php');
 
 include_once('./board_tail.php');
-@include_once ($board_skin_path.'/write.tail.skin.php');
+@include_once ($board_theme_path.'/write.tail.php');
 include_once(G5_PATH.'/tail.sub.php');

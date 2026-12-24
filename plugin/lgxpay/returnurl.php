@@ -18,7 +18,7 @@ $payReqMap = $_SESSION['lgd_certify'];//결제 요청시, Session에 저장했�
 
 		function setLGDResult() {
                 
-                <?php if ( G5_IS_MOBILE ) {  // 모바일이면 ?>
+                <?php if ( is_mobile() ) {  // 모바일이면 ?>
                 
                 var lgd_form = document.getElementById('LGD_RETURNINFO');
                 

@@ -1,6 +1,255 @@
 <?php
 if (!defined('_GNUBOARD_')) exit;
 
+// 확장자 없는 주소를 쓸 수 있는지 검사한다.
+// .htaccess 규칙이 실제로 동작하면 Apache가 G5_CLEAN_URL 값을 넘겨 준다.
+// 규칙이 없는 서버(Nginx 등)에는 이 값이 없으므로 설정을 바꾸지 않아도 .php 주소로 그대로 동작한다.
+function g5_use_clean_url()
+{
+    static $use = null;
+
+    if ($use === null) {
+        $use = !empty($_SERVER['G5_CLEAN_URL']) || !empty($_SERVER['REDIRECT_G5_CLEAN_URL']);
+    }
+
+    return (bool) run_replace('use_clean_url', $use);
+}
+
+// 최상위 폴더에서 페이지가 아니어서 확장자 없는 주소를 만들지 않는 파일. 같은 이름의 게시판 주소를 가리지 않게 한다.
+function g5_clean_url_except_names()
+{
+    return array('_common', '_head', '_tail', 'cloudflare\.check', 'common', 'config', 'head', 'head\.sub', 'shop\.config', 'tail', 'tail\.sub', 'version');
+}
+
+// 주소가 가리키는 페이지 이름. /bbs/write.php?w=u 와 /bbs/write?w=u 는 모두 write 이다.
+function g5_url_page_name($url)
+{
+    $path = preg_replace('/[?#].*$/s', '', (string) $url);
+
+    return basename($path, '.php');
+}
+
+// 그누보드 폴더를 기준으로 한 경로(예: bbs/login.php)를 확장자 없는 주소로 바꿀 수 있는지 검사한다.
+function g5_is_clean_url_path($path)
+{
+    static $cache = array();
+
+    if (isset($cache[$path])) {
+        return $cache[$path];
+    }
+
+    $name = substr($path, 0, -4);
+    $is_clean = true;
+
+    if (strpos($path, '/') === false) {
+        $is_clean = !preg_match('/^(?:'.implode('|', g5_clean_url_except_names()).')$/i', $name);
+    } else if (preg_match('#^(?:data|extend|install|js|lib|plugin|skin|theme|tools)/|^(?:mobile/)?shop/(?:[^/]+/|settle_)#i', $path)) {
+        // 결제사나 외부 서비스가 부르는 주소가 들어 있으므로 바꾸지 않는다.
+        $is_clean = false;
+    }
+
+    return $cache[$path] = $is_clean && is_file(G5_PATH.'/'.$path) && !is_dir(G5_PATH.'/'.$name);
+}
+
+// 같은 사이트의 페이지 주소에서 .php 를 뺀다. 다른 주소는 그대로 돌려준다.
+function g5_clean_url($url)
+{
+    static $site = null;
+
+    if (!is_string($url) || stripos($url, '.php') === false || !g5_use_clean_url()) {
+        return $url;
+    }
+
+    if ($site === null) {
+        $parts = parse_url(G5_URL);
+        $site = array();
+        $site['host'] = (isset($parts['host']) ? $parts['host'] : '').(isset($parts['port']) ? ':'.$parts['port'] : '');
+        $site['base'] = (isset($parts['path']) ? rtrim($parts['path'], '/') : '').'/';
+
+        // 상대 주소의 기준이 되는 폴더 (예: bbs/)
+        $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])).'/';
+        $site['dir'] = strpos($dir, $site['base']) === 0 ? ltrim(substr($dir, strlen($site['base'])), '/') : null;
+    }
+
+    if (!preg_match('~^((?:https?:)?//[^/?#]+)?([^?#]*)(.*)$~is', $url, $m)) {
+        return $url;
+    }
+
+    list(, $host, $path, $rest) = $m;
+
+    if ($host && strcasecmp(preg_replace('~^(?:https?:)?//~i', '', $host), $site['host']) !== 0) {
+        return $url;
+    }
+
+    if (preg_match('/^(.*?)([^\/]+)\.php$/i', $path, $m)) {
+        $file = null;
+
+        if ($path[0] === '/') {
+            if (strpos($path, $site['base']) === 0) {
+                $file = substr($path, strlen($site['base']));
+            }
+        } else if (!$host && $site['dir'] !== null) {
+            $file = $site['dir'].$path;
+        }
+
+        if ($file !== null) {
+            // ./ 와 ../ 를 정리한다.
+            $segments = array();
+            foreach (explode('/', $file) as $segment) {
+                if ($segment === '..') {
+                    array_pop($segments);
+                } else if ($segment !== '.' && $segment !== '') {
+                    $segments[] = $segment;
+                }
+            }
+
+            if (g5_is_clean_url_path(implode('/', $segments))) {
+                $path = $m[2] === 'index' ? ($m[1] === '' ? './' : $m[1]) : $m[1].$m[2];
+            }
+        }
+    }
+
+    // 로그인 후 돌아갈 주소처럼 주소 안에 담은 주소
+    if (stripos($rest, '.php') !== false) {
+        $rest = preg_replace_callback('/([?&;](?:url|return_url)=)([^&#]*)/i', 'g5_clean_url_query', $rest);
+    }
+
+    return $host.$path.$rest;
+}
+
+function g5_clean_url_query($m)
+{
+    $url = urldecode($m[2]);
+    $clean = g5_clean_url($url);
+
+    if ($clean === $url) {
+        return $m[0];
+    }
+
+    return $m[1].(strpos($m[2], '%') === false ? $clean : urlencode($clean));
+}
+
+// 출력할 HTML에서 링크, 폼, 스크립트에 있는 주소의 .php 를 뺀다. 본문 글자와 입력값은 바꾸지 않는다.
+function g5_clean_url_html($html)
+{
+    if (stripos($html, '.php') === false || !g5_use_clean_url()) {
+        return $html;
+    }
+
+    $pattern = '#<textarea\b.*?</textarea>|<!--.*?-->|(<script\b[^>]*>)(.*?)(</script>)|<[a-z](?:[^>"\']++|"[^"]*"|\'[^\']*\')*+>#is';
+    $clean = preg_replace_callback($pattern, 'g5_clean_url_html_part', $html);
+
+    return $clean === null ? $html : $clean;
+}
+
+function g5_clean_url_html_part($m)
+{
+    if (stripos($m[0], '.php') === false || preg_match('/^<(?:!--|textarea)/i', $m[0])) {
+        return $m[0];
+    }
+
+    if (!empty($m[1])) {
+        return $m[1].g5_clean_url_script($m[2]).$m[3];
+    }
+
+    $tag = preg_replace_callback('/(\s(?:href|action|formaction|src|data-url|data-href)\s*=\s*)(["\'])(.*?)\2/is', 'g5_clean_url_attribute', $m[0]);
+
+    return preg_replace_callback('/(\son[a-z]+\s*=\s*)(["\'])(.*?)\2/is', 'g5_clean_url_event', $tag);
+}
+
+function g5_clean_url_attribute($m)
+{
+    $value = stripos(ltrim($m[3]), 'javascript:') === 0 ? g5_clean_url_script($m[3]) : g5_clean_url($m[3]);
+
+    return $m[1].$m[2].$value.$m[2];
+}
+
+function g5_clean_url_event($m)
+{
+    return $m[1].$m[2].g5_clean_url_script($m[3]).$m[2];
+}
+
+// 스크립트에 문자열로 적은 주소의 .php 를 뺀다. (예: "./list.php?w=u", g5_bbs_url+"/move.php")
+function g5_clean_url_script($script)
+{
+    if (stripos($script, '.php') === false) {
+        return $script;
+    }
+
+    $clean = preg_replace_callback('~(?:\b(\w+)\s*\+\s*)?(["\'])((?:[^"\'\s<>\\\\]|\\\\/)*?\.php)(?=["\'?\#])~i', 'g5_clean_url_script_part', $script);
+
+    return $clean === null ? $script : $clean;
+}
+
+function g5_clean_url_script_part($m)
+{
+    $prefix = '';
+
+    if ($m[1] !== '') {
+        // 앞에 붙는 변수가 어느 주소인지 알 때만 바꾼다.
+        $urls = array(
+            'g5_url' => G5_URL,
+            'g5_bbs_url' => G5_BBS_URL,
+            'g5_admin_url' => G5_ADMIN_URL,
+            'g5_shop_url' => defined('G5_SHOP_URL') ? G5_SHOP_URL : ''
+        );
+
+        if (empty($urls[$m[1]])) {
+            return $m[0];
+        }
+
+        $prefix = $urls[$m[1]];
+    }
+
+    $url = str_replace('\\/', '/', $m[3]);
+    $clean = g5_clean_url($prefix.$url);
+
+    if ($clean === $prefix.$url) {
+        return $m[0];
+    }
+
+    $clean = substr($clean, strlen($prefix));
+
+    if ($url !== $m[3]) {
+        $clean = str_replace('/', '\\/', $clean);
+    }
+
+    return substr($m[0], 0, -strlen($m[3])).$clean;
+}
+
+// 예전 .php 주소로 들어오면 확장자 없는 주소로 보낸다. 폼 전송(POST)과 스크립트 요청은 그대로 처리한다.
+function g5_redirect_clean_url()
+{
+    if (!g5_use_clean_url() || headers_sent() || !isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
+        return;
+    }
+
+    if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) || empty($_SERVER['HTTP_HOST'])) {
+        return;
+    }
+
+    $uri = $_SERVER['REQUEST_URI'];
+
+    if (!preg_match('/^\/[^?]*\.php(?:\?|$)/i', $uri) || preg_match('/^\/\//', $uri) || preg_match('/[\x00-\x1F\x7F]/', $uri)) {
+        return;
+    }
+
+    $parts = parse_url(G5_URL);
+    $site = $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+
+    // 게시판과 내용관리는 짧은 주소로 보낸다.
+    $url = str_replace('&amp;', '&', short_url_clean($site.$uri));
+    $url = g5_clean_url($url);
+
+    if ($url === $site.$uri || !run_replace('use_redirect_clean_url', true, $url)) {
+        return;
+    }
+
+    header('Cache-Control: no-cache');
+    header('Location: '.$url, true, 301);
+    exit;
+}
+
 // 짧은 주소 형식으로 만들어서 가져온다.
 function get_pretty_url($folder, $no='', $query_string='', $action='')
 {
@@ -116,7 +365,8 @@ function short_url_clean($string_url, $add_qry=''){
         }
 
         $return_url = '';
-        parse_str($url['query'], $vars);
+        $vars = array();
+        parse_str(isset($url['query']) ? $url['query'] : '', $vars);
 
         /*
         // 예) Array ( [scheme] => http [host] => sir.kr [path] => /bbs/board.php [query] => wr_id=1110870&bo_table=cm_free&cpage=1 [fragment] => c_1110946 )
@@ -156,7 +406,7 @@ function short_url_clean($string_url, $add_qry=''){
 
         if( isset($url['host']) ){
 
-            $array_file_paths = run_replace('url_clean_page_paths', array('/'.G5_BBS_DIR.'/board.php', '/'.G5_BBS_DIR.'/write.php', '/'.G5_BBS_DIR.'/content.php'));
+            $array_file_paths = run_replace('url_clean_page_paths', array('/'.G5_BBS_DIR.'/board.php', '/'.G5_BBS_DIR.'/write.php', '/'.G5_BBS_DIR.'/content.php', '/'.G5_BBS_DIR.'/board', '/'.G5_BBS_DIR.'/write', '/'.G5_BBS_DIR.'/content'));
 
             $str_path = isset($url['path']) ? $url['path'] : '';
             $http = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']=='on') ? 'https://' : 'http://';
@@ -380,9 +630,9 @@ function get_nginx_conf_rules($return_string = false)
     return $return_string ? implode("\n", $rules) : $rules;
 }
 
-function get_mod_rewrite_rules($return_string = false)
+function get_mod_rewrite_rules($return_string = false, $site_url = G5_URL)
 {
-    $get_path_url = parse_url(G5_URL);
+    $get_path_url = parse_url($site_url);
     $base_path = isset($get_path_url['path']) ? $get_path_url['path'] . '/' : '/';
 
     $rules = array();
@@ -395,9 +645,17 @@ function get_mod_rewrite_rules($return_string = false)
         $rules[] = $add_rules;
     }
 
+    // 규칙이 동작한다는 것을 PHP에 알린다. (g5_use_clean_url 함수 참고)
+    $rules[] = 'RewriteRule ^ - [E=G5_CLEAN_URL:1]';
     $rules[] = 'RewriteCond %{REQUEST_FILENAME} -f [OR]';
     $rules[] = 'RewriteCond %{REQUEST_FILENAME} -d';
     $rules[] = 'RewriteRule ^ - [L]';
+
+    // 확장자 없는 주소 : bbs/login 을 bbs/login.php 로 실행한다.
+    $rules[] = 'RewriteCond %{PATH_INFO} ^$';
+    $rules[] = 'RewriteCond %{REQUEST_FILENAME}.php -f';
+    $rules[] = 'RewriteCond $1 !^(' . implode('|', g5_clean_url_except_names()) . ')$ [NC]';
+    $rules[] = 'RewriteRule ^(.+)$ $1.php [L]';
 
     if ($add_rules = run_replace('add_mod_rewrite_rules', '', $get_path_url, $base_path, $return_string)) {
         $rules[] = $add_rules;
@@ -416,6 +674,16 @@ function get_mod_rewrite_rules($return_string = false)
     return $return_string ? implode("\n", $rules) : $rules;
 }
 
+// .htaccess 내용에 지금 쓰는 규칙이 모두 있는지 검사한다. 예전 버전의 규칙이거나 쇼핑몰 규칙이 빠졌으면 false
+function g5_has_rewrite_rules($code)
+{
+    if (strpos($code, 'G5_CLEAN_URL') === false) {
+        return false;
+    }
+
+    return !(defined('G5_USE_SHOP') && G5_USE_SHOP) || strpos($code, G5_SHOP_DIR.'/item.php') !== false;
+}
+
 function check_need_rewrite_rules(){
     $is_apache = (stripos($_SERVER['SERVER_SOFTWARE'], 'apache') !== false);
     
@@ -426,22 +694,13 @@ function check_need_rewrite_rules(){
             return true;
         }
 
-        $rules = get_mod_rewrite_rules();
-
-        $bof_str = $rules[0];
-        $eof_str = end($rules);
-
-        $code = file_get_contents($save_path);
-        
-        if( strpos($code, $bof_str) === false || strpos($code, $eof_str) === false ){
-            return true;
-        }
+        return !g5_has_rewrite_rules(file_get_contents($save_path));
     }
 
     return false;
 }
 
-function update_rewrite_rules(){
+function update_rewrite_rules($site_url = G5_URL){
 
     $is_apache = (stripos($_SERVER['SERVER_SOFTWARE'], 'apache') !== false);
 
@@ -450,31 +709,29 @@ function update_rewrite_rules(){
 
         if( (!file_exists($save_path) && is_writable(G5_PATH)) || is_writable($save_path) ){
 
-            $rules = get_mod_rewrite_rules();
+            $code = file_exists($save_path) ? file_get_contents($save_path) : '';
 
-            $bof_str = $rules[0];
-            $eof_str = end($rules);
-
-            if( file_exists($save_path) ){
-                $code = file_get_contents($save_path);
-                
-                if( $code && strpos($code, $bof_str) !== false && strpos($code, $eof_str) !== false ){
-                    return true;
-                }
+            if( $code === false ){
+                return false;
             }
 
-            $fp = fopen($save_path, "ab");
-            flock( $fp, LOCK_EX );
-            
-            $rewrite_str = implode("\n", $rules);
-            
-            fwrite( $fp, "\n" );
-            fwrite( $fp, $rewrite_str );
-            fwrite( $fp, "\n" );
+            if( g5_has_rewrite_rules($code) ){
+                return true;
+            }
 
-            flock( $fp, LOCK_UN );
-            fclose($fp);
-            
+            $rewrite_str = get_mod_rewrite_rules(true, $site_url);
+
+            // 예전 버전의 규칙은 지우고 새 규칙을 넣는다. 다른 설정은 그대로 둔다.
+            $code = preg_replace('/^#### [^\n]* rewrite BEGIN #####.*?^#### [^\n]* rewrite END #####[^\n]*\n?/ms', '', $code);
+
+            if( $code === null ){
+                return false;
+            }
+
+            if( file_put_contents($save_path, ltrim(rtrim($code)."\n\n").$rewrite_str."\n", LOCK_EX) === false ){
+                return false;
+            }
+
             return true;
         }
     }

@@ -10,7 +10,7 @@ if ($is_guest && $board['bo_comment_level'] < 2) {
 $c_id = isset($_GET['c_id']) ? preg_replace('/[\'",]/', '', clean_xss_tags($_GET['c_id'], 1, 1)) : '';
 $c_wr_content = '';
 
-@include_once($board_skin_path.'/view_comment.head.skin.php');
+@include_once($board_theme_path.'/view_comment.head.php');
 
 $list = array();
 
@@ -122,9 +122,9 @@ else
 $comment_action_url = https_url(G5_BBS_DIR)."/write_comment_update.php";
 $comment_common_url = short_url_clean(G5_BBS_URL.'/board.php?'.clean_query_string($_SERVER['QUERY_STRING']));
 
-include_once($board_skin_path.'/view_comment.skin.php');
+include_once($board_theme_path.'/view_comment.php');
 
 if (!$member['mb_id']) // 비회원일 경우에만
     echo '<script src="'.G5_JS_URL.'/md5.js"></script>'."\n";
 
-@include_once($board_skin_path.'/view_comment.tail.skin.php');
+@include_once($board_theme_path.'/view_comment.tail.php');

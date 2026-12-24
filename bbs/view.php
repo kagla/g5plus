@@ -8,7 +8,7 @@ $sop = strtolower($sop);
 if ($sop != 'and' && $sop != 'or')
     $sop = 'and';
 
-@include_once($board_skin_path.'/view.head.skin.php');
+@include_once($board_theme_path.'/view.head.php');
 
 $sql_search = "";
 // 검색이면
@@ -113,7 +113,7 @@ if ($is_member) {
         $nogood_href = G5_BBS_URL.'/good.php?bo_table='.$bo_table.'&amp;wr_id='.$wr_id.'&amp;good=nogood&amp;token='.$good_token;
 }
 
-$view = get_view($write, $board, $board_skin_path);
+$view = get_view($write, $board, $board_theme_path);
 
 if (strpos($sfl, 'subject') !== false)
     $view['subject'] = search_font($stx, $view['subject']);
@@ -146,6 +146,6 @@ if ($board['bo_use_signature'] && $view['mb_id']) {
     $signature = conv_content($signature, 1);
 }
 
-include_once($board_skin_path.'/view.skin.php');
+include_once($board_theme_path.'/view.php');
 
-@include_once($board_skin_path.'/view.tail.skin.php');
+@include_once($board_theme_path.'/view.tail.php');

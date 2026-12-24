@@ -159,11 +159,11 @@ check(before($s, "if (\$_SERVER['REQUEST_METHOD'] !== 'POST' || !g5_check_form_t
 $s = src('bbs/scrap.php');
 check(strpos($s, "\$scrap_delete_token = g5_get_form_token('scrap_delete', \$member['mb_id']);") !== false && strpos($s, "'&amp;token='.\$scrap_delete_token;") !== false, '3261 스크랩 목록: 토큰 발급·삭제 링크에 포함');
 $bad = array();
-foreach (array('skin/member/basic', 'mobile/skin/member/basic', 'theme/basic/skin/member/basic', 'theme/basic/mobile/skin/member/basic') as $d) {
-    $k = src($d.'/scrap.skin.php');
+foreach (array('theme/basic/member') as $d) {
+    $k = src($d.'/scrap.php');
     if (strpos($k, 'onclick="del_post(this.href); return false;" class="scrap_del"') === false || strpos($k, 'onclick="del(this.href)') !== false) $bad[] = $d;
 }
-check(!$bad, '3261 스크랩 스킨 4곳: 삭제를 POST로 전송 '.implode(',', $bad));
+check(!$bad, '3261 스크랩 화면: 삭제를 POST로 전송 '.implode(',', $bad));
 $s = src('shop/wishupdate.php');
 check(before($s, "if (\$_SERVER['REQUEST_METHOD'] !== 'POST' || !g5_check_form_token('wish_delete', \$member['mb_id'], \$wish_delete_token, 3600))", 'delete from {$g5[\'g5_shop_wish_table\']}')
     && strpos($s, "\$_GET['wi_id']") === false, '3261 위시리스트 삭제: POST·1회용 토큰 확인 후 삭제');

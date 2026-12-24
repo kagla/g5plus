@@ -11,7 +11,7 @@ while (1) {
 }
 
 //소셜 로그인 한 경우
-if( function_exists('social_member_comfirm_redirect') && (! $url || $url === 'register_form.php' || (function_exists('social_is_edit_page') && social_is_edit_page($url) ) ) ){    
+if( function_exists('social_member_comfirm_redirect') && (! $url || g5_url_page_name($url) === 'register_form' || (function_exists('social_is_edit_page') && social_is_edit_page($url) ) ) ){    
     social_member_comfirm_redirect();
 }
 
@@ -37,6 +37,6 @@ if($url){
 
 $url = get_text($url);
 
-include_once($member_skin_path.'/member_confirm.skin.php');
+include_once($member_theme_path.'/member_confirm.php');
 
 include_once('./_tail.sub.php');

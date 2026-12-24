@@ -30,27 +30,25 @@ if (! (isset($fm['fm_id']) && $fm['fm_id']))
 
 $g5['title'] = $fm['fm_subject'];
 
-$skin_file = $faq_skin_path.'/list.skin.php';
+$theme_file = $faq_theme_path.'/list.php';
 
 include_once('./_head.php');
 
-if(is_file($skin_file)) {
+if(is_file($theme_file)) {
     $admin_href = '';
     $himg_src = '';
     $timg_src = '';
     if($is_admin)
         $admin_href = G5_ADMIN_URL.'/faqmasterform.php?w=u&amp;fm_id='.$fm_id;
 
-    if(!G5_IS_MOBILE) {
-        $himg = G5_DATA_PATH.'/faq/'.$fm_id.'_h';
-        if (is_file($himg)){
-            $himg_src = G5_DATA_URL.'/faq/'.$fm_id.'_h';
-        }
+    $himg = G5_DATA_PATH.'/faq/'.$fm_id.'_h';
+    if (is_file($himg)){
+        $himg_src = G5_DATA_URL.'/faq/'.$fm_id.'_h';
+    }
 
-        $timg = G5_DATA_PATH.'/faq/'.$fm_id.'_t';
-        if (is_file($timg)){
-            $timg_src = G5_DATA_URL.'/faq/'.$fm_id.'_t';
-        }
+    $timg = G5_DATA_PATH.'/faq/'.$fm_id.'_t';
+    if (is_file($timg)){
+        $timg_src = G5_DATA_URL.'/faq/'.$fm_id.'_t';
     }
 
     $category_href = G5_BBS_URL.'/faq.php';
@@ -66,7 +64,7 @@ if(is_file($skin_file)) {
 
     if ($page < 1) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
 
-    $page_rows = G5_IS_MOBILE ? $config['cf_mobile_page_rows'] : $config['cf_page_rows'];
+    $page_rows = $config['cf_page_rows'];
 
     $sql = " select count(*) as cnt
                 from {$g5['faq_table']}
@@ -92,9 +90,9 @@ if(is_file($skin_file)) {
             $faq_list[$i]['fa_content'] = search_font($stx, conv_content($faq_list[$i]['fa_content'], 1));
         }
     }
-    include_once($skin_file);
+    include_once($theme_file);
 } else {
-    echo '<p>'.str_replace(G5_PATH.'/', '', $skin_file).'이 존재하지 않습니다.</p>';
+    echo '<p>'.str_replace(G5_PATH.'/', '', $theme_file).'이 존재하지 않습니다.</p>';
 }
 
 include_once('./_tail.php');

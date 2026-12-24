@@ -210,7 +210,7 @@ if ($w == '' || $w == 'u') {
 }
 
 // 사용자 코드 실행
-@include_once($member_skin_path.'/register_form_update.head.skin.php');
+@include_once($member_theme_path.'/register_form_update.head.php');
 
 //===============================================================
 //  본인확인
@@ -726,7 +726,7 @@ if($w == '' && isset($default['de_member_reg_coupon_use']) && $default['de_membe
 
 
 // 사용자 코드 실행
-@include_once ($member_skin_path.'/register_form_update.tail.skin.php');
+@include_once ($member_theme_path.'/register_form_update.tail.php');
 
 if(isset($_SESSION['ss_cert_type'])) unset($_SESSION['ss_cert_type']);
 if(isset($_SESSION['ss_cert_no'])) unset($_SESSION['ss_cert_no']);
