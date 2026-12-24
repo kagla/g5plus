@@ -23,7 +23,7 @@ for ($i=0; $row=sql_fetch_array($result); $i++)
         $banner = '';
         $size = getimagesize($bimg);
 
-        if($size[2] < 1 || $size[2] > 16)
+        if($size[2] < 1 || $size[2] > 18) // 18 : webp
             continue;
 
         $main_banners[] = $row;
