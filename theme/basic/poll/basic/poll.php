@@ -9,14 +9,14 @@ add_stylesheet('<link rel="stylesheet" href="'.$poll_theme_url.'/style.css">', 0
 <form name="fpoll" action="<?php echo G5_BBS_URL ?>/poll_update.php" onsubmit="return fpoll_submit(this);" method="post">
 <input type="hidden" name="po_id" value="<?php echo $po_id ?>">
 <input type="hidden" name="form" value="<?php echo $form ?>">
-<section id="poll">
-    <header>
-        <h2>설문조사</h2>
-		<?php if ($is_admin == "super") {  ?><a href="<?php echo G5_ADMIN_URL ?>/poll_form.php?w=u&amp;po_id=<?php echo $po_id ?>" class="btn_admin" title="설문관리"><i class="fa fa-cog fa-spin fa-fw"></i><span class="sound_only">설문관리</span></a><?php }  ?>
-    	<a href="<?php echo G5_BBS_URL."/poll_result.php?po_id=$po_id&amp;form=".$form; ?>" target="_blank" onclick="poll_result(this.href); return false;" class="btn_result">결과보기</a>
-    </header>
+<section id="poll" class="bx">
+    <h2 class="bx_tit"><?php echo $po['po_subject'] ?>
+        <span>
+            <?php if ($is_admin == "super") {  ?><a href="<?php echo G5_ADMIN_URL ?>/poll_form.php?w=u&amp;po_id=<?php echo $po_id ?>" title="설문관리"><i class="fa fa-cog" aria-hidden="true"></i><span class="sound_only">설문관리</span></a><?php }  ?>
+            <a href="<?php echo G5_BBS_URL."/poll_result.php?po_id=$po_id&amp;form=".$form; ?>" target="_blank" onclick="poll_result(this.href); return false;" class="btn_result">결과보기</a>
+        </span>
+    </h2>
     <div class="poll_con">
-        <p><?php echo $po['po_subject'] ?></p>
         <ul>
             <?php for ($i=1; $i<=9 && $po["po_poll{$i}"]; $i++) {  ?>
             <li class="chk_box">

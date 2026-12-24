@@ -1,24 +1,16 @@
 @charset "utf-8";
 /* 새글 스킨 (latest) */
-.pic_lt{position:relative;margin-bottom:20px;overflow:hidden;border: 1px solid var(--line);background:var(--surface)}
-.pic_lt .lat_title {display:block;background:var(--surface);padding:0 20px;line-height:45px;font-size:1.083em;border-bottom:1px solid var(--line);color:var(--link);}
-.pic_lt .lat_title a{color:var(--link);display:inline-block;position:relative}
-.pic_lt .lat_title a:after{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--primary);content:''}
-.pic_lt .lt_more {position:absolute;top:11px;right:10px;display:block;white-space:nowrap;line-height:25px;color:var(--text-3);border-radius:3px;text-align:center;}
-.pic_lt .lt_more:hover{color:var(--text-3)}
+.pic_lt{position:relative;margin-bottom:20px;overflow:hidden}
 .pic_lt ul:after {display:block;visibility:hidden;clear:both;content:""}
-.pic_lt ul{padding:20px 15px }
+.pic_lt ul{margin:0 -10px;padding:12px 0}
 .pic_lt li{float:left;width:20%;padding:0 10px}
 .pic_lt li .lt_img{margin:5px 0;display:block}
 .pic_lt li .lt_img img{width:100%;height:auto}
 .pic_lt li a:hover{color:var(--danger)}
 .pic_lt li .fa-heart{color:var(--danger);}
 .pic_lt li .fa-lock{display: inline-block;line-height: 14px;width: 16px;font-size: 0.833em;color: var(--link);background: var(--primary-soft);text-align: center;border-radius: 2px;font-size: 12px;border:1px solid var(--primary-line)}
-.pic_lt li .new_icon{display:inline-block;width: 16px;line-height:16px ;font-size:0.833em;color:var(--ok);background:var(--ok-soft);text-align:center;border-radius: 2px;}
-.pic_lt li .hot_icon{display:inline-block;width: 16px;line-height:16px ;font-size:0.833em;color:var(--on-primary);background:var(--danger-bg);text-align:center;border-radius: 2px;}
+.pic_lt li .new_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
+.pic_lt li .hot_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
 .pic_lt li .fa-caret-right{color:var(--text-3)}
-.pic_lt .lt_cmt{background:var(--primary);color:var(--on-primary); font-size:11px;height:16px;line-height:16px;padding:0 5px;border-radius:3px;white-space: nowrap;
--webkit-box-shadow: inset 0 2px 5px  rgba(255,255,255,0.4);
--moz-box-shadow: inset 0 2px 5px  rgba(255,255,255,0.4);
-box-shadow: inset 0 2px 5px  rgba(255,255,255,0.4);}
+.pic_lt .lt_cmt {margin-left:4px;color:var(--link);font-size:14px;font-weight:600}
 .pic_lt .lt_date{display:block;margin-top:5px;color: var(--text-3);}

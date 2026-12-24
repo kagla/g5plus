@@ -760,20 +760,6 @@ if (!empty($_POST['use_rewrite'])) {
     }
 }
 
-if($g5_shop_install) {
-    $copy_files = array(
-        array('./logo_img', $data_path.'/common/logo_img'),
-        array('./logo_img', $data_path.'/common/logo_img2'),
-        array('./mobile_logo_img', $data_path.'/common/mobile_logo_img'),
-        array('./mobile_logo_img', $data_path.'/common/mobile_logo_img2')
-    );
-
-    for ($i=0; $i<count($copy_files); $i++) {
-        if (!@copy($copy_files[$i][0], $copy_files[$i][1])) {
-            install_fail_page($copy_files[$i][1]." 파일을 복사하지 못했습니다.\ndata 디렉토리 권한을 확인해 주십시오.", $dblink, $install_table_prefixes);
-        }
-    }
-}
 //-------------------------------------------------------------------------------------------------
 ?>
     </ol>

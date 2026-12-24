@@ -1,55 +1,18 @@
 @charset "utf-8";
 
-/* 쇼핑몰 빠른 메뉴의 로그인 */
-.s_ol {position:relative;border-bottom:1px solid var(--line)}
-.s_ol h2 {width:50%;float:left;padding:15px 0;text-align:center}
-.s_ol .join {width:50%;float:left;padding:15px 0;text-align:center;background:var(--surface-2);color:var(--text-3)}
-.s_ol #s_ol_be_cate:after {display:block;visibility:hidden;clear:both;content:""}
-.s_ol form {padding:20px}
-.s_ol a.btn_admin {display:inline-block;padding:0 10px;height:25px;text-decoration:none;line-height:25px;vertical-align:middle} /* 관리자 전용 버튼 */
-.s_ol a.btn_admin:focus, .s_ol a.btn_admin:hover {text-decoration:none}
+/* 쇼핑몰 빠른 메뉴의 회원 상자 */
+.s_ol {border-bottom:1px solid var(--line)}
+.s_ol h2 {padding:13px 15px;border-bottom:1px solid var(--ink);font-size:17px}
+.s_ol_btn {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:15px}
+.s_ol_btn a {display:block;height:44px;padding:0;border-radius:4px;font-weight:700;line-height:42px;text-align:center}
 
-#s_ol_before:after {display:block;visibility:hidden;clear:both;content:""}
-#s_ol_before .s_ol_wr {position:relative;margin-bottom:5px}
-#ol_id {display:block;width:100%;border:1px solid var(--line);padding:0 10px;height:35px;margin-bottom:5px;border-radius:3px}
-#ol_pw {display:block;width:100%;border:1px solid var(--line);padding:0 10px;height:35px;margin-bottom:5px;border-radius:3px}
-#ol_submit {width:100%;height:35px;background:var(--primary);border-left:1px solid var(--line);color:var(--on-primary);font-weight:bold;font-size:1em;border-radius:3px}
-#ol_svc {float:right;margin-top:5px;line-height:20px}
-#ol_svc a {display:inline-block;border:1px solid var(--line);color:var(--link);border-radius:2px;padding:2px 5px}
-#ol_auto {float:left;line-height:20px;margin-top:5px}
-#ol_auto label {color:var(--text-2);vertical-align:baseline}
-#ol_auto input {width:13px;height:13px}
-.ol_auto_wr:after {display:block;visibility:hidden;clear:both;content:""}
-#sns_login {margin-top:0 !important;border-top:0 !important}
-#sns_login h3 {position:absolute;font-size:0;line-height:0;overflow:hidden}
-
-#s_ol_after {border-bottom:1px solid var(--line)}
-#s_ol_after_hd {position:relative;padding:10px;padding-left:80px;height:80px}
-#s_ol_after_hd strong {display:block;margin:5px 0 10px}
-#s_ol_after_hd .profile_img {position:absolute;top:15px;left:15px;display:inline-block}
-#s_ol_after_hd .profile_img img {border-radius:50%;width:50px;height:50px}
-#s_ol_after_hd .btn_admin {position:absolute;right:0;bottom:0;width:20px;height:20px;line-height:20px;padding:0;text-align:center;border-radius:50%;background:#000;vertical-align:baseline}
-
-#s_ol_after_info {display:inline-block;height:28px;line-height:22px;border:1px solid var(--line);color:var(--link);border-radius:2px;padding:2px 5px}
-#s_ol_after h2 {margin:0;padding:0;width:1px;height:1px;font-size:0;line-height:0;overflow:hidden}
-#s_ol_after_hd .btn_b04 {line-height:23px;padding:0 5px}
-#s_ol_after_private {zoom:1}
-#s_ol_after_private:after {display:block;visibility:hidden;clear:both;content:""}
-#s_ol_after_private li {text-align:left;position:relative;text-align:left}
-#s_ol_after_private li:first-child a {border-left:0}
-#s_ol_after_private a {display:block;background:var(--surface);color:var(--text-2);line-height:18px;padding:10px 20px 10px 25px}
-#s_ol_after_private a strong {display:inline-block;float:right;max-width:87px;overflow:hidden;white-space:nowrap;text-overflow:clip;color:var(--link);padding:0 5px;border-radius:15px;font-size:0.92em}
-#s_ol_after_private a:hover strong {background:var(--primary)}
-#s_ol_after_private li a:hover {color:var(--link);background:var(--surface-2)}
-#s_ol_after_private li a:hover:after {position:absolute;left:0;top:0;width:2px;height:38px;background:var(--primary);content:""}
-#s_ol_after_private li i {width:25px;color:var(--text-3);margin-right:5px}
-#s_ol_after_private li:hover i {color:var(--link)}
-#s_ol_after_private .win_point:hover strong {background:#147a59;color:#fff}
-#s_ol_after_private .win_memo:hover strong {background:#b83f3f;color:#fff}
-#s_ol_after_private .win_scrap:hover strong {background:#4d7a1f;color:#fff}
-#s_ol_after_private .win_coupon:hover strong {background:#8c3fa9;color:#fff}
-
-#s_ol_after_logout {display:inline-block;height:28px;line-height:22px;border:1px solid var(--line);color:var(--text-3);border-radius:2px;padding:2px 5px}
-#s_ol_after_logout:hover {color:var(--link)}
-#ol_after_memo {margin-right:1px}
-#ol_after_pt {margin-right:1px}
+#s_ol_after_hd {position:relative;min-height:80px;padding:15px 15px 15px 77px}
+#s_ol_after_hd strong {display:block;font-size:16px}
+#s_ol_after_hd .profile_img {position:absolute;top:15px;left:15px}
+#s_ol_after_hd .profile_img img {width:50px;height:50px;border-radius:50%}
+#s_ol_after_hd .btn_admin {position:absolute;right:0;bottom:0;width:20px;height:20px;padding:0;border-radius:50%;line-height:20px;text-align:center}
+#s_ol_after_info, #s_ol_after_logout {margin-right:8px;color:var(--text-3);font-size:14px}
+#s_ol_after_private {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));border-top:1px solid var(--line);text-align:center}
+#s_ol_after_private a {display:block;padding:10px 4px;color:var(--text-3);font-size:13px}
+#s_ol_after_private strong {display:block;overflow:hidden;color:var(--text);font-size:16px;text-overflow:ellipsis}
+#s_ol_after a:hover, #s_ol_after a:hover strong {color:var(--link)}

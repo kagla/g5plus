@@ -31,9 +31,9 @@ foreach((array) $list as $row){
 
     if ($i == 1) {
         if ($this->css) {
-            echo "<div id=\"smt_{$this->type}\" class=\"{$this->css}\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<div id=\"smt_{$this->type}\" class=\"{$this->css}\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         } else {
-            echo "<div id=\"smt_{$this->type}\" class=\"sct smt_20\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<div id=\"smt_{$this->type}\" class=\"sct smt_20\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         }
         echo "<ul class=\"sct_ul sct_ul_first\">\n";
     }
@@ -81,12 +81,12 @@ foreach((array) $list as $row){
 
         echo "<div class=\"sct_cost\">\n";
 
-        if ($this->view_it_cust_price && $row['it_cust_price']) {
-            echo "<span class=\"sct_dict\">".display_price($row['it_cust_price'])."</span>\n";
+        if ($this->view_it_price) {
+            echo get_item_sale_rate($row).display_price(get_price($row), $row['it_tel_inq'])."\n";
         }
 
-        if ($this->view_it_price) {
-            echo display_price(get_price($row), $row['it_tel_inq'])."\n";
+        if ($this->view_it_cust_price && $row['it_cust_price']) {
+            echo "<span class=\"sct_dict\">".display_price($row['it_cust_price'])."</span>\n";
         }
 
         echo "</div>\n";

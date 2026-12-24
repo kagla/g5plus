@@ -68,4 +68,28 @@ include_once('./admin.head.php');
 <?php } ?>
 
 <?php
+// 강조색: 지금 쓰는 테마가 색 목록을 제공할 때만 보여 준다.
+$theme_colors = get_theme_colors();
+if ($theme_colors) {
+    $theme_color = get_theme_color();
+?>
+<section id="theme_color">
+    <h2 class="h2_frm">강조색</h2>
+    <?php if (isset($config['cf_theme_color'])) { ?>
+    <p>메뉴, 단추, 링크에 쓰는 색입니다. 누르면 바로 바뀝니다.</p>
+    <ul>
+        <?php foreach ($theme_colors as $key => $color) { ?>
+        <li><button type="button" class="theme_color_btn" data-color="<?php echo $key; ?>" aria-pressed="<?php echo $key === $theme_color ? 'true' : 'false'; ?>">
+            <span class="theme_color_chip" style="background:<?php echo $color[1]; ?>"></span><span class="theme_color_chip" style="background:<?php echo $color[2]; ?>"></span>
+            <?php echo get_text($color[0]); ?>
+        </button></li>
+        <?php } ?>
+    </ul>
+    <?php } else { ?>
+    <p>강조색을 바꾸려면 먼저 <a href="./dbupgrade.php">DB 업그레이드</a>를 실행하세요.</p>
+    <?php } ?>
+</section>
+<?php } ?>
+
+<?php
 include_once ('./admin.tail.php');

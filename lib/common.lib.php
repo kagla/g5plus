@@ -4926,6 +4926,31 @@ function get_color_mode()
     return in_array($mode, array('light', 'dark'), true) ? $mode : '';
 }
 
+// 테마에서 고를 수 있는 강조색 목록. 테마의 theme.config.php 에 있는 $theme_colors 이며, 없는 테마는 빈 배열이다.
+function get_theme_colors($theme='')
+{
+    $theme = $theme ? $theme : basename(G5_THEME_PATH);
+    $file = G5_PATH.'/'.G5_THEME_DIR.'/'.$theme.'/theme.config.php';
+    $theme_colors = array();
+
+    if (preg_match('/^[\w\-]+$/', $theme) && is_file($file)) {
+        include $file;
+    }
+
+    return $theme_colors;
+}
+
+// 관리자가 고른 강조색의 이름. 고르지 않았거나 목록에 없는 값이면 첫 번째 색을 쓴다.
+function get_theme_color()
+{
+    global $config;
+
+    $colors = get_theme_colors();
+    $color = isset($config['cf_theme_color']) ? $config['cf_theme_color'] : '';
+
+    return isset($colors[$color]) ? $color : (string) key($colors);
+}
+
 // 발신번호 유효성 체크
 function check_vaild_callback($callback){
    $_callback = preg_replace('/[^0-9]/','', $callback);

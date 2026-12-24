@@ -25,30 +25,10 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
         include G5_BBS_PATH.'/newwin.inc.php'; // 팝업레이어
     }
     ?>
-    <div id="tnb">
-    	<div class="inner">
-            <?php if(G5_COMMUNITY_USE) { ?>
-    		<ul id="hd_define">
-    			<li class="active"><a href="<?php echo G5_URL ?>/">커뮤니티</a></li>
-                <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
-    			<li><a href="<?php echo G5_SHOP_URL ?>/">쇼핑몰</a></li>
-                <?php } ?>
-    		</ul>
-            <?php } ?>
-			<ul id="hd_qnb">
-	            <li><a href="<?php echo G5_BBS_URL ?>/faq.php">FAQ</a></li>
-	            <li><a href="<?php echo G5_BBS_URL ?>/qalist.php">Q&A</a></li>
-	            <li><a href="<?php echo G5_BBS_URL ?>/new.php">새글</a></li>
-	            <li><a class="visit">접속자<strong class="visit-num"><?php echo connect(); // 현재 접속자수 ?></strong></a></li>
-	        </ul>
-		</div>
-    </div>
     <div id="hd_wrapper">
 
-        <div id="logo">
-            <a href="<?php echo G5_URL ?>"><img src="<?php echo G5_IMG_URL ?>/logo.png" alt="<?php echo $config['cf_title']; ?>"></a>
-        </div>
-    
+        <div id="logo"><a href="<?php echo G5_URL ?>"><?php echo get_text($config['cf_title']); ?></a></div>
+
         <div class="hd_sch_wr">
             <fieldset id="hd_sch">
                 <legend>사이트 내 전체검색</legend>
@@ -56,7 +36,7 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
                 <input type="hidden" name="sfl" value="wr_subject||wr_content">
                 <input type="hidden" name="sop" value="and">
                 <label for="sch_stx" class="sound_only">검색어 필수</label>
-                <input type="text" name="stx" id="sch_stx" maxlength="20" placeholder="검색어를 입력해주세요">
+                <input type="text" name="stx" id="sch_stx" maxlength="20" placeholder="통합 검색">
                 <button type="submit" id="sch_submit" value="검색"><i class="fa fa-search" aria-hidden="true"></i><span class="sound_only">검색</span></button>
                 </form>
 
@@ -92,12 +72,12 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
             </fieldset>
                 
-            <?php echo popular(); // 인기검색어 ?>
+            <?php echo popular(3); // 인기검색어 ?>
         </div>
         <div class="hd_user">
         <ul class="hd_login">
             <?php if ($is_member) {  ?>
-            <li><a href="<?php echo G5_BBS_URL ?>/member_confirm.php?url=<?php echo G5_BBS_URL ?>/register_form.php">정보수정</a></li>
+            <li class="hd_edit"><a href="<?php echo G5_BBS_URL ?>/member_confirm.php?url=<?php echo G5_BBS_URL ?>/register_form.php">정보수정</a></li>
             <li><a href="<?php echo G5_BBS_URL ?>/logout.php">로그아웃</a></li>
             <?php if ($is_admin) {  ?>
             <li class="tnb_admin"><a href="<?php echo correct_goto_url(G5_ADMIN_URL); ?>">관리자</a></li>
@@ -107,25 +87,35 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
             <li><a href="<?php echo G5_BBS_URL ?>/login.php">로그인</a></li>
             <?php }  ?>
         </ul>
-        <button type="button" id="btn_color_mode" title="다크모드로 보기"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i></button>
+        <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
+        <a href="<?php echo G5_SHOP_URL ?>/cart.php" class="hd_icon hd_cart"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="sound_only">장바구니</span><?php if ($cart_count = get_boxcart_datas_count()) echo '<span class="count">'.$cart_count.'</span>'; ?></a>
+        <?php } ?>
+        <button type="button" id="btn_color_mode" class="hd_icon" title="다크모드로 보기"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i></button>
         </div>
     </div>
-    
+
     <nav id="gnb">
         <h2>메인메뉴</h2>
         <div class="gnb_wrap">
+            <div class="gnb_row">
+            <button type="button" class="gnb_menu_btn" title="전체메뉴"><i class="fa fa-bars" aria-hidden="true"></i><span class="sound_only">전체메뉴열기</span></button>
             <ul id="gnb_1dul">
-                <li class="gnb_1dli gnb_mnal"><button type="button" class="gnb_menu_btn" title="전체메뉴"><i class="fa fa-bars" aria-hidden="true"></i><span class="sound_only">전체메뉴열기</span></button></li>
                 <?php
+                // 지금 보는 게시판이나 내용 페이지를 메뉴에 표시한다.
+                $gnb_here = !empty($bo_table) ? get_pretty_url($bo_table) : (!empty($co_id) ? get_pretty_url('content', $co_id) : '');
+                // 메뉴설정에 쇼핑몰이 없으면 마지막에 붙인다.
+                $gnb_shop = defined('G5_USE_SHOP') && G5_USE_SHOP;
 				$menu_datas = get_menu_db('all', true);
 				$gnb_zindex = 999; // gnb_1dli z-index 값 설정용
                 $i = 0;
                 foreach( $menu_datas as $row ){
                     if( empty($row) ) continue;
-                    $add_class = ((isset($row['sub']) && $row['sub']) ? 'gnb_al_li_plus ' : '').(isset($row['device_class']) ? $row['device_class'] : '');
+                    if (rtrim($row['me_link'], '/') === G5_SHOP_URL) $gnb_shop = false;
+                    $is_here = $gnb_here && in_array($gnb_here, array_merge(array($row['me_link']), array_column((array) $row['sub'], 'me_link')), true);
+                    $add_class = ($is_here ? 'gnb_here ' : '').((isset($row['sub']) && $row['sub']) ? 'gnb_al_li_plus ' : '').(isset($row['device_class']) ? $row['device_class'] : '');
                 ?>
                 <li class="gnb_1dli <?php echo $add_class; ?>" style="z-index:<?php echo $gnb_zindex--; ?>">
-                    <a href="<?php echo $row['me_link']; ?>" target="_<?php echo $row['me_target']; ?>" class="gnb_1da"><?php echo $row['me_name'] ?></a>
+                    <a href="<?php echo $row['me_link']; ?>" target="_<?php echo $row['me_target']; ?>" class="gnb_1da"<?php if ($is_here) echo ' aria-current="page"'; ?>><?php echo $row['me_name'] ?></a>
                     <?php
                     $k = 0;
                     foreach( (array) $row['sub'] as $row2 ){
@@ -150,8 +140,18 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
                 if ($i == 0) {  ?>
                     <li class="gnb_empty">메뉴 준비 중입니다.<?php if ($is_admin) { ?> <a href="<?php echo G5_ADMIN_URL; ?>/menu_list.php">관리자모드 &gt; 환경설정 &gt; 메뉴설정</a>에서 설정하실 수 있습니다.<?php } ?></li>
+                <?php }
+                if ($gnb_shop) { ?>
+                <li class="gnb_1dli"><a href="<?php echo G5_SHOP_URL ?>/" class="gnb_1da">쇼핑몰</a></li>
                 <?php } ?>
             </ul>
+            <ul id="hd_qnb">
+                <li><a href="<?php echo G5_BBS_URL ?>/new.php">새글</a></li>
+                <li><a href="<?php echo G5_BBS_URL ?>/faq.php">FAQ</a></li>
+                <li><a href="<?php echo G5_BBS_URL ?>/qalist.php">1:1문의</a></li>
+                <li>접속자 <?php echo connect(); // 현재 접속자수 ?></li>
+            </ul>
+            </div>
             <div id="gnb_all">
                 <h2>전체메뉴</h2>
                 <ul class="gnb_al_ul">
@@ -212,5 +212,5 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 <div id="wrapper">
     <div id="container_wr">
    
-    <div id="container">
+    <div id="container"<?php if (defined('_INDEX_')) echo ' class="is_index"'; ?>>
         <?php if (!defined("_INDEX_")) { ?><h2 id="container_title"><span title="<?php echo get_text($g5['title']); ?>"><?php echo get_head_title($g5['title']); ?></span></h2><?php }

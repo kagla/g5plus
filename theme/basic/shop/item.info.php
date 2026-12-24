@@ -7,20 +7,26 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 
 <script src="<?php echo G5_JS_URL; ?>/viewimageresize.js"></script>
 
-<?php if ($default['de_rel_list_use']) { ?>
-<!-- 관련상품 시작 { -->
-<section id="sit_rel">
-    <h2>관련상품</h2>
-    <?php
+<?php
+if ($default['de_rel_list_use']) {
     $visibility_sql = shop_item_visibility_sql('b');
     $sql = " select b.* from {$g5['g5_shop_item_relation_table']} a left join {$g5['g5_shop_item_table']} b on (a.it_id2=b.it_id) where a.it_id = '{$it['it_id']}' and b.it_use='1' and {$visibility_sql} ";
     $list = new item_list(get_shop_theme_file($default['de_rel_list_skin'], 'relation.10.php'), $default['de_rel_list_mod'], 0, $default['de_rel_img_width'], $default['de_rel_img_height']);
     $list->set_query($sql);
-    echo $list->run();
-    ?>
+    $rel_list = sql_num_rows(sql_query($sql)) ? $list->run() : '';
+
+    if ($rel_list) { // 관련상품이 없으면 제목도 보이지 않는다
+?>
+<!-- 관련상품 시작 { -->
+<section id="sit_rel">
+    <h2 class="bx_tit">관련상품</h2>
+    <?php echo $rel_list; ?>
 </section>
 <!-- } 관련상품 끝 -->
-<?php } ?>
+<?php
+    }
+}
+?>
 
 <section id="sit_info">
 	<div id="sit_tab">

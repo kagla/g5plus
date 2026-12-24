@@ -12,6 +12,17 @@ $theme_config = array();
 // false 설정이면 게시판 head, tail 은 쇼핑몰의 그것이 적용됨
 if(! defined('G5_COMMUNITY_USE')) define('G5_COMMUNITY_USE', true);
 
+// 관리자화면 > 환경설정 > 테마설정에서 고를 수 있는 강조색. 맨 위의 색이 기본값이다.
+// 실제 색은 css/color.css 의 html[data-accent="이름"] 에 있다. 색을 더하려면 두 곳에 같은 이름으로 추가한다.
+$theme_colors = array(
+    'red'    => array('빨강', '#c4203a', '#ee3f58'),
+    'blue'   => array('파랑', '#1560d4', '#2f80ff'),
+    'green'  => array('초록', '#0f7a3d', '#1fae59'),
+    'violet' => array('보라', '#6a35c9', '#8b5cf6'),
+    'orange' => array('주황', '#b83a05', '#ff6a13'),
+    'navy'   => array('남색과 노랑', '#1f3a8a', '#ffc21a'),
+);
+
 // 갤러리 이미지 수 등의 설정을 지정하시면 게시판관리에서 해당 값을
 // 가져오기 기능을 통해 게시판 설정의 해당 필드에 바로 적용할 수 있습니다.
 // 사용하지 않는 설정은 값을 비워두시면 됩니다.

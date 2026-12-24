@@ -22,9 +22,9 @@ foreach((array) $list as $row){
 
     if ($i == 1) {
         if ($this->css) {
-            echo "<ul class=\"{$this->css}\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<ul class=\"{$this->css}\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         } else {
-            echo "<ul class=\"smt smt_10\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<ul class=\"smt smt_10\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         }
    }
 
@@ -50,11 +50,9 @@ foreach((array) $list as $row){
 	
 	echo "<div class=\"cart-layer\"></div>\n";
     
-	if ($this->view_it_icon) {
-        // 품절
-        if (is_soldout($row['it_id'], true)) {
-            echo '<span class="shop_icon_soldout"><span class="soldout_txt">SOLD OUT</span></span>';
-        }
+    // 품절
+    if (is_soldout($row['it_id'], true)) {
+        echo '<span class="shop_icon_soldout"><span class="soldout_txt">품절</span></span>';
     }
     echo "</div>\n";
 	
@@ -89,15 +87,17 @@ foreach((array) $list as $row){
 
         echo "<div class=\"sct_cost\">\n";
         if ($this->view_it_price) {
-            echo display_price(get_price($row), $row['it_tel_inq'])."\n";
+            echo get_item_sale_rate($row).display_price(get_price($row), $row['it_tel_inq'])."\n";
         }
         echo "</div>\n";
     }
 	
 	
 	// 위시리스트 + 공유 버튼 시작 {
+	if ($this->view_wish || $this->view_sns) {
 	echo "<div class=\"sct_op_btn\">\n";
-	echo "<button type=\"button\" class=\"btn_wish\" data-it_id=\"{$row['it_id']}\"><span class=\"sound_only\">위시리스트</span><i class=\"fa fa-heart-o\" aria-hidden=\"true\"></i></button>\n";
+	if ($this->view_wish)
+	    echo "<button type=\"button\" class=\"btn_wish\" data-it_id=\"{$row['it_id']}\"><span class=\"sound_only\">위시리스트</span><i class=\"fa fa-heart-o\" aria-hidden=\"true\"></i></button>\n";
     if ($this->view_sns) {
 	    echo "<button type=\"button\" class=\"btn_share\"><span class=\"sound_only\">공유하기</span><i class=\"fa fa-share-alt\" aria-hidden=\"true\"></i></button>\n";
 	}
@@ -116,6 +116,7 @@ foreach((array) $list as $row){
     }
 	echo "<div class=\"sct_sns_bg\"></div>";
 	echo "</div></div>\n";
+	}
 	// } 위시리스트 + 공유 버튼 끝
 
 	echo "</div>\n";

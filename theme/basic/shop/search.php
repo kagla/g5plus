@@ -18,11 +18,7 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 	            <label for="ssch_q" class="sound_only" >검색어</label>
 	            <input type="text" name="q" value="<?php echo $q; ?>" id="ssch_q" class="ssch_input" size="40" maxlength="30" placeholder="검색어">
 	            <button type="submit" class="btn_submit"><i class="fa fa-search" aria-hidden="true"></i> 검색</button>
-	            <button type="button" class="tooltip_icon"><i class="fa fa-question-circle-o" aria-hidden="true"></i><span class="sound_only">설명보기</span></button>
-	            <span class="tooltip">
-		            상세검색을 선택하지 않거나, 상품가격을 입력하지 않으면 전체에서 검색합니다.<br>
-		            검색어는 최대 30글자까지, 여러개의 검색어를 공백으로 구분하여 입력 할수 있습니다.
-		        </span>
+	            <p class="ssch_help">상세검색을 선택하지 않거나 상품가격을 입력하지 않으면 전체에서 검색합니다. 검색어는 최대 30글자까지, 여러 개는 공백으로 구분합니다.</p>
 	        </div>
 	        <div class="ssch_option chk_box">
 	            <strong class="sound_only">검색범위</strong>

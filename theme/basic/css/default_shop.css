@@ -11,27 +11,16 @@
     --icon-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23838a95' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
 }
 
-/* 상단 */
-#hd_wrapper .hd_login {align-items:center}
-.hd_login .shop_cart a {display:inline-block;position:relative;padding:0 12px 0 0}
-.hd_login .fa-shopping-cart {font-size:1.5em}
-.hd_login .count {position:absolute;top:-7px;right:0;min-width:17px;padding:0 5px;border-radius:10px;background:var(--danger-bg);color:var(--on-primary);font-size:11px;line-height:17px;text-align:center}
-
-#hd_menu {position:relative;background:var(--surface);border-bottom:1px solid var(--line)}
-.hd_menu_wr {position:relative;display:flex;width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
-#menu_open {flex:none;width:235px;height:50px;padding:0 20px;border:0;background:var(--primary);color:var(--on-primary);font-weight:bold;text-align:left}
-#menu_open i {margin-right:5px}
-.hd_menu {flex:1;display:flex;min-width:0}
-.hd_menu li {flex:1;text-align:center}
-.hd_menu li a {display:block;padding:0 14px;line-height:50px;font-weight:bold;white-space:nowrap}
-.hd_menu li a:hover {color:var(--link)}
+/* 머리말의 회원 메뉴 */
+.hd_login .shop_login {position:relative}
 
 /* 전체 분류 */
-#category {display:none;position:absolute;top:50px;left:20px;right:20px;border:1px solid var(--line);background:var(--surface);z-index:1000;box-shadow:0 2px 5px var(--shadow)}
-#category h2 {font-size:1.143em;padding:15px 20px;border-bottom:1px solid var(--line)}
+#category {display:none;position:absolute;top:47px;left:20px;right:20px;border:1px solid var(--ink);background:var(--surface);z-index:1000;box-shadow:0 2px 6px var(--shadow)}
+#category h2 {font-size:17px;padding:13px 20px;border-bottom:1px solid var(--line)}
 #category .cate {display:grid;grid-template-columns:repeat(5, minmax(0, 1fr))}
-#category .cate_li_1 {min-height:150px;padding:20px;box-shadow:-1px 0 0 var(--line), 0 -1px 0 var(--line)}
-#category .cate_li_1_a {display:block;margin-bottom:10px;font-size:1.071em;font-weight:bold;color:var(--link)}
+#category .cate_li_1 {padding:18px 20px;box-shadow:-1px 0 0 var(--line), 0 -1px 0 var(--line)}
+#category .cate_li_1_a {display:block;margin-bottom:6px;font-size:16px;font-weight:700}
+#category .cate_li_1_a:hover {color:var(--link)}
 #category .sub_cate li {line-height:2em}
 #category .sub_cate a {color:var(--text-2)}
 #category .sub_cate a:hover {color:var(--link)}
@@ -41,56 +30,34 @@
 #category .no-cate {padding:15px;text-align:center}
 #category_all_bg {display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.3);z-index:999}
 
-/* 빠른 메뉴 */
-#side_menu {position:fixed;top:0;right:0;height:100%;padding-left:50px;border-left:1px solid var(--line);background:var(--surface);z-index:120;box-shadow:0 1px 5px var(--shadow)}
-#quick {position:absolute;top:50%;left:0;width:50px;transform:translateY(-50%)}
-#quick li {position:relative}
-#quick button {width:50px;height:50px;border:0;background:transparent;color:var(--text-2);font-size:16px}
-#quick .btn_sm_on {color:var(--link)}
-#quick .qk_tit {display:none;position:absolute;top:10px;right:58px;padding:0 15px;border-radius:5px;background:var(--btn-dark);color:var(--on-primary);font-size:12px;line-height:30px;white-space:nowrap}
-#quick .qk_tit:after {content:"";position:absolute;top:10px;right:-5px;border:solid transparent;border-width:5px 0 5px 5px;border-left-color:var(--btn-dark)}
-#quick li:hover .qk_tit, #quick button:focus-visible .qk_tit {display:block}
-#side_menu #top_btn {position:absolute;left:0;right:auto;bottom:0;width:50px;height:50px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--text-3);font-size:18px;opacity:1}
-#side_menu #top_btn:hover {background:var(--primary);color:var(--on-primary)}
-#tabs_con {height:100%}
-.qk_con {display:none;position:relative;width:250px;height:100%;border-left:1px solid var(--line);background:var(--surface)}
-.qk_con h2.s_h2 {padding:15px;border-bottom:1px solid var(--line);font-size:1.071em}
-.qk_con h2.s_h2 span {display:inline-block;min-width:20px;padding:1px 8px;border-radius:30px;background:var(--primary-soft);color:var(--link);font-size:12px;font-weight:normal;text-align:center}
+/* 빠른 메뉴: 넓은 화면에서는 메뉴 오른쪽의 단추로 열고, 좁은 화면에서는 아래쪽 가로줄로 연다 */
+#side_menu {position:relative;z-index:1001}
+#quick {display:none}
+.btn_quick_on {color:var(--link) !important}
+.qk_con {display:none;position:fixed;top:0;right:0;bottom:0;width:300px;max-width:calc(100vw - 50px);background:var(--surface);box-shadow:0 0 0 100vmax rgba(0,0,0,0.4)}
+.qk_con h2.s_h2 {padding:13px 15px;border-bottom:1px solid var(--ink);font-size:17px}
+.qk_con h2.s_h2 span {margin-left:4px;color:var(--link)}
 .qk_con_wr {height:100%;overflow-y:auto}
-.qk_con_wr .con_close {position:absolute;top:0;right:100%;width:50px;height:50px;border:0;background:transparent;color:var(--text-3);font-size:25px}
-.qk_con_wr .con_close:hover {color:var(--text)}
-.qk_con_wr .side_tnb {padding:15px 25px}
-.qk_con_wr .side_tnb a {display:block;padding:8px 0;color:var(--text-2)}
+.qk_con_wr .con_close {position:absolute;top:0;right:100%;width:50px;height:50px;border:0;background:transparent;color:#fff;font-size:25px}
+.qk_con_wr .side_tnb {display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));padding:10px 15px}
+.qk_con_wr .side_tnb a {display:block;padding:9px 0;color:var(--text-2)}
 .qk_con_wr .side_tnb a:hover {color:var(--link)}
 
 /* 본문 */
-#wrapper {position:relative;background:var(--surface-2)}
+#wrapper {position:relative}
 #wrapper:after {display:block;visibility:hidden;clear:both;content:""}
-#wrapper.is_community {background:var(--bg)}
-#wrapper > #container {max-width:1240px;margin:0 auto;padding:1px 20px 30px}
-#container.has_aside {display:flex;align-items:flex-start;gap:20px}
-#container.has_aside > #aside {flex:0 0 235px;width:235px;margin:0}
-.shop-content {position:relative;min-width:0;padding:1px 0}
+#wrapper > #container {max-width:1240px;margin:0 auto;padding:20px 20px 40px}
+#container.has_aside {display:flex;align-items:flex-start;gap:28px}
+#container.has_aside:after {display:none}
+#container.has_aside > #aside {margin:0}
+.shop-content {position:relative;min-width:0}
 .has_aside > .shop-content {flex:1}
-#wrapper_title {padding:20px 0;font-size:1.714em;font-weight:bold;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
-.shop-content #bo_v {margin-top:20px}
+.shop-content.is_index {display:grid;grid-template-columns:minmax(0, 1fr) 262px;gap:0 28px;align-items:start}
+#wrapper_title {margin-bottom:12px;font-size:24px;font-weight:700;line-height:1.35;letter-spacing:-0.03em;word-break:keep-all;overflow-wrap:anywhere}
 .st_bg {display:inline-block;width:1px;height:10px;margin:0 10px;background:var(--line)}
 .shop_con {overflow-wrap:anywhere}
 .shop_con img {max-width:100%;height:auto}
 .shop_con table {max-width:100%}
-
-#side_pd {position:relative;border:1px solid var(--line);border-radius:3px;background:var(--surface);margin-bottom:15px}
-#side_pd h2 {border-bottom:1px solid var(--line);padding:15px}
-#side_pd .bx-wrapper {padding-bottom:10px;height:400px;overflow:hidden}
-#side_pd .bx-controls {position:absolute;right:10px;top:14px}
-#side_pd .bx-prev, #side_pd .bx-next {display:inline-block;width:20px;height:20px;overflow:hidden;text-indent:-9999em;background:var(--icon-left) no-repeat 50% 50%/11px}
-#side_pd .bx-next {background-image:var(--icon-right)}
-#idx_hit {overflow:hidden}
-#idx_hit .owl-prev, #idx_hit .owl-next {position:absolute;top:50%;left:0;width:36px;height:36px;margin-top:-20px;overflow:hidden;text-indent:-9999em;background:url('../img/btn_idx_left.png') no-repeat}
-#idx_hit .owl-next {left:auto;right:0;background-image:url('../img/btn_idx_right.png')}
-
-/* 하단 */
-#visit h2 {color:var(--text)}
 
 /* 쇼핑몰 표 */
 .tbl_head03 {margin:0 0 10px}
@@ -149,16 +116,10 @@
 #smb_private {padding:10px 0}
 #smb_private li {text-align:left;position:relative;text-align:left}
 #smb_private a {display:block;background:var(--surface);color:var(--text-2);line-height:20px;padding:10px 20px 10px 25px}
-#smb_private a strong {display:inline-block;float:right;max-width:87px;overflow:hidden;white-space:nowrap;text-overflow:clip;color:var(--link);padding:0 5px;border-radius:15px;font-size:0.92em}
-#smb_private a:hover strong {background:var(--primary)}
+#smb_private a strong {float:right;color:var(--link)}
 #smb_private li a:hover {color:var(--link)}
-#smb_private li a:hover:after {position:absolute;left:0;top:0;width:2px;height:100%;background:var(--primary);content:""}
 #smb_private li i {width:25px;color:var(--text-3);margin-right:5px}
 #smb_private li:hover i {color:var(--link)}
-#smb_private .win_point strong {background:#147a59;color:#fff}
-#smb_private .win_memo strong {background:#b83f3f;color:#fff}
-#smb_private .win_scrap strong {background:#4d7a1f;color:#fff}
-#smb_private .win_coupon strong {background:#8c3fa9;color:#fff}
 
 #smb_my_ov h3 {font-size:1.028em;padding:20px 20px 10px;border-top:1px solid var(--line)}
 #smb_my_ov .op_area {border-top:0;padding:0 20px;line-height:18px;color:var(--text-2)}
@@ -313,13 +274,13 @@ box-shadow: 1px 2px 2px var(--shadow);}
 #sod_frm_taker .tbl_frm01 td .ad_choice {padding:5px 0}
 #sod_frm_taker .tbl_frm01 td .ad_choice input {width:auto}
 
-#sod_frm_orderer, #sod_frm_taker {margin:0 0 30px;border:1px solid var(--line);background:var(--surface)}
-#sod_frm section h2 {border-bottom:1px solid var(--line);font-size:1em;padding:20px}
+#sod_frm_orderer, #sod_frm_taker {margin:0 0 30px}
+#sod_frm section h2 {border-bottom:1px solid var(--ink);font-size:17px;padding:0 0 10px}
 #sod_frm_orderer #od_addr_jibeon,
 #sod_frm_taker #od_b_addr_jibeon {display:inline-block;margin:5px 0 0}
 
 /* 5.4.1.3 버전이후 추가 css */
-#sod_frm div.tbl_frm01, #sod_frm_taker div.tbl_frm01{padding:0px 10px !important}
+#sod_frm div.tbl_frm01, #sod_frm_taker div.tbl_frm01{padding:0 !important}
 #sod_frm .tbl_frm01 th, #sod_frm .tbl_frm01 td{padding:10px;line-height:45px}
 #sod_frm .tbl_frm01 th{width:94px}
 #sod_frm #od_name,#sod_frm #od_tel,#sod_frm #od_hp,#sod_frm #od_pwd,#sod_frm #od_b_name,#sod_frm #od_b_tel,#sod_frm #od_b_hp,#sod_frm #ad_subject,#sod_frm #od_hope_date{width:40%}
@@ -671,9 +632,10 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
 .cart-naverpay {margin-top:15px}
 
 /* 개인결제 */
-.pesonal {background:var(--surface);border:1px solid var(--line);margin-bottom:30px}
-.pesonal h2 {border-bottom:1px solid var(--line);font-size:1em;padding:20px}
-.pesonal .tbl_frm01 {padding:20px 10px;margin:0}
+.pesonal {margin-bottom:30px}
+.pesonal h2 {border-bottom:1px solid var(--ink);font-size:17px;padding:0 0 10px}
+.pesonal .tbl_frm01 {padding:0;margin:0}
+.pesonal .tbl_frm01 table {border-top:0}
 .pesonal th {text-align:left}
 .pesonal td {text-align:left;font-weight:bold}
 .pesonal td input {width:100%}
@@ -754,48 +716,35 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
     .tbl_wrap.tbl_stack tbody td.td_prd {display:block;min-height:0;padding:0 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line);text-align:left}
 }
 
-/* 넓은 화면에서 오른쪽 빠른 메뉴가 본문을 가리지 않게 한다 */
-@media (min-width: 1025px) and (max-width: 1339px) {
-    #hd, #wrapper, #ft {padding-right:50px}
+/* 세 단이 좁아지는 폭에서는 오른쪽 단을 본문 아래로 내린다 */
+@media (max-width: 1180px) {
+    .shop-content.is_index {display:block}
+    .shop-content.is_index .idx_side {display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:0 28px;align-items:start}
 }
 
 @media (max-width: 1024px) {
     /* 빠른 메뉴를 아래쪽 가로줄로 옮긴다 */
-    #side_menu {top:auto;bottom:0;left:0;right:0;height:56px;padding:0;border-left:0;border-top:1px solid var(--line);box-shadow:0 -1px 5px var(--shadow)}
-    #quick {position:static;display:flex;width:100%;transform:none}
+    #quick {position:fixed;left:0;right:0;bottom:0;display:flex;height:56px;border-top:1px solid var(--line);background:var(--surface)}
     #quick li {flex:1}
-    #quick button {display:block;width:100%;height:55px;font-size:18px;line-height:1}
-    #quick .qk_tit, #quick li:hover .qk_tit, #quick button:focus-visible .qk_tit {display:block;position:static;margin-top:6px;padding:0;background:transparent;color:inherit;font-size:11px;line-height:1.2}
-    #quick .qk_tit:after {display:none}
-    #side_menu #top_btn {left:auto;right:16px;bottom:72px;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);color:var(--text);font-size:14px;opacity:0.9}
-    #tabs_con {height:auto}
-    .qk_con {position:fixed;top:0;right:0;bottom:56px;width:280px;height:auto;max-width:calc(100vw - 50px);box-shadow:0 0 0 100vmax rgba(0,0,0,0.3)}
-    .qk_con_wr .con_close {color:#fff}
-    .qk_con_wr .con_close:hover {color:#fff}
+    #quick button {display:block;width:100%;height:55px;border:0;background:transparent;color:var(--text-2);font-size:18px;line-height:1}
+    #quick .qk_tit {display:block;margin-top:6px;font-size:12px;line-height:1.2}
+    .qk_con {bottom:56px}
+    #top_btn {bottom:72px}
     #ft {padding-bottom:56px}
 
-    #menu_open {width:auto}
     #category .cate {grid-template-columns:repeat(3, minmax(0, 1fr))}
 
-    #container.has_aside {display:block}
-    #container.has_aside > #aside {width:auto;gap:0 20px;margin-top:20px}
-    #container.has_aside {display:flex;flex-direction:column;align-items:stretch;gap:0}
-    #container.has_aside > #aside {order:2;flex:none}
+    /* 옆 상자는 본문 아래로 */
+    #container.has_aside {flex-direction:column;align-items:stretch;gap:0}
+    #container.has_aside > #aside {order:2;flex:none;width:auto}
 }
 
 @media (max-width: 768px) {
-    #wrapper > #container {margin:0 auto;padding:1px 16px 20px}
-    #tnb #hd_qnb {display:none}
-    .hd_menu_wr {padding:0}
-    #menu_open {height:46px;padding:0 14px}
-    .hd_menu {overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .hd_menu::-webkit-scrollbar {display:none}
-    .hd_menu li {flex:none}
-    .hd_menu li a {line-height:46px}
-    #wrapper_title {padding:16px 0;font-size:1.429em}
+    #wrapper > #container {padding:16px 14px 20px}
+    #wrapper_title {font-size:21px}
 
     /* 전체 분류: 하위분류를 눌러서 펼친다 */
-    #category {top:46px;left:0;right:0;max-height:calc(100vh - 200px);overflow-y:auto}
+    #category {top:44px;left:0;right:0;max-height:calc(100vh - 200px);overflow-y:auto}
     #category .cate {display:block}
     #category .cate li {position:relative}
     #category .cate_li_1 {min-height:0;padding:0;border-top:1px solid var(--line);box-shadow:none}
@@ -807,12 +756,9 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
     #category .is_open > .sub_ct_toggle:before {top:21px;transform:rotate(225deg)}
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
     /* 로그인한 뒤에도 로고와 회원 메뉴가 한 줄에 들어가게 한다 */
     .hd_login .shop_login .profile_img {display:none}
-    .hd_login .shop_login {padding-left:0}
-    .hd_login .btn_member_mn {min-width:0}
-    .hd_login .member_mn {left:auto;right:0}
 }
 
 @media (max-width: 1024px) {
@@ -841,8 +787,8 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
     #sod_frm .tbl_frm01 th, #sod_frm .tbl_frm01 td {display:block;width:auto;padding:0;line-height:1.6}
     .pesonal .tbl_frm01 th, .pesonal .tbl_frm01 td {width:50%;padding:0 3px;line-height:1.6}
     #sod_frm .tbl_frm01 th, .pesonal .tbl_frm01 th {padding-top:12px}
-    #sod_frm .tbl_frm01, .pesonal .tbl_frm01 {padding:0 14px 14px !important}
-    #sod_frm section h2, .pesonal h2, #personal_pay h2 {padding:15px 14px}
+    #sod_frm .tbl_frm01, .pesonal .tbl_frm01 {padding:0 0 14px !important}
+    #personal_pay h2 {padding:15px 14px}
     #sod_frm #od_name, #sod_frm #od_tel, #sod_frm #od_hp, #sod_frm #od_pwd, #sod_frm #od_b_name, #sod_frm #od_b_tel, #sod_frm #od_b_hp, #sod_frm #ad_subject, #sod_frm #od_hope_date {width:100%}
     #sod_frm_taker .order_choice_place {padding:8px 10px;margin-top:4px}
     #sod_frm_taker .order_choice_place #order_address {position:static;display:inline-block;margin:4px 0 0}

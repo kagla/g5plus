@@ -20,9 +20,9 @@ for($k=0; $cp=sql_fetch_array($res); $k++) {
 ?>
 
 <!-- 로그인 후 아웃로그인 시작 { -->
-<section id="s_ol_after" class="ol">
+<section id="s_ol_after" class="s_ol">
     <header id="s_ol_after_hd">
-        <h2>나의 회원정보</h2>
+        <h2 class="sound_only">나의 회원정보</h2>
         <span class="profile_img">
             <?php echo get_member_profile_img($member['mb_id']); ?>
             <?php if ($is_admin == 'super' || $is_auth) {  ?><a href="<?php echo correct_goto_url(G5_ADMIN_URL); ?>" class="btn_admin"><i class="fa fa-cog fa-fw"></i><span class="sound_only">관리자</span></a><?php }  ?>
@@ -33,27 +33,27 @@ for($k=0; $cp=sql_fetch_array($res); $k++) {
     </header>
     <ul id="s_ol_after_private">
     	<li>
-            <a href="<?php echo G5_BBS_URL ?>/point.php" target="_blank" id="ol_after_pt" class="win_point">
-				<i class="fa fa-database" aria-hidden="true"></i>포인트
+            <a href="<?php echo G5_BBS_URL ?>/point.php" target="_blank" class="win_point">
+                포인트
 				<strong><?php echo $point ?></strong>
             </a>
         </li>
         <li>
         	<a href="<?php echo G5_SHOP_URL ?>/coupon.php" target="_blank" class="win_coupon">
-        		<i class="fa fa-ticket" aria-hidden="true"></i>쿠폰
+                쿠폰
         		<strong><?php echo number_format($cp_count); ?></strong>
         	</a>
         </li>
         <li>
-            <a href="<?php echo G5_BBS_URL ?>/memo.php" target="_blank" id="ol_after_memo" class="win_memo">
-            	<i class="fa fa-envelope-o" aria-hidden="true"></i><span class="sound_only">안 읽은 </span>쪽지
+            <a href="<?php echo G5_BBS_URL ?>/memo.php" target="_blank" class="win_memo">
+                <span class="sound_only">안 읽은 </span>쪽지
                 <strong><?php echo $memo_not_read ?></strong>
             </a>
         </li>
         <li>
-            <a href="<?php echo G5_BBS_URL ?>/scrap.php" target="_blank" id="ol_after_scrap" class="win_scrap">
-            	<i class="fa fa-thumb-tack" aria-hidden="true"></i>스크랩
-            	<strong class="scrap">0</strong>
+            <a href="<?php echo G5_BBS_URL ?>/scrap.php" target="_blank" class="win_scrap">
+                스크랩
+            	<strong class="scrap"><?php echo number_format((int) $mb_scrap_cnt) ?></strong>
             </a>
         </li>
     </ul>

@@ -1,28 +1,30 @@
 @charset "utf-8";
 
 /* 상품 진열 공통
-   한 줄에 놓을 상품 수는 관리자에서 정한 값을 --cols 로 받아 넓은 화면에 쓰고, 좁은 화면에서는 폭에 맞춰 줄인다. */
-.lists-row, .smt_10, .smt_20 .sct_ul, .sct_20, .sct_30, .sct_pv {display:grid;grid-template-columns:repeat(var(--cols, 4), minmax(0, 1fr));gap:25px 20px}
+   관리자에서 정한 한 줄 상품 수(--cols)와 사진 폭(--img)을 받는다.
+   넓은 화면에는 적어도 --cols 개를 놓고, 사진을 늘리지 않고 더 놓을 자리가 있으면 더 놓는다. 좁은 화면에서는 폭에 맞춰 줄인다. */
+.lists-row, .smt_10, .smt_20 .sct_ul, .sct_20, .sct_30, .sct_pv {display:grid;grid-template-columns:repeat(auto-fill, minmax(min(var(--img, 230px), (100% - (var(--cols, 4) - 1) * 12px) / var(--cols, 4)), 1fr));gap:22px 12px}
+.sct_30 {grid-template-columns:repeat(var(--cols, 2), minmax(0, 1fr))}
 .lists-row:after, .smt_10:after, .smt_20 .sct_ul:after, .sct_20:after, .sct_30:after, .sct_pv:after {display:none !important}
 .sct_li {position:relative;min-width:0;text-align:left;overflow-wrap:anywhere}
-.sct_li .sct_img img {display:block;max-width:100%;height:auto;margin:0 auto}
+.sct_li .sct_img img {display:block;width:100%;height:auto}
+.sct_40 .sct_img img {width:auto;max-width:100%}
 .sct_40, .sct_40.lists-row {display:block}
-.sct_10, .sct_20, .sct_30, .sct_pv {margin:25px 0}
+.sct_10, .sct_20, .sct_30, .sct_pv {margin:16px 0}
 /* 사진을 왼쪽에, 나머지를 오른쪽에 두는 형태 */
 .sct_30 .sct_li {display:grid;grid-template-columns:min(var(--img, 200px), 45%) minmax(0, 1fr);grid-template-rows:repeat(7, auto) 1fr;column-gap:14px;border:1px solid var(--line);background:var(--surface)}
 .sct_30 .sct_li > * {grid-column:2;margin-right:10px}
 .sct_30 .sct_li > .sct_img {grid-column:1;grid-row:1 / span 8;margin:0}
 
 /* 옆 분류 */
-#side_cate {margin-bottom:15px;border:1px solid var(--line);background:var(--surface)}
-#side_cate h2 {position:absolute;font-size:0;line-height:0;overflow:hidden}
-.side_cate_1 {position:relative}
-.side_cate_1 > a {display:block;padding:0 20px;line-height:46px}
-.side_cate_1 > a i {float:right;color:var(--text-3);font-size:18px;line-height:46px}
-.side_cate_1:hover > a, .side_cate_1:focus-within > a {background:var(--surface-2);color:var(--link);font-weight:bold;box-shadow:inset 3px 0 0 var(--primary)}
-.side_cate_2 {display:none;position:absolute;top:-1px;left:100%;width:200px;padding:10px;border:1px solid var(--line);background:var(--surface);z-index:1000;box-shadow:0 1px 5px var(--shadow)}
+#side_cate {margin-bottom:26px}
+.side_cate_1 {position:relative;border-bottom:1px solid var(--line)}
+.side_cate_1 > a {display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.side_cate_1 > a i {color:var(--text-3)}
+.side_cate_1:hover > a, .side_cate_1:focus-within > a {color:var(--link)}
+.side_cate_2 {display:none;position:absolute;top:-1px;left:100%;width:200px;padding:8px 0;border:1px solid var(--ink);background:var(--surface);z-index:100;box-shadow:0 2px 6px var(--shadow)}
 .side_cate_1:hover .side_cate_2, .side_cate_1:focus-within .side_cate_2 {display:block}
-.side_cate_2 a {display:block;padding:5px 10px}
+.side_cate_2 a {display:block;padding:6px 14px}
 .side_cate_2 a:hover {color:var(--link)}
 
 /* 오늘 본 상품 */
@@ -40,35 +42,15 @@
 #up {position:absolute;top:0;left:0;background:var(--icon-left) no-repeat 50% 50%/12px;width:30px;height:30px;text-indent:-999px;overflow:hidden;border:0}
 #down {position:absolute;top:0;right:0;background:var(--icon-right) no-repeat 50% 50%/12px;width:30px;height:30px;text-indent:-999px;overflow:hidden;border:0}
 
-/* 이벤트 링크 */
-#sev {margin:20px 0;text-align:center}
-#sev header {margin:0 0 20px}
-#sev header:after {display:block;visibility:hidden;clear:both;content:""}
-#sev h2 {float:left;font-size:1.285em;margin:0 0 10px 0;display:inline-block;line-height:1em}
-#sev h2:after {display:block;visibility:hidden;clear:both;content:""}
-#sev ul:after {display:block;visibility:hidden;clear:both;content:""}
-#sev > ul {display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:20px}
-#sev > ul:after {display:none !important}
-#sev .ev_li .sev_img img {width:100%;height:auto}
-#sev .ev_prd {border:1px solid var(--line);text-align:center;background:var(--surface)}
-#sev .ev_prd li {position:relative;display:block;padding:15px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-#sev .ev_prd li:last-child {border-bottom:0}
-#sev .ev_prd li:after {display:block;visibility:hidden;clear:both;content:""}
-#sev .ev_prd .ev_prd_tit {display:block;color:var(--text);font-size:1em;margin-bottom:5px}
-#sev .ev_prd .ev_prd_img {float:left;display:inline-block}
-#sev .ev_prd .ev_txt_wr {float:left;max-width:139px;margin-left:10px}
-#sev .ev_prd .ev_prd_price {font-weight:bold;display:block;margin:5px 0 10px;font-size:1.071em;font-weight:bold}
-#sev .ev_prd .sev_more {color:var(--link);background:var(--surface);display:block;text-align:center}
-
-/* 커뮤니티 링크 */
-#scomm {padding:20px}
-#scomm h2 {margin:0 0 5px}
-#scomm li {display:block;margin:3px}
-#scomm li a {line-height:25px;color:var(--text-2)}
-#scomm li a:hover {color:var(--danger)}
+/* 첫 화면 이벤트 */
+.sev_li {margin-bottom:20px;padding-top:12px}
+.sev_li .sev_tit {display:inline-block;margin-bottom:10px;font-size:16px;font-weight:600}
+.sev_li .sev_tit img {display:block;max-width:100%;height:auto}
+.sev_li .bx_pic {display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:0 14px}
+.sev_li .bx_pic a {border-top:1px solid var(--line)}
 
 /* 메인배너 */
-#main_bn {border:1px solid var(--line);position:relative;margin:19px 0 30px}
+#main_bn {position:relative;margin-bottom:26px}
 #main_bn:after {display:block;visibility:hidden;clear:both;content:""}
 #main_bn .slide-wrap {padding:0;margin:0}
 #main_bn .slide-wrap img {max-width:100%;height:auto}
@@ -77,16 +59,12 @@
 /* 넘겨 보기가 시작되기 전에도 첫 배너를 같은 크기로 보여 주어 화면이 밀리지 않게 한다 */
 #main_bn .owl-carousel:not(.owl-loaded) {display:flex;overflow:hidden}
 #main_bn .owl-carousel:not(.owl-loaded) .item {flex:0 0 100%}
-#main_bn .owl_pager {position:relative;width:100%;background:var(--surface);border-top:1px solid var(--line)}
-#main_bn .owl_pager ul:after {display:block;visibility:hidden;clear:both;content:""}
-#main_bn .owl_pager li {float:left;position:relative;width:20%;border-left:1px solid var(--line);text-align:center;line-height:45px;height:45px;font-size:1.028em}
-#main_bn .owl_pager li:first-child, #main_bn .owl_pager li:nth-child(5n+1) {border-left:0}
-#main_bn .owl_pager li a {display:block}
-#main_bn .owl_pager li a:after {content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:var(--surface-3)}
-#main_bn .owl_pager li.active a {color:var(--link)}
-#main_bn .owl_pager li.active a:after {background:var(--primary);top:-1px}
+#main_bn .owl_pager ul {display:flex;border-bottom:1px solid var(--line)}
+#main_bn .owl_pager li {flex:1;min-width:0}
+#main_bn .owl_pager li a {display:block;padding:10px;color:var(--text-3);font-size:14px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#main_bn .owl_pager li.active a {margin-bottom:-1px;border-bottom:2px solid var(--primary);color:var(--text);font-weight:600}
 
-.btn_wr {background:rgba(0,0,0,0.5);display:inline-block;position:absolute;right:20px;bottom:65px;border-radius:30px;padding:3px 5px}
+.btn_wr {background:rgba(0,0,0,0.5);display:inline-block;position:absolute;right:14px;bottom:56px;border-radius:30px;padding:3px 5px}
 #main_bn .btn_wr{z-index:2}
 .btn_wr .pager-prev {margin-left:5px;font-weight:bold}
 .btn_wr .pager-next {margin-right:5px;font-weight:bold}
@@ -126,15 +104,12 @@
 #wish .prd_cnt a {display:block;max-width:140px}
 #wish .prd_cnt .prd_name {font-weight:bold;margin-bottom:3px}
 
-/* 공통 */
-.sct_wrap {position:relative;margin:0 0 20px}
-.sct_wrap .sctrl {position:absolute;top:0;right:0} /* 애니메이션 효과 사용 시 재생 정지 버튼 등 */
-.sct_wrap:after {display:block;visibility:hidden;clear:both;content:""}
-.sct_wrap header {padding:10px 0 20px}
-.sct_wrap header:after {display:block;visibility:hidden;clear:both;content:""}
-.sct_wrap h2 {float:left;font-size:1.285em;margin:0 0 10px 0;display:inline-block;line-height:1em}
-.sct_wrap h2:after {display:block;visibility:hidden;clear:both;content:""}
-.sct_wrap h2 a {text-decoration:none}
+/* 첫 화면의 상품 묶음 */
+.sct_wrap {position:relative;margin-bottom:28px}
+.sct_wrap .sct, .sct_wrap .smt {margin:0;padding-top:12px}
+.sct_wrap .smt_20 {margin-top:12px;padding-top:0}
+.sct_wrap .sctrl {position:absolute;top:4px;right:58px} /* 재생, 정지 단추 */
+.sct_wrap .sct_noitem {padding:28px 0;border-bottom:1px solid var(--line);color:var(--text-3)}
 
 #sct {clear:both}
 
@@ -142,15 +117,15 @@
 .sct:after {display:block;visibility:hidden;clear:both;content:""}
 .sct_noitem {padding:100px 0;text-align:center}
 .sct img {position:relative} /* 리스트뷰 갤러리뷰 변경 시 ie6,7 에서 이미지 사라지는 문제 해결하기 위해 */
-.shop_icon {display:inline-block;color:var(--on-primary);line-height:20px;padding:0 5px;font-size:0.92em;margin:1px;border-radius:2px}
-.shop_icon_1 {background:#0f7484}
-.shop_icon_2 {background:#946000}
-.shop_icon_3 {background:#147a59}
-.shop_icon_4 {background:#4a61d1}
-.shop_icon_5 {background:#cf2458}
+.shop_icon {display:inline-block;margin:1px;padding:0 5px;border:1px solid currentColor;border-radius:2px;font-size:12px;line-height:18px}
+.shop_icon_1 {color:var(--danger)}
+.shop_icon_2 {color:var(--warn)}
+.shop_icon_3 {color:var(--ok)}
+.shop_icon_4 {color:var(--link)}
+.shop_icon_5 {color:var(--violet)}
 
 .shop_icon_soldout {position:absolute;z-index:1;top:0;left:0;width:100%;height:100%;background:#000;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:bold;letter-spacing:1px}
-.shop_icon_coupon {background:#b83f3f}
+.shop_icon_coupon {color:var(--danger)}
 
 /* 재생/정지/이전/다음 버튼 */
 .sctrl {margin:0;padding:0;list-style:none}
@@ -158,6 +133,8 @@
 .sctrl li {position:relative;float:left}
 .sctrl button {position:relative;margin:0;padding:0;width:20px;height:20px;border:0;cursor:pointer;overflow:hidden}
 .sctrl button span {position:absolute;top:0;left:0;width:20px;height:20px;border:0;background:url('img/is_button.gif') no-repeat}
+html[data-color="dark"] .sctrl button {background:transparent}
+html[data-color="dark"] .sctrl button span {filter:invert(0.91)}
 .sctrl button.sctrl_play span {background-position:-60px 0}
 .sctrl button.sctrl_play span.sctrl_on {background-position:-60px -30px}
 .sctrl button.sctrl_stop span {background-position:-90px 0}
@@ -174,14 +151,14 @@
 .sct_img {position:relative;text-align:center}
 .sct_img a {display:block}
 .sct_a:hover, .sct_a:focus {text-decoration:none}
-.sct_star {margin:10px 0 5px}
-.sct_txt {margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line);line-height:1.45}
-.sct_basic {margin-bottom:5px;color:var(--text-2);font-size:0.929em}
-.sct_cost {margin:5px 0 10px;font-size:1em;font-weight:bold}
-.sct_dict {display:block;font-size:0.857em;font-weight:normal;color:var(--text-3);text-decoration:line-through}
+.sct_star {margin:8px 0 0}
+.sct_txt {margin:8px 0 2px;line-height:1.45}
+.sct_txt a:hover {text-decoration:underline;text-underline-offset:3px}
+.sct_basic {margin-bottom:2px;color:var(--text-3);font-size:14px}
+.sct_cost {font-size:16px;font-weight:700}
+.sct_dict {display:inline-block;font-size:13px;font-weight:400;color:var(--text-3);text-decoration:line-through}
 .sct_ct_wrap, .sct_bottom {position:relative}
-.sct_ct_wrap .sct_cost {padding-right:60px}
-.sct_disc {position:absolute;right:10px;bottom:10px;padding:0 8px;background:rgba(0,0,0,0.65);color:#fff;font-weight:bold;line-height:24px}
+.sct_ct_wrap .sct_cost {padding-right:30px}
 .sct_btn .sct_cart {position:absolute;left:0;bottom:0;width:100%;padding:12px 0;border:0;background:rgba(0,0,0,0.65);color:#fff;font-weight:bold;opacity:0}
 .sct_li:hover .sct_btn .sct_cart, .sct_btn .sct_cart:focus {opacity:1}
 .sct_li.overlay .sct_btn .sct_cart {display:none}
@@ -267,31 +244,19 @@
 .smt_20 .sct_icon {margin:0 0 10px}
 .smt_20 .sct_id {display:block;margin:0 0 5px}
 
-/* 메인 상품 목록 출력 형태 30 */
-.smt_30 {position:relative}
-.smt_30 li {position:relative;min-height:50px;padding:10px 15px;background:var(--surface)}
-.smt_30 li:after {display:block;visibility:hidden;clear:both;content:""}
-.smt_30 .sct_img {float:left;width:80px;margin-right:10px}
-.smt_30 .sct_img img {width:100%;height:auto}
-.smt_30 .sct_cnt {float:left;width:calc(100% - 90px);line-height:20px}
-.smt_30 .sct_txt {margin:0;padding:0;border:0}
-.smt_30 .sct_txt a {display:block;color:var(--text);max-height:40px;overflow:hidden;text-overflow:ellipsis;list-style:none}
-.smt_30 .sct_cost {font-weight:bold;font-size:1.028em}
-
-/* 메인 상품 목록 출력 형태 40 */
-.smt_40 {background:var(--surface);padding:20px;border:1px solid var(--line)}
-.smt_40 .sct_img {position:relative;text-align:center}
-.smt_40 .sct_txt {display:block;margin:5px 0;font-size:1em}
-.smt_40 .sct_cost {margin:5px 0;font-size:1.071em;font-weight:bold}
+/* 메인 상품 목록 출력 형태 10: 한 줄로 놓고 옆으로 민다 */
+.smt_40 {display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 42px) / 4);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+.smt_40:after {display:none !important}
+.smt_40 .sct_li {scroll-snap-align:start;padding-bottom:6px}
 
 /* 관련상품 목록 출력 형태 10 */
-#sit_rel {position:relative;border:1px solid var(--line);padding:35px;margin-top:20px;background:var(--surface)}
+#sit_rel {position:relative;margin:0 0 30px}
 #sit_rel:after {display:block;visibility:hidden;clear:both;content:""}
-#sit_rel h2 {font-size:1.371em;margin:0 0 30px;text-align:center}
+#sit_rel .bx_tit {margin-bottom:12px}
 #sit_rel .bx-wrapper {margin:0 auto}
-#sit_rel .bx-controls-direction {position:absolute;top:25px;right:35px}
-#sit_rel .bx-prev {display:inline-block;width:30px;height:30px;border:1px solid var(--line);border-right:0;text-indent:-999px;overflow:hidden;background:var(--icon-left) no-repeat 50% 50%/12px}
-#sit_rel .bx-next {display:inline-block;width:30px;height:30px;border:1px solid var(--line);text-indent:-999px;overflow:hidden;background:var(--icon-right) no-repeat 50% 50%/12px}
+#sit_rel .bx-controls-direction {position:absolute;top:-4px;right:0}
+#sit_rel .bx-prev {display:inline-block;width:30px;height:30px;text-indent:-999px;overflow:hidden;background:var(--icon-left) no-repeat 50% 50%/12px}
+#sit_rel .bx-next {display:inline-block;width:30px;height:30px;text-indent:-999px;overflow:hidden;background:var(--icon-right) no-repeat 50% 50%/12px}
 .scr_10 li img {width:100%;height:auto}
 .scr_10 .sct_txt {display:block;margin:5px 0;font-size:1em}
 .scr_10 .sct_cost {margin:5px 0;font-size:1.071em;font-weight:bold}
@@ -301,8 +266,8 @@
 .sct_admin {text-align:right}
 
 /* 상품 목록 현재 위치 */
-#sct_location {display:inline-block;float:right;padding:12px 0;position:absolute;right:0;top:12px}
-#sct_location .go_home {display:inline-block;font-size:1.2em;color:var(--text-3);line-height:17px;text-decoration:none;vertical-align:top;padding:0 12px}
+#sct_location {position:absolute;top:8px;right:0}
+#sct_location .go_home {display:inline-block;font-size:1.2em;color:var(--text-3);line-height:17px;text-decoration:none;vertical-align:top;padding:0 12px 0 0}
 #sct_location i.dividing-line {vertical-align:top;font-size:1.028em;color:var(--text-3);display:inline-block;margin:0;line-height:17px}
 #sct_location select {float:left;border:1px solid var(--line);height:21px;padding:0 5px;margin:0 12px}
 #sct_location.is_right select{float:right}
@@ -333,16 +298,15 @@
 .sct_bg {padding-right:15px !important;background:url('img/sct_bg_toright.gif') right 50% no-repeat}
 
 /* 상품 목록 카테고리 목록 */
-.sct_ct {clear:both;margin:10px 0 20px;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--line-strong);padding:10px}
+.sct_ct {clear:both;margin-bottom:14px;padding:6px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
 .sct_ct h2 {position:absolute;font-size:0;line-height:0;overflow:hidden}
 .sct_ct ul:after {display:block;visibility:hidden;clear:both;content:""}
 .sct_ct a {text-decoration:none}
 .sct_ct_parent {font-weight:bold}
 .sct_ct_here {color:var(--danger) !important}
 
-#sct_ct_1 li {float:left;width:20%;border-right:1px solid var(--line)}
-#sct_ct_1 li:nth-child(5n) {border-right:0}
-#sct_ct_1 li a {display:block;padding:0 10px;line-height:40px;font-weight:bold}
+#sct_ct_1 li {float:left;width:20%}
+#sct_ct_1 li a {display:block;padding:5px 0;font-weight:500}
 #sct_ct_1 li a:hover {color:var(--link)}
 
 #sct_ct_2 li {margin:0 0 10px}
@@ -351,7 +315,7 @@
 #sct_ct_3 li {float:left;margin:0 10px 10px 0;width:120px}
 
 /* 상품 정렬 리스트 스타일 선택 공통 */
-#sct_sortlst {clear:both;background:var(--surface);border:1px solid var(--line)}
+#sct_sortlst {clear:both;border-bottom:1px solid var(--line)}
 #sct_sortlst:after {display:block;visibility:hidden;clear:both;content:""}
 
 /* 상품 정렬 */
@@ -360,16 +324,15 @@
 #sct_sort h2 {position:absolute;font-size:0;line-height:0;overflow:hidden}
 #sct_sort ul {margin:0;padding:0 0 0 1px;list-style:none}
 #sct_sort ul:after {display:block;visibility:hidden;clear:both;content:""}
-#sct_sort li {float:left;position:relative;margin-left:-1px;height:45px;padding:15px 0;line-height:15px}
-#sct_sort li a {border-left:1px solid var(--line);display:block;padding:0 10px}
-#sct_sort li a:hover {color:var(--danger)}
-#sct_sort li:first-child a {border:0}
+#sct_sort li {float:left}
+#sct_sort li a {display:block;padding:9px 16px 9px 0;color:var(--text-2);font-size:14px}
+#sct_sort li a:hover {color:var(--link)}
 
 /* 상품 리스트 스타일 선택 */
 #sct_lst {float:right;margin:0 0;padding:0;list-style:none}
 #sct_lst:after {display:block;visibility:hidden;clear:both;content:""}
 #sct_lst li {position:relative;float:left}
-#sct_lst button {position:relative;margin:0;padding:0;width:45px;height:45px;border:0;cursor:pointer;background:var(--surface);color:var(--text-3);font-size:15px}
+#sct_lst button {position:relative;margin:0;padding:0;width:40px;height:40px;border:0;cursor:pointer;background:var(--surface);color:var(--text-3);font-size:15px}
 #sct_lst button:hover {color:var(--text)}
 #sct_lst button .icon {display:block}
 
@@ -382,8 +345,8 @@
 .is_search #wrapper_title, .is_item #wrapper_title{display:none}
 
 /* 상품 상세보기 - 개요 */
-#sit_ov_from {background:var(--surface);border-bottom:1px solid var(--line);clear:both}
-#sit_ov_wrap {padding:45px}
+#sit_ov_from {clear:both}
+#sit_ov_wrap {padding:14px 0 30px}
 #sit_ov_wrap:after {display:block;visibility:hidden;clear:both;content:""}
 
 /* 상품 상세보기 - 이미지 미리보기 */
@@ -392,7 +355,7 @@
 #sit_pvi_big a {display:none}
 #sit_pvi_big a.visible {display:block}
 #sit_pvi_big #popup_item_image {display:inline-block;position:absolute;bottom:0;right:0;width:43px;height:43px;line-height:43px;background:var(--surface);color:var(--text-3);border:1px solid var(--line);font-size:1.2em}
-#sit_pvi_big img {width:100%;max-width:500px;height:auto}
+#sit_pvi_big img {width:100%;height:auto}
 #sit_pvi_thumb {position:absolute;top:0;left:0;width:70px}
 #sit_pvi_thumb:after {display:block;visibility:hidden;clear:both;content:""}
 #sit_pvi_thumb li {margin:0 15px 15px 0}
@@ -411,7 +374,7 @@
 #sit_ov {position:relative;float:right;width:42%;padding-bottom:20px}
 #sit_ov h3 {margin:0 0 10px}
 
-#sit_title {margin:0 0 10px;font-size:2.057em}
+#sit_title {margin:0 0 8px;font-size:26px;line-height:1.35;letter-spacing:-0.03em}
 #sit_desc {margin:0 0 10px;padding:0;color:var(--text-2);font-size:1em}
 #sit_opt_info {position:absolute;font-size:0;text-indent:-9999em;line-height:0;overflow:hidden}
 
@@ -444,7 +407,8 @@
 .sit_ov_tbl {width:100%;border:0;border-collapse:collapse;color:var(--text-2)}
 .sit_ov_tbl th {font-weight:normal;text-align:left}
 .sit_ov_tbl td {padding:10px 0}
-.sit_ov_tbl td strong {color:var(--text);line-height:5px;vertical-align:top;font-size:1.071em}
+.sit_ov_tbl td strong {color:var(--text);font-size:1.071em}
+.sit_info .tr_price td strong {font-size:24px;line-height:1.3}
 .sit_ov_ro {padding:2px 2px 3px;border:0;background:transparent;text-align:right;vertical-align:middle}
 .sit_ov_opt {padding:2px 2px 3px;border:0;background:transparent;vertical-align:middle}
 .sit_ov_input {margin:0 1px 0 0;padding:2px 2px 3px;border:1px solid var(--line);background:transparent;vertical-align:middle}
@@ -495,22 +459,20 @@ background:var(--icon-down) no-repeat right 14px center/12px var(--surface)
 #sit_siblings a#siblings_next:after {content:"";background:var(--icon-right) no-repeat 50% 50%/12px;position:absolute;right:0;top:10px;width:10px;height:15px;display:inline-block}
 #sit_siblings a span {position:absolute;font-size:0;text-indent:-9999em;line-height:0;overflow:hidden}
 
-#sit_info {display:flex;position:relative;min-height:600px;margin-top:20px;margin-bottom:30px;border:1px solid var(--line);background:var(--surface)}
+#sit_info {display:flex;gap:28px;position:relative;min-height:600px;margin-bottom:30px}
 #sit_info:after {display:block;visibility:hidden;clear:both;content:""}
 
 #sit_tab {flex:1;min-width:0}
 #sit_tab:after {display:block;visibility:hidden;clear:both;content:""}
-#sit_tab .tab_tit {border-bottom:1px solid var(--line);background:var(--surface);padding:0 10px}
+#sit_tab .tab_tit {display:flex;border-bottom:1px solid var(--ink)}
 #sit_tab .tab_tit:after {display:block;visibility:hidden;clear:both;content:""}
-#sit_tab .tab_tit li {display:inline-block;float:left}
-#sit_tab .tab_tit li button {display:block;width:100%;position:relative;font-size:1.028em;padding:10px 15px;border:0;color:var(--text-2);background:var(--surface);line-height:38px;text-align:center;z-index:1}
-#sit_tab .tab_tit li .selected {background:var(--surface);z-index:2;border-bottom-color:var(--surface);color:var(--text);font-weight:bold}
-#sit_tab .tab_tit li .selected:after {content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--primary);display:inline-block}
-#sit_tab .tab_con {background:var(--surface);padding:15px}
-#sit_tab .item_use_count, #sit_tab .item_qa_count {display:inline-block;min-width:20px;height:20px;font-size:0.75em;line-height:20px;padding:0 5px;background:var(--surface-2);border-radius:10px;color:var(--text-3)}
+#sit_tab .tab_tit li button {margin-bottom:-1px;padding:9px 18px;border:1px solid transparent;border-bottom:0;background:transparent;color:var(--text-3);font-size:16px;white-space:nowrap}
+#sit_tab .tab_tit li .selected {border-color:var(--ink);background:var(--bg);color:var(--text);font-weight:700}
+#sit_tab .tab_con {padding:15px 0}
+#sit_tab .item_use_count, #sit_tab .item_qa_count {color:var(--link);font-size:14px;font-weight:600}
 
-#sit_buy {flex:0 0 270px;border-left:1px solid var(--line)}
-.sit_buy_inner {position:sticky;top:0}
+#sit_buy {flex:0 0 262px}
+.sit_buy_inner {position:sticky;top:0;border:1px solid var(--line)}
 .sit_side_option {padding:15px 15px 10px;border-bottom:1px solid var(--line)}
 .sit_side_option h3 {margin-bottom:10px}
 .sit_side_option label {display:block;margin:0 0 5px;color:var(--text-2)}
@@ -522,7 +484,7 @@ appearance:none;         /* 화살표 없애기 공통*/
 background:var(--icon-down) no-repeat right 14px center/12px var(--surface)}
 .sit_side_option select::-ms-expand {display:none/* 화살표 없애기 for IE10, 11*/}
 
-.sit_sel_option {overflow-y:auto;height:300px}
+.sit_sel_option {overflow-y:auto;max-height:300px}
 .sit_sel_option h3 {position:absolute;font-size:0;line-height:0;overflow:hidden}
 .sit_sel_option:after {display:block;visibility:hidden;clear:both;content:""}
 .sit_sel_option li {position:relative;padding:15px;border-bottom:1px solid var(--line)}
@@ -740,28 +702,25 @@ background:var(--icon-down) no-repeat right 14px center/12px var(--surface)}
 .sqa_con_btn button:hover {background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 
 /* 상품검색 */
-#ssch {margin:20px 0}
-#ssch h2 {font-size:1.543em;line-height:30px;margin:10px 0}
+#ssch h2 {margin:0 0 12px;font-size:24px;letter-spacing:-0.03em}
 #ssch h2 .ssch_result_total {float:right;color:var(--text-3);font-size:0.55em;font-weight:normal}
-#ssch h2 strong {color:var(--danger)}
-#ssch_frm {background:var(--surface);border:1px solid var(--line)}
-#ssch_frm .ssch_scharea {padding:15px;border-bottom:1px solid var(--line)}
-#ssch_frm .ssch_scharea:after {display:block;visibility:hidden;clear:both;content:""}
+#ssch h2 strong {color:var(--link)}
+#ssch_frm {border-top:1px solid var(--ink)}
+#ssch_frm .ssch_scharea {display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px;background:var(--surface-2)}
+#ssch_frm .ssch_help {flex:1 1 300px;padding:0 0 0 8px;border:0;color:var(--text-3);font-size:14px}
 #ssch_frm .ssch_scharea label {display:inline-block;margin:0 8px 0 0}
-#ssch_frm .ssch_scharea .ssch_input {height:45px;padding:0 10px;margin-right:5px;border:1px solid var(--line);border-radius:3px;box-shadow:inset 0 1px 1px rgba(0, 0, 0, .075)}
-#ssch_frm .ssch_scharea .btn_submit {width:90px;height:45px;margin-right:5px;padding:0 5px;font-weight:bold;border:1px solid var(--line-strong);background:var(--btn-dark)}
+#ssch_frm .ssch_scharea .ssch_input {height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px}
+#ssch_frm .ssch_scharea .btn_submit {width:90px;height:44px;padding:0 5px;font-weight:bold;border:1px solid var(--line-strong);background:var(--btn-dark)}
 
-#ssch_frm .ssch_option {padding:15px;border-bottom:1px solid var(--line)}
+#ssch_frm .ssch_option {padding:12px 0;border-bottom:1px solid var(--line)}
 #ssch_frm .ssch_option .ssch_input {height:32px;padding:0 10px;margin-right:5px;border:1px solid var(--line);border-radius:3px;box-shadow:inset 0 1px 1px rgba(0, 0, 0, .075)}
 
-#ssch_frm p {padding:15px;color:var(--text-3);border-bottom:1px solid var(--line)}
 
-#ssch_cate {background:var(--surface);border-bottom:1px solid var(--line);padding:15px}
+#ssch_cate {padding:6px 0;border-bottom:1px solid var(--line)}
 #ssch_cate ul:after {display:block;visibility:hidden;clear:both;content:""}
-#ssch_cate li {float:left;width:20%;border-right:1px solid var(--line)}
-#ssch_cate li:nth-child(5n) {border-right:0}
+#ssch_cate li {float:left;width:20%}
 #ssch_cate li span {font-weight:normal}
-#ssch_cate a {display:block;padding:0 10px;line-height:40px}
+#ssch_cate a {display:block;padding:5px 0}
 #ssch_cate a:hover {color:var(--link)}
 
 #ssch_sort {float:left;width:80%}
@@ -775,13 +734,9 @@ background:var(--icon-down) no-repeat right 14px center/12px var(--surface)}
 #ssch_sort li:hover a {color:var(--link)}
 #ssch_sort li:first-child a {border:0}
 
-#ssch_sort_all {margin:0;padding:0 15px;list-style:none}
-#ssch_sort_all:after {display:block;visibility:hidden;clear:both;content:""}
-#ssch_sort_all li {float:left;position:relative;margin-left:-1px;height:45px;padding:15px 0;line-height:15px}
-#ssch_sort_all li a {display:block;padding:0 10px}
-#ssch_sort_all li:hover:after {content:"";position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--primary)}
-#ssch_sort_all li:hover a {color:var(--link)}
-#ssch_sort_all li:first-child a {border:0}
+#ssch_sort_all {display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#ssch_sort_all li a {display:block;padding:9px 16px 9px 0;color:var(--text-2);font-size:14px}
+#ssch_sort_all li a:hover {color:var(--link)}
 
 /*쿠폰존 리스트*/
 .couponzone_list {margin:0 0 20px;position:relative}
@@ -825,10 +780,8 @@ box-shadow:0px 1px 6px 0 var(--shadow)
 
 @media (max-width: 1024px) {
     .lists-row, .smt_10, .smt_20 .sct_ul, .sct_20, .sct_30, .sct_pv {grid-template-columns:repeat(auto-fill, minmax(190px, 1fr))}
-    .sct_li .sct_img img {width:100%}
     /* 옆 분류는 상단의 카테고리 단추와 같은 내용이므로 감춘다 */
     #side_cate {display:none}
-    #sit_ov_wrap {padding:20px}
     /* 오른쪽 구매 상자는 위쪽 구매 폼과 같은 내용이므로 감춘다 */
     #sit_buy {display:none}
     .sit_buy_inner {position:static}
@@ -840,29 +793,28 @@ box-shadow:0px 1px 6px 0 var(--shadow)
     .sct_30 {grid-template-columns:minmax(0, 1fr)}
     /* 손가락으로 누르는 화면에는 마우스를 올리는 동작이 없으므로 장바구니 단추를 늘 보인다 */
     .sct_btn .sct_cart {position:static;margin-top:6px;padding:8px 0;border:1px solid var(--line-strong);border-radius:3px;background:var(--surface);color:var(--text);opacity:1}
-    .sct_wrap h2 {font-size:1.286em}
+    .smt_40 {grid-auto-columns:42%}
+    .sev_li .bx_pic {grid-template-columns:minmax(0, 1fr)}
 
     #main_bn .owl_pager {display:none}
     .btn_wr {right:12px;bottom:12px}
 
     /* 상품 상세 */
-    #sit_ov_wrap {padding:0}
+    #sit_ov_wrap {padding:0 0 10px}
     #sit_pvi, #sit_ov {float:none;width:auto}
     #sit_pvi_big {margin:0}
     #sit_pvi_big img {max-width:100%}
-    #sit_pvi_thumb {position:static;display:flex;width:auto;gap:6px;overflow-x:auto;padding:10px 14px}
+    #sit_pvi_thumb {position:static;display:flex;width:auto;gap:6px;overflow-x:auto;padding:8px 0}
     #sit_pvi_thumb li {flex:0 0 60px;margin:0}
-    #sit_ov {padding:16px 14px}
+    #sit_ov {padding:16px 0}
     #sit_title {font-size:1.429em;line-height:1.4}
     #sit_ov_btn {display:flex;flex-wrap:wrap;gap:6px}
     #sit_ov_btn button, #sit_ov_btn #sit_btn_alm {flex:1;width:auto;margin:0}
     #sit_ov_btn .sit_btn_wish {flex:0 0 52px;margin:0}
     #sit_info {display:block;min-height:0}
-    #sit_tab .tab_tit {display:flex;padding:0;overflow-x:auto;scrollbar-width:none}
-    #sit_tab .tab_tit li {flex:1 0 auto;float:none}
-    #sit_tab .tab_tit li button {padding:4px 10px;font-size:1em;white-space:nowrap}
-    #sit_rel {padding:20px 14px}
-    #sit_rel .bx-controls-direction {top:15px;right:14px}
+    #sit_tab .tab_tit {overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+    #sit_tab .tab_tit li {flex:none}
+    #sit_tab .tab_tit li button {padding:9px 11px;font-size:15px}
     .sit_use_li {padding-left:0;min-height:0}
     .sit_thum {position:static;float:left;margin-right:12px}
     .sit_use_li_title {position:static;margin-top:8px}
@@ -882,8 +834,6 @@ box-shadow:0px 1px 6px 0 var(--shadow)
     #sct_sort li, #ssch_sort li, #ssch_sort_all li {flex:none}
     #sct_lst {flex:none;display:flex}
     #sct_ct_1 li, #ssch_cate li {width:50%}
-    #sct_ct_1 li a, #ssch_cate a {padding:0 6px}
-    #ssch_frm .ssch_scharea {display:flex}
     #ssch_frm .ssch_scharea .ssch_input {flex:1;min-width:0}
     #ssch_frm .ssch_scharea .btn_submit {flex:none;margin:0}
     .sct_40 .sct_img {width:38%;margin-right:14px}
@@ -903,6 +853,11 @@ box-shadow:0px 1px 6px 0 var(--shadow)
     #sqa li .sit_qaa_yet, #sqa li .sit_qaa_done {right:14px;top:14px}
     .couponzone_list > ul {padding:16px;gap:16px}
     .couponzone_list p {position:static;margin:0;padding:10px 16px;border:1px solid var(--line);border-top:0;background:var(--surface)}
+}
+
+@media (min-width: 1025px) {
+    /* 세 단으로 나뉜 첫 화면은 가운데가 좁으므로 네 개까지만 놓는다 */
+    .is_index .smt_10, .is_index .smt_20 .sct_ul {grid-template-columns:repeat(auto-fill, minmax(135px, 1fr))}
 }
 
 @media (max-width: 480px) {

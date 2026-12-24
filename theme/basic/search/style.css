@@ -28,7 +28,7 @@ transition:all 0.1s ease-in-out}
 #sch_res_ov {text-align:center;zoom:1;height:55px;line-height:55px;background:var(--primary-soft);border-radius:5px;border:1px solid var(--line);margin-bottom:15px;padding:0 20px}
 #sch_res_ov:after {display:block;visibility:hidden;clear:both;content:""}
 #sch_res_ov h2 {float:left;display:inline-block;font-size:1.25em;color:var(--text-2);font-weight:normal}
-#sch_res_ov h2 strong {color:var(--danger)}
+#sch_res_ov h2 strong {color:var(--link)}
 #sch_res_ov ul {display:inline-block;float:right;line-height:12px;font-size:0.92em;color:var(--link);margin-top:20px}
 #sch_res_ov ul:after {display:block;visibility:hidden;clear:both;content:""} 
 #sch_res_ov li {float:left;margin-right:5px;padding-right:5px;border-right:1px solid var(--primary)}
@@ -39,14 +39,11 @@ transition:all 0.1s ease-in-out}
 #sch_res_board ul {zoom:1}
 #sch_res_board ul:after {display:block;visibility:hidden;clear:both;content:""}
 #sch_res_board li {display:inline-block;padding:2px}
-#sch_res_board a {display:block;line-height:28px;padding:5px 15px;border-radius:30px;border:1px solid var(--primary-line);color:var(--link)}
-#sch_res_board a:focus, #sch_res_board a:hover {text-decoration:none;background:var(--primary);color:var(--on-primary)}
-#sch_res_board .cnt_cmt {font-weight:normal !important;display:inline-block;margin-left:3px;color:var(--link);line-height:18px;font-size:0.92em}
-#sch_res_board a:hover .cnt_cmt {color:var(--on-primary)}
-#sch_res_board .sch_on {z-index:2;background:var(--primary);color:var(--on-primary);font-weight:bold;border:1px solid var(--primary);
--webkit-box-shadow: inset 0 2px 5px rgb(33, 135, 202);
--moz-box-shadow: inset 0 2px 5px rgb(33, 135, 202);
-box-shadow:inset 0 2px 5px rgb(33, 135, 202)}
+#sch_res_board a {display:block;padding:4px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--text-2)}
+#sch_res_board a:focus, #sch_res_board a:hover {border-color:var(--ink);background:var(--ink);color:var(--on-ink);text-decoration:none}
+#sch_res_board .cnt_cmt {margin-left:4px;color:var(--link);font-size:14px;font-weight:600}
+#sch_res_board a:hover .cnt_cmt, #sch_res_board .sch_on .cnt_cmt {color:inherit}
+#sch_res_board .sch_on {border-color:var(--ink);background:var(--ink);color:var(--on-ink);text-decoration:none}
 
 .sch_res_list {position:relative;margin-bottom:10px}
 .sch_res_list .search_board_result{position:relative}

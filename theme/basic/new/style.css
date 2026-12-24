@@ -1,7 +1,7 @@
 @charset "utf-8";
 
 /* 최근게시물 스킨 (new) */
-#new_sch {background:var(--surface-2);padding:30px;text-align:center;margin:0 0 10px}
+#new_sch {background:var(--surface-2);padding:16px;text-align:center;margin:0 0 14px}
 #new_sch legend {position:absolute;margin:0;padding:0;font-size:0;line-height:0;text-indent:-9999em;overflow:hidden}
 #new_sch select {border:1px solid var(--line);width:175px;height:45px;padding:0 5px;border-radius:3px}
 #new_sch .frm_input {border:1px solid var(--line);width:300px;height:45px;border-radius:0;border-radius:3px}
@@ -10,8 +10,8 @@
 #new_sch p {padding:10px 0 0;font-size:0.95em;text-align:center;letter-spacing:-0.1em}
 
 #fnewlist .profile_img img {border-radius:50%}
-#fnewlist .td_group a {background:var(--ok-soft);color:var(--ok);padding:3px 4px;border-radius:5px;font-weight:normal}
-#fnewlist .td_board a {background:var(--violet-soft);color:var(--violet);padding:3px 4px;border-radius:5px;font-weight:normal}
+#fnewlist .td_group, #fnewlist .td_board {width:90px;color:var(--text-3);font-size:14px;white-space:nowrap}
+#fnewlist .td_subject {font-size:16px}
 
 .admin_new_btn {float:right;margin-bottom:10px}
 
@@ -35,6 +35,7 @@
     #fnewlist tbody tr {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 5px;border-bottom:1px solid var(--line)}
     #fnewlist tbody td {display:block;width:auto;height:auto;padding:0;border:0;text-align:left}
     #fnewlist tbody tr:hover td {background:none}
+    #fnewlist .td_group, #fnewlist .td_board {width:auto}
     #fnewlist .td_chk {width:20px}
     #fnewlist .td_subject {order:-1;flex:1 0 100%;overflow-wrap:anywhere}
     #fnewlist .td_name, #fnewlist .td_date {font-size:0.929em;color:var(--text-3)}

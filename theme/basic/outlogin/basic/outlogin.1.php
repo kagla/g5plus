@@ -7,10 +7,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$outlogin_theme_url.'/style.css">
 
 <!-- 로그인 전 아웃로그인 시작 { -->
 <section id="ol_before" class="ol">
-	<div id="ol_be_cate">
-    	<h2><span class="sound_only">회원</span>로그인</h2>
-    	<a href="<?php echo G5_BBS_URL ?>/register.php" class="join">회원가입</a>
-    </div>
+    <h2 class="sound_only">회원로그인</h2>
     <form name="foutlogin" action="<?php echo $outlogin_action_url ?>" onsubmit="return fhead_submit(this);" method="post" autocomplete="off">
     <fieldset>
         <div class="ol_wr">
@@ -27,6 +24,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$outlogin_theme_url.'/style.css">
                 <label for="auto_login" id="auto_login_label"><span></span>자동로그인</label>
             </div>
             <div id="ol_svc">
+                <a href="<?php echo G5_BBS_URL ?>/register.php">회원가입</a>
                 <a href="<?php echo G5_BBS_URL ?>/password_lost.php">ID/PW 찾기</a>
             </div>
         </div>

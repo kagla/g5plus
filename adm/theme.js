@@ -53,6 +53,26 @@ $(function() {
         });
     });
 
+    $(".theme_color_btn").on("click", function() {
+        $.ajax({
+            type: "POST",
+            url: "./theme_update.php",
+            data: {
+                "color": $(this).data("color"),
+                "type": "color"
+            },
+            cache: false,
+            success: function(data) {
+                if(data) {
+                    alert(data);
+                    return false;
+                }
+
+                document.location.reload();
+            }
+        });
+    });
+
     $(".theme_preview").on("click", function() {
         var theme = $(this).data("theme");
 

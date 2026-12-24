@@ -10,7 +10,26 @@ if(G5_COMMUNITY_USE === false) {
     </div>
     <div id="aside">
         <?php echo outlogin(); // 외부 로그인 ?>
-        <?php echo poll(); // 설문조사 ?>
+        <?php
+        // 최신글을 추출하는 함수입니다.
+        // 사용방법 : latest(모양, 게시판아이디, 출력라인, 글자수);
+        echo latest('basic', 'notice', 5, 30);
+
+        // 첫 화면은 설문조사를 왼쪽에 두고 이 자리에 할인상품을 보여 준다.
+        if (!defined('_INDEX_')) {
+            echo poll(); // 설문조사
+        } else if (defined('G5_USE_SHOP') && G5_USE_SHOP && $default['de_type5_list_use']) {
+            $list = new item_list();
+            $list->set_type(5);
+            $list->set_list_skin(get_theme_path('shop/main.60.php'));
+            $list->set_list_mod(1);
+            $list->set_list_row(4);
+        ?>
+        <section class="bx">
+            <h2 class="bx_tit">할인상품 <a href="<?php echo shop_type_url(5); ?>">더보기</a></h2>
+            <?php echo $list->run(); ?>
+        </section>
+        <?php } ?>
     </div>
 </div>
 
@@ -23,35 +42,25 @@ if(G5_COMMUNITY_USE === false) {
 <div id="ft">
 
     <div id="ft_wr">
-        <div id="ft_link" class="ft_cnt">
-            <a href="<?php echo get_pretty_url('content', 'company'); ?>">회사소개</a>
-            <a href="<?php echo get_pretty_url('content', 'privacy'); ?>">개인정보처리방침</a>
-            <a href="<?php echo get_pretty_url('content', 'provision'); ?>">서비스이용약관</a>
-        </div>
-        <div id="ft_company" class="ft_cnt">
-        	<h2>사이트 정보</h2>
-	        <p class="ft_info">
-	        	회사명 : 회사명 / 대표 : 대표자명<br>
-				주소  : OO도 OO시 OO구 OO동 123-45<br>
-				사업자 등록번호  : 123-45-67890<br>
-				전화 :  02-123-4567  팩스  : 02-123-4568<br>
-				통신판매업신고번호 :  제 OO구 - 123호<br>
-				개인정보관리책임자 :  정보책임자명<br>
-			</p>
-	    </div>
-        <?php
-        //공지사항
-        // 이 함수가 바로 최신글을 추출하는 역할을 합니다.
-        // 사용방법 : latest(모양, 게시판아이디, 출력라인, 글자수);
-        echo latest('notice', 'notice', 4, 13);
-        ?>
-        
-		<?php echo visit(); // 접속자집계 ?>
-	</div>      
-        <!-- <div id="ft_catch"><img src="<?php echo G5_IMG_URL; ?>/ft_logo.png" alt="<?php echo G5_VERSION ?>"></div> -->
-        <div id="ft_copy">Copyright &copy; <b>소유하신 도메인.</b> All rights reserved.</div>
-    
-    
+        <ul id="ft_link">
+            <li><a href="<?php echo get_pretty_url('content', 'company'); ?>">회사소개</a></li>
+            <li><a href="<?php echo get_pretty_url('content', 'provision'); ?>">이용약관</a></li>
+            <li><a href="<?php echo get_pretty_url('content', 'privacy'); ?>">개인정보처리방침</a></li>
+        </ul>
+        <p id="ft_company">
+            <span>회사명 : 회사명</span>
+            <span>대표 : 대표자명</span>
+            <span>주소 : OO도 OO시 OO구 OO동 123-45</span>
+            <span>사업자등록번호 : 123-45-67890</span>
+            <span>통신판매업신고번호 : 제 OO구 - 123호</span>
+            <span>전화 : 02-123-4567</span>
+            <span>팩스 : 02-123-4568</span>
+            <span>개인정보관리책임자 : 정보책임자명</span>
+        </p>
+        <?php echo visit(); // 접속자집계 ?>
+        <p id="ft_copy">Copyright &copy; 소유하신 도메인. All rights reserved.</p>
+    </div>
+
     <button type="button" id="top_btn">
     	<i class="fa fa-arrow-up" aria-hidden="true"></i><span class="sound_only">상단으로</span>
     </button>

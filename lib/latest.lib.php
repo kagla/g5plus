@@ -98,3 +98,58 @@ function latest($form='', $bo_table='', $rows=10, $subject_len=40, $cache_time=1
 
     return $content;
 }
+
+// 여러 게시판의 최근 원글을 새글 순서로 가져온다. 새글 화면과 같은 자료를 쓰며, 볼 수 있는 게시판의 글만 담는다.
+// 본문은 담지 않고 제목, 글쓴이, 날짜, 조회수, 댓글수만 담는다.
+function get_recent_posts($limit=200)
+{
+    global $g5, $config;
+
+    $list = $wr_ids = array();
+
+    $sql = " select a.bo_table, a.wr_id, b.bo_subject
+                from {$g5['board_new_table']} a join {$g5['board_table']} b on (a.bo_table = b.bo_table)
+                where a.wr_id = a.wr_parent
+                  and b.bo_use_search = 1
+                  and a.bo_table in (".g5_visible_board_ids().")
+                order by a.bn_id desc
+                limit ".(int) $limit;
+    $result = sql_query($sql);
+    while ($row = sql_fetch_array($result)) {
+        $list[$row['bo_table'].'-'.$row['wr_id']] = $row;
+        $wr_ids[$row['bo_table']][] = (int) $row['wr_id'];
+    }
+
+    // 글은 게시판마다 한 번씩만 읽는다.
+    foreach ($wr_ids as $bo_table => $ids) {
+        $sql = " select wr_id, wr_num, wr_reply, wr_subject, wr_option, wr_comment, wr_hit, wr_name, wr_datetime
+                    from {$g5['write_prefix']}{$bo_table}
+                    where wr_id in (".implode(',', $ids).") and wr_is_comment = 0 ";
+        $result = sql_query($sql);
+        while ($row = sql_fetch_array($result)) {
+            $post = &$list[$bo_table.'-'.$row['wr_id']];
+            $post += $row;
+            $post['bo_subject'] = get_text($post['bo_subject']);
+            $post['subject'] = conv_subject($row['wr_subject'], 100, '…');
+            $post['name'] = get_text(cut_str($row['wr_name'], $config['cf_cut_name']));
+            $post['href'] = get_pretty_url($bo_table, $row['wr_id']);
+            $post['is_secret'] = strpos($row['wr_option'], 'secret') !== false;
+            $post['date'] = substr($row['wr_datetime'], 0, 10) === G5_TIME_YMD ? substr($row['wr_datetime'], 11, 5) : substr($row['wr_datetime'], 5, 5);
+            unset($post);
+        }
+    }
+
+    // 새글 자료에는 있지만 글이 이미 지워진 것은 뺀다.
+    return array_values(array_filter($list, function($post) { return isset($post['wr_subject']); }));
+}
+
+// get_recent_posts() 의 결과를 많은 순서로 늘어놓는다. $field : wr_hit(조회수), wr_comment(댓글수)
+function sort_recent_posts($list, $field)
+{
+    usort($list, function($a, $b) use ($field) {
+        if ($a[$field] != $b[$field]) return $a[$field] < $b[$field] ? 1 : -1;
+        return strcmp($b['wr_datetime'], $a['wr_datetime']);
+    });
+
+    return $list;
+}

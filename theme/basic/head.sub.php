@@ -29,7 +29,7 @@ header("Pragma: no-cache"); // HTTP/1.0
 ?>
 <!doctype html>
 <?php $color_mode = get_color_mode(); // 고른 색상이 없으면 기기 설정을 따른다. ?>
-<html lang="ko" data-color="<?php echo $color_mode ? $color_mode : 'light'; ?>" data-color-follow="<?php echo $color_mode ? 'user' : 'system'; ?>">
+<html lang="ko" data-accent="<?php echo get_theme_color(); ?>" data-color="<?php echo $color_mode ? $color_mode : 'light'; ?>" data-color-follow="<?php echo $color_mode ? 'user' : 'system'; ?>">
 <head>
 <meta charset="utf-8">
 <?php if (!$color_mode) { // 화면이 그려지기 전에 정해야 깜빡이지 않는다. ?>
@@ -43,6 +43,9 @@ if($config['cf_add_meta'])
 ?>
 <title><?php echo $g5_head_title; ?></title>
 <?php
+// 글꼴. 쓰지 않으려면 아래 두 줄을 지운다. (css/default.css 의 --font 에 있는 다음 글꼴로 보인다)
+echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'.PHP_EOL;
+echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">'.PHP_EOL;
 // 쇼핑몰은 커뮤니티와 같은 default.css 에 쇼핑몰 화면용 default_shop.css 를 더해서 쓴다.
 foreach (defined('_SHOP_') ? array('default', 'default_shop') : array('default') as $head_css) {
     echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', G5_THEME_CSS_URL.'/'.$head_css.'.css', G5_THEME_URL)).'">'.PHP_EOL;

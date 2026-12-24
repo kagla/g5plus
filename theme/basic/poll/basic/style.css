@@ -6,30 +6,21 @@
 
 /* ### 기본 스타일 커스터마이징 끝 ### */
 
-/* 설문조사 스킨 */
-#poll {border:1px solid var(--line);background:var(--surface-2);position:relative;border-radius:3px;margin-bottom:15px}
-#poll header {position:relative;border-bottom:1px solid var(--line);padding:15px}
-#poll header:after {display:block;visibility:hidden;clear:both;content:""}
-#poll header h2 {display:inline-block;float:left;font-size:1.167em;color:var(--text);line-height:28px}
-#poll header h2:after {display:block;visibility:hidden;clear:both;content:""}
-#poll header .btn_result {float:right;display:inline-block;line-height:20px;height:28px;border:1px solid var(--line);color:var(--link);border-radius:2px;padding:2px 5px;background:var(--surface)}
-#poll header .btn_admin {float:right;margin-left:5px;line-height:28px;font-size:1.4em}
-#poll ul {padding:0 20px;list-style:none}
+/* 설문조사 */
+#poll .bx_tit span {flex:none;display:flex;gap:10px}
+#poll ul {padding:8px 0 4px}
 #poll li {padding:5px 0}
 
 .selec_chk {position:absolute;top:0;left:0;width:0;height:0;opacity:0;outline:0;z-index:-1;overflow:hidden}
 .chk_box {position:relative}
 .chk_box input[type="radio"] {position:absolute;top:0;left:0;width:0;height:0;opacity:0;outline:0;z-index:-1;overflow:hidden}
 .chk_box input[type="radio"] + label {position:relative;padding-left:23px;display:inline-block;color:var(--text-2)}
-.chk_box input[type="radio"] + label span {position:absolute;top:0;left:0;width:15px;height:15px;display:block;background:var(--surface);border:1px solid var(--line);border-radius:50%}
+.chk_box input[type="radio"] + label span {position:absolute;top:3px;left:0;width:15px;height:15px;display:block;background:var(--surface);border:1px solid var(--line);border-radius:50%}
 .chk_box input[type="radio"]:checked + label {color:var(--link)}
 .chk_box input[type="radio"]:checked + label span:before {width:7px;height:7px;background:var(--primary);content:'';position:absolute;top:3px;left:3px;border-radius:50%}
 
-#poll .poll_con {}
-#poll .poll_con p {font-weight:bold;padding:15px 20px;color:var(--text);font-size:1.167em}
-#poll_btn {padding:10px 20px 20px;text-align:center}
-#poll_btn:after {display:block;visibility:hidden;clear:both;content:""}
-#poll_btn .btn_poll {display:block;width:100%;height:40px;line-height:40px;padding:0 10px;border:0;font-weight:bold;background:var(--primary);color:var(--on-primary);border-radius:3px}
+#poll_btn .btn_poll {display:block;width:100%;height:42px;margin-top:4px;border:1px solid var(--primary);border-radius:4px;background:var(--surface);color:var(--link);font-weight:700}
+#poll_btn .btn_poll:hover {background:var(--primary);color:var(--on-primary)}
 
 /* 설문조사 결과 (새창) */
 #poll_result {}

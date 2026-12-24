@@ -9,7 +9,7 @@ $mshop_categories = get_shop_category_array(true);
 
 <!-- 쇼핑몰 카테고리 시작 { -->
 <nav id="side_cate">
-    <h2>쇼핑몰 카테고리</h2>
+    <h2 class="bx_tit">카테고리</h2>
     <ul>
         <?php
         // 1단계 분류 판매 가능한 것만

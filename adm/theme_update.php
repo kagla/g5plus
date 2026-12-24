@@ -18,6 +18,20 @@ if($post_type == 'reset') {
     die('');
 }
 
+// 강조색
+if($post_type == 'color') {
+    $color = isset($_POST['color']) ? (string) $_POST['color'] : '';
+
+    if(!isset($config['cf_theme_color']))
+        die('DB 업그레이드가 필요합니다.');
+
+    if(!array_key_exists($color, get_theme_colors()))
+        die('고를 수 없는 색입니다.');
+
+    sql_query(" update {$g5['config_table']} set cf_theme_color = '".sql_real_escape_string($color)."' ");
+    die('');
+}
+
 if(!in_array($theme, $theme_dir))
     die('선택하신 테마가 설치되어 있지 않습니다.');
 

@@ -1,8 +1,8 @@
 @charset "utf-8";
 
-/* 라이트·다크 색상
+/* 라이트·다크 색상과 강조색
    화면의 색은 모두 여기에 있는 변수를 쓴다. 색을 바꾸려면 이 파일만 고치면 된다.
-   html 의 data-color 값이 dark 이면 다크모드이다. (head.sub.php 에서 정한다) */
+   html 의 data-color 값이 dark 이면 다크모드이고, data-accent 는 관리자가 고른 강조색이다. (head.sub.php 에서 정한다) */
 
 :root {
     color-scheme:light;
@@ -10,30 +10,26 @@
     /* 바탕 */
     --bg:#ffffff;             /* 화면 바탕 */
     --surface:#ffffff;        /* 상자, 입력칸 */
-    --surface-2:#f6f7f9;      /* 옅은 구분 바탕 */
-    --surface-3:#e9ecf0;      /* 진한 구분 바탕 */
+    --surface-2:#f6f6f6;      /* 옅은 구분 바탕 */
+    --surface-3:#e9e9e9;      /* 진한 구분 바탕 */
 
     /* 글자 */
-    --text:#16191d;
-    --text-2:#4d545e;
-    --text-3:#626973;
-    --link:#1a66d6;
+    --text:#1b1b1b;
+    --text-2:#4a4a4a;
+    --text-3:#666666;
 
     /* 선 */
-    --line:#dde2e8;
-    --line-strong:#8c939e;
+    --line:#e4e4e4;
+    --line-strong:#8c8c8c;
+    --ink:#1b1b1b;            /* 제목 아래의 진한 선, 현재 쪽 번호 */
+    --on-ink:#ffffff;
 
-    /* 강조 */
-    --primary:#2270e0;        /* 흰 글자를 올리는 파란 바탕 */
-    --primary-hover:#1a5fc4;
-    --primary-soft:#e8f1ff;
-    --primary-line:#c9defb;
     --on-primary:#ffffff;     /* 진한 바탕 위의 글자 */
-    --btn-dark:#434a54;
+    --btn-dark:#4a4a4a;
 
-    --danger:#d32430;
-    --danger-bg:#d8344a;
-    --danger-soft:#fff1f4;
+    --danger:#c81e1e;
+    --danger-bg:#c62828;
+    --danger-soft:#fdf0ef;
     --ok:#1a7b39;
     --ok-soft:#dff7e8;
     --warn:#8a5a00;
@@ -41,36 +37,32 @@
     --violet:#7a3fc4;
     --violet-soft:#f1e8fb;
 
-    --focus:#9ed4ff;
-    --shadow:rgba(23,32,48,0.08);
+    --shadow:rgba(0,0,0,0.08);
 }
 
 html[data-color="dark"] {
     color-scheme:dark;
 
-    --bg:#14161b;
-    --surface:#1b1e24;
-    --surface-2:#23272f;
-    --surface-3:#2f343e;
+    --bg:#171717;
+    --surface:#171717;
+    --surface-2:#222222;
+    --surface-3:#2e2e2e;
 
-    --text:#eceef1;
-    --text-2:#bcc2cb;
-    --text-3:#9aa1ac;
-    --link:#82b4ff;
+    --text:#f0f0f0;
+    --text-2:#c8c8c8;
+    --text-3:#ababab;
 
-    --line:#323842;
-    --line-strong:#6d7583;
+    --line:#333333;
+    --line-strong:#747474;
+    --ink:#d6d6d6;
+    --on-ink:#171717;
 
-    --primary:#2f74dd;
-    --primary-hover:#4385ea;
-    --primary-soft:#1e2d47;
-    --primary-line:#34507d;
     --on-primary:#ffffff;
-    --btn-dark:#4a5160;
+    --btn-dark:#505050;
 
-    --danger:#ff8f98;
-    --danger-bg:#c23346;
-    --danger-soft:#38222a;
+    --danger:#ff8f88;
+    --danger-bg:#c23333;
+    --danger-soft:#3a2221;
     --ok:#6fd391;
     --ok-soft:#1d3527;
     --warn:#e6bd62;
@@ -78,27 +70,128 @@ html[data-color="dark"] {
     --violet:#c9a2f5;
     --violet-soft:#30253f;
 
-    --focus:#3f6fb0;
     --shadow:rgba(0,0,0,0.35);
 }
 
-/* 상단과 하단은 라이트모드에서도 어두운 바탕을 쓴다 */
-#tnb, #hd_wrapper, #ft {
-    --bg:#212020;
-    --surface:#212020;
-    --surface-2:#2f2f30;
-    --text:#ffffff;
-    --text-2:#e3e3e3;
-    --text-3:#a9adb4;
-    --link:#8dbaff;
-    --line:#3d3d3e;
-    --line-strong:#5a5b5e;
+/* 강조색
+   link 는 글자, primary 는 흰 글자를 올리는 바탕, point 는 테두리와 막대처럼 글자가 없는 곳에 쓴다. */
+
+/* 빨강 (기본) */
+:root {
+    --link:#c4203a;
+    --primary:#c4203a;
+    --primary-hover:#a51b31;
+    --primary-soft:#fdecee;
+    --primary-line:#f8aeb9;
+    --point:#ee3f58;
+    --focus:#f9b6c0;
 }
-html[data-color="dark"] #tnb,
-html[data-color="dark"] #hd_wrapper,
-html[data-color="dark"] #ft {
-    --bg:#0e1014;
-    --surface:#0e1014;
-    --surface-2:#1f232a;
-    --line:#2a2f38;
+html[data-color="dark"] {
+    --link:#f3798a;
+    --primary:#c82d46;
+    --primary-hover:#ac273c;
+    --primary-soft:#391d21;
+    --primary-line:#832b38;
+    --point:#ee3f58;
+    --focus:#982f3e;
+}
+
+/* 파랑 */
+html[data-accent="blue"] {
+    --link:#1560d4;
+    --primary:#1560d4;
+    --primary-hover:#1251b2;
+    --primary-soft:#eaf2ff;
+    --primary-line:#a8caff;
+    --point:#2f80ff;
+    --focus:#b0cfff;
+}
+html[data-accent="blue"][data-color="dark"] {
+    --link:#6da6ff;
+    --primary:#1c65d5;
+    --primary-hover:#1857b7;
+    --primary-soft:#1b283c;
+    --primary-line:#234c8b;
+    --point:#2f80ff;
+    --focus:#2556a2;
+}
+
+/* 초록 */
+html[data-accent="green"] {
+    --link:#0f7a3d;
+    --primary:#0f7a3d;
+    --primary-hover:#0d6633;
+    --primary-soft:#e9f7ee;
+    --primary-line:#a1ddb9;
+    --point:#1fae59;
+    --focus:#aae0c0;
+}
+html[data-accent="green"][data-color="dark"] {
+    --link:#62c68b;
+    --primary:#0f7a3d;
+    --primary-hover:#0d6934;
+    --primary-soft:#182f22;
+    --primary-line:#1b6338;
+    --point:#1fae59;
+    --focus:#1c723f;
+}
+
+/* 보라 */
+html[data-accent="violet"] {
+    --link:#6a35c9;
+    --primary:#6a35c9;
+    --primary-hover:#592da9;
+    --primary-soft:#f3effe;
+    --primary-line:#cebbfb;
+    --point:#8b5cf6;
+    --focus:#d3c1fc;
+}
+html[data-accent="violet"][data-color="dark"] {
+    --link:#ae8df9;
+    --primary:#7d4fd0;
+    --primary-hover:#6c44b3;
+    --primary-soft:#2a223b;
+    --primary-line:#513a87;
+    --point:#8b5cf6;
+    --focus:#5d409d;
+}
+
+/* 주황 */
+html[data-accent="orange"] {
+    --link:#b83a05;
+    --primary:#b83a05;
+    --primary-hover:#9b3104;
+    --primary-soft:#fff0e7;
+    --primary-line:#ffc09c;
+    --point:#ff6a13;
+    --focus:#ffc6a5;
+}
+html[data-accent="orange"][data-color="dark"] {
+    --link:#ff975a;
+    --primary:#bb420f;
+    --primary-hover:#a1390d;
+    --primary-soft:#3c2416;
+    --primary-line:#8b4115;
+    --point:#ff6a13;
+    --focus:#a24915;
+}
+
+/* 남색과 노랑 */
+html[data-accent="navy"] {
+    --link:#1f3a8a;
+    --primary:#1f3a8a;
+    --primary-hover:#1a3174;
+    --primary-soft:#fff9e8;
+    --primary-line:#ffe59f;
+    --point:#ffc21a;
+    --focus:#ffe8a8;
+}
+html[data-accent="navy"][data-color="dark"] {
+    --link:#ffd45f;
+    --primary:#5569a6;
+    --primary-hover:#495a8f;
+    --primary-soft:#3c3217;
+    --primary-line:#8b6d19;
+    --point:#ffc21a;
+    --focus:#a27e19;
 }

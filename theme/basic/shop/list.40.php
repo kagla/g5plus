@@ -21,9 +21,9 @@ foreach((array) $list as $row){
 
     if ($i == 1) {
         if ($this->css) {
-            echo "<ul class=\"{$this->css}\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<ul class=\"{$this->css}\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         } else {
-            echo "<ul class=\"sct sct_40\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<ul class=\"sct sct_40\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         }
    }
 

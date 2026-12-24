@@ -24,35 +24,21 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
         include G5_BBS_PATH.'/newwin.inc.php'; // 팝업레이어
 	} ?>
      
-    <div id="tnb">
-        <div class="inner">
-            <?php if(defined('G5_COMMUNITY_USE') && G5_COMMUNITY_USE) { ?>
-            <ul id="hd_define">
-                <li><a href="<?php echo G5_URL ?>/">커뮤니티</a></li>
-                <li class="active"><a href="<?php echo G5_SHOP_URL ?>/">쇼핑몰</a></li>
-            </ul>
-            <?php } ?>
-            <ul id="hd_qnb">
-                <li><a href="<?php echo G5_BBS_URL ?>/faq.php">FAQ</a></li>
-                <li><a href="<?php echo G5_BBS_URL ?>/qalist.php">1:1문의</a></li>
-                <li><a href="<?php echo G5_SHOP_URL ?>/personalpay.php">개인결제</a></li>
-                <li><a href="<?php echo G5_SHOP_URL ?>/itemuselist.php">사용후기</a></li>
-                <li><a href="<?php echo G5_SHOP_URL ?>/itemqalist.php">상품문의</a></li>
-                <li><a href="<?php echo G5_SHOP_URL; ?>/couponzone.php">쿠폰존</a></li>
-            </ul>
-        </div>
-    </div>
     <div id="hd_wrapper">
-        <div id="logo">
-            <a href="<?php echo G5_SHOP_URL; ?>/"><img src="<?php echo G5_DATA_URL; ?>/common/logo_img" alt="<?php echo $config['cf_title']; ?>"></a>
-        </div>
+        <div id="logo"><a href="<?php echo G5_SHOP_URL; ?>/"><?php
+            // 쇼핑몰설정에 올린 상단로고이미지가 없으면 사이트 이름을 쓴다.
+            if (is_file(G5_DATA_PATH.'/common/logo_img'))
+                echo '<img src="'.G5_DATA_URL.'/common/logo_img" alt="'.get_text($config['cf_title']).'">';
+            else
+                echo get_text($config['cf_title']);
+        ?></a></div>
 
         <div class="hd_sch_wr">
             <fieldset id="hd_sch">
                 <legend>쇼핑몰 전체검색</legend>
                 <form name="frmsearch1" action="<?php echo G5_SHOP_URL; ?>/search.php" onsubmit="return search_submit(this);">
                 <label for="sch_stx" class="sound_only">검색어<strong class="sound_only"> 필수</strong></label>
-                <input type="text" name="q" value="<?php echo stripslashes(get_text(get_search_string($q))); ?>" id="sch_stx" required placeholder="검색어를 입력해주세요">
+                <input type="text" name="q" value="<?php echo stripslashes(get_text(get_search_string($q))); ?>" id="sch_stx" required placeholder="상품 검색">
                 <button type="submit" id="sch_submit" value="검색"><i class="fa fa-search" aria-hidden="true"></i><span class="sound_only">검색</span></button>
                 </form>
                 <script>
@@ -74,39 +60,55 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
                 <?php if ($is_member) {  ?>
                 <li class="shop_login"><?php echo outlogin('shop_basic'); // 아웃로그인 ?></li>
                 <?php } else { ?>
-                <li class="login"><a href="<?php echo G5_BBS_URL ?>/login.php?url=<?php echo $urlencode; ?>">로그인</a></li>
+                <li><a href="<?php echo G5_BBS_URL ?>/register.php">회원가입</a></li>
+                <li><a href="<?php echo G5_BBS_URL ?>/login.php?url=<?php echo $urlencode; ?>">로그인</a></li>
                 <?php }  ?>
-                <li class="shop_cart"><a href="<?php echo G5_SHOP_URL; ?>/cart.php"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="sound_only">장바구니</span><span class="count"><?php echo get_boxcart_datas_count(); ?></span></a></li>
             </ul>
-            <button type="button" id="btn_color_mode" title="다크모드로 보기"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i></button>
+            <a href="<?php echo G5_SHOP_URL; ?>/cart.php" class="hd_icon hd_cart"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="sound_only">장바구니</span><?php if ($cart_count = get_boxcart_datas_count()) echo '<span class="count">'.$cart_count.'</span>'; ?></a>
+            <button type="button" id="btn_color_mode" class="hd_icon" title="다크모드로 보기"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i></button>
         </div>
     </div>
 
-    <div id="hd_menu">
-        <div class="hd_menu_wr">
-            <button type="button" id="menu_open"><i class="fa fa-bars" aria-hidden="true"></i> 카테고리</button>
-            <ul class="hd_menu">
-                <li><a href="<?php echo shop_type_url(1); ?>">히트상품</a></li>
-                <li><a href="<?php echo shop_type_url(2); ?>">추천상품</a></li>
-                <li><a href="<?php echo shop_type_url(3); ?>">최신상품</a></li>
-                <li><a href="<?php echo shop_type_url(4); ?>">인기상품</a></li>
-                <li><a href="<?php echo shop_type_url(5); ?>">할인상품</a></li>
+    <nav id="gnb">
+        <h2>메인메뉴</h2>
+        <div class="gnb_wrap">
+            <div class="gnb_row">
+            <button type="button" id="menu_open" class="gnb_menu_btn"><i class="fa fa-bars" aria-hidden="true"></i> 카테고리</button>
+            <ul id="gnb_1dul">
+                <?php
+                // 지금 보는 상품유형을 메뉴에 표시한다.
+                $gnb_type = basename($_SERVER['SCRIPT_NAME']) === 'listtype.php' && isset($type) ? (int) $type : 0;
+                foreach (array(1=>'히트상품', 2=>'추천상품', 3=>'최신상품', 4=>'인기상품', 5=>'할인상품') as $key => $val) {
+                    $is_here = $gnb_type === $key;
+                ?>
+                <li class="gnb_1dli<?php if ($is_here) echo ' gnb_here'; ?>"><a href="<?php echo shop_type_url($key); ?>" class="gnb_1da"<?php if ($is_here) echo ' aria-current="page"'; ?>><?php echo $val; ?></a></li>
+                <?php } ?>
+                <?php if (defined('G5_COMMUNITY_USE') && G5_COMMUNITY_USE) { ?>
+                <li class="gnb_1dli"><a href="<?php echo G5_URL ?>/" class="gnb_1da">커뮤니티</a></li>
+                <?php } ?>
             </ul>
+            <ul id="hd_qnb">
+                <li class="pc_only"><button type="button" class="btn_quick" data-quick="2">오늘 본 상품</button></li>
+                <li class="pc_only"><button type="button" class="btn_quick" data-quick="4">위시리스트</button></li>
+                <li><a href="<?php echo G5_SHOP_URL; ?>/couponzone.php">쿠폰존</a></li>
+                <li><a href="<?php echo G5_BBS_URL ?>/faq.php">FAQ</a></li>
+                <li><a href="<?php echo G5_BBS_URL ?>/qalist.php">1:1문의</a></li>
+            </ul>
+            </div>
             <?php include_once(get_theme_path('shop/category.php')); // 분류 ?>
         </div>
-    </div>
+    </nav>
 </div>
 <!-- } 상단 끝 -->
         
-<!-- 빠른 메뉴: 넓은 화면은 오른쪽 세로줄, 좁은 화면은 아래쪽 가로줄 -->
+<!-- 빠른 메뉴: 좁은 화면은 아래쪽 가로줄에서, 넓은 화면은 메뉴 오른쪽의 단추로 연다 -->
 <div id="side_menu">
-	<ul id="quick">
-		<li><button type="button" class="btn_sm_cl1 btn_sm"><i class="fa fa-user-o" aria-hidden="true"></i><span class="qk_tit">마이메뉴</span></button></li>
-		<li><button type="button" class="btn_sm_cl2 btn_sm"><i class="fa fa-archive" aria-hidden="true"></i><span class="qk_tit">오늘 본 상품</span></button></li>
-		<li><button type="button" class="btn_sm_cl3 btn_sm"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="qk_tit">장바구니</span></button></li>
-		<li><button type="button" class="btn_sm_cl4 btn_sm"><i class="fa fa-heart-o" aria-hidden="true"></i><span class="qk_tit">위시리스트</span></button></li>
+    <ul id="quick">
+        <li><button type="button" class="btn_quick" data-quick="1"><i class="fa fa-user-o" aria-hidden="true"></i><span class="qk_tit">마이메뉴</span></button></li>
+        <li><button type="button" class="btn_quick" data-quick="2"><i class="fa fa-archive" aria-hidden="true"></i><span class="qk_tit">오늘 본 상품</span></button></li>
+        <li><button type="button" class="btn_quick" data-quick="3"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="qk_tit">장바구니</span></button></li>
+        <li><button type="button" class="btn_quick" data-quick="4"><i class="fa fa-heart-o" aria-hidden="true"></i><span class="qk_tit">위시리스트</span></button></li>
     </ul>
-    <button type="button" id="top_btn"><i class="fa fa-arrow-up" aria-hidden="true"></i><span class="sound_only">상단으로</span></button>
     <div id="tabs_con">
 	    <div class="side_mn_wr1 qk_con">
 	    	<div class="qk_con_wr">
@@ -154,46 +156,35 @@ jQuery(function ($){
         $(".btn_member_mn").toggleClass("btn_member_mn_on");
     });
     
-    var active_class = "btn_sm_on",
-        side_btn_el = "#quick .btn_sm",
-        quick_container = ".qk_con";
+    // 빠른 메뉴 열고 닫기
+    function quick_close() {
+        $(".qk_con").hide();
+        $(".btn_quick").removeClass("btn_quick_on");
+    }
 
-    $(document).on("click", side_btn_el, function(e){
-        e.preventDefault();
+    $(".btn_quick").on("click", function(){
+        var no = $(this).data("quick"),
+            is_open = $(this).hasClass("btn_quick_on");
 
-        var $this = $(this);
-        
-        var is_open = $this.hasClass(active_class);
-
-        $(quick_container).hide();
-        $(side_btn_el).removeClass(active_class);
+        quick_close();
 
         // 열려 있는 단추를 다시 누르면 닫는다.
         if (is_open) return;
 
-        $this.addClass(active_class);
-        $(".side_mn_wr" + ($(side_btn_el).index(this) + 1)).show();
-    }).on("click", ".con_close", function(e){
-        $(quick_container).hide();
-        $(side_btn_el).removeClass(active_class);
+        $('.btn_quick[data-quick="' + no + '"]').addClass("btn_quick_on");
+        $(".side_mn_wr" + no).show();
     });
 
+    $(".con_close").on("click", quick_close);
+
     $(document).mouseup(function (e){
-        var container = $(quick_container),
-            mn_container = $(".shop_login");
-        if( container.has(e.target).length === 0 && !$(e.target).closest(side_btn_el).length ){
-            container.hide();
-            $(side_btn_el).removeClass(active_class);
+        if (!$(e.target).closest(".qk_con, .btn_quick").length) {
+            quick_close();
         }
-        if( mn_container.has(e.target).length === 0){
+        if (!$(e.target).closest(".shop_login").length) {
             $(".member_mn").hide();
             $(".btn_member_mn").removeClass("btn_member_mn_on");
         }
-    });
-
-    $("#top_btn").on("click", function() {
-        $("html, body").animate({scrollTop:0}, 500);
-        return false;
     });
 });
 </script>
@@ -213,27 +204,20 @@ jQuery(function ($){
             <?php include_once(get_theme_path('shop/boxcategory.php')); // 상품분류 ?>
             <?php if($default['de_type4_list_use']) { ?>
             <!-- 인기상품 시작 { -->
-            <section id="side_pd">
-                <h2><a href="<?php echo shop_type_url('4'); ?>">인기상품</a></h2>
+            <section class="bx">
+                <h2 class="bx_tit">인기상품 <a href="<?php echo shop_type_url('4'); ?>">더보기</a></h2>
                 <?php
                 $list = new item_list();
                 $list->set_type(4);
-                $list->set_view('it_id', false);
-                $list->set_view('it_name', true);
-                $list->set_view('it_basic', false);
-                $list->set_view('it_cust_price', false);
-                $list->set_view('it_price', true);
-                $list->set_view('it_icon', false);
-                $list->set_view('sns', false);
-                $list->set_view('star', true);
+                $list->set_order_by('it_sum_qty desc, it_order, it_id desc'); // 많이 팔린 순서
                 echo $list->run();
                 ?>
             </section>
             <!-- } 인기상품 끝 -->
             <?php } ?>
-            
+
             <?php echo display_banner('왼쪽', 'boxbanner.php'); ?>
-            <?php echo poll('shop_basic'); // 설문조사 ?>
+            <?php echo poll(); // 설문조사 ?>
         </div>
         <?php } // end if ?>
         <?php

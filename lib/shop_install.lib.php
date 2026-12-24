@@ -181,20 +181,6 @@ function g5_shop_install_run($options = array())
         }
     }
     if ($error === '') {
-        $copies = array(
-            array(G5_PATH . '/install/logo_img', $data_path . '/common/logo_img'),
-            array(G5_PATH . '/install/logo_img', $data_path . '/common/logo_img2'),
-            array(G5_PATH . '/install/mobile_logo_img', $data_path . '/common/mobile_logo_img'),
-            array(G5_PATH . '/install/mobile_logo_img', $data_path . '/common/mobile_logo_img2')
-        );
-        foreach ($copies as $copy) {
-            if (!file_exists($copy[1]) && !@copy($copy[0], $copy[1])) {
-                $error = '쇼핑몰 기본 이미지를 복사할 수 없습니다: ' . $copy[1];
-                break;
-            }
-        }
-    }
-    if ($error === '') {
         $error = g5_shop_install_write_config($prefix, $config_file);
     }
     if ($error !== '') {

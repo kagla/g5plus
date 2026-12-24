@@ -25,9 +25,9 @@ foreach((array) $list as $row){
 
     if ($i === 1) {
         if ($this->css) {
-            echo "<ul class=\"{$this->css}\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<ul class=\"{$this->css}\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         } else {
-            echo "<ul class=\"sct sct_10 lists-row\" style=\"--cols:{$this->list_mod}\">\n";
+            echo "<ul class=\"sct sct_10 lists-row\" style=\"--cols:{$this->list_mod};--img:{$this->img_width}px\">\n";
         }
     }
 	
@@ -54,11 +54,9 @@ foreach((array) $list as $row){
 
 	echo "<div class=\"cart-layer\"></div>\n";
 	
-	if ($this->view_it_icon) {
-        // 품절
-        if ($is_soldout) {
-            echo '<span class="shop_icon_soldout"><span class="soldout_txt">SOLD OUT</span></span>';
-        }
+    // 품절
+    if ($is_soldout) {
+        echo '<span class="shop_icon_soldout"><span class="soldout_txt">품절</span></span>';
     }
     echo "</div>\n";
 	
@@ -95,7 +93,7 @@ foreach((array) $list as $row){
 
             echo "<div class=\"sct_cost\">\n";
             if ($this->view_it_price) {
-                echo display_price(get_price($row), $row['it_tel_inq'])."\n";
+                echo get_item_sale_rate($row).display_price(get_price($row), $row['it_tel_inq'])."\n";
             }
             if ($this->view_it_cust_price && $row['it_cust_price']) {
                 echo "<span class=\"sct_dict\">".display_price($row['it_cust_price'])."</span>\n";

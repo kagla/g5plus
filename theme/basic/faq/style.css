@@ -5,19 +5,16 @@
 #bo_cate ul {zoom:1}
 #bo_cate ul:after {display:block;visibility:hidden;clear:both;content:""}
 #bo_cate li {display:inline-block;padding:2px}
-#bo_cate a {display:block;line-height:28px;padding:5px 15px;border-radius:30px;border:1px solid var(--primary-line);color:var(--link)}
-#bo_cate a:focus, #bo_cate a:hover, #bo_cate a:active {text-decoration:none;background:var(--primary);color:var(--on-primary)}
-#bo_cate #bo_cate_on {z-index:2;background:var(--primary);color:var(--on-primary);font-weight:bold;border:1px solid var(--primary);
--webkit-box-shadow:inset 0 2px 5px var(--focus);
--moz-box-shadow:inset 0 2px 5px var(--focus);
-box-shadow:inset 0 2px 5px var(--focus)}
+#bo_cate a {display:block;padding:4px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--text-2)}
+#bo_cate a:hover {border-color:var(--ink);color:var(--text)}
+#bo_cate #bo_cate_on {border-color:var(--ink);background:var(--ink);color:var(--on-ink);font-weight:700}
 
 #faq_wrap {margin:10px 0 30px}
 #faq_wrap h2 {position:absolute;font-size:0;line-height:0;overflow:hidden}
 .faq_admin {text-align:right}
 #faq_wrap ol {margin:0;padding:0;list-style:none}
 #faq_wrap li {border-bottom:1px solid var(--line);background:var(--surface);position:relative}
-#faq_wrap li:first-child {border-top:1px solid var(--line)}
+#faq_wrap li:first-child {border-top:1px solid var(--ink)}
 #faq_wrap li h3 {min-height:50px;line-height:30px;padding:15px;padding-left:50px;position:relative}
 #faq_wrap li h3 .tit_btn {position:absolute;right:15px;top:15px;border:0;width:30px;height:30px;background:var(--surface);color:var(--text-3);font-size:1.2em}
 #faq_wrap li h3 .tit_bg {display:inline-block;position:absolute;top:15px;left:15px;text-align:center;color:var(--text);font-size:1.6em}

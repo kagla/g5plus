@@ -222,6 +222,7 @@ class item_list
     protected $view_it_icon = false;        // 아이콘
     protected $view_sns = false;            // SNS
     protected $view_star = false;           // 별점
+    protected $view_wish = true;            // 위시리스트 단추
 
     // 몇번째 class 호출인지를 저장합니다.
     protected $count = 0;
@@ -573,6 +574,19 @@ function get_it_image($it_id, $width, $height=0, $anchor=false, $img_id='', $img
         $img = $img = '<a href="'.shop_item_url($it_id).'">'.$img.'</a>';
 
     return run_replace('get_it_image_tag', $img, $thumb, $it_id, $width, $height, $anchor, $img_id, $img_alt, $is_crop);
+}
+
+// 할인율 표시. 시중가격보다 싸게 팔 때만 나온다. 예) 20%
+function get_item_sale_rate($row)
+{
+    $cust_price = isset($row['it_cust_price']) ? (int) $row['it_cust_price'] : 0;
+
+    if ($cust_price <= 0 || !$row['it_price'] || $row['it_tel_inq'])
+        return '';
+
+    $rate = (int) floor(($cust_price - (int) get_price($row)) / $cust_price * 100);
+
+    return $rate > 0 ? '<em class="sale_rate"><span class="sound_only">할인율 </span>'.$rate.'%</em> ' : '';
 }
 
 // 상품이미지 썸네일 생성
