@@ -6,18 +6,12 @@ $(function() {
         if(!confirm(name+" 테마를 적용하시겠습니까?"))
             return false;
 
-        var set_default_skin = 0;
-        if($(this).data("set_default_skin") == true) {
-            if(confirm("쇼핑몰 스킨을 테마에서 설정된 스킨으로 변경하시겠습니까?"))
-                set_default_skin = 1;
-        }
 
         $.ajax({
             type: "POST",
             url: "./theme_update.php",
             data: {
-                "theme": theme,
-                "set_default_skin": set_default_skin
+                "theme": theme
             },
             cache: false,
             async: false,

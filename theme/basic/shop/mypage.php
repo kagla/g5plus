@@ -1,12 +1,6 @@
 <?php
 if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
 
-$g5['title'] = '마이페이지';
-include_once('./_head.php');
-
-// 위시리스트 삭제용 1회용 토큰(삭제는 POST로만 처리)
-$wish_delete_token = g5_get_form_token('wish_delete', $member['mb_id']);
-
 // 쿠폰
 $cp_count = 0;
 $sql = " select cp_id
@@ -89,7 +83,7 @@ for($k=0; $cp=sql_fetch_array($res); $k++) {
 	        define("_ORDERINQUIRY_", true);
 	
 	        $limit = " limit 0, 5 ";
-	        include G5_SHOP_PATH.'/orderinquiry.sub.php';
+	        include get_theme_path('shop/orderinquiry.sub.php');
 	        ?>
 	
 	        <div class="smb_my_more">
@@ -220,6 +214,3 @@ function fwishlist_check(f, act)
 }
 </script>
 <!-- } 마이페이지 끝 -->
-
-<?php
-include_once("./_tail.php");

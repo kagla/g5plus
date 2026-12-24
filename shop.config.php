@@ -11,6 +11,7 @@ define('G5_SHOP_DIR', 'shop');
 
 define('G5_SHOP_PATH',  G5_PATH.'/'.G5_SHOP_DIR);
 define('G5_SHOP_URL',   G5_URL.'/'.G5_SHOP_DIR);
+// 모바일 결제 모듈 폴더 (화면은 PC와 모바일이 theme/테마명/shop 한 벌을 함께 쓴다)
 define('G5_MSHOP_PATH', G5_MOBILE_PATH.'/'.G5_SHOP_DIR);
 define('G5_MSHOP_URL',  G5_MOBILE_URL.'/'.G5_SHOP_DIR);
 
@@ -45,35 +46,6 @@ if(!defined('_THEME_PREVIEW_')) {
     if(defined('G5_THEME_PATH')) {
         define('G5_THEME_SHOP_PATH',   G5_THEME_PATH.'/'.G5_SHOP_DIR);
         define('G5_THEME_SHOP_URL',    G5_THEME_URL.'/'.G5_SHOP_DIR);
-        define('G5_THEME_MSHOP_PATH',  G5_THEME_PATH.'/'.G5_MOBILE_DIR.'/'.G5_SHOP_DIR);
-        define('G5_THEME_MSHOP_URL',   G5_THEME_URL.'/'.G5_MOBILE_DIR.'/'.G5_SHOP_DIR);
-    }
-
-    // 스킨 경로 설정
-    if(preg_match('#^theme/(.+)$#', $default['de_shop_skin'], $match)) {
-		if(defined('G5_THEME_PATH')) {
-			define('G5_SHOP_SKIN_PATH',  G5_THEME_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-			define('G5_SHOP_SKIN_URL',   G5_THEME_URL .'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-		} else {
-			define('G5_SHOP_SKIN_PATH',  G5_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-			define('G5_SHOP_SKIN_URL',   G5_URL .'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-		}
-    } else {
-        define('G5_SHOP_SKIN_PATH',  G5_PATH.'/'.G5_SKIN_DIR.'/shop/'.$default['de_shop_skin']);
-        define('G5_SHOP_SKIN_URL',   G5_URL .'/'.G5_SKIN_DIR.'/shop/'.$default['de_shop_skin']);
-    }
-
-    if(preg_match('#^theme/(.+)$#', $default['de_shop_mobile_skin'], $match)) {
-		if(defined('G5_THEME_PATH')) {
-			define('G5_MSHOP_SKIN_PATH', G5_THEME_MOBILE_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-			define('G5_MSHOP_SKIN_URL',  G5_THEME_URL .'/'.G5_MOBILE_DIR.'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-		} else {
-			define('G5_MSHOP_SKIN_PATH', G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-			define('G5_MSHOP_SKIN_URL',  G5_MOBILE_URL .'/'.G5_SKIN_DIR.'/shop/'.$match[1]);
-		}
-    } else {
-        define('G5_MSHOP_SKIN_PATH', G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/shop/'.$default['de_shop_mobile_skin']);
-        define('G5_MSHOP_SKIN_URL',  G5_MOBILE_URL .'/'.G5_SKIN_DIR.'/shop/'.$default['de_shop_mobile_skin']);
     }
 }
 

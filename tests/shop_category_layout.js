@@ -10,14 +10,14 @@ const fixtures = JSON.parse(execFileSync('php', [path.join(__dirname, 'shop_cate
 (async () => {
     const browser = await chromium.launch({headless:true, ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {}), args:['--no-sandbox']});
     try {
-        for (const skin of ['skin/shop/basic', 'theme/basic/skin/shop/basic']) {
+        for (const skin of ['theme/basic/shop']) {
             for (const view of ['list', 'item']) {
                 const page = await browser.newPage({viewport:{width:1920, height:1080}});
                 let baseline;
                 for (const id of ['10', '101010', '10101010', '1010101010']) {
                     let html = fixtures[skin][id].replace(/<script>[\s\S]*?<\/script>/g, '');
                     if (view === 'list') html = html.replace('view_location', 'is_list is_right');
-                    await page.setContent('<style>'+read(skin.startsWith('theme/') ? 'theme/basic/css/default_shop.css' : 'css/default_shop.css')+'\n'+read(skin+'/style.css')+'</style><div id="container"><div class="shop-content"><div id="wrapper_title">상품리스트</div><div class="sct_admin"><a>분류 관리</a></div><div id="sct">'+html+'<div id="sct_sortlst">상품 정렬</div></div></div></div>');
+                    await page.setContent('<style>'+['color', 'default', 'default_shop'].map(name => read('theme/basic/css/'+name+'.css')).join('\n')+'\n'+read(skin+'/style.css')+'</style><div id="container"><div class="shop-content"><div id="wrapper_title">상품리스트</div><div class="sct_admin"><a>분류 관리</a></div><div id="sct">'+html+'<div id="sct_sortlst">상품 정렬</div></div></div></div>');
                     await page.addScriptTag({content:read('js/jquery-1.12.4.min.js')});
                     await page.addScriptTag({content:read('js/shop.category.navigation.js')});
                     await page.evaluate(() => new Promise(resolve => jQuery(() => {
@@ -39,6 +39,6 @@ const fixtures = JSON.parse(execFileSync('php', [path.join(__dirname, 'shop_cate
                 await page.close();
             }
         }
-        console.log('PC·basic 테마 목록/상세: 1·3·4·5단계 breadcrumb 위치·높이와 메뉴·정렬 영역 위치 동일');
+        console.log('basic 테마 목록/상세: 1·3·4·5단계 breadcrumb 위치·높이와 메뉴·정렬 영역 위치 동일');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

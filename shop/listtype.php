@@ -3,11 +3,6 @@ include_once('./_common.php');
 
 $type = isset($_REQUEST['type']) ? (int) preg_replace("/[^0-9]/", "", $_REQUEST['type']) : 1;
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/listtype.php');
-    return;
-}
-
 if ($type === 1)      $g5['title'] = '히트상품';
 else if ($type === 2) $g5['title'] = '추천상품';
 else if ($type === 3) $g5['title'] = '최신상품';
@@ -32,17 +27,9 @@ if ($sort != '')
 else
     $order_by = 'it_order, it_id desc';
 
-$skin = isset($skin) ? strip_tags($skin) : '';
-if (!$skin || preg_match('#\.+[\\\/]#', $skin))
-    $skin = $default['de_listtype_list_skin'];
-else
-    $skin = preg_replace('#\.+[\\\/]#', '', $skin);
-
-define('G5_SHOP_CSS_URL', G5_SHOP_SKIN_URL);
-
 // 리스트 유형별로 출력
-$list_file = G5_SHOP_SKIN_PATH.'/'.$skin;
-if (file_exists($list_file)) {
+$list_file = get_shop_theme_file($default['de_listtype_list_skin'], 'list.10.php');
+if ($list_file) {
     // 총몇개 = 한줄에 몇개 * 몇줄
     $items = $list_mod * $list_row;
     // 페이지가 없으면 첫 페이지 (1 페이지)
@@ -75,7 +62,7 @@ if (file_exists($list_file)) {
 }
 else
 {
-    echo '<div align="center">'.get_text($skin).' 파일을 찾을 수 없습니다.<br>관리자에게 알려주시면 감사하겠습니다.</div>';
+    echo '<div align="center">'.get_text(get_shop_theme_form($default['de_listtype_list_skin'])).' 파일을 찾을 수 없습니다.<br>관리자에게 알려주시면 감사하겠습니다.</div>';
 }
 
 $qstr .= '&amp;type='.$type.'&amp;sort='.$sort;

@@ -10,8 +10,6 @@ $html_title = "상품 ";
 
 $it = array(
 'it_id'=>'',
-'it_skin'=>'',
-'it_mobile_skin'=>'',
 'it_name'=>'',
 'it_basic'=>'',
 'it_order'=>0,
@@ -26,7 +24,6 @@ $it = array(
 'it_use'=>0,
 'it_nocoupon'=>0,
 'ec_mall_pid'=>'',
-'it_mobile_explan'=>'',
 'it_sell_email'=>'',
 'it_shop_memo'=>'',
 'it_info_gubun'=>'',
@@ -62,8 +59,6 @@ $it = array(
 'it_img10'=>'',
 'it_head_html'=>'',
 'it_tail_html'=>'',
-'it_mobile_head_html'=>'',
-'it_mobile_tail_html'=>'',
 );
 
 for($i=0;$i<=10;$i++){
@@ -168,7 +163,6 @@ for ($i=0; $row=sql_fetch_array($result); $i++)
 
 $pg_anchor ='<ul class="anchor">
 <li><a href="#anc_sitfrm_cate">상품분류</a></li>
-<li><a href="#anc_sitfrm_skin">스킨설정</a></li>
 <li><a href="#anc_sitfrm_ini">기본정보</a></li>
 <li><a href="#anc_sitfrm_compact">요약정보</a></li>
 <li><a href="#anc_sitfrm_cost">가격 및 재고</a></li>
@@ -183,8 +177,6 @@ $pg_anchor ='<ul class="anchor">
 
 
 // 쿠폰적용안함 설정 필드 추가
-
-// 스킨필드 추가
 ?>
 
 <form name="fitemform" action="./itemformupdate.php" method="post" enctype="MULTIPART/FORM-DATA" autocomplete="off" onsubmit="return fitemformcheck(this)">
@@ -247,48 +239,6 @@ $pg_anchor ='<ul class="anchor">
             </td>
         </tr>
         <?php } ?>
-        </tbody>
-        </table>
-    </div>
-</section>
-
-
-<section id="anc_sitfrm_skin">
-    <h2 class="h2_frm">스킨설정</h2>
-    <?php echo $pg_anchor; ?>
-    <div class="local_desc02 local_desc">
-        <p>상품상세보기에서 사용할 스킨을 설정합니다.</p>
-    </div>
-
-    <div class="tbl_frm01 tbl_wrap">
-        <table>
-        <caption>스킨설정</caption>
-      
-        <tbody>
-        <tr>
-            <th scope="row"><label for="it_skin">PC용 스킨</label></th>
-            <td>
-                <?php echo get_skin_select('shop', 'it_skin', 'it_skin', $it['it_skin']); ?>
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_ca_it_skin" value="1" id="chk_ca_it_skin">
-                <label for="chk_ca_it_skin">분류적용</label>
-                <input type="checkbox" name="chk_all_it_skin" value="1" id="chk_all_it_skin">
-                <label for="chk_all_it_skin">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="it_mobile_skin">모바일용 스킨</label></th>
-            <td>
-                <?php echo get_mobile_skin_select('shop', 'it_mobile_skin', 'it_mobile_skin', $it['it_mobile_skin']); ?>
-            </td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_ca_it_mobile_skin" value="1" id="chk_ca_it_mobile_skin">
-                <label for="chk_ca_it_mobile_skin">분류적용</label>
-                <input type="checkbox" name="chk_all_it_mobile_skin" value="1" id="chk_all_it_mobile_skin">
-                <label for="chk_all_it_mobile_skin">전체적용</label>
-            </td>
-        </tr>
         </tbody>
         </table>
     </div>
@@ -478,10 +428,6 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row">상품설명</th>
             <td colspan="2"> <?php echo editor_html('it_explan', get_text(html_purifier($it['it_explan']), 0)); ?></td>
-        </tr>
-        <tr>
-            <th scope="row">모바일 상품설명</th>
-            <td colspan="2"> <?php echo editor_html('it_mobile_explan', get_text(html_purifier($it['it_mobile_explan']), 0)); ?></td>
         </tr>
         <tr>
             <th scope="row"><label for="it_sell_email">판매자 e-mail</label></th>
@@ -1637,26 +1583,6 @@ $(function(){
                 <label for="chk_all_it_tail_html">전체적용</label>
             </td>
         </tr>
-        <tr>
-            <th scope="row">모바일 상품상단내용</th>
-            <td><?php echo help("모바일 상품상세설명 페이지 상단에 출력하는 HTML 내용입니다."); ?><?php echo editor_html('it_mobile_head_html', get_text(html_purifier($it['it_mobile_head_html']), 0)); ?></td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_ca_it_mobile_head_html" value="1" id="chk_ca_it_mobile_head_html">
-                <label for="chk_ca_it_mobile_head_html">분류적용</label>
-                <input type="checkbox" name="chk_all_it_mobile_head_html" value="1" id="chk_all_it_mobile_head_html">
-                <label for="chk_all_it_mobile_head_html">전체적용</label>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row">모바일 상품하단내용</th>
-            <td><?php echo help("모바일 상품상세설명 페이지 하단에 출력하는 HTML 내용입니다."); ?><?php echo editor_html('it_mobile_tail_html', get_text(html_purifier($it['it_mobile_tail_html']), 0)); ?></td>
-            <td class="td_grpset">
-                <input type="checkbox" name="chk_ca_it_mobile_tail_html" value="1" id="chk_ca_it_mobile_tail_html">
-                <label for="chk_ca_it_mobile_tail_html">분류적용</label>
-                <input type="checkbox" name="chk_all_it_mobile_tail_html" value="1" id="chk_all_it_mobile_tail_html">
-                <label for="chk_all_it_mobile_tail_html">전체적용</label>
-            </td>
-        </tr>
         </tbody>
         </table>
     </div>
@@ -1859,11 +1785,8 @@ function fitemformcheck(f)
     $("input[name=ev_list]").val(ev);
 
     <?php echo get_editor_js('it_explan'); ?>
-    <?php echo get_editor_js('it_mobile_explan'); ?>
     <?php echo get_editor_js('it_head_html'); ?>
     <?php echo get_editor_js('it_tail_html'); ?>
-    <?php echo get_editor_js('it_mobile_head_html'); ?>
-    <?php echo get_editor_js('it_mobile_tail_html'); ?>
 
     return true;
 }

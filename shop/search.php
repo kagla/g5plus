@@ -3,11 +3,6 @@ include_once('./_common.php');
 
 define('IS_SHOP_SEARCH', true);
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/search.php');
-    return;
-}
-
 $g5['title'] = "상품 검색 결과";
 include_once('./_head.php');
 
@@ -139,19 +134,13 @@ while($row = sql_fetch_array($result)){
 }
 
 $q = get_text($q);
-$search_skin = G5_SHOP_SKIN_PATH.'/search.skin.php';
 
-$list_file = G5_SHOP_SKIN_PATH.'/'.$default['de_search_list_skin'];
-if (file_exists($list_file) && is_include_path_check($list_file)) {
-    define('G5_SHOP_CSS_URL', G5_SHOP_SKIN_URL);
+$list_file = get_shop_theme_file($default['de_search_list_skin'], 'list.10.php');
+if ($list_file) {
     $list = new item_list($list_file, $default['de_search_list_mod'], $default['de_search_list_row'], $default['de_search_img_width'], $default['de_search_img_height']);
     $list->set_query(" select a.* $sql_common $sql_where {$order_by} limit $from_record, $items ");
 }
 
-if(!file_exists($search_skin)) {
-    echo str_replace(G5_PATH.'/', '', $search_skin).' 스킨 파일이 존재하지 않습니다.';
-} else {
-    include_once($search_skin);
-}
+include_once(get_theme_path('shop/search.php'));
 
 include_once('./_tail.php');

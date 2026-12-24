@@ -6,11 +6,6 @@ $it_id = isset($_REQUEST['it_id']) ? get_search_string(trim($_REQUEST['it_id']))
 $iq_id = isset($_REQUEST['iq_id']) ? preg_replace('/[^0-9]/', '', trim($_REQUEST['iq_id'])) : 0;
 $qa = array('iq_subject'=>'', 'iq_question'=>'');
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/itemqaform.php');
-    return;
-}
-
 include_once(G5_EDITOR_LIB);
 
 if (!$is_member) {
@@ -58,12 +53,6 @@ $editor_js = '';
 $editor_js .= get_editor_js('iq_question', $is_dhtml_editor);
 $editor_js .= chk_editor_js('iq_question', $is_dhtml_editor);
 
-$itemqaform_skin = G5_SHOP_SKIN_PATH.'/itemqaform.skin.php';
-
-if(!file_exists($itemqaform_skin)) {
-    echo str_replace(G5_PATH.'/', '', $itemqaform_skin).' 스킨 파일이 존재하지 않습니다.';
-} else {
-    include_once($itemqaform_skin);
-}
+include_once(get_theme_path('shop/itemqaform.php'));
 
 include_once(G5_PATH.'/tail.sub.php');

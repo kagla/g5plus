@@ -35,20 +35,18 @@ header("Pragma: no-cache"); // HTTP/1.0
 <?php if (!$color_mode) { // 화면이 그려지기 전에 정해야 깜빡이지 않는다. ?>
 <script>if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-color", "dark");</script>
 <?php } ?>
+<meta name="viewport" id="meta_viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <?php
-// 쇼핑몰의 PC 화면은 아직 폭이 고정되어 있어 화면 폭에 맞추지 않는다.
-if (!defined('_SHOP_') || G5_IS_MOBILE) {
-    echo '<meta name="viewport" id="meta_viewport" content="width=device-width,initial-scale=1">'.PHP_EOL;
-    echo '<meta name="format-detection" content="telephone=no">'.PHP_EOL;
-}
-
 if($config['cf_add_meta'])
     echo $config['cf_add_meta'].PHP_EOL;
 ?>
 <title><?php echo $g5_head_title; ?></title>
 <?php
-$head_css = defined('_SHOP_') ? (G5_IS_MOBILE ? 'mobile_shop' : 'default_shop') : 'default';
-echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', G5_THEME_CSS_URL.'/'.$head_css.'.css', G5_THEME_URL)).'">'.PHP_EOL;
+// 쇼핑몰은 커뮤니티와 같은 default.css 에 쇼핑몰 화면용 default_shop.css 를 더해서 쓴다.
+foreach (defined('_SHOP_') ? array('default', 'default_shop') : array('default') as $head_css) {
+    echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', G5_THEME_CSS_URL.'/'.$head_css.'.css', G5_THEME_URL)).'">'.PHP_EOL;
+}
 ?>
 <!--[if lte IE 8]>
 <script src="<?php echo G5_JS_URL ?>/html5.js"></script>
@@ -59,13 +57,12 @@ var g5_url       = "<?php echo G5_URL ?>";
 var g5_bbs_url   = "<?php echo G5_BBS_URL ?>";
 var g5_is_member = "<?php echo isset($is_member)?$is_member:''; ?>";
 var g5_is_admin  = "<?php echo isset($is_admin)?$is_admin:''; ?>";
-var g5_is_mobile = "<?php echo G5_IS_MOBILE ?>";
+var g5_is_mobile = "<?php echo is_mobile() ? 1 : ''; // 화면이 아니라 기기를 가린다. (본인확인 창 등) ?>";
 var g5_bo_table  = "<?php echo isset($bo_table)?$bo_table:''; ?>";
 var g5_sca       = "<?php echo isset($sca)?$sca:''; ?>";
 var g5_editor    = "<?php echo ($config['cf_editor'] && $board['bo_use_dhtml_editor'])?$config['cf_editor']:''; ?>";
 var g5_cookie_domain = "<?php echo G5_COOKIE_DOMAIN ?>";
 <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
-var g5_theme_shop_url = "<?php echo G5_THEME_SHOP_URL; ?>";
 var g5_shop_url = "<?php echo G5_SHOP_URL; ?>";
 <?php } ?>
 <?php if(defined('G5_IS_ADMIN')) { ?>
@@ -75,22 +72,14 @@ var g5_admin_url = "<?php echo G5_ADMIN_URL; ?>";
 <?php
 add_javascript('<script src="'.G5_JS_URL.'/jquery-1.12.4.min.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/jquery-migrate-1.4.1.min.js"></script>', 0);
-if (defined('_SHOP_')) {
-    if(!G5_IS_MOBILE) {
-        add_javascript('<script src="'.G5_JS_URL.'/jquery.shop.menu.js"></script>', 0);
-    }
-} else {
+if (!defined('_SHOP_'))
     add_javascript('<script src="'.G5_JS_URL.'/jquery.menu.js"></script>', 0);
-    add_javascript('<script src="'.get_theme_url('js/color_mode.js').'"></script>', 0);
-}
+add_javascript('<script src="'.get_theme_url('js/color_mode.js').'"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/common.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/wrest.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/placeholders.min.js"></script>', 0);
 add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/font-awesome/css/font-awesome.min.css">', 0);
 
-if(G5_IS_MOBILE) {
-    add_javascript('<script src="'.G5_JS_URL.'/modernizr.custom.70111.js"></script>', 1); // overflow scroll 감지
-}
 if(!defined('G5_IS_ADMIN'))
     echo $config['cf_add_script'];
 ?>

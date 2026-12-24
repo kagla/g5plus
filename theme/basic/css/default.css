@@ -78,7 +78,9 @@ border-color:var(--primary) !important;
 .hd_pops_footer button {padding:10px;border:0;color:#fff}
 .hd_pops_footer .hd_pops_reject {background:#000;text-align:left}
 .hd_pops_footer .hd_pops_close {background:#393939;position:absolute;top:0;right:0}
-@media (min-width: 769px) { .hd_pops_mobile {display:none} }
+/* PC 또는 모바일에서만 쓰도록 설정한 팝업, 메뉴, 배너 */
+@media (min-width: 769px) { .hd_pops_mobile, .mobile_only, .bn_mobile {display:none !important} }
+@media (max-width: 768px) { .pc_only, .bn_pc {display:none !important} }
 
 /* 상단 레이아웃 */
 #hd_h1 {position:absolute;font-size:0;line-height:0;overflow:hidden}

@@ -1,18 +1,11 @@
 <?php
-include_once('./_common.php');
+if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
-if (G5_IS_MOBILE) {
-    include_once(G5_THEME_MSHOP_PATH.'/index.php');
-    return;
-}
-
-if(! defined('_INDEX_')) define('_INDEX_', TRUE);
-
-include_once(G5_THEME_SHOP_PATH.'/shop.head.php');
+include_once(get_theme_path('shop/shop.head.php'));
 ?>
 
 <!-- 메인이미지 시작 { -->
-<?php echo display_banner('메인', 'mainbanner.10.skin.php'); ?>
+<?php echo display_banner('메인', 'mainbanner.10.php'); ?>
 <!-- } 메인이미지 끝 -->
 
 <?php if($default['de_type1_list_use']) { ?>
@@ -51,8 +44,12 @@ $(function(){
 	    nav:true,
 	    autoplay:true,
         autoplayHoverPause:true,
+	    // 화면 폭에 따라 한 번에 보이는 상품 수
 	    responsive:{
-	        1000:{items: hit_smt_val}
+	        0:{items: 2},
+	        560:{items: 3},
+	        768:{items: Math.min(4, hit_smt_val)},
+	        1025:{items: hit_smt_val}
 	    }
 	})
 });
@@ -105,7 +102,7 @@ $(function(){
 <!-- } 추천상품 끝 -->
 <?php } ?>
 
-<?php include_once(G5_SHOP_SKIN_PATH.'/boxevent.skin.php'); // 이벤트 ?>
+<?php include_once(get_theme_path('shop/boxevent.php')); // 이벤트 ?>
 
 <?php if($default['de_type5_list_use']) { ?>
 <!-- 할인상품 시작 { -->
@@ -131,4 +128,4 @@ $(function(){
 <?php } ?>
 
 <?php
-include_once(G5_THEME_SHOP_PATH.'/shop.tail.php');
+include_once(get_theme_path('shop/shop.tail.php'));

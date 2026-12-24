@@ -58,7 +58,7 @@
 
     // 본문에 직접 지정한 어두운 글자색과 밝은 바탕색을 표시해 둔다. 색은 CSS가 다크모드에서만 바꾼다.
     function mark_content() {
-        var area = "#bo_v_con, .cmt_contents, #ctt_con, .con_inner, #faq_con, #hd_pop";
+        var area = "#bo_v_con, .cmt_contents, #ctt_con, .con_inner, #faq_con, #hd_pop, .shop_con";
         var nodes = document.querySelectorAll(area.split(", ").map(function(s) {
             return s + " [style], " + s + " font[color], " + s + " [bgcolor]";
         }).join(", "));

@@ -4851,15 +4851,6 @@ function get_params_merge_url($params, $url=''){
     return $href;
 }
 
-function get_device_change_url()
-{
-    $q = array();
-    $device = (G5_IS_MOBILE ? 'pc' : 'mobile');
-    $q['device'] = $device;
-
-    return get_params_merge_url($q);
-}
-
 // 테마 안에 있는 파일이나 폴더의 경로
 // 사용자 화면은 모두 테마에 한 벌만 두며, 선택한 테마에 없으면 기본 테마의 것을 쓴다.
 function get_theme_path($name='')
@@ -4917,39 +4908,9 @@ function get_theme_board_list($form='')
 // 라이트·다크 가운데 회원이 고른 색상. 고르지 않았으면 빈 값이며 기기 설정을 따른다.
 function get_color_mode()
 {
-    // 쇼핑몰 화면은 아직 라이트모드만 지원한다.
-    if (defined('_SHOP_')) {
-        return 'light';
-    }
-
     $mode = isset($_COOKIE['ck_color_mode']) ? $_COOKIE['ck_color_mode'] : '';
 
     return in_array($mode, array('light', 'dark'), true) ? $mode : '';
-}
-
-// 지금 요청이 쇼핑몰 화면인지 검사
-function g5_is_shop_request()
-{
-    if (!defined('G5_USE_SHOP') || !G5_USE_SHOP) {
-        return false;
-    }
-
-    // 커뮤니티를 쓰지 않으면 게시판도 쇼핑몰의 상단과 하단을 쓴다.
-    if (defined('G5_COMMUNITY_USE') && G5_COMMUNITY_USE === false) {
-        return true;
-    }
-
-    if (defined('_THEME_PREVIEW_') && isset($_GET['mode']) && in_array($_GET['mode'], array('shop', 'ca_list', 'item'), true)) {
-        return true;
-    }
-
-    $script = str_replace('\\', '/', isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '');
-    $base = (string) parse_url(G5_URL, PHP_URL_PATH);
-    if ($base !== '' && strpos($script, $base.'/') === 0) {
-        $script = substr($script, strlen($base));
-    }
-
-    return (bool) preg_match('#^/('.preg_quote(G5_MOBILE_DIR, '#').'/)?'.preg_quote(G5_SHOP_DIR, '#').'/#', $script);
 }
 
 // 발신번호 유효성 체크

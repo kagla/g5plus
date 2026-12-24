@@ -168,21 +168,21 @@ $s = src('shop/wishupdate.php');
 check(before($s, "if (\$_SERVER['REQUEST_METHOD'] !== 'POST' || !g5_check_form_token('wish_delete', \$member['mb_id'], \$wish_delete_token, 3600))", 'delete from {$g5[\'g5_shop_wish_table\']}')
     && strpos($s, "\$_GET['wi_id']") === false, '3261 위시리스트 삭제: POST·1회용 토큰 확인 후 삭제');
 $bad = array();
-foreach (array('shop/wishlist.php', 'mobile/shop/wishlist.php', 'theme/basic/shop/mypage.php') as $p) {
-    $k = src($p);
+foreach (array('wishlist.php', 'mypage.php') as $p) {
+    $k = src('shop/'.$p).src('theme/basic/shop/'.$p); // 토큰 발급과 화면
     if (strpos($k, "&amp;token=<?php echo \$wish_delete_token; ?>\" onclick=\"return g5_post_href(this.href);\"") === false || strpos($k, "g5_get_form_token('wish_delete', \$member['mb_id'])") === false) $bad[] = $p;
 }
-check(!$bad, '3261 위시리스트 화면 3곳: 토큰 발급·POST 전송 '.implode(',', $bad));
+check(!$bad, '3261 위시리스트 화면 2곳: 토큰 발급·POST 전송 '.implode(',', $bad));
 $s = src('shop/orderaddress.php');
 check(before($s, "if (\$_SERVER['REQUEST_METHOD'] !== 'POST' || !g5_check_form_token('orderaddress_delete', \$member['mb_id'], \$orderaddress_delete_token, 3600))", 'delete from {$g5[\'g5_shop_order_address_table\']}')
     && before($s, 'goto_url($_SERVER[\'SCRIPT_NAME\']);', "\$orderaddress_delete_token = g5_get_form_token('orderaddress_delete', \$member['mb_id']);")
-    && before($s, "\$orderaddress_delete_token = g5_get_form_token(", "include_once(G5_MSHOP_PATH.'/orderaddress.php');"), '3261 배송지 삭제: POST·1회용 토큰 확인 후 삭제, 목록 화면(모바일 포함)에 토큰 발급');
+    && before($s, "\$orderaddress_delete_token = g5_get_form_token(", "include_once(get_theme_path('shop/orderaddress.php'));"), '3261 배송지 삭제: POST·1회용 토큰 확인 후 삭제, 목록 화면에 토큰 발급');
 $bad = array();
-foreach (array('shop/orderaddress.php', 'mobile/shop/orderaddress.php') as $p) {
+foreach (array('theme/basic/shop/orderaddress.php') as $p) {
     $k = src($p);
     if (strpos($k, '&amp;token=<?php echo ') === false || strpos($k, "if (confirm(\"배송지 목록을 삭제하시겠습니까?\")) {\n            g5_post_href(this.href);\n        }\n        return false;") === false) $bad[] = $p;
 }
-check(!$bad, '3261 배송지 창 2곳: 삭제를 POST로 전송 '.implode(',', $bad));
+check(!$bad, '3261 배송지 창: 삭제를 POST로 전송 '.implode(',', $bad));
 $s = src('bbs/ajax.autosavedel.php');
 check(before($s, "if (\$_SERVER['REQUEST_METHOD'] !== 'POST' || \$requested_with !== 'xmlhttprequest') die(\"-1\");", 'delete from {$g5[\'autosave_table\']}')
     && before($s, "check_request_origin();", 'delete from') && strpos($s, '$_REQUEST') === false, '3261 임시저장글 삭제: AJAX POST·출처 확인 후 삭제');

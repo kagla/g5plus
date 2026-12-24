@@ -32,7 +32,7 @@ foreach (array('kcp', 'inicis', 'toss', 'nicepay') as $pg) {
         $buttons = shop_easypay_buttons($mobile);
         foreach ($buttons as $key => $html) {
             check(isset(shop_easypay_catalog($pg)[$key]), '다른 PG 설정 혼입 금지');
-            check((strpos($html, '<li>') === 0) === $mobile, 'PC/모바일 마크업');
+            check(strpos($html, '<li>') === false && strpos($html, '<input type="radio"') === 0, 'PC와 모바일이 함께 쓰는 마크업');
             check(strpos($html, 'data-pay="'.shop_easypay_catalog($pg)[$key][1].'"') !== false, '요청 provider');
         }
         check(strpos(implode('', $buttons), 'KPAY') === false, '범용 KPAY 중복 제거');

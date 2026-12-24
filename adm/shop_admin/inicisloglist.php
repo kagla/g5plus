@@ -252,7 +252,7 @@ $view_query_string = $query_string.'&amp;page='.$page;
 
 <?php
 $paging_url = './inicisloglist.php?'.$query_string.'&amp;page=';
-echo get_paging(G5_IS_MOBILE ? $config['cf_mobile_pages'] : $config['cf_write_pages'], $page, $total_page, $paging_url);
+echo get_paging($config['cf_write_pages'], $page, $total_page, $paging_url);
 ?>
 
 <script>

@@ -140,7 +140,7 @@ check(strpos($l, 'get_sql_search($sca, $sfl, $stx, $sop, $write_table)') !== fal
 $s = src('bbs/search.php');
 check(strpos($s, "g5_search_secret_sql('__G5_SEARCH_WRITE_TABLE__')") !== false && substr_count($s, "str_replace('__G5_SEARCH_WRITE_TABLE__', \$tmp_write_table, \$sql_search)") === 2
     && preg_match("/if \(\\\$field\[\\\$k\] === 'wr_content' && \\\$secret_sql !== ''\)/", $s) === 1, '3438 사이트 전체 검색: 본문 검색에 비밀글 제외, 게시판마다 테이블 이름 치환');
-foreach (array('shop/itemqalist.php', 'mobile/shop/itemqalist.php') as $p) {
+foreach (array('shop/itemqalist.php') as $p) {
     $s = src($p);
     check(preg_match("/if \(\\\$sfl === 'a\.iq_question' && \\\$is_admin !== 'super'\) \{.*?a\.iq_secret = 0.*?a\.mb_id = /s", $s) === 1, "3438 $p: 비밀 문의 질문은 최고관리자·작성자만 검색");
 }

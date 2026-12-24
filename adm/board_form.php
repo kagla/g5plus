@@ -456,7 +456,7 @@ $pg_anchor = '<ul class="anchor">
                 <?php echo help('게시판에 사용할 에디터를 설정합니다. 스킨에 따라 적용되지 않을 수 있습니다.') ?>
                 <select name="bo_select_editor" id="bo_select_editor">
                 <?php
-                $arr = get_skin_dir('', G5_EDITOR_PATH);
+                $arr = get_sub_dir_names('', G5_EDITOR_PATH);
                 for ($i=0; $i<count($arr); $i++) {
                     if ($i == 0) {
                         echo "<option value=\"\">기본환경설정의 에디터 사용</option>";

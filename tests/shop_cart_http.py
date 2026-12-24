@@ -81,7 +81,7 @@ require TEST_VALIDATOR;
         constants = '<?php\ndefine("TEST_DB",' + json.dumps(DB) + ');\ndefine("TEST_SOCKET",' + json.dumps(SOCKET) + ');\ndefine("TEST_VALIDATOR",' + json.dumps(str(ROOT / 'lib/shop.cartvalidate.lib.php')) + ');\n?>\n'
         (directory / 'bootstrap.php').write_text(constants + bootstrap)
         (directory / 'mailer.lib.php').write_text('<?php')
-        routes = {'ajax': 'shop/ajax.action.php', 'theme': 'theme/basic/shop/ajax.action.php', 'normal': 'shop/cartupdate.php', 'pc_order': 'shop/orderformupdate.php', 'mobile_order': 'mobile/shop/orderformupdate.php'}
+        routes = {'ajax': 'shop/ajax.action.php', 'normal': 'shop/cartupdate.php', 'pc_order': 'shop/orderformupdate.php', 'mobile_order': 'mobile/shop/orderformupdate.php'}
         for route, source in routes.items():
             text = (ROOT / source).read_text().replace("include_once('./_common.php');", "include_once('./bootstrap.php');", 1)
             if route.endswith('_order'):
@@ -119,7 +119,7 @@ require TEST_VALIDATOR;
             for engine in ['MyISAM','InnoDB']:
                 for table in ['item','item_option','cart']:
                     mysql('ALTER TABLE g5_shop_' + table + ' ENGINE=' + engine)
-                for route in ['ajax','theme','normal']:
+                for route in ['ajax','normal']:
                     mysql('DELETE FROM g5_shop_cart; DELETE FROM g5_shop_item_option')
                     for bad in [payload(('1',)), payload(('0','1'),('','')), payload(('01',)), payload(('1x',)), payload(('0',),('missing',))]:
                         result = request(route,bad)

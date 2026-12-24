@@ -7,12 +7,10 @@ if (!defined('_SHOP_')) {
     $pop_division = 'shop';
 }
 
-// 커뮤니티 화면은 PC와 모바일이 같은 소스를 쓰므로 모두 출력하고, 화면 폭에 맞지 않는 팝업은 CSS로 감춘다.
-$sql_device = defined('_SHOP_') ? " and nw_device IN ( 'both', 'pc' ) " : '';
-
+// PC와 모바일이 같은 소스를 쓰므로 모두 출력하고, 화면 폭에 맞지 않는 팝업은 CSS로 감춘다.
 $sql = " select * from {$g5['new_win_table']}
           where '".G5_TIME_YMDHIS."' between nw_begin_time and nw_end_time
-            {$sql_device} and nw_division IN ( 'both', '".$pop_division."' )
+            and nw_division IN ( 'both', '".$pop_division."' )
           order by nw_id asc ";
 $result = sql_query($sql, false);
 ?>

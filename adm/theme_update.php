@@ -9,7 +9,6 @@ admin_referer_check();
 
 $theme = isset($_POST['theme']) ? trim($_POST['theme']) : '';
 $post_type = isset($_POST['type']) ? clean_xss_tags($_POST['type'], 1, 1) : '';
-$post_set_default_skin = isset($_POST['set_default_skin']) ? clean_xss_tags($_POST['set_default_skin'], 1, 1) : '';
 
 $theme_dir = get_theme_dir();
 
@@ -26,37 +25,6 @@ if(!in_array($theme, $theme_dir))
 $sql = " update {$g5['config_table']} set cf_theme = '$theme' ";
 sql_query($sql);
 
-// 테마 설정의 쇼핑몰 스킨 적용
-if($post_set_default_skin == 1) {
-    $keys = 'set_default_skin, de_shop_skin, de_shop_mobile_skin';
-
-    $tconfig = get_theme_config_value($theme, $keys);
-
-    if($tconfig['set_default_skin']) {
-        $de_sql_common = array();
-
-        foreach($tconfig as $key => $val) {
-            if(preg_match('#^de_.+$#', $key)) {
-                if(!isset($default[$key]))
-                    continue;
-
-                if($val) {
-                    if(!preg_match('#^theme/.+$#', $val))
-                        $val = 'theme/'.$val;
-
-                    $de_sql_common[] = " $key = '$val' ";
-                }
-
-            }
-        }
-
-        if(!empty($de_sql_common)) {
-            $sql = " update {$g5['g5_shop_default_table']} set " . implode(', ', $de_sql_common);
-            sql_query($sql);
-        }
-    }
-}
-
-run_event('adm_theme_update', $theme, $post_set_default_skin);
+run_event('adm_theme_update', $theme, '');
 
 die('');

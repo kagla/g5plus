@@ -97,7 +97,7 @@ function inicis_tid_cancel($args) {
     return json_encode(array('resultCode'=>getenv('SCENARIO') === 'cancel_fail' ? '99' : '00'));
 }
 ''', encoding='utf-8')
-for name, source in [('ajax','shop/ajax.action.php'),('theme','theme/basic/shop/ajax.action.php'),('normal','shop/cartupdate.php'),('approved','mobile/shop/orderformupdate.php')]:
+for name, source in [('ajax','shop/ajax.action.php'),('normal','shop/cartupdate.php'),('approved','mobile/shop/orderformupdate.php')]:
     text = (ROOT/source).read_text(encoding='utf-8').replace("include_once('./_common.php');", "include_once('./bootstrap.php');", 1)
     if name=='approved':
         text=text.split('// 변수 초기화',1)[0]+"echo json_encode(array('error'=>'', 'checkpoint'=>'validated', 'simulated_pg_approved'=>!empty($GLOBALS['review_pg_approved']), 'canceled_tid'=>isset($GLOBALS['canceled_tid']) ? $GLOBALS['canceled_tid'] : '')); exit;"
@@ -132,7 +132,7 @@ def reset(approved=False):
 
 import os
 results=[]
-cases=[(r,s) for r in ['ajax','theme','normal'] for s in ['stale','stock','maximum','multi','valid']]
+cases=[(r,s) for r in ['ajax','normal'] for s in ['stale','stock','maximum','multi','valid']]
 cases += [('normal','direct'),('normal','replace'),('normal','cert'),('approved','forged')]
 cases += [('callback',s) for s in ['before','during','cancel_fail','deleted','existing_log','unchanged']]
 for route, scenario in cases:

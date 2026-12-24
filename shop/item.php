@@ -1,11 +1,6 @@
 <?php
 include_once('./_common.php');
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/item.php');
-    return;
-}
-
 $it_id = isset($_GET['it_id']) ? get_search_string(trim($_GET['it_id'])) : '';
 $it_seo_title = isset($it_seo_title) ? $it_seo_title : '';
 
@@ -32,7 +27,7 @@ if (!($it['ca_use'] && $it['it_use'])) {
 include_once(G5_LIB_PATH.'/iteminfo.lib.php');
 
 // 분류 테이블에서 분류 상단, 하단 코드를 얻음
-$sql = " select ca_skin_dir, ca_include_head, ca_include_tail, ca_cert_use, ca_adult_use from {$g5['g5_shop_category_table']} where ca_id = '{$it['ca_id']}' ";
+$sql = " select ca_include_head, ca_include_tail, ca_cert_use, ca_adult_use from {$g5['g5_shop_category_table']} where ca_id = '{$it['ca_id']}' ";
 $ca = sql_fetch($sql);
 
 // 본인인증, 성인인증체크
@@ -68,44 +63,6 @@ if (get_cookie('ck_it_id') != $it_id) {
     set_cookie("ck_it_id", $it_id, 3600); // 1시간동안 저장
 }
 
-// 스킨경로
-$skin_dir = G5_SHOP_SKIN_PATH;
-$ca_dir_check = true;
-
-if($it['it_skin']) {
-    if(preg_match('#^theme/(.+)$#', $it['it_skin'], $match))
-        $skin_dir = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1];
-    else
-        $skin_dir = G5_PATH.'/'.G5_SKIN_DIR.'/shop/'.$it['it_skin'];
-
-    if(is_dir($skin_dir)) {
-        $form_skin_file = $skin_dir.'/item.form.skin.php';
-
-        if(is_file($form_skin_file))
-            $ca_dir_check = false;
-    }
-}
-
-if($ca_dir_check) {
-    if($ca['ca_skin_dir']) {
-        if(preg_match('#^theme/(.+)$#', $ca['ca_skin_dir'], $match))
-            $skin_dir = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1];
-        else
-            $skin_dir = G5_PATH.'/'.G5_SKIN_DIR.'/shop/'.$ca['ca_skin_dir'];
-
-        if(is_dir($skin_dir)) {
-            $form_skin_file = $skin_dir.'/item.form.skin.php';
-
-            if(!is_file($form_skin_file))
-                $skin_dir = G5_SHOP_SKIN_PATH;
-        } else {
-            $skin_dir = G5_SHOP_SKIN_PATH;
-        }
-    }
-}
-
-define('G5_SHOP_CSS_URL', str_replace(G5_PATH, G5_URL, $skin_dir));
-
 $g5['title'] = $it['it_name'].' &gt; '.$it['ca_name'];
 
 // 분류 상단 코드가 있으면 출력하고 없으면 기본 상단 코드 출력
@@ -118,17 +75,11 @@ else
 // 분류 위치
 // HOME > 1단계 > 2단계 ... > 6단계 분류
 $ca_id = $it['ca_id'];
-$nav_skin = $skin_dir.'/navigation.skin.php';
-if(!is_file($nav_skin))
-    $nav_skin = G5_SHOP_SKIN_PATH.'/navigation.skin.php';
-include $nav_skin;
+include get_theme_path('shop/navigation.php');
 
 if(defined('G5_THEME_USE_ITEM_CATEGORY') && G5_THEME_USE_ITEM_CATEGORY){
     // 이 분류에 속한 하위분류 출력
-    $cate_skin = $skin_dir.'/listcategory.skin.php';
-    if(!is_file($cate_skin))
-        $cate_skin = G5_SHOP_SKIN_PATH.'/listcategory.skin.php';
-    include $cate_skin;
+    include get_theme_path('shop/listcategory.php');
 }
 
 if ($is_admin) {
@@ -139,7 +90,7 @@ if ($is_admin) {
 <!-- 상품 상세보기 시작 { -->
 <?php
 // 상단 HTML
-echo run_replace('shop_it_head_html', '<div id="sit_hhtml">'.conv_content($it['it_head_html'], 1).'</div>', $it);
+echo run_replace('shop_it_head_html', '<div id="sit_hhtml" class="shop_con">'.conv_content($it['it_head_html'], 1).'</div>', $it);
 
 // 보안서버경로
 if (G5_HTTPS_DOMAIN)
@@ -197,8 +148,8 @@ if($default['de_rel_list_use']) {
 // 소셜 관련
 $sns_title = get_text($it['it_name']).' | '.get_text($config['cf_title']);
 $sns_url  = shop_item_url($it['it_id']);
-$sns_share_links = get_sns_share_link('facebook', $sns_url, $sns_title, G5_SHOP_SKIN_URL.'/img/facebook.png').' ';
-$sns_share_links .= get_sns_share_link('twitter', $sns_url, $sns_title, G5_SHOP_SKIN_URL.'/img/twitter.png').' ';
+$sns_share_links = get_sns_share_link('facebook', $sns_url, $sns_title, get_theme_url('shop/img/facebook.png')).' ';
+$sns_share_links .= get_sns_share_link('twitter', $sns_url, $sns_title, get_theme_url('shop/img/twitter.png')).' ';
 
 // 상품품절체크
 if(G5_SOLDOUT_CHECK)
@@ -252,8 +203,6 @@ function pg_anchor($anc_id) {
 <?php
 }
 
-// 네이버페이 직접 연동을 제거했다. 이 변수를 출력하는 사용자 스킨 호환을 위해 빈 값으로 둔다.
-$naverpay_button_js = $naverpay_request_js = '';
 ?>
 
 <?php if($is_orderable) { ?>
@@ -264,15 +213,12 @@ $naverpay_button_js = $naverpay_request_js = '';
 
     <?php
     // 상품 구입폼
-    include_once($skin_dir.'/item.form.skin.php');
+    include_once(get_theme_path('shop/item.form.php'));
     ?>
 
     <?php
     // 상품 상세정보
-    $info_skin = $skin_dir.'/item.info.skin.php';
-    if(!is_file($info_skin))
-        $info_skin = G5_SHOP_SKIN_PATH.'/item.info.skin.php';
-    include $info_skin;
+    include get_theme_path('shop/item.info.php');
     ?>
 
 </div>

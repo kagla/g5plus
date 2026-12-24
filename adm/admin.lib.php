@@ -46,85 +46,12 @@ function get_board_list_form_select($id, $name, $selected = '')
     return $str . '</select>';
 }
 
-// 스킨디렉토리를 SELECT 형식으로 얻음
-function get_skin_select($skin_gubun, $id, $name, $selected = '', $event = '')
+// 폴더 안에 있는 하위 폴더의 이름 목록 (에디터, 캡챠 음성 등의 선택 목록에 쓴다)
+function get_sub_dir_names($name, $path)
 {
-    global $config;
-
-    $skins = array();
-
-    if (defined('G5_THEME_PATH') && $config['cf_theme']) {
-        $dirs = get_skin_dir($skin_gubun, G5_THEME_PATH . '/' . G5_SKIN_DIR);
-        if (!empty($dirs)) {
-            foreach ($dirs as $dir) {
-                $skins[] = 'theme/' . $dir;
-            }
-        }
-    }
-
-    $skins = array_merge($skins, get_skin_dir($skin_gubun));
-
-    $str = "<select id=\"$id\" name=\"$name\" $event>\n";
-    for ($i = 0; $i < count($skins); $i++) {
-        if ($i == 0) {
-            $str .= "<option value=\"\">선택</option>";
-        }
-        if (preg_match('#^theme/(.+)$#', $skins[$i], $match)) {
-            $text = '(테마) ' . $match[1];
-        } else {
-            $text = $skins[$i];
-        }
-
-        $str .= option_selected($skins[$i], $selected, $text);
-    }
-    $str .= "</select>";
-    return $str;
-}
-
-// 모바일 스킨디렉토리를 SELECT 형식으로 얻음
-function get_mobile_skin_select($skin_gubun, $id, $name, $selected = '', $event = '')
-{
-    global $config;
-
-    $skins = array();
-
-    if (defined('G5_THEME_PATH') && $config['cf_theme']) {
-        $dirs = get_skin_dir($skin_gubun, G5_THEME_MOBILE_PATH . '/' . G5_SKIN_DIR);
-        if (!empty($dirs)) {
-            foreach ($dirs as $dir) {
-                $skins[] = 'theme/' . $dir;
-            }
-        }
-    }
-
-    $skins = array_merge($skins, get_skin_dir($skin_gubun, G5_MOBILE_PATH . '/' . G5_SKIN_DIR));
-
-    $str = "<select id=\"$id\" name=\"$name\" $event>\n";
-    for ($i = 0; $i < count($skins); $i++) {
-        if ($i == 0) {
-            $str .= "<option value=\"\">선택</option>";
-        }
-        if (preg_match('#^theme/(.+)$#', $skins[$i], $match)) {
-            $text = '(테마) ' . $match[1];
-        } else {
-            $text = $skins[$i];
-        }
-
-        $str .= option_selected($skins[$i], $selected, $text);
-    }
-    $str .= "</select>";
-    return $str;
-}
-
-
-// 스킨경로를 얻는다
-function get_skin_dir($skin, $skin_path = G5_SKIN_PATH)
-{
-    global $g5;
-
     $result_array = array();
 
-    $dirname = $skin_path . '/' . $skin . '/';
+    $dirname = $path . '/' . $name . '/';
     if (!is_dir($dirname)) {
         return array();
     }

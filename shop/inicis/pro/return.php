@@ -84,8 +84,8 @@ if ($status !== '00') {
         'auth_tid' => $auth_tid,
         'amount' => preg_match('/^[0-9]+$/', $amount_raw) ? (int) $amount_raw : 0,
         'pay_type' => $result_type,
-        'device' => defined('G5_IS_MOBILE') && G5_IS_MOBILE ? 'MOBILE' : 'WEB',
-        'source' => defined('G5_IS_MOBILE') && G5_IS_MOBILE ? 'mobile' : 'web'
+        'device' => is_mobile() ? 'MOBILE' : 'WEB',
+        'source' => is_mobile() ? 'mobile' : 'web'
     ));
 }
 

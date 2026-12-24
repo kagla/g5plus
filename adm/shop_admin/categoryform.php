@@ -7,8 +7,6 @@ auth_check_menu($auth, $sub_menu, "w");
 
 $ca_id = isset($_GET['ca_id']) ? preg_replace('/[^0-9a-z]/i', '', $_GET['ca_id']) : '';
 $ca = array(
-'ca_skin_dir'=>'',
-'ca_mobile_skin_dir'=>'',
 'ca_name'=>'',
 'ca_order'=>'',
 'ca_mb_id'=>'',
@@ -20,8 +18,6 @@ $ca = array(
 'ca_include_tail'=>'',
 'ca_head_html'=>'',
 'ca_tail_html'=>'',
-'ca_mobile_head_html'=>'',
-'ca_mobile_tail_html'=>'',
 );
 
 for($i=0;$i<=10;$i++){
@@ -79,16 +75,11 @@ if ($w == "")
         $ca['ca_explan_html'] = 1;
         $ca['ca_img_width']  = $default['de_simg_width'];
         $ca['ca_img_height'] = $default['de_simg_height'];
-        $ca['ca_mobile_img_width']  = $default['de_simg_width'];
-        $ca['ca_mobile_img_height'] = $default['de_simg_height'];
         $ca['ca_list_mod'] = 3;
         $ca['ca_list_row'] = 5;
-        $ca['ca_mobile_list_mod'] = 3;
-        $ca['ca_mobile_list_row'] = 5;
         $ca['ca_stock_qty'] = 99999;
     }
-    $ca['ca_skin'] = "list.10.skin.php";
-    $ca['ca_mobile_skin'] = "list.10.skin.php";
+    $ca['ca_skin'] = "list.10.php";
 }
 else if ($w == "u")
 {
@@ -114,32 +105,6 @@ $pg_anchor ='<ul class="anchor">
 if ($w == 'u') $pg_anchor .= '<li><a href="#frm_etc">기타설정</a></li>';
 $pg_anchor .= '</ul>';
 
-// 쿠폰 적용 불가 설정 필드 추가
-
-// 스킨 디렉토리 필드 추가
-
-// 분류 출력순서 필드 추가
-
-// 모바일 상품 출력줄수 필드 추가
-
-// 스킨 Path
-if(!$ca['ca_skin_dir'])
-    $g5_shop_skin_path = G5_SHOP_SKIN_PATH;
-else {
-    if(preg_match('#^theme/(.+)$#', $ca['ca_skin_dir'], $match))
-        $g5_shop_skin_path = G5_THEME_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1];
-    else
-        $g5_shop_skin_path  = G5_PATH.'/'.G5_SKIN_DIR.'/shop/'.$ca['ca_skin_dir'];
-}
-
-if(!$ca['ca_mobile_skin_dir'])
-    $g5_mshop_skin_path = G5_MSHOP_SKIN_PATH;
-else {
-    if(preg_match('#^theme/(.+)$#', $ca['ca_mobile_skin_dir'], $match))
-        $g5_mshop_skin_path = G5_THEME_MOBILE_PATH.'/'.G5_SKIN_DIR.'/shop/'.$match[1];
-    else
-        $g5_mshop_skin_path = G5_MOBILE_PATH.'/'.G5_SKIN_DIR.'/shop/'.$ca['ca_mobile_skin_dir'];
-}
 ?>
 
 <form name="fcategoryform" action="./categoryformupdate.php" onsubmit="return fcategoryformcheck(this);" method="post" enctype="multipart/form-data">
@@ -202,18 +167,6 @@ else {
             </td>
         </tr>
         <tr>
-            <th scope="row"><label for="ca_skin_dir">PC용 스킨명</label></th>
-            <td>
-                <?php echo get_skin_select('shop', 'ca_skin_dir', 'ca_skin_dir', $ca['ca_skin_dir']); ?>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="ca_mobile_skin_dir">모바일용 스킨명</label></th>
-            <td>
-                <?php echo get_mobile_skin_select('shop', 'ca_mobile_skin_dir', 'ca_mobile_skin_dir', $ca['ca_mobile_skin_dir']); ?>
-            </td>
-        </tr>
-        <tr>
             <th scope="row">본인확인 체크</th>
             <td>
                 <input type="radio" name="ca_cert_use" value="1" id="ca_cert_use_yes" <?php if($ca['ca_cert_use']) echo 'checked="checked"'; ?>>
@@ -232,11 +185,11 @@ else {
             </td>
         </tr>
         <tr>
-            <th scope="row"><label for="ca_skin">출력스킨</label></th>
+            <th scope="row"><label for="ca_skin">상품 목록 형태</label></th>
             <td>
-                <?php echo help('기본으로 제공하는 스킨은 '.str_replace(G5_PATH.'/', '', $g5_shop_skin_path).'/list.*.skin.php 입니다.'); ?>
+                <?php echo help('테마의 '.G5_SHOP_DIR.' 폴더에 있는 list.숫자.php 파일 가운데 고릅니다.'); ?>
                 <select id="ca_skin" name="ca_skin" required class="required">
-                    <?php echo get_list_skin_options("^list.[0-9]+\.skin\.php", $g5_shop_skin_path, $ca['ca_skin']); ?>
+                    <?php echo get_shop_form_options('list', $ca['ca_skin']); ?>
                 </select>
             </td>
         </tr>
@@ -257,7 +210,7 @@ else {
         <tr>
             <th scope="row"><label for="ca_list_mod">1줄당 이미지 수</label></th>
             <td>
-                <?php echo help("한 줄에 설정한 값만큼의 상품을 출력하지만 스킨에 따라 한 줄에 하나의 상품만 출력할 수도 있습니다."); ?>
+                <?php echo help("한 줄에 설정한 값만큼의 상품을 출력하지만 목록 형태에 따라 한 줄에 하나의 상품만 출력할 수도 있습니다."); ?>
                 <input type="text" name="ca_list_mod" size="3" value="<?php echo $ca['ca_list_mod']; ?>" id="ca_list_mod" required class="required frm_input"> 개
             </td>
         </tr>
@@ -266,43 +219,6 @@ else {
             <td>
                 <?php echo help("한 페이지에 출력할 이미지 줄 수를 설정합니다.\n한 페이지에서 표시하는 상품수는 (1줄당 이미지 수 x 줄 수) 입니다."); ?>
                 <input type="text" name="ca_list_row" value='<?php echo $ca['ca_list_row']; ?>' id="ca_list_row" required class="required frm_input" size="3"> 줄
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="ca_mobile_skin">모바일 출력스킨</label></th>
-            <td>
-                <?php echo help('기본으로 제공하는 스킨은 '.str_replace(G5_PATH.'/', '', $g5_mshop_skin_path).'/list.*.skin.php 입니다.'); ?>
-                <select id="ca_mobile_skin" name="ca_mobile_skin" required class="required">
-                    <?php echo get_list_skin_options("^list.[0-9]+\.skin\.php", $g5_mshop_skin_path, $ca['ca_mobile_skin']); ?>
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="ca_mobile_img_width">모바일 출력이미지 폭</label></th>
-            <td>
-                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 넓이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 폭입니다."); ?>
-                <input type="text" name="ca_mobile_img_width" value="<?php echo $ca['ca_mobile_img_width']; ?>" id="ca_mobile_img_width" required class="required frm_input" size="5" > 픽셀
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="ca_mobile_img_height">모바일 출력이미지 높이</label></th>
-            <td>
-                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 높이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 높이입니다."); ?>
-                <input type="text" name="ca_mobile_img_height"  value="<?php echo $ca['ca_mobile_img_height']; ?>" id="ca_mobile_img_height" required class="required frm_input" size="5" > 픽셀
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="ca_mobile_list_mod">모바일 1줄당 이미지 수</label></th>
-            <td>
-                <?php echo help("한 줄에 설정한 값만큼의 상품을 출력하지만 스킨에 따라 한 줄에 하나의 상품만 출력할 수도 있습니다."); ?>
-                <input type="text" name="ca_mobile_list_mod" value='<?php echo $ca['ca_mobile_list_mod']; ?>' id="ca_mobile_list_mod" required class="required frm_input" size="3"> 개
-            </td>
-        </tr>
-        <tr>
-            <th scope="row"><label for="ca_mobile_list_row">모바일 이미지 줄 수</label></th>
-            <td>
-                <?php echo help("한 페이지에 출력할 이미지 줄 수를 설정합니다.\n한 페이지에서 표시하는 상품수는 (1줄당 이미지 수 x 줄 수) 입니다."); ?>
-                <input type="text" name="ca_mobile_list_row" value='<?php echo $ca['ca_mobile_list_row']; ?>' id="ca_mobile_list_row" required class="required frm_input" size="3"> 줄
             </td>
         </tr>
         <tr>
@@ -396,20 +312,6 @@ else {
             <td>
                 <?php echo help("상품리스트 페이지 하단에 출력하는 HTML 내용입니다."); ?>
                 <?php echo editor_html('ca_tail_html', get_text(html_purifier($ca['ca_tail_html']), 0)); ?>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row">모바일 상단내용</th>
-            <td>
-                <?php echo help("상품리스트 페이지 상단에 출력하는 HTML 내용입니다."); ?>
-                <?php echo editor_html('ca_mobile_head_html', get_text(html_purifier($ca['ca_mobile_head_html']), 0)); ?>
-            </td>
-        </tr>
-        <tr>
-            <th scope="row">모바일 하단내용</th>
-            <td>
-                <?php echo help("상품리스트 페이지 하단에 출력하는 HTML 내용입니다."); ?>
-                <?php echo editor_html('ca_mobile_tail_html', get_text(html_purifier($ca['ca_mobile_tail_html']), 0)); ?>
             </td>
         </tr>
         </tbody>
@@ -541,8 +443,6 @@ function fcategoryformcheck(f)
 
     <?php echo get_editor_js('ca_head_html'); ?>
     <?php echo get_editor_js('ca_tail_html'); ?>
-    <?php echo get_editor_js('ca_mobile_head_html'); ?>
-    <?php echo get_editor_js('ca_mobile_tail_html'); ?>
 
     return true;
 }
@@ -593,7 +493,7 @@ jQuery(function($){
     }
 
     $(".shop_category").on("click", function() {
-        if(!confirm("현재 테마의 스킨, 이미지 사이즈 등의 설정을 적용하시겠습니까?"))
+        if(!confirm("현재 테마의 목록 형태, 이미지 사이즈 등의 설정을 적용하시겠습니까?"))
             return false;
 
         $.ajax({

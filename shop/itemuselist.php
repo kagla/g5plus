@@ -6,11 +6,6 @@ if( isset($sfl) && ! in_array($sfl, array('b.it_name', 'a.it_id', 'a.is_subject'
     $sfl = '';
 }
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/itemuselist.php');
-    return;
-}
-
 $g5['title'] = '사용후기';
 include_once('./_head.php');
 
@@ -66,12 +61,6 @@ $sql = " select *
           limit $from_record, $rows ";
 $result = sql_query($sql);
 
-$itemuselist_skin = G5_SHOP_SKIN_PATH.'/itemuselist.skin.php';
-
-if(!file_exists($itemuselist_skin)) {
-    echo str_replace(G5_PATH.'/', '', $itemuselist_skin).' 스킨 파일이 존재하지 않습니다.';
-} else {
-    include_once($itemuselist_skin);
-}
+include_once(get_theme_path('shop/itemuselist.php'));
 
 include_once('./_tail.php');

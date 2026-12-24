@@ -2,140 +2,53 @@
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 
+// 화면은 theme/테마명/shop/personalpayform.php 한 벌을 PC와 모바일이 함께 쓰고,
+// 이 파일은 모바일 결제 모듈이 주문서에 넣는 부분만 담당한다.
+// 결제 모듈의 출력을 자리별로 $order_pay 에 담아 두면 화면이 정해진 곳에 출력한다.
+//   before  : 주문서 폼 앞 (결제 모듈 설정, 별도 폼)
+//   fields  : 주문서 폼 안의 숨은 입력값
+//   buttons : 주문 단추
+//   after   : 주문서 폼 뒤 (결제창 호출 스크립트)
+$order_pay = array('fields' => '');
+
+ob_start();
+
 require_once(G5_MSHOP_PATH.'/settle_'.$default['de_pg_service'].'.inc.php');
 
 $tablet_size = "1.0"; // 화면 사이즈 조정 - 기기화면에 맞게 수정(갤럭시탭,아이패드 - 1.85, 스마트폰 - 1.0)
 ?>
 
 <div id="sod_approval_frm">
-    <?php
-    // 결제대행사별 코드 include (결제등록 필드)
-    require_once(G5_MSHOP_PATH.'/'.$default['de_pg_service'].'/orderform.1.php');
-    ?>
+<?php
+// 결제대행사별 코드 include (결제등록 필드)
+require_once(G5_MSHOP_PATH.'/'.$default['de_pg_service'].'/orderform.1.php');
+?>
 </div>
 
-<div id="m_pv_sod_frm">
-<script src="<?php echo G5_JS_URL; ?>/shop.order-state.js"></script>
-    <form name="forderform" method="post" action="<?php echo $order_action_url; ?>" autocomplete="off">
-<?php echo shop_order_checkout_fields((string)$pp['pp_id'], true); ?>
-    <input type="hidden" name="pp_id" value="<?php echo $pp['pp_id']; ?>">
-    <section id="m_sod_frm_orderer">
-        <h2>개인결제정보</h2>
+<?php
+$order_pay['before'] = ob_get_clean();
 
-        <div class="odf_tbl">
-            <table>
-            <tbody>
-            <?php if(trim($pp['pp_content'])) { ?>
-            <tr>
-                <th>상세내용</th>
-                <td><?php echo conv_content($pp['pp_content'], 0); ?></td>
-            </tr>
-            <?php } ?>
-            <tr>
-                <th>결제금액</th>
-                <td><?php echo display_price($pp['pp_price']); ?></td>
-            </tr>
-            <tr>
-                <th scope="row"><label for="pp_name">이름</label></th>
-                <td><input type="text" name="pp_name" value="<?php echo get_text($pp['pp_name']); ?>" id="pp_name" required class="required frm_input"></td>
-            </tr>
-            <tr>
-                <th scope="row"><label for="pp_email">이메일</label></th>
-                <td><input type="email" name="pp_email" value="<?php echo $member['mb_email']; ?>" id="pp_email" required class="required frm_input"></td>
-            </tr>
-            <tr>
-                <th scope="row"><label for="pp_hp">휴대폰</label></th>
-                <td><input type="text" name="pp_hp" value="<?php echo get_text($member['mb_hp']); ?>" id="pp_hp" class="frm_input"></td>
-            </tr>
-            </tbody>
-            </table>
-        </div>
+ob_start();
 
-        <?php
-        $multi_settle = 0;
-        $checked = '';
+// 결제대행사별 코드 include (결제대행사 정보 필드 및 주문버튼)
+require_once(G5_MSHOP_PATH.'/'.$default['de_pg_service'].'/orderform.2.php');
+?>
 
-        $escrow_title = "";
-        $escrow_products = array(); // 토스페이먼츠 escrowProducts 배열 생성
-        if ($default['de_escrow_use']) {
-            $escrow_title = "에스크로 ";
-             
-            // 토스페이먼츠 escrowProducts 배열에 상품 정보 추가
-            $escrow_products[] = array(
-                'id'        => $pp['pp_id'],
-                'name'      => $pp['pp_name'].'님 개인결제',
-                'code'      => $pp['pp_id'],
-                'unitPrice' => (int) $pp['pp_price'],
-                'quantity'  => (int) 1
-            );  
-        }
-
-        if ($default['de_vbank_use'] || $default['de_iche_use'] || $default['de_card_use'] || $default['de_hp_use']) {
-        echo '<fieldset id="sod_frm_paysel">';
-        echo '<legend>결제방법 선택</legend>';
-		echo '<ul class="pay_way chk_box">';
-        }
-
-        // 가상계좌 사용
-        if ($default['de_vbank_use']) {
-            $multi_settle++;
-            echo '<li><input type="radio" id="pp_settle_vbank" name="pp_settle_case" value="가상계좌" '.$checked.'> <label for="pp_settle_vbank"><span></span>'.$escrow_title.'가상계좌</label></li>'.PHP_EOL;
-            $checked = '';
-        }
-
-        // 계좌이체 사용
-        if ($default['de_iche_use']) {
-            $multi_settle++;
-            echo '<li><input type="radio" id="pp_settle_iche" name="pp_settle_case" value="계좌이체" '.$checked.'> <label for="pp_settle_iche"><span></span>'.$escrow_title. ($default['de_pg_service'] == 'toss' ? '퀵계좌이체' :'계좌이체') . '</label></li>'.PHP_EOL;
-            $checked = '';
-        }
-
-        // 휴대폰 사용
-        if ($default['de_hp_use']) {
-            $multi_settle++;
-            echo '<li><input type="radio" id="pp_settle_hp" name="pp_settle_case" value="휴대폰" '.$checked.'> <label for="pp_settle_hp"><span></span>휴대폰</label></li>'.PHP_EOL;
-            $checked = '';
-        }
-
-        // 신용카드 사용
-        if ($default['de_card_use']) {
-            $multi_settle++;
-            echo '<li><input type="radio" id="pp_settle_card" name="pp_settle_case" value="신용카드" '.$checked.'> <label for="pp_settle_card"><span></span>신용카드</label></li>'.PHP_EOL;
-            $checked = '';
-        }
-
-        if ($default['de_vbank_use'] || $default['de_iche_use'] || $default['de_card_use'] || $default['de_hp_use']) {
-        echo '</ul>';
-        echo '</fieldset>';
-
-        }
-        ?>
-
-        <?php
-        if ($multi_settle == 0)
-            echo '<p>결제할 방법이 없습니다.<br>운영자에게 알려주시면 감사하겠습니다.</p>';
-        ?>
-    </section>
-
-    <?php
-    // 결제대행사별 코드 include (결제대행사 정보 필드 및 주분버튼)
-    require_once(G5_MSHOP_PATH.'/'.$default['de_pg_service'].'/orderform.2.php');
-    ?>
-
-    <div id="show_progress" style="display:none;">
-        <img src="<?php echo G5_MOBILE_URL; ?>/shop/img/loading.gif" alt="">
-        <span>결제진행 중입니다. 잠시만 기다려 주십시오.</span>
-    </div>
-    </form>
-
-    <?php
-    if ($default['de_escrow_use']) {
-        // 결제대행사별 코드 include (에스크로 안내)
-        require_once(G5_MSHOP_PATH.'/'.$default['de_pg_service'].'/orderform.3.php');
-    }
-    ?>
+<div id="show_progress" style="display:none;">
+    <img src="<?php echo G5_MOBILE_URL; ?>/shop/img/loading.gif" alt="">
+    <span>결제진행 중입니다. 잠시만 기다려 주십시오.</span>
 </div>
 
+<?php
+$order_pay['buttons'] = ob_get_clean();
+
+ob_start();
+
+if ($default['de_escrow_use']) {
+    // 결제대행사별 코드 include (에스크로 안내)
+    require_once(G5_MSHOP_PATH.'/'.$default['de_pg_service'].'/orderform.3.php');
+}
+?>
 <script>
 /* 결제방법에 따른 처리 후 결제등록요청 실행 */
 var settle_method = "";
@@ -439,3 +352,5 @@ function payment_check(f)
     return true;
 }
 </script>
+<?php
+$order_pay['after'] = ob_get_clean();

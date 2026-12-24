@@ -1,9 +1,6 @@
 <?php
 if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
 
-$g5['title'] = '주문상세내역';
-include_once('./_head.php');
-
 // LG 현금영수증 JS
 if($od['od_pg'] == 'lg') {
     if($default['de_card_test']) {
@@ -32,7 +29,7 @@ if($od['od_pg'] == 'lg') {
         $result = sql_query($sql);
         ?>
         
-        <div class="tbl_head03 tbl_wrap">
+        <div class="tbl_head03 tbl_wrap tbl_stack">
 			<table>
 	            <thead>
 	            <tr class="th_line">
@@ -108,12 +105,12 @@ if($od['od_pg'] == 'lg') {
 		                	<div class="sod_opt"><?php echo get_text($opt['ct_option']); ?></div>
 	                	</div>
 	                </td>
-	                <td headers="th_itqty" class="td_mngsmall"><?php echo number_format($opt['ct_qty']); ?></td>
-	                <td headers="th_itprice" class="td_numbig text_right"><?php echo number_format($opt_price); ?></td>
-	                <td headers="th_itpt" class="td_numbig text_right"><?php echo number_format($point); ?></td>
-	                <td headers="th_itsd" class="td_dvr"><?php echo $ct_send_cost; ?></td>
-	                <td headers="th_itsum" class="td_numbig text_right"><?php echo number_format($sell_price); ?></td>
-	                <td headers="th_itst" class="td_mngsmall"><?php echo $opt['ct_status']; ?></td>
+	                <td headers="th_itqty" class="td_mngsmall" data-label="총수량"><?php echo number_format($opt['ct_qty']); ?></td>
+	                <td headers="th_itprice" class="td_numbig text_right" data-label="판매가"><?php echo number_format($opt_price); ?></td>
+	                <td headers="th_itpt" class="td_numbig text_right" data-label="포인트"><?php echo number_format($point); ?></td>
+	                <td headers="th_itsd" class="td_dvr" data-label="배송비"><?php echo $ct_send_cost; ?></td>
+	                <td headers="th_itsum" class="td_numbig text_right" data-label="소계"><?php echo number_format($sell_price); ?></td>
+	                <td headers="th_itst" class="td_mngsmall" data-label="상태"><?php echo $opt['ct_status']; ?></td>
 	            </tr>
 	            <?php
 	                    $tot_point       += $point;
@@ -565,7 +562,9 @@ if($od['od_pg'] == 'lg') {
 	                        $cash = unserialize($od['od_cash_info']);
 	                        $cash_receipt_script = 'window.open(\'https://iniweb.inicis.com/DefaultWebApp/mall/cr/cm/Cash_mCmReceipt.jsp?noTid='.$cash['TID'].'&clpaymethod=22\',\'showreceipt\',\'width=380,height=540,scrollbars=no,resizable=no\');';
 	                    } else if($od['od_pg'] == 'nicepay') {
-                            $cash_receipt_script = 'window.open(\'https://npg.nicepay.co.kr/issue/IssueLoader.do?type=1&TID='.$od['od_tno'].'&noMethod=1\',\'receipt\',\'width=430,height=700\');';
+                            $cash = $od['od_cash_info'] ? unserialize($od['od_cash_info']) : array();
+                            $cash_tid = is_array($cash) && !empty($cash['TID']) ? $cash['TID'] : $od['od_tno'];
+                            $cash_receipt_script = 'window.open(\'https://npg.nicepay.co.kr/issue/IssueLoader.do?type=1&TID='.$cash_tid.'&noMethod=1\',\'receipt\',\'width=430,height=700\');';
                         } else {
 	                        require_once G5_SHOP_PATH.'/settle_kcp.inc.php';
 	
@@ -716,6 +715,3 @@ function fcancel_check(f)
     return true;
 }		
 </script>
-
-<?php
-include_once('./_tail.php');

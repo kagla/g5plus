@@ -6,11 +6,6 @@ $it_id = isset($_REQUEST['it_id']) ? get_search_string(trim($_REQUEST['it_id']))
 $is_id = isset($_REQUEST['is_id']) ? preg_replace('/[^0-9]/', '', trim($_REQUEST['is_id'])) : 0;
 $use = array('is_subject'=>'', 'is_content'=>'');
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/itemuseform.php');
-    return;
-}
-
 include_once(G5_EDITOR_LIB);
 
 if (!$is_member) {
@@ -54,12 +49,6 @@ $editor_js = '';
 $editor_js .= get_editor_js('is_content', $is_dhtml_editor);
 $editor_js .= chk_editor_js('is_content', $is_dhtml_editor);
 
-$itemuseform_skin = G5_SHOP_SKIN_PATH.'/itemuseform.skin.php';
-
-if(!file_exists($itemuseform_skin)) {
-    echo str_replace(G5_PATH.'/', '', $itemuseform_skin).' 스킨 파일이 존재하지 않습니다.';
-} else {
-    include_once($itemuseform_skin);
-}
+include_once(get_theme_path('shop/itemuseform.php'));
 
 include_once(G5_PATH.'/tail.sub.php');

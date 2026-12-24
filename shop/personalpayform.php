@@ -19,10 +19,7 @@ $pp['pp_name'] = strip_tags($pp['pp_name']);
 
 $g5['title'] = $pp['pp_name'].'님 개인결제';
 
-if(G5_IS_MOBILE)
-    include_once(G5_MSHOP_PATH.'/_head.php');
-else
-    include_once(G5_SHOP_PATH.'/_head.php');
+include_once(G5_SHOP_PATH.'/_head.php');
 
 // 개인결제 체크를 위한 hash
 $hash_data = md5($pp['pp_id'].$pp['pp_price'].$pp['pp_time']);
@@ -30,12 +27,22 @@ set_session('ss_personalpay_id', $pp['pp_id']);
 set_session('ss_personalpay_hash', $hash_data);
 
 // 에스크로 상품정보
+$good_info = '';
+$escrow_products = array(); // 토스페이먼츠 escrowProducts 배열 생성
 if($default['de_escrow_use']) {
     $good_info .= "seq=1".chr(31);
     $good_info .= "ordr_numb={$pp_id}_".sprintf("%04d", 1).chr(31);
     $good_info .= "good_name=".addslashes($pp['pp_name'].'님 개인결제').chr(31);
     $good_info .= "good_cntx=1".chr(31);
     $good_info .= "good_amtx=".$pp['pp_price'].chr(31);
+
+    $escrow_products[] = array(
+        'id'        => $pp['pp_id'],
+        'name'      => $pp['pp_name'].'님 개인결제',
+        'code'      => $pp['pp_id'],
+        'unitPrice' => (int) $pp['pp_price'],
+        'quantity'  => (int) 1
+    );
 }
 
 // 주문폼과 공통 사용을 위해 추가
@@ -46,7 +53,8 @@ $goods = $pp['pp_name'].'님 개인결제';
 if($default['de_pg_service'] == 'inicis')
     set_session('ss_order_inicis_id', $od_id);
 
-// 기기별 결제폼 include
+// 결제 모듈: 결제대행사 규격이 PC와 모바일로 나뉘어 있어 접속한 기기에 맞는 것을 쓴다.
+// 화면은 theme/테마명/shop/personalpayform.php 한 벌을 함께 쓴다.
 if($is_mobile_pay) {
     $order_action_url = G5_HTTPS_MSHOP_URL.'/personalpayformupdate.php';
     require_once(G5_MSHOP_PATH.'/personalpayform.sub.php');
@@ -55,7 +63,18 @@ if($is_mobile_pay) {
     require_once(G5_SHOP_PATH.'/personalpayform.sub.php');
 }
 
-if(G5_IS_MOBILE)
-    include_once(G5_MSHOP_PATH.'/_tail.php');
-else
-    include_once(G5_SHOP_PATH.'/_tail.php');
+// 결제수단
+$escrow_title = $default['de_escrow_use'] ? '에스크로 ' : '';
+$settle_cases = array();
+if ($default['de_vbank_use'])
+    $settle_cases['vbank'] = array('value' => '가상계좌', 'label' => $escrow_title.'가상계좌');
+if ($default['de_iche_use'])
+    $settle_cases['iche'] = array('value' => '계좌이체', 'label' => $escrow_title.($default['de_pg_service'] == 'toss' ? '퀵계좌이체' : '계좌이체'));
+if ($default['de_hp_use'])
+    $settle_cases['hp'] = array('value' => '휴대폰', 'label' => '휴대폰');
+if ($default['de_card_use'])
+    $settle_cases['card'] = array('value' => '신용카드', 'label' => '신용카드');
+
+include_once(get_theme_path('shop/personalpayform.php'));
+
+include_once(G5_SHOP_PATH.'/_tail.php');

@@ -16,11 +16,6 @@ if( !isset($it) && !get_session("ss_tv_idx") ){
     */
 }
 
-if (G5_IS_MOBILE) {
-    include_once(G5_MSHOP_PATH.'/itemqa.php');
-    return;
-}
-
 include_once(G5_LIB_PATH.'/thumbnail.lib.php');
 
 // 현재페이지, 총페이지수, 한페이지에 보여줄 행, URL
@@ -81,10 +76,4 @@ $from_record = ($page - 1) * $rows; // 시작 레코드 구함
 $sql = "select * $sql_common order by iq_id desc limit $from_record, $rows ";
 $result = sql_query($sql);
 
-$itemqa_skin = G5_SHOP_SKIN_PATH.'/itemqa.skin.php';
-
-if(!file_exists($itemqa_skin)) {
-    echo str_replace(G5_PATH.'/', '', $itemqa_skin).' 스킨 파일이 존재하지 않습니다.';
-} else {
-    include_once($itemqa_skin);
-}
+include_once(get_theme_path('shop/itemqa.php'));

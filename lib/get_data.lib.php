@@ -114,6 +114,8 @@ function get_board_db($bo_table, $is_cache=false){
     return $cache[$key];
 }
 
+// 메뉴 목록. $use_mobile 이 0 이면 PC, 1 이면 모바일에서 쓰는 메뉴이고, 'all' 이면 둘 가운데 하나라도 쓰는 메뉴를 모두 구한다.
+// 'all' 로 구한 메뉴는 device_class(pc_only, mobile_only, 빈 값)로 화면 너비에 맞춰 보이거나 숨긴다.
 function get_menu_db($use_mobile=0, $is_cache=false){
     global $g5;
 
@@ -127,7 +129,11 @@ function get_menu_db($use_mobile=0, $is_cache=false){
         return $cache[$key];
     }
 
-    $where = $use_mobile ? "me_mobile_use = '1'" : "me_use = '1'";
+    if ($use_mobile === 'all') {
+        $where = "(me_use = '1' or me_mobile_use = '1')";
+    } else {
+        $where = $use_mobile ? "me_mobile_use = '1'" : "me_use = '1'";
+    }
 
     if( !($cache[$key] = run_replace('get_menu_db', array(), $use_mobile)) ){
         $sql = " select *
@@ -142,6 +148,7 @@ function get_menu_db($use_mobile=0, $is_cache=false){
             $row['ori_me_link'] = $row['me_link'];
             $row['me_link'] = short_url_clean($row['me_link']);
             $row['sub'] = isset($row['sub']) ? $row['sub'] : array();
+            $row['device_class'] = !$row['me_use'] ? 'mobile_only' : (!$row['me_mobile_use'] ? 'pc_only' : '');
             $cache[$key][$i] = $row;
 
             $sql2 = " select *
@@ -154,6 +161,7 @@ function get_menu_db($use_mobile=0, $is_cache=false){
             for ($k=0; $row2=sql_fetch_array($result2); $k++) {
                 $row2['ori_me_link'] = $row2['me_link'];
                 $row2['me_link'] = short_url_clean($row2['me_link']);
+                $row2['device_class'] = !$row2['me_use'] ? 'mobile_only' : (!$row2['me_mobile_use'] ? 'pc_only' : '');
                 $cache[$key][$i]['sub'][$k] = $row2;
             }
         }

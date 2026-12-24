@@ -45,13 +45,7 @@ include_once('./admin.head.php');
             if($theme[$i] !== G5_DEFAULT_THEME)
                 $btn_active .= '<button type="button" class="theme_sl theme_deactive" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'">사용안함</button>';
         } else {
-            $tconfig = get_theme_config_value($theme[$i], 'set_default_skin');
-            if($tconfig['set_default_skin'])
-                $set_default_skin = 'true';
-            else
-                $set_default_skin = 'false';
-
-            $btn_active = '<button type="button" class="theme_sl theme_active" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'" data-set_default_skin="'.$set_default_skin.'">테마적용</button>';
+            $btn_active = '<button type="button" class="theme_sl theme_active" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'">테마적용</button>';
         }
     ?>
     <li>

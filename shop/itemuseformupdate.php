@@ -18,7 +18,6 @@ $is_score    = isset($_POST['is_score']) ? (int) $_POST['is_score'] : 0;
 $is_score    = ($is_score > 5 || $is_score < 1) ? 1 : $is_score;
 $get_editor_img_mode = $config['cf_editor'] ? false : true;
 $is_id       = isset($_REQUEST['is_id']) ? (int) $_REQUEST['is_id'] : 0;
-$is_mobile_shop = isset($_REQUEST['is_mobile_shop']) ? (int) $_REQUEST['is_mobile_shop'] : 0;
 
 // 사용후기 작성 설정에 따른 체크
 check_itemuse_write($it_id, $member['mb_id']);
@@ -31,10 +30,7 @@ if ($w == "" || $w == "u") {
     if (!$is_content) alert("내용을 입력하여 주십시오.");
 }
 
-if($is_mobile_shop)
-    $url = './iteminfo.php?it_id='.$it_id.'&info=use';
-else
-    $url = shop_item_url($it_id, "_=".get_token()."#sit_use");
+$url = shop_item_url($it_id, "_=".get_token()."#sit_use");
 
 if ($w == "")
 {

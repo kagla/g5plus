@@ -127,23 +127,23 @@ echo $disp->run();
 
 유형+분류별로 노출하는 경우 상세 사용법 : 상품유형을 지정하는 것은 동일합니다.
 $disp = new item_list(1);
-// 사용할 스킨을 바꿉니다.
-$disp->set_list_skin("type_user.skin.php");
+// 사용할 목록 화면을 바꿉니다. 파일은 테마의 shop 폴더에 둡니다.
+$disp->set_list_skin("type_user.php");
 // 1단계분류를 20으로 시작되는 분류로 지정합니다.
 $disp->set_category("20", 1);
 echo $disp->run();
 
 
 분류별로 노출하는 경우 상세 사용법
-// type13.skin.php 스킨으로 3개씩 2줄을 폭 150 사이즈로 분류코드 30 으로 시작되는 상품을 노출합니다.
-$disp = new item_list(0, "type13.skin.php", 3, 2, 150, 0, "30");
+// 테마의 shop/list.10.php 화면으로 3개씩 2줄을 폭 150 사이즈로 분류코드 30 으로 시작되는 상품을 노출합니다.
+$disp = new item_list("list.10.php", 3, 2, 150, 0);
+$disp->set_category("30", 1);
 echo $disp->run();
 
 
 이벤트로 노출하는 경우 상세 사용법
-// type13.skin.php 스킨으로 3개씩 2줄을 폭 150 사이즈로 상품을 노출합니다.
-// 스킨의 경로는 스킨 파일의 절대경로를 지정합니다.
-$disp = new item_list(0, G5_SHOP_SKIN_PATH.'/list.10.skin.php', 3, 2, 150, 0);
+// 테마의 shop/list.10.php 화면으로 3개씩 2줄을 폭 150 사이즈로 상품을 노출합니다.
+$disp = new item_list("list.10.php", 3, 2, 150, 0);
 // 이벤트번호를 설정합니다.
 $disp->set_event("12345678");
 echo $disp->run();
@@ -151,6 +151,31 @@ echo $disp->run();
 참고) 영카트4의 display_type 함수와 사용방법이 비슷한 class 입니다.
       display_category 나 display_event 로 사용하기 위해서는 $type 값만 넘기지 않으면 됩니다.
 */
+
+// 테마의 shop 폴더에 있는 화면 파일의 경로
+// 상품 목록처럼 모양을 고르는 화면은 파일 이름이 DB에 저장된다. 예전 값(list.10.skin.php)은 list.10.php 로 읽는다.
+// 테마에 없는 파일이면 $default 파일을 쓰고, 그것도 없으면 빈 값을 돌려준다.
+function get_shop_theme_file($name, $default='')
+{
+    foreach (array($name, $default) as $file) {
+        $file = get_shop_theme_form($file);
+        if ($file === '') continue;
+
+        $path = get_theme_path(G5_SHOP_DIR.'/'.$file);
+        if (is_file($path)) return $path;
+    }
+
+    return '';
+}
+
+// 화면 파일의 이름만 구한다. 예) list.10.skin.php, theme/basic/list.10.php : list.10.php
+function get_shop_theme_form($name)
+{
+    $name = basename(str_replace('\\', '/', (string) $name));
+    $name = preg_replace('/\.skin\.php$/', '.php', $name);
+
+    return preg_match('/^[\w\-]+(\.[\w\-]+)*\.php$/', $name) ? $name : '';
+}
 
 class item_list
 {
@@ -187,9 +212,6 @@ class item_list
     // 상품의 사용여부를 따져 노출합니다. 0 인 경우 모든 상품을 노출합니다.
     protected $use = 1;
 
-    // 모바일에서 노출하고자 할 경우에 true 로 설정합니다.
-    protected $is_mobile = false;
-
     // 기본으로 보여지는 필드들
     protected $view_it_id    = false;       // 상품코드
     protected $view_it_img   = true;        // 상품이미지
@@ -217,7 +239,7 @@ class item_list
     protected $query = "";
 
     // $type        : 상품유형 (기본으로 1~5까지 사용)
-    // $list_skin   : 상품리스트를 노출할 스킨을 설정합니다. 스킨위치는 skin/shop/쇼핑몰설정스킨/type??.skin.php
+    // $list_skin   : 상품리스트를 노출할 화면 파일을 설정합니다. 파일은 테마의 shop 폴더에 있습니다. 예) list.10.php
     // $list_mod    : 1줄에 몇개의 상품을 노출할지를 설정합니다.
     // $list_row    : 상품을 몇줄에 노출할지를 설정합니다.
     // $img_width   : 상품이미지의 폭을 설정합니다.
@@ -262,38 +284,26 @@ class item_list
         $this->event = $ev_id;
     }
 
-    // 리스트 스킨을 바꾸고자 하는 경우에 사용합니다.
-    // 리스트 스킨의 위치는 skin/shop/쇼핑몰설정스킨/type??.skin.php 입니다.
+    // 리스트 화면을 바꾸고자 하는 경우에 사용합니다.
+    // 테마의 shop 폴더에 있는 파일 이름을 넘겨줍니다. 예) list.10.php
     // 특별히 설정하지 않는 경우 상품유형을 사용하는 경우는 쇼핑몰설정 값을 그대로 따릅니다.
     function set_list_skin($list_skin) {
         global $default;
-        if ($this->is_mobile) {
-            $this->list_skin = $list_skin ? $list_skin : G5_MSHOP_SKIN_PATH.'/'.preg_replace('/[^A-Za-z0-9 _ .-]/', '', $default['de_mobile_type'.$this->type.'_list_skin']);
-        } else {
-            $this->list_skin = $list_skin ? $list_skin : G5_SHOP_SKIN_PATH.'/'.preg_replace('/[^A-Za-z0-9 _ .-]/', '', $default['de_type'.$this->type.'_list_skin']);
-        }
+        $this->list_skin = $list_skin ? $list_skin : get_shop_theme_file($default['de_type'.$this->type.'_list_skin'], 'main.10.php');
     }
 
     // 1줄에 몇개를 노출할지를 사용한다.
     // 특별히 설정하지 않는 경우 상품유형을 사용하는 경우는 쇼핑몰설정 값을 그대로 따릅니다.
     function set_list_mod($list_mod) {
         global $default;
-        if ($this->is_mobile) {
-            $this->list_mod = $list_mod ? $list_mod : $default['de_mobile_type'.$this->type.'_list_mod'];
-        } else {
-            $this->list_mod = $list_mod ? $list_mod : $default['de_type'.$this->type.'_list_mod'];
-        }
+        $this->list_mod = $list_mod ? $list_mod : $default['de_type'.$this->type.'_list_mod'];
     }
 
     // 몇줄을 노출할지를 사용한다.
     // 특별히 설정하지 않는 경우 상품유형을 사용하는 경우는 쇼핑몰설정 값을 그대로 따릅니다.
     function set_list_row($list_row) {
         global $default;
-        if ($this->is_mobile) {
-            $this->list_row = $list_row ? $list_row : $default['de_mobile_type'.$this->type.'_list_row'];
-        } else {
-            $this->list_row = $list_row ? $list_row : $default['de_type'.$this->type.'_list_row'];
-        }
+        $this->list_row = $list_row ? $list_row : $default['de_type'.$this->type.'_list_row'];
         if (!$this->list_row)
             $this->list_row = 1;
     }
@@ -302,13 +312,8 @@ class item_list
     // 특별히 설정하지 않는 경우 상품유형을 사용하는 경우는 쇼핑몰설정 값을 그대로 따릅니다.
     function set_img_size($img_width, $img_height=0) {
         global $default;
-        if ($this->is_mobile) {
-            $this->img_width = $img_width ? $img_width : $default['de_mobile_type'.$this->type.'_img_width'];
-            $this->img_height = $img_height ? $img_height : $default['de_mobile_type'.$this->type.'_img_height'];
-        } else {
-            $this->img_width = $img_width ? $img_width : $default['de_type'.$this->type.'_img_width'];
-            $this->img_height = $img_height ? $img_height : $default['de_type'.$this->type.'_img_height'];
-        }
+        $this->img_width = $img_width ? $img_width : $default['de_type'.$this->type.'_img_width'];
+        $this->img_height = $img_height ? $img_height : $default['de_type'.$this->type.'_img_height'];
     }
 
     // 특정 필드만 select 하는 경우에는 필드명을 , 로 구분하여 "field1, field2, field3, ... fieldn" 으로 인수를 넘겨줍니다.
@@ -324,11 +329,6 @@ class item_list
     // 사용하는 상품외에 모든 상품을 노출하려면 0 을 인수로 넘겨줍니다.
     function set_use($use) {
         $this->use = $use;
-    }
-
-    // 모바일로 사용하려는 경우 true 를 인수로 넘겨줍니다.
-    function set_mobile($mobile=true) {
-        $this->is_mobile = $mobile;
     }
 
     // 스킨에서 특정 필드를 노출하거나 하지 않게 할수 있습니다.
@@ -446,12 +446,12 @@ class item_list
             }
         }
 
-        $file = $this->list_skin;
+        $file = (strpos((string) $this->list_skin, G5_PATH.'/') === 0 && is_file($this->list_skin)) ? $this->list_skin : get_shop_theme_file($this->list_skin);
 
         if ($this->list_skin == "") {
-            return $this->count."번 item_list() 의 스킨파일이 지정되지 않았습니다.";
-        } else if (!file_exists($file)) {
-            return $file." 파일을 찾을 수 없습니다.";
+            return $this->count."번 item_list() 의 화면 파일이 지정되지 않았습니다.";
+        } else if ($file === '') {
+            return get_text(get_shop_theme_form($this->list_skin))." 파일을 찾을 수 없습니다.";
         } else {
             ob_start();
             $list_mod = $this->list_mod;
@@ -903,7 +903,7 @@ function is_null_time($datetime)
 }
 
 
-// 출력유형, 스킨파일, 1라인이미지수, 총라인수, 이미지폭, 이미지높이
+// 출력유형, 화면파일, 1라인이미지수, 총라인수, 이미지폭, 이미지높이
 // 1.02.01 $ca_id 추가
 //function display_type($type, $skin_file, $list_mod, $list_row, $img_width, $img_height, $ca_id="")
 function display_type($type, $list_skin='', $list_mod='', $list_row='', $img_width='', $img_height='', $ca_id='')
@@ -933,10 +933,9 @@ function display_type($type, $list_skin='', $list_mod='', $list_row='', $img_wid
     }
     */
 
-    //$file = G5_SHOP_PATH.'/'.$skin_file;
-    $file = G5_SHOP_SKIN_PATH.'/'.$list_skin;
-    if (!file_exists($file)) {
-        return G5_SHOP_SKIN_URL.'/'.$list_skin.' 파일을 찾을 수 없습니다.';
+    $file = get_shop_theme_file($list_skin);
+    if ($file === '') {
+        return get_text(get_shop_theme_form($list_skin)).' 파일을 찾을 수 없습니다.';
     } else {
         $td_width = (int)(100 / $list_mod);
         ob_start();
@@ -944,36 +943,6 @@ function display_type($type, $list_skin='', $list_mod='', $list_row='', $img_wid
         $content = ob_get_contents();
         ob_end_clean();
         return $content;
-    }
-}
-
-
-// 모바일 유형별 상품 출력
-function mobile_display_type($type, $skin_file, $list_row, $img_width, $img_height, $ca_id="")
-{
-    global $member, $g5, $config;
-
-    // 상품수
-    $items = $list_row;
-
-    // 1.02.00
-    // it_order 추가
-    $sql = " select * from {$g5['g5_shop_item_table']} where it_use = '1' and it_type{$type} = '1' ";
-    if ($ca_id) $sql .= " and ca_id like '$ca_id%' ";
-    $sql .= " order by it_order, it_id desc limit $items ";
-    $result = sql_query($sql);
-    /*
-    if (!sql_num_rows($result)) {
-        return false;
-    }
-    */
-
-    $file = G5_MSHOP_PATH.'/'.$skin_file;
-    if (!file_exists($file)) {
-        echo $file.' 파일을 찾을 수 없습니다.';
-    } else {
-        //$td_width = (int)(100 / $list_mod);
-        include $file;
     }
 }
 
@@ -1340,30 +1309,23 @@ function date_conv($date, $case=1)
 
 
 // 배너출력
-function display_banner($position, $skin='')
+// 접속기기를 정한 배너도 모두 출력하며, 화면 폭에 맞지 않는 배너는 bn_pc, bn_mobile 클래스로 감춘다.
+function display_banner($position, $form='')
 {
     global $g5;
 
     if (!$position) $position = '왼쪽';
-    if (!$skin) $skin = 'boxbanner.skin.php';
 
-    $skin_path = G5_SHOP_SKIN_PATH.'/'.$skin;
-    if(G5_IS_MOBILE)
-        $skin_path = G5_MSHOP_SKIN_PATH.'/'.$skin;
+    $banner_file = get_shop_theme_file($form, 'boxbanner.php');
 
-    if(file_exists($skin_path)) {
-        // 접속기기
-        $sql_device = " and ( bn_device = 'both' or bn_device = 'pc' ) ";
-        if(G5_IS_MOBILE)
-            $sql_device = " and ( bn_device = 'both' or bn_device = 'mobile' ) ";
-
+    if($banner_file) {
         // 배너 출력
-        $sql = " select * from {$g5['g5_shop_banner_table']} where '".G5_TIME_YMDHIS."' between bn_begin_time and bn_end_time $sql_device and bn_position = '$position' order by bn_order, bn_id desc ";
+        $sql = " select * from {$g5['g5_shop_banner_table']} where '".G5_TIME_YMDHIS."' between bn_begin_time and bn_end_time and bn_position = '$position' order by bn_order, bn_id desc ";
         $result = sql_query($sql);
 
-        include $skin_path;
+        include $banner_file;
     } else {
-        echo '<p>'.str_replace(G5_PATH.'/', '', $skin_path).'파일이 존재하지 않습니다.</p>';
+        echo '<p>'.get_text(get_shop_theme_form($form)).' 파일이 존재하지 않습니다.</p>';
     }
 }
 
@@ -1432,30 +1394,24 @@ function get_goods($cart_id)
 }
 
 
-// 패턴의 내용대로 해당 디렉토리에서 정렬하여 <select> 태그에 적용할 수 있게 반환
-function get_list_skin_options($pattern, $dirname='./', $sval='')
+// 테마의 shop 폴더에서 이름이 같은 종류의 화면 파일을 모아 <option> 으로 반환
+// 예) get_shop_form_options('list', $ca['ca_skin']) : list.10.php, list.20.php ...
+function get_shop_form_options($type, $sval='')
 {
     $str = '<option value="">선택</option>'.PHP_EOL;
+    $sval = get_shop_theme_form($sval);
 
     $arr = array();
-    $handle = @opendir($dirname);
-    if ($handle !== false) {
-        while (false !== ($file = readdir($handle))) {
-            if (preg_match("/$pattern/", $file, $matches)) {
-                $arr[] = $matches[0];
-            }
+    foreach (array(G5_THEME_PATH, G5_PATH.'/'.G5_THEME_DIR.'/'.G5_DEFAULT_THEME) as $path) {
+        foreach ((array) glob($path.'/'.G5_SHOP_DIR.'/'.$type.'.*.php') as $file) {
+            $file = basename($file);
+            if (preg_match('/^'.preg_quote($type, '/').'\.[0-9]+\.php$/', $file)) $arr[$file] = $file;
         }
-        closedir($handle);
     }
 
     sort($arr);
     foreach($arr as $value) {
-        if($value == $sval)
-            $selected = ' selected="selected"';
-        else
-            $selected = '';
-
-        $str .= '<option value="'.$value.'"'.$selected.'>'.$value.'</option>'.PHP_EOL;
+        $str .= '<option value="'.$value.'"'.($value === $sval ? ' selected="selected"' : '').'>'.$value.'</option>'.PHP_EOL;
     }
 
     return $str;

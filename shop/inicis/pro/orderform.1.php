@@ -3,7 +3,7 @@ if (!defined('_GNUBOARD_')) exit;
 
 add_javascript('<script src="https://paypro.inicis.com/std/payment/js/INIPayPro_v2.js" charset="UTF-8"></script>', 10);
 
-if (G5_IS_MOBILE) {
+if (is_mobile()) {
 ?>
 <form name="sm_form" method="post" action="">
 <input type="hidden" name="good_mny" value="<?php echo isset($tot_price) ? (int) $tot_price : 0; ?>">

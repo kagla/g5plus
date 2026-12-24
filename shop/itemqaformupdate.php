@@ -20,7 +20,6 @@ $get_editor_img_mode = $config['cf_editor'] ? false : true;
 $iq_secret = isset($_POST['iq_secret']) ? (int) $_POST['iq_secret'] : 0;
 $iq_email = isset($_POST['iq_email']) ? addslashes(clean_xss_tags(stripslashes($_POST['iq_email']), 1, 1)) : '';
 $iq_hp = isset($_POST['iq_hp']) ? addslashes(clean_xss_tags(stripslashes($_POST['iq_hp']), 1, 1)) : '';
-$is_mobile_shop = isset($_REQUEST['is_mobile_shop']) ? (int) $_REQUEST['is_mobile_shop'] : 0;
 
 if ($w == "" || $w == "u") {
     $iq_name     = addslashes(strip_tags($member['mb_name']));
@@ -30,10 +29,7 @@ if ($w == "" || $w == "u") {
     if (!$iq_question) alert("질문을 입력하여 주십시오.");
 }
 
-if($is_mobile_shop)
-    $url = './iteminfo.php?it_id='.$it_id.'&info=qa';
-else
-    $url = shop_item_url($it_id, "_=".get_token()."#sit_qa");
+$url = shop_item_url($it_id, "_=".get_token()."#sit_qa");
 
 if ($w == "")
 {

@@ -17,7 +17,7 @@ switch ($action) {
             sql_query($sql);
         }
 
-        include_once(G5_SHOP_SKIN_PATH.'/boxcart.skin.php'); // 장바구니
+        include_once(get_theme_path('shop/boxcart.php')); // 장바구니
         break;
 
     case 'refresh_wish' :
@@ -26,7 +26,7 @@ switch ($action) {
             die('');
         }
 
-        include_once(G5_SHOP_SKIN_PATH.'/boxwish.skin.php'); // 위시리스트
+        include_once(get_theme_path('shop/boxwish.php')); // 위시리스트
         break;
 
     case 'cart_delete' :

@@ -39,7 +39,7 @@ function shop_pg_approval_log($pg, $oid, $tid, $amount, $code, $response)
     $table = G5_SHOP_TABLE_PREFIX.'pg_approval_log';
     $card = json_encode(shop_pg_approval_card_data($pg, $response));
     if ($card === false) return false;
-    $device = defined('G5_IS_MOBILE') && G5_IS_MOBILE ? 'MOBILE' : 'PC';
+    $device = function_exists('is_mobile') && is_mobile() ? 'MOBILE' : 'PC';
     $values = array($pg, (string) $oid, substr((string) $tid, 0, 200), $device, (string)(int)$amount, substr((string)$code,0,20), $card);
     foreach ($values as $i => $value) $values[$i] = "'".sql_escape_string($value)."'";
     $result = sql_query("INSERT INTO `$table` (pg,oid,tid,device,amount,result_code,card_info,created_at) VALUES (".implode(',', $values).",'".G5_TIME_YMDHIS."')", false);

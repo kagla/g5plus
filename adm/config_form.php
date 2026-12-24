@@ -164,17 +164,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('목록(리스트) 한페이지당 라인수') ?>
                             <input type="text" name="cf_page_rows" value="<?php echo (int) $config['cf_page_rows'] ?>" id="cf_page_rows" class="frm_input" size="3"> 라인
                         </td>
-                        <th scope="row"><label for="cf_mobile_page_rows">쇼핑몰 모바일<br>한페이지당 라인수</label></th>
-                        <td>
-                            <?php echo help('모바일 목록 한페이지당 라인수') ?>
-                            <input type="text" name="cf_mobile_page_rows" value="<?php echo (int) $config['cf_mobile_page_rows'] ?>" id="cf_mobile_page_rows" class="frm_input" size="3"> 라인
-                        </td>
-                    </tr>
-                    <tr>
                         <th scope="row"><label for="cf_write_pages">페이지 표시 수<strong class="sound_only">필수</strong></label></th>
                         <td><input type="text" name="cf_write_pages" value="<?php echo (int) $config['cf_write_pages'] ?>" id="cf_write_pages" required class="required numeric frm_input" size="3"> 페이지씩 표시</td>
-                        <th scope="row"><label for="cf_mobile_pages">쇼핑몰 모바일<br>페이지 표시 수<strong class="sound_only">필수</strong></label></th>
-                        <td><input type="text" name="cf_mobile_pages" value="<?php echo (int) $config['cf_mobile_pages'] ?>" id="cf_mobile_pages" required class="required numeric frm_input" size="3"> 페이지씩 표시</td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_editor">에디터 선택</label></th>
@@ -182,7 +173,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help(G5_EDITOR_URL . ' 밑의 DHTML 에디터 폴더를 선택합니다.') ?>
                             <select name="cf_editor" id="cf_editor">
                                 <?php
-                                $arr = get_skin_dir('', G5_EDITOR_PATH);
+                                $arr = get_sub_dir_names('', G5_EDITOR_PATH);
                                 for ($i = 0; $i < count($arr); $i++) {
                                     if ($i == 0) {
                                         echo "<option value=\"\">사용안함</option>";
@@ -211,7 +202,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('kcaptcha 사용시 ' . str_replace(array('recaptcha_inv', 'recaptcha'), 'kcaptcha', G5_CAPTCHA_URL) . '/mp3 밑의 음성 폴더를 선택합니다.') ?>
                             <select name="cf_captcha_mp3" id="cf_captcha_mp3" required class="required">
                                 <?php
-                                $arr = get_skin_dir('mp3', str_replace(array('recaptcha_inv', 'recaptcha'), 'kcaptcha', G5_CAPTCHA_PATH));
+                                $arr = get_sub_dir_names('mp3', str_replace(array('recaptcha_inv', 'recaptcha'), 'kcaptcha', G5_CAPTCHA_PATH));
                                 for ($i = 0; $i < count($arr); $i++) {
                                     if ($i == 0) {
                                         echo "<option value=\"\">선택</option>";

@@ -86,7 +86,7 @@ function shop_easypay_available($key, $mobile)
     return $key !== 'inicis_samsungpay' || $mobile || !empty($default['de_inicis_pro_use']);
 }
 
-function shop_easypay_button($key, $provider, $mobile, $money = false)
+function shop_easypay_button($key, $provider, $money = false)
 {
     $label = $provider[0];
     $pay_code = $provider[1];
@@ -104,7 +104,7 @@ function shop_easypay_button($key, $provider, $mobile, $money = false)
         .'<label for="'.$id.'" class="'.$css_class.' '.$key.' lb_icon"'
         .' title="'.$label.'">'.$label.'</label>';
 
-    return $mobile ? '<li>'.$html.'</li>' : $html;
+    return $html;
 }
 
 function shop_easypay_buttons($mobile = false)
@@ -114,19 +114,19 @@ function shop_easypay_buttons($mobile = false)
     $pg = $default['de_pg_service'];
     foreach (shop_easypay_catalog($pg) as $key => $provider) {
         if (!shop_easypay_enabled($key) || !shop_easypay_available($key, $mobile)) continue;
-        $buttons[$key] = shop_easypay_button($key, $provider, $mobile);
+        $buttons[$key] = shop_easypay_button($key, $provider);
     }
     if ($pg === 'lg' && !empty($default['de_easy_pay_use'])) {
-        $buttons['paynow'] = shop_easypay_button('easy_pay', array('PAYNOW', '', 'PAYNOW'), $mobile);
+        $buttons['paynow'] = shop_easypay_button('easy_pay', array('PAYNOW', '', 'PAYNOW'));
     }
     if (is_use_easypay('global_nhnkcp')) {
-        $buttons['nhnkcp_naverpay'] = shop_easypay_button('nhnkcp_naverpay', array('네이버페이', 'naverpay', 'naverpay_icon'), $mobile);
+        $buttons['nhnkcp_naverpay'] = shop_easypay_button('nhnkcp_naverpay', array('네이버페이', 'naverpay', 'naverpay_icon'));
     }
     if (isset($buttons['nhnkcp_naverpay'])) {
         $services = explode(',', $default['de_easy_pay_services']);
         if (in_array('used_nhnkcp_naverpay_point', $services, true)) {
-            $buttons['nhnkcp_naverpay'] = shop_easypay_button('nhnkcp_naverpay', array('네이버페이 카드결제', 'naverpay', 'naverpay_icon nhnkcp_icon nhnkcp_card'), $mobile);
-            $buttons['nhnkcp_naverpay_money'] = shop_easypay_button('nhnkcp_naverpay_money', array('네이버페이 머니/포인트', 'naverpay', 'naverpay_icon nhnkcp_icon nhnkcp_money'), $mobile, true);
+            $buttons['nhnkcp_naverpay'] = shop_easypay_button('nhnkcp_naverpay', array('네이버페이 카드결제', 'naverpay', 'naverpay_icon nhnkcp_icon nhnkcp_card'));
+            $buttons['nhnkcp_naverpay_money'] = shop_easypay_button('nhnkcp_naverpay_money', array('네이버페이 머니/포인트', 'naverpay', 'naverpay_icon nhnkcp_icon nhnkcp_money'), true);
         }
     }
     return $buttons;

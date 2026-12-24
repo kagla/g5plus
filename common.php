@@ -753,7 +753,6 @@ if($config['cf_theme'] === '' || !is_dir(G5_PATH.'/'.G5_THEME_DIR.'/'.$config['c
 
 define('G5_THEME_PATH',        G5_PATH.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
 define('G5_THEME_URL',         G5_URL.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
-define('G5_THEME_MOBILE_PATH', G5_THEME_PATH.'/'.G5_MOBILE_DIR); // 쇼핑몰 모바일 화면
 define('G5_THEME_LIB_PATH',    G5_THEME_PATH.'/'.G5_LIB_DIR);
 define('G5_THEME_CSS_URL',     G5_THEME_URL.'/'.G5_CSS_DIR);
 define('G5_THEME_IMG_URL',     G5_THEME_URL.'/'.G5_IMG_DIR);
@@ -771,32 +770,11 @@ if (defined('G5_USE_SHOP') && G5_USE_SHOP)
 
 //=====================================================================================
 // 사용기기 설정
-// 커뮤니티 화면은 소스 한 벌로 PC와 모바일을 함께 지원하므로 기기를 나누지 않는다.
-// 쇼핑몰은 아직 PC와 모바일 화면이 나뉘어 있어 쇼핑몰 화면에서만 접속 기기에 따라 고른다.
+// 모든 화면이 소스 한 벌로 PC와 모바일을 함께 지원하므로 화면을 나누지 않는다.
+// 상수는 예전 소스와 플러그인이 참조할 수 있어 남겨 둔다. 접속한 기기를 가려야 하면 is_mobile() 을 쓴다.
 //-------------------------------------------------------------------------------------
-$is_mobile = false;
-$set_device = g5_is_shop_request() && G5_USE_MOBILE && G5_SET_DEVICE === 'both';
-
-if ($set_device) {
-    if (isset($_REQUEST['device']) && $_REQUEST['device']=='pc')
-        $is_mobile = false;
-    else if (isset($_REQUEST['device']) && $_REQUEST['device']=='mobile')
-        $is_mobile = true;
-    else if (isset($_SESSION['ss_is_mobile']))
-        $is_mobile = $_SESSION['ss_is_mobile'];
-    else if (is_mobile())
-        $is_mobile = true;
-
-    $_SESSION['ss_is_mobile'] = $is_mobile;
-} else if (g5_is_shop_request() && G5_USE_MOBILE && G5_SET_DEVICE === 'mobile') {
-    $is_mobile = true;
-}
-
-define('G5_IS_MOBILE', $is_mobile);
-define('G5_DEVICE_BUTTON_DISPLAY', $set_device);
-if (G5_IS_MOBILE) {
-    $g5['mobile_path'] = G5_PATH.'/'.G5_MOBILE_DIR;
-}
+define('G5_IS_MOBILE', false);
+define('G5_DEVICE_BUTTON_DISPLAY', false);
 //==============================================================================
 
 
