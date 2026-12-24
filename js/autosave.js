@@ -32,6 +32,7 @@ function autosave() {
                 success: function(data){
                     if (data) {
                         $("#autosave_count").html(data);
+                        $("#autosave_time").text(new Date().toTimeString().substr(0, 5) + "에 임시 저장했습니다");
                     }
                 }
             });

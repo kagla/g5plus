@@ -33,7 +33,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
             if ($is_dhtml_editor) {
                 $option_hidden .= '<input type="hidden" value="html1" name="html">';
             } else {
-                $option .= PHP_EOL.'<li class="chk_box"><input type="checkbox" id="html" name="html" onclick="html_auto_br(this);" class="selec_chk" value="'.$html_value.'" '.$html_checked.'>'.PHP_EOL.'<label for="html"><span></span>html</label></li>';
+                $option .= PHP_EOL.'<li class="chk_box"><input type="checkbox" id="html" name="html" onclick="html_auto_br(this);" class="selec_chk" value="'.$html_value.'" '.$html_checked.'>'.PHP_EOL.'<label for="html"><span></span>HTML</label></li>';
             }
         }
         if ($is_secret) {
@@ -44,75 +44,74 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
             }
         }
         if ($is_mail) {
-            $option .= PHP_EOL.'<li class="chk_box"><input type="checkbox" id="mail" name="mail"  class="selec_chk" value="mail" '.$recv_email_checked.'>'.PHP_EOL.'<label for="mail"><span></span>답변메일받기</label></li>';
+            $option .= PHP_EOL.'<li class="chk_box"><input type="checkbox" id="mail" name="mail"  class="selec_chk" value="mail" '.$recv_email_checked.'>'.PHP_EOL.'<label for="mail"><span></span>답변 메일 받기</label></li>';
         }
     }
     echo $option_hidden;
     ?>
 
-    <?php if ($is_category) { ?>
-    <div class="bo_w_select write_div">
-        <label for="ca_name" class="sound_only">분류<strong>필수</strong></label>
-        <select name="ca_name" id="ca_name" required>
-            <option value="">분류를 선택하세요</option>
-            <?php echo $category_option ?>
-        </select>
-    </div>
+    <?php if ($is_category) {
+        // 관리자는 공지 분류도 고를 수 있다. (get_category_option 과 같다)
+        $categories = array_filter(array_map('trim', explode('|', $board['bo_category_list'].($is_admin ? '|공지' : ''))), 'strlen');
+    ?>
+    <fieldset class="bo_w_cate write_div">
+        <legend class="sound_only">분류</legend>
+        <span class="bo_w_lb" aria-hidden="true">분류</span>
+        <?php foreach (array_values($categories) as $i => $category) { ?>
+        <input type="radio" name="ca_name" value="<?php echo get_text($category) ?>" id="ca_name_<?php echo $i ?>" class="selec_chk" required<?php if ($category === trim($ca_name)) echo ' checked'; ?>>
+        <label for="ca_name_<?php echo $i ?>"><?php echo get_text($category) ?></label>
+        <?php } ?>
+    </fieldset>
     <?php } ?>
 
+    <?php if ($is_name || $is_password || $is_email || $is_homepage) { ?>
     <div class="bo_w_info write_div">
-	    <?php if ($is_name) { ?>
-	        <label for="wr_name" class="sound_only">이름<strong>필수</strong></label>
-	        <input type="text" name="wr_name" value="<?php echo $name ?>" id="wr_name" required class="frm_input half_input required" placeholder="이름">
-	    <?php } ?>
-	
-	    <?php if ($is_password) { ?>
-	        <label for="wr_password" class="sound_only">비밀번호<strong>필수</strong></label>
-	        <input type="password" name="wr_password" id="wr_password" <?php echo $password_required ?> class="frm_input half_input <?php echo $password_required ?>" placeholder="비밀번호">
-	    <?php } ?>
-	
-	    <?php if ($is_email) { ?>
-			<label for="wr_email" class="sound_only">이메일</label>
-			<input type="text" name="wr_email" value="<?php echo $email ?>" id="wr_email" class="frm_input half_input email " placeholder="이메일">
-	    <?php } ?>
-	    
-	
-	    <?php if ($is_homepage) { ?>
-	        <label for="wr_homepage" class="sound_only">홈페이지</label>
-	        <input type="text" name="wr_homepage" value="<?php echo $homepage ?>" id="wr_homepage" class="frm_input half_input" size="50" placeholder="홈페이지">
-	    <?php } ?>
-	</div>
-	
-    <?php if ($option) { ?>
-    <div class="write_div">
-        <span class="sound_only">옵션</span>
-        <ul class="bo_v_option">
-        <?php echo $option ?>
-        </ul>
+        <?php if ($is_name) { ?>
+        <div>
+            <label for="wr_name" class="bo_w_lb">이름<strong class="sound_only"> 필수</strong></label>
+            <input type="text" name="wr_name" value="<?php echo $name ?>" id="wr_name" required class="frm_input full_input required">
+        </div>
+        <?php } ?>
+        <?php if ($is_password) { ?>
+        <div>
+            <label for="wr_password" class="bo_w_lb">비밀번호<?php if ($password_required) { ?><strong class="sound_only"> 필수</strong><?php } ?></label>
+            <input type="password" name="wr_password" id="wr_password" <?php echo $password_required ?> class="frm_input full_input <?php echo $password_required ?>">
+        </div>
+        <?php } ?>
+        <?php if ($is_email) { ?>
+        <div>
+            <label for="wr_email" class="bo_w_lb">이메일</label>
+            <input type="text" name="wr_email" value="<?php echo $email ?>" id="wr_email" class="frm_input full_input email">
+        </div>
+        <?php } ?>
+        <?php if ($is_homepage) { ?>
+        <div>
+            <label for="wr_homepage" class="bo_w_lb">홈페이지</label>
+            <input type="text" name="wr_homepage" value="<?php echo $homepage ?>" id="wr_homepage" class="frm_input full_input">
+        </div>
+        <?php } ?>
     </div>
     <?php } ?>
 
     <div class="bo_w_tit write_div">
-        <label for="wr_subject" class="sound_only">제목<strong>필수</strong></label>
-        
-        <div id="autosave_wrapper" class="write_div">
-            <input type="text" name="wr_subject" value="<?php echo $subject ?>" id="wr_subject" required class="frm_input full_input required" size="50" maxlength="255" placeholder="제목">
+        <label for="wr_subject" class="bo_w_lb">제목<strong class="sound_only"> 필수</strong></label>
+        <div id="autosave_wrapper">
             <?php if ($is_member) { // 임시 저장된 글 기능 ?>
             <script src="<?php echo G5_JS_URL; ?>/autosave.js"></script>
             <?php if($editor_content_js) echo $editor_content_js; ?>
-            <button type="button" id="btn_autosave" class="btn_frmline">임시 저장된 글 (<span id="autosave_count"><?php echo $autosave_count; ?></span>)</button>
+            <button type="button" id="btn_autosave">임시 저장한 글 <span id="autosave_count"><?php echo $autosave_count; ?></span></button>
             <div id="autosave_pop">
-                <strong>임시 저장된 글 목록</strong>
+                <strong class="sound_only">임시 저장한 글 목록</strong>
                 <ul></ul>
-                <div><button type="button" class="autosave_close">닫기</button></div>
+                <button type="button" class="autosave_close">닫기</button>
             </div>
             <?php } ?>
+            <input type="text" name="wr_subject" value="<?php echo $subject ?>" id="wr_subject" required class="frm_input full_input required" maxlength="255">
         </div>
-        
     </div>
 
     <div class="write_div">
-        <label for="wr_content" class="sound_only">내용<strong>필수</strong></label>
+        <label for="wr_content" class="bo_w_lb">내용<strong class="sound_only"> 필수</strong></label>
         <div class="wr_content <?php echo $is_dhtml_editor ? $config['cf_editor'] : ''; ?>">
             <?php if($write_min || $write_max) { ?>
             <!-- 최소/최대 글자 수 사용 시 -->
@@ -124,35 +123,47 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
             <div id="char_count_wrap"><span id="char_count"></span>글자</div>
             <?php } ?>
         </div>
-        
     </div>
 
-    <?php for ($i=1; $is_link && $i<=G5_LINK_COUNT; $i++) { ?>
-    <div class="bo_w_link write_div">
-        <label for="wr_link<?php echo $i ?>"><i class="fa fa-link" aria-hidden="true"></i><span class="sound_only"> 링크  #<?php echo $i ?></span></label>
-        <input type="text" name="wr_link<?php echo $i ?>" value="<?php if($w=="u"){ echo $write['wr_link'.$i]; } ?>" id="wr_link<?php echo $i ?>" class="frm_input full_input" size="50">
+    <?php if ($is_file && $file_count > 0) { ?>
+    <div class="write_div">
+        <span class="bo_w_lb">사진과 파일 <em>한 개에 <?php echo get_filesize($board['bo_upload_size']) ?>까지</em></span>
+        <ul id="bo_w_file">
+            <?php for ($i=0; $i<$file_count; $i++) {
+                $old_file = ($w == 'u' && $file[$i]['file']) ? $file[$i] : null;
+                $old_name = $old_file ? get_text(stripslashes($old_file['source'])) : '';
+            ?>
+            <li<?php if ($old_file) echo ' class="has_file"'; ?>>
+                <div class="bo_w_pic">
+                    <label for="bf_file_<?php echo $i+1 ?>"><i class="fa fa-plus" aria-hidden="true"></i>파일 고르기<span class="sound_only"> <?php echo $i+1 ?></span></label>
+                    <input type="file" name="bf_file[]" id="bf_file_<?php echo $i+1 ?>" title="파일첨부 <?php echo $i+1 ?> : 용량 <?php echo $upload_max_filesize ?> 이하만 업로드 가능">
+                    <span class="bo_w_thumb"><?php if ($old_file && $old_file['view']) { ?><img src="<?php echo $old_file['path'].'/'.$old_file['file'] ?>" alt=""><?php } ?></span>
+                    <button type="button" class="bo_w_file_del" title="빼기"><i class="fa fa-times" aria-hidden="true"></i><span class="sound_only">파일 <?php echo $i+1 ?> 빼기</span></button>
+                </div>
+                <span class="bo_w_name"><?php echo $old_name ?></span>
+                <?php if ($is_file_content) { ?>
+                <input type="text" name="bf_content[]" value="<?php echo ($w == 'u') ? $file[$i]['bf_content'] : ''; ?>" title="파일 설명" class="full_input frm_input" placeholder="파일 설명">
+                <?php } ?>
+                <?php if ($old_file) { ?><input type="checkbox" name="bf_file_del[<?php echo $i; ?>]" value="1" hidden><?php } ?>
+            </li>
+            <?php } ?>
+        </ul>
     </div>
     <?php } ?>
 
-    <?php for ($i=0; $is_file && $i<$file_count; $i++) { ?>
-    <div class="bo_w_flie write_div">
-        <div class="file_wr write_div">
-            <label for="bf_file_<?php echo $i+1 ?>" class="lb_icon"><i class="fa fa-folder-open" aria-hidden="true"></i><span class="sound_only"> 파일 #<?php echo $i+1 ?></span></label>
-            <input type="file" name="bf_file[]" id="bf_file_<?php echo $i+1 ?>" title="파일첨부 <?php echo $i+1 ?> : 용량 <?php echo $upload_max_filesize ?> 이하만 업로드 가능" class="frm_file ">
+    <?php if ($is_link) { ?>
+    <div class="write_div" id="bo_w_link">
+        <?php for ($i=1; $i<=G5_LINK_COUNT; $i++) {
+            $link = ($w == 'u') ? $write['wr_link'.$i] : '';
+        ?>
+        <div<?php if (!$link) echo ' hidden'; ?>>
+            <label for="wr_link<?php echo $i ?>" class="bo_w_lb">관련 링크 <?php echo $i ?></label>
+            <input type="text" name="wr_link<?php echo $i ?>" value="<?php echo $link ?>" id="wr_link<?php echo $i ?>" class="frm_input full_input" placeholder="https://">
         </div>
-        <?php if ($is_file_content) { ?>
-        <input type="text" name="bf_content[]" value="<?php echo ($w == 'u') ? $file[$i]['bf_content'] : ''; ?>" title="파일 설명을 입력해주세요." class="full_input frm_input" size="50" placeholder="파일 설명을 입력해주세요.">
         <?php } ?>
-
-        <?php if($w == 'u' && $file[$i]['file']) { ?>
-        <span class="file_del">
-            <input type="checkbox" id="bf_file_del<?php echo $i ?>" name="bf_file_del[<?php echo $i;  ?>]" value="1"> <label for="bf_file_del<?php echo $i ?>"><?php echo $file[$i]['source'].'('.$file[$i]['size'].')';  ?> 파일 삭제</label>
-        </span>
-        <?php } ?>
-        
+        <button type="button" id="btn_add_link"><i class="fa fa-link" aria-hidden="true"></i> 관련 링크 추가</button>
     </div>
     <?php } ?>
-
 
     <?php if ($is_use_captcha) { //자동등록방지  ?>
     <div class="write_div">
@@ -160,9 +171,15 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
     </div>
     <?php } ?>
 
-    <div class="btn_confirm write_div">
-        <a href="<?php echo get_pretty_url($bo_table); ?>" class="btn_cancel btn">취소</a>
-        <button type="submit" id="btn_submit" accesskey="s" class="btn_submit btn">작성완료</button>
+    <div id="bo_w_btn">
+        <?php if ($option) { ?>
+        <ul class="bo_v_option">
+        <?php echo $option ?>
+        </ul>
+        <?php } ?>
+        <span id="autosave_time" role="status"></span>
+        <a href="<?php echo get_pretty_url($bo_table); ?>" class="bo_btn line">취소</a>
+        <button type="submit" id="btn_submit" accesskey="s" class="bo_btn"><?php echo $w == 'u' ? '수정 완료' : '글 등록'; ?></button>
     </div>
     </form>
 
@@ -192,6 +209,54 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
         else
             obj.value = "";
     }
+
+    jQuery(function($){
+        // 사진과 파일: 고른 파일을 미리 보여 주고, 빈 칸은 하나만 남긴다.
+        var $files = $("#bo_w_file > li");
+
+        function show_file_slots() {
+            var has_empty = false;
+
+            $files.each(function() {
+                var is_empty = !$(this).hasClass("has_file");
+
+                $(this).prop("hidden", is_empty && has_empty);
+                if (is_empty) has_empty = true;
+            });
+        }
+
+        $files.on("change", "input[type=file]", function() {
+            var $li = $(this).closest("li"), file = this.files[0], $thumb = $li.find(".bo_w_thumb").empty();
+
+            $li.toggleClass("has_file", !!file).find(".bo_w_name").text(file ? file.name : "");
+            // 새 파일을 고르면 저장할 때 앞의 파일과 바뀌고, 고른 파일이 없으면 앞의 파일도 뺀다.
+            $li.find("input[name^=bf_file_del]").prop("checked", !file);
+
+            if (file && /^image\/(gif|jpeg|png|webp)$/.test(file.type)) {
+                var url = URL.createObjectURL(file);
+                $("<img alt=\"\">").on("load error", function() { URL.revokeObjectURL(url); }).attr("src", url).appendTo($thumb);
+            }
+
+            show_file_slots();
+        });
+
+        $files.on("click", ".bo_w_file_del", function() {
+            var $input = $(this).closest("li").find("input[type=file]");
+
+            $input.val("").trigger("change");
+            $files.not("[hidden]").not(".has_file").find("input[type=file]").focus();
+        });
+
+        show_file_slots();
+
+        // 관련 링크: 누를 때마다 입력칸을 하나씩 연다.
+        $("#btn_add_link").on("click", function() {
+            var $hidden = $("#bo_w_link > div[hidden]");
+
+            $hidden.first().prop("hidden", false).find("input").focus();
+            $(this).prop("hidden", $hidden.length < 2);
+        }).prop("hidden", !$("#bo_w_link > div[hidden]").length);
+    });
 
     function fwrite_submit(f)
     {

@@ -210,7 +210,8 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 .idx_posts .td_bo {width:84px;padding-left:0;text-align:left}
 .idx_posts .td_tit {width:auto;color:var(--text);font-size:16px}
 .idx_posts .td_tit > div {display:flex;align-items:baseline;gap:6px}
-.idx_posts .td_tit a {overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.idx_posts .td_tit a {overflow:hidden;text-overflow:ellipsis}
+.idx_posts .bx_cnt {flex:none;font-weight:400}
 .idx_posts .td_tit a:hover {text-decoration:underline;text-underline-offset:3px}
 .idx_posts .td_who {width:104px}
 .idx_posts .td_when {width:56px;padding-right:0;text-align:right}

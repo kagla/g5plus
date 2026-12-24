@@ -7,10 +7,9 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 var char_min = parseInt(<?php echo $comment_min ?>); // 최소
 var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 </script>
-<button type="button" class="cmt_btn"><span class="total"><b>댓글</b> <?php echo $view['wr_comment']; ?></span><span class="cmt_more"></span></button>
 <!-- 댓글 시작 { -->
 <section id="bo_vc">
-    <h2>댓글목록</h2>
+    <h2 class="bo_h"><span>댓글 <span class="cnt"><?php echo number_format($view['wr_comment']); ?></span></span></h2>
     <?php
     $cmt_amt = count($list);
     for ($i=0; $i<$cmt_amt; $i++) {
@@ -23,82 +22,57 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
         }
         */
         $comment = preg_replace("/\[\<a\s.*href\=\"(http|https|ftp|mms)\:\/\/([^[:space:]]+)\.(mp3|wma|wmv|asf|asx|mpg|mpeg)\".*\<\/a\>\]/i", "<script>doc_write(obj_movie('$1://$2.$3'));</script>", $comment);
-        $cmt_sv = $cmt_amt - $i + 1; // 댓글 헤더 z-index 재설정 ie8 이하 사이드뷰 겹침 문제 해결
-		$c_reply_href = $comment_common_url.'&amp;c_id='.$comment_id.'&amp;w=c#bo_vc_w';
-		$c_edit_href = $comment_common_url.'&amp;c_id='.$comment_id.'&amp;w=cu#bo_vc_w';
+        $c_reply_href = $comment_common_url.'&amp;c_id='.$comment_id.'&amp;w=c#bo_vc_w';
+        $c_edit_href = $comment_common_url.'&amp;c_id='.$comment_id.'&amp;w=cu#bo_vc_w';
         $is_comment_reply_edit = ($list[$i]['is_reply'] || $list[$i]['is_edit'] || $list[$i]['is_del']) ? 1 : 0;
 	?>
 
-	<article id="c_<?php echo $comment_id ?>" <?php if ($cmt_depth) { ?>class="cmt_reply" style="--depth:<?php echo $cmt_depth ?>"<?php } ?>>
-        <div class="pf_img"><?php echo get_member_profile_img($list[$i]['mb_id']); ?></div>
-        
-        <div class="cm_wrap">
+    <article id="c_<?php echo $comment_id ?>" <?php if ($cmt_depth) { ?>class="cmt_reply" style="--depth:<?php echo $cmt_depth ?>"<?php } ?>>
+        <header>
+            <h3 class="sound_only"><?php echo get_text($list[$i]['wr_name']); ?>님의 <?php if ($cmt_depth) { ?>댓글의 <?php } ?>댓글</h3>
+            <?php echo $list[$i]['name'] ?>
+            <?php if ($view['mb_id'] && $view['mb_id'] === $list[$i]['mb_id']) { ?><span class="is_writer">글쓴이</span><?php } ?>
+            <?php if ($is_ip_view) { ?>
+            <span class="sound_only">아이피</span>
+            <span class="cmt_ip">(<?php echo $list[$i]['ip']; ?>)</span>
+            <?php } ?>
+            <span class="sound_only">작성일</span>
+            <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($list[$i]['wr_datetime'])) ?>"><?php echo $list[$i]['datetime'] ?></time>
+            <?php include(G5_SNS_PATH.'/view_comment_list.sns.php'); ?>
+        </header>
 
-            <header style="z-index:<?php echo $cmt_sv; ?>">
-	            <h2><?php echo get_text($list[$i]['wr_name']); ?>님의 <?php if ($cmt_depth) { ?><span class="sound_only">댓글의</span><?php } ?> 댓글</h2>
-	            <?php echo $list[$i]['name'] ?>
-	            <?php if ($is_ip_view) { ?>
-	            <span class="sound_only">아이피</span>
-	            <span>(<?php echo $list[$i]['ip']; ?>)</span>
-	            <?php } ?>
-	            <span class="sound_only">작성일</span>
-	            <span class="bo_vc_hdinfo"><i class="fa fa-clock-o" aria-hidden="true"></i> <time datetime="<?php echo date('Y-m-d\TH:i:s+09:00', strtotime($list[$i]['datetime'])) ?>"><?php echo $list[$i]['datetime'] ?></time></span>
-	            <?php
-	            include(G5_SNS_PATH.'/view_comment_list.sns.php');
-	            ?>
-	        </header>
-	
-	        <!-- 댓글 출력 -->
-	        <div class="cmt_contents">
-	            <p>
-	                <?php if (strstr($list[$i]['wr_option'], "secret")) { ?><img src="<?php echo $board_theme_url; ?>/img/icon_secret.gif" alt="비밀글"><?php } ?>
-	                <?php echo $comment ?>
-	            </p>
-	            <?php if($is_comment_reply_edit) {
-	                if($w == 'cu') {
-	                    $sql = " select wr_id, wr_content, mb_id from $write_table where wr_id = '$c_id' and wr_is_comment = '1' ";
-	                    $cmt = sql_fetch($sql);
-                        if (isset($cmt)) {
-                            if (!($is_admin || ($member['mb_id'] == $cmt['mb_id'] && $cmt['mb_id']))) {
-                                $cmt['wr_content'] = '';
-                            }
-                            $c_wr_content = $cmt['wr_content'];
-                        }
-	                }
-				?>
-	            <?php } ?>
-	        </div>
-	        <span id="edit_<?php echo $comment_id ?>" class="bo_vc_w"></span><!-- 수정 -->
-	        <span id="reply_<?php echo $comment_id ?>" class="bo_vc_w"></span><!-- 답변 -->
-	
-	        <input type="hidden" value="<?php echo strstr($list[$i]['wr_option'],"secret") ?>" id="secret_comment_<?php echo $comment_id ?>">
-	        <textarea id="save_comment_<?php echo $comment_id ?>" style="display:none"><?php echo get_text($list[$i]['content1'], 0) ?></textarea>
-		</div>
-        <?php if($is_comment_reply_edit) { ?>
-		<div class="bo_vl_opt">
-            <button type="button" class="btn_cm_opt btn_b01 btn"><i class="fa fa-ellipsis-v" aria-hidden="true"></i><span class="sound_only">댓글 옵션</span></button>
-        	<ul class="bo_vc_act">
-                <?php if ($list[$i]['is_reply']) { ?><li><a href="<?php echo $c_reply_href; ?>" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답변</a></li><?php } ?>
-                <?php if ($list[$i]['is_edit']) { ?><li><a href="<?php echo $c_edit_href; ?>" onclick="comment_box('<?php echo $comment_id ?>', 'cu'); return false;">수정</a></li><?php } ?>
-                <?php if ($list[$i]['is_del']) { ?><li><a href="<?php echo $list[$i]['del_link']; ?>" onclick="return comment_delete();">삭제</a></li><?php } ?>
-            </ul>
+        <!-- 댓글 출력 -->
+        <div class="cmt_contents">
+            <p>
+                <?php if (strstr($list[$i]['wr_option'], "secret")) { ?><i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span><?php } ?>
+                <?php echo $comment ?>
+            </p>
         </div>
+
+        <?php if($is_comment_reply_edit) {
+            if($w == 'cu') {
+                $sql = " select wr_id, wr_content, mb_id from $write_table where wr_id = '$c_id' and wr_is_comment = '1' ";
+                $cmt = sql_fetch($sql);
+                if (isset($cmt)) {
+                    if (!($is_admin || ($member['mb_id'] == $cmt['mb_id'] && $cmt['mb_id']))) {
+                        $cmt['wr_content'] = '';
+                    }
+                    $c_wr_content = $cmt['wr_content'];
+                }
+            }
+        ?>
+        <ul class="cmt_act">
+            <?php if ($list[$i]['is_reply']) { ?><li><a href="<?php echo $c_reply_href; ?>" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답글</a></li><?php } ?>
+            <?php if ($list[$i]['is_edit']) { ?><li><a href="<?php echo $c_edit_href; ?>" onclick="comment_box('<?php echo $comment_id ?>', 'cu'); return false;">수정</a></li><?php } ?>
+            <?php if ($list[$i]['is_del']) { ?><li><a href="<?php echo $list[$i]['del_link']; ?>" onclick="return comment_delete();">삭제</a></li><?php } ?>
+        </ul>
         <?php } ?>
-        <script>
-			$(function() {			    
-		    // 댓글 옵션창 열기
-		    $(".btn_cm_opt").on("click", function(){
-		        $(this).parent("div").children(".bo_vc_act").show();
-		    });
-				
-		    // 댓글 옵션창 닫기
-		    $(document).mouseup(function (e){
-		        var container = $(".bo_vc_act");
-		        if( container.has(e.target).length === 0)
-		        container.hide();
-		    });
-		});
-		</script>
+
+        <span id="edit_<?php echo $comment_id ?>" class="bo_vc_w"></span><!-- 수정 -->
+        <span id="reply_<?php echo $comment_id ?>" class="bo_vc_w"></span><!-- 답변 -->
+
+        <input type="hidden" value="<?php echo strstr($list[$i]['wr_option'],"secret") ?>" id="secret_comment_<?php echo $comment_id ?>">
+        <textarea id="save_comment_<?php echo $comment_id ?>" style="display:none"><?php echo get_text($list[$i]['content1'], 0) ?></textarea>
     </article>
     <?php } ?>
     <?php if ($i == 0) { //댓글이 없다면 ?><p id="bo_vc_empty">등록된 댓글이 없습니다.</p><?php } ?>
@@ -112,7 +86,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 ?>
 <!-- 댓글 쓰기 시작 { -->
 <aside id="bo_vc_w" class="bo_vc_w">
-    <h2>댓글쓰기</h2>
+    <h2 class="sound_only">댓글쓰기</h2>
     <form name="fviewcomment" id="fviewcomment" action="<?php echo $comment_action_url; ?>" onsubmit="return fviewcomment_submit(this);" method="post" autocomplete="off">
     <input type="hidden" name="w" value="<?php echo $w ?>" id="w">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table ?>">
@@ -127,7 +101,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 
     <span class="sound_only">내용</span>
     <?php if ($comment_min || $comment_max) { ?><strong id="char_cnt"><span id="char_count"></span>글자</strong><?php } ?>
-    <textarea id="wr_content" name="wr_content" maxlength="10000" required class="required" title="내용" placeholder="댓글내용을 입력해주세요" 
+    <textarea id="wr_content" name="wr_content" maxlength="10000" required class="required" title="내용" placeholder="댓글을 입력하세요" 
     <?php if ($comment_min || $comment_max) { ?>onkeyup="check_byte('wr_content', 'char_count');"<?php } ?>><?php echo get_text($c_wr_content); ?></textarea>
     <?php if ($comment_min || $comment_max) { ?><script> check_byte('wr_content', 'char_count'); </script><?php } ?>
     <script>
@@ -161,11 +135,12 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
             <?php } ?>
         </div>
         <div class="btn_confirm">
-        	<span class="secret_cm chk_box">
-	            <input type="checkbox" name="wr_secret" value="secret" id="wr_secret" class="selec_chk">
-	            <label for="wr_secret"><span></span>비밀글</label>
+            <span class="chk_box">
+                <input type="checkbox" name="wr_secret" value="secret" id="wr_secret" class="selec_chk">
+                <label for="wr_secret"><span></span>비밀 댓글</label>
             </span>
-            <button type="submit" id="btn_submit" class="btn_submit">댓글등록</button>
+            <button type="button" id="btn_cmt_cancel" class="bo_btn line" onclick="comment_box('', 'c');" hidden>취소</button>
+            <button type="submit" id="btn_submit" class="bo_btn">댓글 등록</button>
         </div>
     </div>
     </form>
@@ -313,6 +288,7 @@ function comment_box(comment_id, work)
 
         document.getElementById('comment_id').value = comment_id;
         document.getElementById('w').value = work;
+        document.getElementById('btn_cmt_cancel').hidden = !comment_id;
 
         if(save_before)
             $("#captcha_reload").trigger("click");
@@ -343,13 +319,3 @@ $(function() {
 </script>
 <?php } ?>
 <!-- } 댓글 쓰기 끝 -->
-<script>
-jQuery(function($) {            
-    //댓글열기
-    $(".cmt_btn").click(function(e){
-        e.preventDefault();
-        $(this).toggleClass("cmt_btn_op");
-        $("#bo_vc").toggle();
-    });
-});
-</script>

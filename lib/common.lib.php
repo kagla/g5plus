@@ -674,6 +674,33 @@ function get_list($write_row, $board, $skin_url, $subject_len=40)
     return $list;
 }
 
+// 목록에 있는 글 가운데 사진이 들어 있는 글을 array(글번호 => true) 로 돌려준다.
+// 본문에 넣은 그림과 첨부한 그림 파일을 함께 보며, 파일은 한 번에 조회한다.
+function get_photo_posts($bo_table, $list)
+{
+    global $g5;
+
+    $photos = $file_ids = array();
+    foreach ($list as $row) {
+        $wr_id = (int) $row['wr_id'];
+        if (strpos($row['wr_option'], 'secret') !== false) continue;
+
+        if (strpos($row['wr_option'], 'html') !== false && stripos($row['wr_content'], '<img') !== false)
+            $photos[$wr_id] = true;
+        else if ($row['wr_file'])
+            $file_ids[] = $wr_id;
+    }
+
+    if ($file_ids) {
+        $sql = " select distinct wr_id from {$g5['board_file_table']} where bo_table = '".sql_real_escape_string($bo_table)."' and wr_id in (".implode(',', $file_ids).") and bf_type in (1, 2, 3, 18) ";
+        $result = sql_query($sql);
+        while ($row = sql_fetch_array($result))
+            $photos[$row['wr_id']] = true;
+    }
+
+    return $photos;
+}
+
 // get_list 의 alias
 function get_view($write_row, $board, $skin_url)
 {

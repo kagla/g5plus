@@ -71,7 +71,7 @@ if ($qa_posts) {
                 <td class="td_tit"><div>
                     <?php if ($post['is_secret']) { ?><i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span><?php } ?>
                     <a href="<?php echo $post['href']; ?>"><?php echo $post['subject']; ?></a>
-                    <?php if ($post['wr_comment']) { ?><span class="bx_cnt"><span class="sound_only">댓글 </span><?php echo $post['wr_comment']; ?></span><?php } ?>
+                    <?php if ($post['wr_comment']) { ?><span class="bx_cnt"><span class="sound_only">댓글 </span>(<?php echo number_format($post['wr_comment']); ?>)</span><?php } ?>
                 </div></td>
                 <td class="td_who"><?php echo $post['name']; ?></td>
                 <td class="td_when"><?php echo $post['date']; ?></td>
