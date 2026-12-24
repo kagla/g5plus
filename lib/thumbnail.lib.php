@@ -67,7 +67,7 @@ function get_list_thumbnail($bo_table, $wr_id, $thumb_width, $thumb_height, $is_
         return $thumbnail_info;
     }
 
-    $tname = thumbnail($filename, $filepath, $filepath, $thumb_width, $thumb_height, $is_create, $is_crop, $crop_mode, $is_sharpen, $um_value);
+    $tname = thumbnail($filename, $filepath, $filepath, $thumb_width, $thumb_height, $is_create, $is_crop, $crop_mode, $is_sharpen, $um_value, true);
 
     if($tname) {
         if($edt) {
@@ -201,7 +201,7 @@ function get_view_thumbnail($contents, $thumb_width=0)
 
             // 썸네일 생성
             if(!$is_animated)
-                $thumb_file = thumbnail($filename, $filepath, $filepath, $thumb_width, $thumb_height, false);
+                $thumb_file = thumbnail($filename, $filepath, $filepath, $thumb_width, $thumb_height, false, false, 'center', false, '80/0.5/3', true);
             else
                 $thumb_file = $filename;
 
@@ -209,9 +209,9 @@ function get_view_thumbnail($contents, $thumb_width=0)
                 continue;
 
             if ($width) {
-                $thumb_tag = '<img src="'.G5_URL.str_replace($filename, $thumb_file, $data_path).'" alt="'.$alt.'" width="'.$width.'" height="'.$height.'"/>';
+                $thumb_tag = '<img src="'.G5_URL.str_replace($filename, $thumb_file, $data_path).'" alt="'.$alt.'" width="'.$width.'" height="'.$height.'"'.get_img_loading_attr().'/>';
             } else {
-                $thumb_tag = '<img src="'.G5_URL.str_replace($filename, $thumb_file, $data_path).'" alt="'.$alt.'"/>';
+                $thumb_tag = '<img src="'.G5_URL.str_replace($filename, $thumb_file, $data_path).'" alt="'.$alt.'"'.get_img_loading_attr().'/>';
             }
             
             // $img_tag에 editor 경로가 있으면 원본보기 링크 추가
@@ -228,7 +228,7 @@ function get_view_thumbnail($contents, $thumb_width=0)
     return run_replace('get_view_thumbnail', $contents);
 }
 
-function thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_height, $is_create, $is_crop=false, $crop_mode='center', $is_sharpen=false, $um_value='80/0.5/3')
+function thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_height, $is_create, $is_crop=false, $crop_mode='center', $is_sharpen=false, $um_value='80/0.5/3', $use_webp=false)
 {
     global $g5;
 
@@ -277,6 +277,11 @@ function thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_h
     $thumb_filename = preg_replace("/\.[^\.]+$/i", "", $filename); // 확장자제거
     // $thumb_file = "$target_path/thumb-{$thumb_filename}_{$thumb_width}x{$thumb_height}.".$ext[$size[2]];
     $thumb_file = "$target_path/thumb-{$thumb_filename}_{$thumb_width}x{$thumb_height}.".$file_ext;
+
+    // 화면에 보여 줄 썸네일은 용량이 작은 webp 로 만든다. 이름이 같은 jpg, png 원본끼리 겹치지 않게 원본 확장자를 남긴다.
+    $is_webp_thumb = $use_webp && defined('G5_THUMB_USE_WEBP') && G5_THUMB_USE_WEBP && ($file_ext === 'jpg' || $file_ext === 'png') && function_exists('imagewebp');
+    if ($is_webp_thumb)
+        $thumb_file .= '.webp';
 
     if (file_exists($thumb_file)) {
         $thumb_time = @filemtime($thumb_file);
@@ -532,7 +537,9 @@ function thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_h
         UnsharpMask($dst, $val[0], $val[1], $val[2]);
     }
 
-    if($file_ext === 'gif') {
+    if($is_webp_thumb) {
+        imagewebp($dst, $thumb_file, defined('G5_THUMB_WEBP_QUALITY') ? G5_THUMB_WEBP_QUALITY : 80);
+    } else if($file_ext === 'gif') {
         imagegif($dst, $thumb_file);
     } else if($file_ext === 'png') {
         if(!defined('G5_THUMB_PNG_COMPRESS'))

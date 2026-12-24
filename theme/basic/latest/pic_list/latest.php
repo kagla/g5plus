@@ -30,7 +30,7 @@ $list_count = (is_array($list) && $list) ? count($list) : 0;
                 $img_class .= ' no_img'; // 좁은 화면에서는 숨긴다.
                 $thumb['alt'] = '이미지가 없습니다.';
             }
-            $img_content = '<img src="'.$img.'" alt="'.$thumb['alt'].'" >';
+            $img_content = '<img src="'.$img.'" alt="'.$thumb['alt'].'" width="'.$thumb_width.'" height="'.$thumb_height.'"'.get_img_loading_attr().'>';
             $img_link_html = '<a href="'.$wr_href.'" class="'.$img_class.'" >'.run_replace('thumb_image_tag', $img_content, $thumb).'</a>';
         }
     ?>

@@ -7,6 +7,7 @@ add_javascript('<script src="'.G5_JS_URL.'/owlcarousel/owl.carousel.min.js"></sc
 add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carousel.min.css">', 10);
 
 $main_banners = array();
+$preload_media = array(); // 처음 보이는 배너를 미리 불러왔는지 (화면 폭별)
 
 for ($i=0; $row=sql_fetch_array($result); $i++)
 {
@@ -34,7 +35,18 @@ for ($i=0; $row=sql_fetch_array($result); $i++)
         else if ($row['bn_url'] && $row['bn_url'] != 'http://') {
             $banner .= '<a href="'.G5_SHOP_URL.'/bannerhit.php?bn_id='.$row['bn_id'].'"'.$bn_new_win.'>';
         }
-        $item_html .= $banner.'<img src="'.G5_DATA_URL.'/banner/'.$row['bn_id'].'?'.preg_replace('/[^0-9]/i', '', $row['bn_time']).'" width="'.$size[0].'" alt="'.get_text($row['bn_alt']).'"'.$bn_border.'>';
+        $bn_src = G5_DATA_URL.'/banner/'.$row['bn_id'].'?'.preg_replace('/[^0-9]/i', '', $row['bn_time']);
+
+        // 처음 보이는 배너는 화면에서 가장 큰 그림이므로 먼저 불러온다. 감춰진 다른 폭의 배너는 불러오지 않는다.
+        foreach (array('pc'=>'(min-width: 769px)', 'mobile'=>'(max-width: 768px)') as $device=>$media) {
+            if (isset($preload_media[$device]) || ($row['bn_device'] !== 'both' && $row['bn_device'] !== $device))
+                continue;
+
+            $preload_media[$device] = true;
+            $item_html .= '<link rel="preload" as="image" href="'.$bn_src.'" media="'.$media.'" fetchpriority="high">';
+        }
+
+        $item_html .= $banner.'<img src="'.$bn_src.'" width="'.$size[0].'" height="'.$size[1].'" alt="'.get_text($row['bn_alt']).'"'.$bn_border.get_img_loading_attr().'>';
         if($banner)
             $item_html .= '</a>';
         $item_html .= '</div>';

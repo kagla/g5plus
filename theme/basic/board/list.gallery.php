@@ -111,7 +111,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
                             $thumb = get_list_thumbnail($board['bo_table'], $list[$i]['wr_id'], $board['bo_gallery_width'], $board['bo_gallery_height'], false, true);
 
                             if($thumb['src']) {
-                                $img_content = '<img src="'.$thumb['src'].'" alt="'.$thumb['alt'].'" >';
+                                $img_content = '<img src="'.$thumb['src'].'" alt="'.$thumb['alt'].'" width="'.$board['bo_gallery_width'].'" height="'.$board['bo_gallery_height'].'"'.get_img_loading_attr($i < $board['bo_gallery_cols'] ? 'eager' : 'lazy').'>';
                             } else {
                                 $img_content = '<span class="no_image" style="'.$line_height_style.'">no image</span>';
                             }

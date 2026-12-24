@@ -206,6 +206,12 @@ define('G5_THUMB_JPG_QUALITY', 90);
 // 썸네일 png Compress 설정
 define('G5_THUMB_PNG_COMPRESS', 5);
 
+// 화면에 보여 줄 썸네일을 용량이 작은 webp 로 만들지 여부 (false 이면 원본과 같은 형식으로 만듦)
+define('G5_THUMB_USE_WEBP', true);
+
+// 썸네일 webp Quality 설정
+define('G5_THUMB_WEBP_QUALITY', 80);
+
 // 모바일 기기에서 DHTML 에디터 사용여부를 설정합니다.
 define('G5_IS_MOBILE_DHTML_USE', false);
 

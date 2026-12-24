@@ -515,7 +515,7 @@ function get_image($img, $width=0, $height=0, $img_id='')
 
 
 // 상품 이미지를 얻는다
-function get_it_image($it_id, $width, $height=0, $anchor=false, $img_id='', $img_alt='', $is_crop=false)
+function get_it_image($it_id, $width, $height=0, $anchor=false, $img_id='', $img_alt='', $is_crop=false, $loading='lazy', $use_webp=true)
 {
     global $g5;
 
@@ -552,7 +552,7 @@ function get_it_image($it_id, $width, $height=0, $anchor=false, $img_id='', $img
 
     if($filename) {
         //thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_height, $is_create, $is_crop=false, $crop_mode='center', $is_sharpen=true, $um_value='80/0.5/3')
-        $thumb = thumbnail($filename, $filepath, $filepath, $width, $height, false, $is_crop, 'center', false, $um_value='80/0.5/3');
+        $thumb = thumbnail($filename, $filepath, $filepath, $width, $height, false, $is_crop, 'center', false, '80/0.5/3', $use_webp);
     }
 
     if($thumb) {
@@ -567,7 +567,7 @@ function get_it_image($it_id, $width, $height=0, $anchor=false, $img_id='', $img
 
     if($img_id)
         $img .= ' id="'.$img_id.'"';
-    $img .= '>';
+    $img .= get_img_loading_attr($loading).'>';
 
     if($anchor)
         $img = $img = '<a href="'.shop_item_url($it_id).'">'.$img.'</a>';
@@ -576,7 +576,7 @@ function get_it_image($it_id, $width, $height=0, $anchor=false, $img_id='', $img
 }
 
 // 상품이미지 썸네일 생성
-function get_it_thumbnail($img, $width, $height=0, $id='', $is_crop=false)
+function get_it_thumbnail($img, $width, $height=0, $id='', $is_crop=false, $loading='lazy', $use_webp=true)
 {
     $str = '';
 
@@ -603,14 +603,14 @@ function get_it_thumbnail($img, $width, $height=0, $id='', $is_crop=false)
         $height = round(($width * $img_height) / $img_width);
     }
 
-    $thumb = thumbnail($filename, $filepath, $filepath, $width, $height, false, $is_crop, 'center', false, $um_value='80/0.5/3');
+    $thumb = thumbnail($filename, $filepath, $filepath, $width, $height, false, $is_crop, 'center', false, '80/0.5/3', $use_webp);
 
     if($thumb) {
         $file_url = str_replace(G5_PATH, G5_URL, $filepath.'/'.$thumb);
         $str = '<img src="'.$file_url.'" width="'.$width.'" height="'.$height.'"';
         if($id)
             $str .= ' id="'.$id.'"';
-        $str .= ' alt="">';
+        $str .= ' alt=""'.get_img_loading_attr($loading).'>';
     }
 
     return $str;
@@ -2618,11 +2618,11 @@ function get_itemuse_thumb($contents, $thumb_width, $thumb_height, $is_create=fa
     }
 
     if($filename) {
-        $thumb = thumbnail($filename, $filepath, $filepath, $thumb_width, $thumb_height, $is_create, $is_crop, $crop_mode, $is_sharpen, $um_value);
+        $thumb = thumbnail($filename, $filepath, $filepath, $thumb_width, $thumb_height, $is_create, $is_crop, $crop_mode, $is_sharpen, $um_value, true);
 
         if($thumb) {
             $src = G5_URL.str_replace($filename, $thumb, $data_path);
-            $img = '<img src="'.$src.'" width="'.$thumb_width.'" height="'.$thumb_height.'" alt="'.$alt.'">';
+            $img = '<img src="'.$src.'" width="'.$thumb_width.'" height="'.$thumb_height.'" alt="'.$alt.'"'.get_img_loading_attr().'>';
         }
     }
 

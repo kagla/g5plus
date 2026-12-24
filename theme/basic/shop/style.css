@@ -73,6 +73,10 @@
 #main_bn .slide-wrap {padding:0;margin:0}
 #main_bn .slide-wrap img {max-width:100%;height:auto}
 #main_bn .main_image_area{position:relative}
+#main_bn .item img {display:block;width:100%;height:auto}
+/* 넘겨 보기가 시작되기 전에도 첫 배너를 같은 크기로 보여 주어 화면이 밀리지 않게 한다 */
+#main_bn .owl-carousel:not(.owl-loaded) {display:flex;overflow:hidden}
+#main_bn .owl-carousel:not(.owl-loaded) .item {flex:0 0 100%}
 #main_bn .owl_pager {position:relative;width:100%;background:var(--surface);border-top:1px solid var(--line)}
 #main_bn .owl_pager ul:after {display:block;visibility:hidden;clear:both;content:""}
 #main_bn .owl_pager li {float:left;position:relative;width:20%;border-left:1px solid var(--line);text-align:center;line-height:45px;height:45px;font-size:1.028em}
@@ -300,7 +304,7 @@
 #sct_location {display:inline-block;float:right;padding:12px 0;position:absolute;right:0;top:12px}
 #sct_location .go_home {display:inline-block;font-size:1.2em;color:var(--text-3);line-height:17px;text-decoration:none;vertical-align:top;padding:0 12px}
 #sct_location i.dividing-line {vertical-align:top;font-size:1.028em;color:var(--text-3);display:inline-block;margin:0;line-height:17px}
-#sct_location select {float:left;border:1px solid var(--line);height:26px;padding:0 5px;margin:0 12px}
+#sct_location select {float:left;border:1px solid var(--line);height:21px;padding:0 5px;margin:0 12px}
 #sct_location.is_right select{float:right}
 #sct_location.view_location{display:block;float:none!important;position:relative;top:0;left:0}
 #sct_location.view_location:after{display:block;visibility:hidden;clear:both;content:""}

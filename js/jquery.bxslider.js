@@ -283,13 +283,14 @@
 		}
 
 		var loadElements = function(selector, callback){
-			var total = selector.find('img, iframe').length;
+			// 나중에 불러오는 그림(loading="lazy")은 크기를 이미 알고 있으므로 기다리지 않는다.
+			var total = selector.find('img:not([loading="lazy"]), iframe').length;
 			if (total == 0){
 				callback();
 				return;
 			}
 			var count = 0;
-			selector.find('img, iframe').each(function(){
+			selector.find('img:not([loading="lazy"]), iframe').each(function(){
 				$(this).one('load', function() {
 				  if(++count == total) callback();
 				}).each(function() {

@@ -3348,6 +3348,19 @@ function delete_cache_latest($bo_table)
     g5_delete_cache_by_prefix('latest-' . $bo_table . '-');
 }
 
+// 그림을 언제 불러올지 정하는 <img> 속성
+// lazy : 화면에 가까워지면 불러옴, eager : 바로 불러옴, high : 화면에서 가장 큰 그림이므로 먼저 불러옴
+function get_img_loading_attr($loading='lazy')
+{
+    if ($loading === 'high')
+        return ' fetchpriority="high"';
+
+    if ($loading === 'eager')
+        return '';
+
+    return ' loading="lazy" decoding="async"';
+}
+
 // 게시판 첨부파일 썸네일 삭제
 function delete_board_thumbnail($bo_table, $file)
 {
@@ -3409,11 +3422,11 @@ function delete_editor_thumbnail($contents)
         $filepath = dirname($srcfile);
         $thumb_prefix = $filepath.'/thumb-'.$filename.'_';
 
-        // 본문에 입력된 경로이므로 glob 특수문자를 일반 문자로 처리하고, 이 이미지의 썸네일(thumb-파일명_가로x세로.확장자)만 삭제
+        // 본문에 입력된 경로이므로 glob 특수문자를 일반 문자로 처리하고, 이 이미지의 썸네일(thumb-파일명_가로x세로.확장자, webp 로 바꾼 것은 .원본확장자.webp)만 삭제
         $files = glob(preg_replace('/[*?\[]/', '[$0]', $thumb_prefix).'*');
         if (is_array($files)) {
             foreach($files as $file) {
-                if(preg_match('/^[\d.]*x[\d.]*\.(jpe?g|gif|png|webp)$/i', substr($file, strlen($thumb_prefix))))
+                if(preg_match('/^[\d.]*x[\d.]*(\.(jpg|png))?\.(jpe?g|gif|png|webp)$/i', substr($file, strlen($thumb_prefix))))
                     unlink($file);
             }
         }
