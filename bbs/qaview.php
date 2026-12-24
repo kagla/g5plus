@@ -177,6 +177,8 @@ if(is_file($theme_file)) {
     $editor_js .= get_editor_js('qa_content', $is_dhtml_editor);
     $editor_js .= chk_editor_js('qa_content', $is_dhtml_editor);
 
+    $upload_max_filesize = number_format($qaconfig['qa_upload_size']) . ' 바이트';
+
     $ss_name = 'ss_qa_view_'.$qa_id;
     if(!get_session($ss_name))
         set_session($ss_name, TRUE);

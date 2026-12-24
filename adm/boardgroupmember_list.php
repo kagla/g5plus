@@ -86,7 +86,7 @@ $colspan = 7;
     <input type="hidden" name="sfl" value="<?php echo $sfl ?>">
     <input type="hidden" name="stx" value="<?php echo $stx ?>">
     <input type="hidden" name="page" value="<?php echo $page ?>">
-    <input type="hidden" name="token" value="<?php echo $token ?>">
+    <input type="hidden" name="token" value="">
     <input type="hidden" name="gr_id" value="<?php echo $gr_id ?>">
     <input type="hidden" name="w" value="ld">
 

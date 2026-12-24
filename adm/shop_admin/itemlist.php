@@ -31,6 +31,7 @@ for ($i=0; $row=sql_fetch_array($result); $i++)
 
 $where = " and ";
 $sql_search = "";
+$save_stx = isset($_REQUEST['save_stx']) ? clean_xss_tags($_REQUEST['save_stx'], 1, 1) : '';
 if ($stx != "") {
     if ($sfl != "") {
         $sql_search .= " $where $sfl like '%$stx%' ";
