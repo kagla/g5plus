@@ -38,6 +38,9 @@
     --violet-soft:#f1e8fb;
 
     --shadow:rgba(0,0,0,0.08);
+
+    --round:8px;              /* 사진 모서리 */
+    --round-s:6px;            /* 작은 사진 모서리 */
 }
 
 html[data-color="dark"] {

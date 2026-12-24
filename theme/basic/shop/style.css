@@ -16,6 +16,15 @@
 .sct_30 .sct_li > * {grid-column:2;margin-right:10px}
 .sct_30 .sct_li > .sct_img {grid-column:1;grid-row:1 / span 8;margin:0}
 
+/* 사진 모서리. 사진 위에 덮는 품절 표시와 단추도 같은 모양으로 맞춘다 */
+.sct_img img, .sct_img .shop_icon_soldout, .sct_cartop_wr, #sidx_img img, .sev_li .sev_tit img, .sb_bn img, #sit_pvi_big img {border-radius:var(--round)}
+.sct_img .sct_cart {border-radius:0 0 var(--round) var(--round)}
+.sct_20 .sct_img img {border-radius:var(--round) var(--round) 0 0}
+.sct_30 .sct_li {border-radius:var(--round)}
+.sct_30 .sct_img img {border-radius:var(--round) 0 0 var(--round)}
+#main_bn .main_image_area, #main_bn .owl-stage-outer {border-radius:var(--round);overflow:hidden}
+.prd_img img, .sod_img img, .sps_img img, .sqa_img img, .sod_ws_img img, .smb_my_img img, #sit_pvi_thumb img {border-radius:var(--round-s)}
+
 /* 옆 분류 */
 #side_cate {margin-bottom:26px}
 .side_cate_1 {position:relative;border-bottom:1px solid var(--line)}

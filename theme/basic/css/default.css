@@ -193,7 +193,7 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 
 /* 작은 사진과 글 */
 .bx_pic a {display:grid;grid-template-columns:64px minmax(0, 1fr);gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.bx_pic img {display:block;width:64px;height:64px;object-fit:cover}
+.bx_pic img {display:block;width:64px;height:64px;border-radius:var(--round-s);object-fit:cover}
 .bx_pic .t {display:block;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .bx_pic .p {display:block;font-weight:700}
 .sale_rate {color:var(--link);font-style:normal}
