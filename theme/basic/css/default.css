@@ -1,7 +1,16 @@
 @charset "utf-8";
 
-/* 글꼴: IBM Plex Sans KR 은 head.sub.php 에서 불러온다 */
-:root {--font:'IBM Plex Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif}
+/* 글꼴: IBM Plex Sans KR 은 head.sub.php 에서 불러온다.
+   늦게 도착하면 맑은 고딕이 먼저 보이는데, 바뀔 때 글자 크기가 달라지지 않도록 폭과 높이를 IBM Plex 에 맞춘다. (한글, 띄어쓰기, 숫자, 영문 순) */
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:89.2%;ascent-override:122.2%;descent-override:47.1%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:89.2%;ascent-override:122.2%;descent-override:47.1%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+20,U+A0;size-adjust:67.1%;ascent-override:162.4%;descent-override:62.6%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+20,U+A0;size-adjust:67.1%;ascent-override:162.4%;descent-override:62.6%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:108.9%;ascent-override:100.1%;descent-override:38.6%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:103.5%;ascent-override:105.3%;descent-override:40.6%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;ascent-override:109.0%;descent-override:42.0%;line-gap-override:0%}
+@font-face {font-family:'Plex Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;ascent-override:109.0%;descent-override:42.0%;line-gap-override:0%}
+:root {--font:'IBM Plex Sans KR', 'Plex Fallback', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif}
 
 /* 초기화 */
 html {overflow-y:scroll;background:var(--bg)}
