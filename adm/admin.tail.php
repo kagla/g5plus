@@ -17,10 +17,10 @@ $print_version = ($is_admin == 'super') ? 'Version ' . G5_GNUBOARD_VER : '';
 </div>
 <footer id="ft">
     <p>
-        Copyright &copy; <?php echo htmlspecialchars($_SERVER['HTTP_HOST']); ?>. All rights reserved. <?php echo $print_version; ?><br>
-        <button type="button" class="scroll_top">맨 위로</button>
+        Copyright &copy; <?php echo htmlspecialchars($_SERVER['HTTP_HOST']); ?>. All rights reserved. <?php echo $print_version; ?>
     </p>
 </footer>
+<button type="button" id="top_btn" class="scroll_top" title="맨 위로"><?php echo admin_icon('top'); ?><span class="sound_only">맨 위로</span></button>
 
 <!-- 공통 레이어 팝업 컨테이너 -->
 <div id="adminPopupContainer">
@@ -43,11 +43,23 @@ $print_version = ($is_admin == 'super') ? 'Version ' . G5_GNUBOARD_VER : '';
 </div>
 
 <script>
-    $(".scroll_top").click(function() {
-        $("body,html").animate({
-            scrollTop: 0
-        }, 400);
-    })
+    $(function() {
+        var $top_btn = $("#top_btn");
+
+        // 조금 내려온 뒤에만 보이고, 아래에 붙는 저장 막대를 가리지 않는다.
+        function show_top_btn() {
+            $top_btn.toggleClass("is_on", $(window).scrollTop() > 200)
+                .css("bottom", ($(".btn_save:visible").last().outerHeight() || 0) + 20);
+        }
+
+        $(".scroll_top").on("click", function() {
+            $("body,html").animate({
+                scrollTop: 0
+            }, 400);
+        });
+        $(window).on("scroll resize", show_top_btn);
+        show_top_btn();
+    });
 </script>
 
 <!-- <p>실행시간 : <?php echo get_microtime() - $begin_time; ?> -->

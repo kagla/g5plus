@@ -89,6 +89,7 @@ function admin_icon($name, $size = 20)
         'open'  => '<path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>',
         'name'  => '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9.5 4.5v15"/><path class="arrow" d="M16.5 9.5L14 12l2.5 2.5"/>',
         'down'  => '<path d="M6 9l6 6 6-6"/>',
+        'top'   => '<path d="M12 19.5V5M5.5 11.5L12 5l6.5 6.5"/>',
         'find'  => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
         'color' => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
     );
