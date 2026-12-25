@@ -25,7 +25,7 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
 	} ?>
      
     <div id="hd_wrapper">
-        <div id="logo"><a href="<?php echo G5_SHOP_URL; ?>/"><?php
+        <div id="logo"><a href="<?php echo G5_URL; ?>/"><?php
             // 쇼핑몰설정에 올린 상단로고이미지가 없으면 사이트 이름을 쓴다.
             if (is_file(G5_DATA_PATH.'/common/logo_img'))
                 echo '<img src="'.G5_DATA_URL.'/common/logo_img" alt="'.get_text($config['cf_title']).'">';
@@ -78,6 +78,10 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
                 <?php
                 // 지금 보는 상품유형을 메뉴에 표시한다.
                 $gnb_type = basename($_SERVER['SCRIPT_NAME']) === 'listtype.php' && isset($type) ? (int) $type : 0;
+                if (defined('G5_COMMUNITY_USE') && G5_COMMUNITY_USE) { // 로고는 커뮤니티 메인으로 간다
+                ?>
+                <li class="gnb_1dli<?php if (defined('_INDEX_')) echo ' gnb_here'; ?>"><a href="<?php echo G5_SHOP_URL; ?>/" class="gnb_1da"<?php if (defined('_INDEX_')) echo ' aria-current="page"'; ?>>쇼핑몰 홈</a></li>
+                <?php }
                 foreach (array(1=>'히트상품', 2=>'추천상품', 3=>'최신상품', 4=>'인기상품', 5=>'할인상품') as $key => $val) {
                     $is_here = $gnb_type === $key;
                 ?>
