@@ -621,12 +621,24 @@ a.kcp_btn, a.lg_btn, a.kg_btn, a.nicepay_btn {display:inline-block;margin:5px 0 
 .scf_sms_img {width:163px;height:191px;margin:10px 0;background:url('../shop_admin/img/sms_back.gif') no-repeat 0 0;text-align:center}
 .scf_sms_img textarea {width:115px;height:85px;min-height:0;margin:54px 0 0;padding:0;border:0;background:transparent;color:#1b1b1b;font-size:13px;resize:none;overflow:hidden}
 .scf_sms_cnt {display:block;color:var(--text-3)}
-ul.de_pg_tab {display:flex;flex-wrap:wrap;margin:0 0 -1px}
-ul.de_pg_tab li {position:relative}
-ul.de_pg_tab li a {display:block;height:40px;padding:0 14px;border:1px solid transparent;border-bottom:0;color:var(--text-3);line-height:39px}
-ul.de_pg_tab li a:hover {text-decoration:none}
-ul.de_pg_tab li.tab-current a {border-color:var(--ink);background:var(--bg);color:var(--text);font-weight:600}
+/* 결제대행사마다 색을 다르게 한다. pg 는 점과 막대, pg-soft 는 바탕 */
+[data-pg="kcp"], [data-value="kcp"] {--pg:#0b8f86;--pg-soft:#e0f5f2}
+[data-pg="lg"], [data-value="lg"] {--pg:#d23a80;--pg-soft:#fde9f2}
+[data-pg="toss"], [data-value="toss"] {--pg:#2272eb;--pg-soft:#e4effe}
+[data-pg="inicis"], [data-value="inicis"] {--pg:#7c4bd0;--pg-soft:#f0e9fc}
+[data-pg="nicepay"], [data-value="nicepay"] {--pg:#c96f00;--pg-soft:#fff0d9}
+html[data-color="dark"] :is([data-pg="kcp"], [data-value="kcp"]) {--pg:#2fb5aa;--pg-soft:#15332f}
+html[data-color="dark"] :is([data-pg="lg"], [data-value="lg"]) {--pg:#ee6aa5;--pg-soft:#3b1f2c}
+html[data-color="dark"] :is([data-pg="toss"], [data-value="toss"]) {--pg:#5a9bff;--pg-soft:#1a2b45}
+html[data-color="dark"] :is([data-pg="inicis"], [data-value="inicis"]) {--pg:#a883ee;--pg-soft:#2c2340}
+html[data-color="dark"] :is([data-pg="nicepay"], [data-value="nicepay"]) {--pg:#eda03c;--pg-soft:#3a2a13}
+ul.de_pg_tab {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+ul.de_pg_tab li a {display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--btn-line);border-radius:4px;color:var(--text)}
+ul.de_pg_tab li a:before {width:10px;height:10px;border-radius:50%;background:var(--pg);content:""}
+ul.de_pg_tab li a:hover {background:var(--pg-soft);text-decoration:none}
+ul.de_pg_tab li.tab-current a {border-color:var(--pg);background:var(--pg-soft);box-shadow:inset 0 0 0 1px var(--pg);font-weight:600}
 .pg_info_fld {position:relative}
+.tbl_frm01 :is(.pg_info_fld, .pg_vbank_url) > th {background:var(--pg-soft);box-shadow:inset 4px 0 0 var(--pg)}
 .pg_approval_details > summary {display:inline-block;color:var(--text-3);font-size:12px;list-style:none;cursor:pointer}
 .pg_approval_details > summary::-webkit-details-marker {display:none}
 .pg_approval_details .pg_approval_collapse, .pg_approval_details[open] .pg_approval_expand {display:none}
@@ -824,6 +836,8 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
     .tbl_frm01 > table > tbody > tr > td {padding:6px 0 12px}
     .tbl_frm01 > table > tbody > tr > td.td_grpset {text-align:left}
     .tbl_frm01 label {display:inline-block;padding:4px 0}
+    .tbl_frm01 > table > tbody > tr:is(.pg_info_fld, .pg_vbank_url) {padding-left:12px;border-left:4px solid var(--pg)}
+    .tbl_frm01 :is(.pg_info_fld, .pg_vbank_url) > th {box-shadow:none}
     #top_btn {right:14px}
     .is_found > th, th.is_found {background:none !important;color:var(--link) !important}
     .btn_save {margin:16px calc(var(--pad) * -1);padding:10px var(--pad)}

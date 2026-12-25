@@ -244,7 +244,7 @@ if( function_exists('pg_setting_check') ){
 
 <button type="button" class="shop_pc_index">테마설정 가져오기</button>
 
-<section id ="anc_scf_payment">
+<section id="anc_scf_payment" data-pg="<?php echo get_text($default['de_pg_service']); ?>">
     <h2 class="h2_frm">결제설정</h2>
     <div class="tbl_frm01 tbl_wrap">
         <table>
@@ -1407,6 +1407,7 @@ $(function() {
             pg = 'kcp';
 
         $("#de_pg_service").val(pg);
+        $("#anc_scf_payment").attr("data-pg", pg); // 결제대행사마다 색이 다르다. (admin.css)
         // 숨긴 PG의 입력값도 저장되도록 disabled 처리하지 않는다.
         $(".pg_info_fld").hide();
         $("." + pg + "_info_fld").show();
