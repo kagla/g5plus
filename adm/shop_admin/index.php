@@ -7,14 +7,6 @@ $max_limit = 7; // 몇행 출력할 것인지?
 $g5['title'] = ' 쇼핑몰현황';
 include_once (G5_ADMIN_PATH.'/admin.head.php');
 
-$pg_anchor = '<ul class="anchor sidx_anchor">
-<li><a href="#anc_sidx_ord">주문현황</a></li>
-<li><a href="#anc_sidx_rdy">입금완료미배송내역</a></li>
-<li><a href="#anc_sidx_wait">미입금주문내역</a></li>
-<li><a href="#anc_sidx_ps">사용후기</a></li>
-<li><a href="#anc_sidx_qna">상품문의</a></li>
-</ul>';
-
 // 주문상태에 따른 합계 금액
 function get_order_status_sum($status)
 {
@@ -116,8 +108,6 @@ function get_max_value($arr)
 <div class="sidx">
     <section id="anc_sidx_ord">
         <h2>주문현황</h2>
-        <?php echo $pg_anchor; ?>
-
         <?php
         $arr_order = array();
         $x_val = array();
@@ -206,8 +196,6 @@ function get_max_value($arr)
     <div id="sidx_stat">
         <section id="anc_sidx_act">
             <h2>처리할 주문</h2>
-            <?php echo $pg_anchor; ?>
-
             <div id="sidx_take_act" class="tbl_head01 tbl_wrap">
                 <table>
                 <thead>
@@ -257,8 +245,6 @@ function get_max_value($arr)
 
         <section id="anc_sidx_stock">
             <h2>재고현황</h2>
-            <?php echo $pg_anchor; ?>
-
             <?php
             // 재고부족 상품
             $item_noti = 0;
@@ -309,8 +295,6 @@ function get_max_value($arr)
 
 <section id="anc_sidx_settle">
     <h2>결제수단별 주문현황</h2>
-    <?php echo $pg_anchor; ?>
-
     <div id="sidx_settle" class="tbl_head01 tbl_wrap">
         <table>
         <thead>
@@ -431,8 +415,6 @@ function graph_draw()
 <div class="sidx sidx_cs">
     <section id="anc_sidx_oneq">
         <h2>1:1문의</h2>
-        <?php echo $pg_anchor; ?>
-
         <div class="ul_01 ul_wrap">
             <ul>
                 <?php
@@ -470,8 +452,6 @@ function graph_draw()
 
     <section id="anc_sidx_qna">
         <h2>상품문의</h2>
-        <?php echo $pg_anchor; ?>
-
         <div class="ul_01 ul_wrap">
             <ul>
                 <?php
@@ -507,8 +487,6 @@ function graph_draw()
 
     <section id="anc_sidx_ps">
         <h2>사용후기</h2>
-        <?php echo $pg_anchor; ?>
-
         <div class="ul_01 ul_wrap">
             <ul>
             <?php

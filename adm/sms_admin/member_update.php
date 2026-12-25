@@ -26,7 +26,7 @@ include_once(G5_ADMIN_PATH.'/admin.head.php');
     <div id="res_msg" class="local_desc01 local_desc">
     </div>
 
-    <div class="btn_fixed_top">
+    <div class="btn_save">
         <input type="submit" value="실행" class="btn_submit btn">
     </div>
     </form>

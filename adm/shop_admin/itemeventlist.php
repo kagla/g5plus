@@ -139,6 +139,10 @@ if($ev_id) {
 <input type="hidden" name="sort1" value="<?php echo $sort1; ?>">
 <input type="hidden" name="sort2" value="<?php echo $sort2; ?>">
 
+<div class="btn_sel">
+    <input type="submit" value="일괄수정" class="btn_submit btn" accesskey="s">
+</div>
+
 <div class="tbl_head01 tbl_wrap">
     <table>
     <caption><?php echo $g5['title']; ?> 목록</caption>
@@ -191,9 +195,6 @@ if($ev_id) {
         <a href="#ev_id" class="sound_only">이벤트 선택</a>
         <?php } ?>
     </p>
-</div>
-<div class="btn_fixed_top">
-    <input type="submit" value="일괄수정" class="btn_submit btn" accesskey="s">
 </div>
 
 </form>

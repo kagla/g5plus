@@ -63,6 +63,11 @@ $qstr = $qstr1.'&amp;sort1='.$sort1.'&amp;sort2='.$sort2.'&amp;page='.$page;
 $listall = '<a href="'.$_SERVER['SCRIPT_NAME'].'" class="ov_listall">전체목록</a>';
 ?>
 
+<div class="btn_fixed_top">
+    <a href="./itemstocklist.php" class="btn btn_02">상품재고관리</a>
+    <a href="./itemsellrank.php" class="btn btn_02">상품판매순위</a>
+</div>
+
 <div class="local_ov01 local_ov">
     <?php echo $listall; ?>
     <span class="btn_ov01"><span class="ov_txt">전체 옵션</span><span class="ov_num">  <?php echo $total_count; ?>개</span></span>
@@ -110,6 +115,10 @@ $listall = '<a href="'.$_SERVER['SCRIPT_NAME'].'" class="ov_listall">전체목�
 <input type="hidden" name="sel_field" value="<?php echo $sel_field; ?>">
 <input type="hidden" name="search" value="<?php echo $search; ?>">
 <input type="hidden" name="page" value="<?php echo $page; ?>">
+
+<div class="btn_sel">
+    <input type="submit" value="일괄수정" class="btn_submit btn">
+</div>
 
 <div class="tbl_head01 tbl_wrap">
     <table>
@@ -212,11 +221,6 @@ $listall = '<a href="'.$_SERVER['SCRIPT_NAME'].'" class="ov_listall">전체목�
     </table>
 </div>
 
-<div class="btn_fixed_top">
-    <a href="./itemstocklist.php" class="btn btn_02">상품재고관리</a>
-    <a href="./itemsellrank.php" class="btn btn_02">상품판매순위</a>
-    <input type="submit" value="일괄수정" class="btn_submit btn">
-</div>
 
 </form>
 

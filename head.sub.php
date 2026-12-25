@@ -34,9 +34,15 @@ header("Pragma: no-cache"); // HTTP/1.0
 */
 ?>
 <!doctype html>
-<html lang="ko">
+<?php $color_mode = get_color_mode(); // 고른 색상이 없으면 기기 설정을 따른다. ?>
+<html lang="ko" data-accent="<?php echo get_theme_color(); ?>" data-color="<?php echo $color_mode ? $color_mode : 'light'; ?>" data-color-follow="<?php echo $color_mode ? 'user' : 'system'; ?>">
 <head>
 <meta charset="utf-8">
+<?php if (!$color_mode) { // 화면이 그려지기 전에 정해야 깜빡이지 않는다. ?>
+<script>if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-color", "dark");</script>
+<?php } ?>
+<meta name="viewport" id="meta_viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <meta http-equiv="imagetoolbar" content="no">
 <meta http-equiv="X-UA-Compatible" content="IE=Edge">
 <?php
@@ -45,6 +51,9 @@ if($config['cf_add_meta'])
 ?>
 <title><?php echo $g5_head_title; ?></title>
 <?php
+// 글꼴. 쓰지 않으려면 아래 두 줄을 지운다. (adm/css/admin.css 의 --font 에 있는 다음 글꼴로 보인다)
+echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'.PHP_EOL;
+echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">'.PHP_EOL;
 if(!defined('_THEME_PREVIEW_'))
     echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', G5_ADMIN_URL.'/css/admin.css', G5_URL)).'">'.PHP_EOL;
 ?>
@@ -73,6 +82,7 @@ var g5_admin_url = "<?php echo G5_ADMIN_URL; ?>";
 add_javascript('<script src="'.G5_JS_URL.'/jquery-1.12.4.min.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/jquery-migrate-1.4.1.min.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/jquery.menu.js"></script>', 0);
+add_javascript('<script src="'.get_theme_url('js/color_mode.js').'"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/common.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/wrest.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/placeholders.min.js"></script>', 0);

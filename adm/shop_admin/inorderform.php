@@ -185,9 +185,10 @@ $pg_anchor = '<ul class="anchor">
 </ul>';
 ?>
 
+<?php echo $pg_anchor; ?>
+
 <section id="anc_sodr_list">
     <h2 class="h2_frm">주문상품 목록</h2>
-    <?php echo $pg_anchor; ?>
     <div class="local_desc02 local_desc">
         <p>
             주문일시 <strong><?php echo substr($od['dt_time'],0,16); ?> (<?php echo get_yoil($od['dt_time']); ?>)</strong>
@@ -297,8 +298,6 @@ $pg_anchor = '<ul class="anchor">
 
 <section id="anc_sodr_pay">
     <h2 class="h2_frm">주문결제 내역</h2>
-    <?php echo $pg_anchor; ?>
-
     <?php
     // 주문금액 = 상품구입금액 + 배송비 + 추가배송비
     $amount['order'] = $tot_ct_price + $od_send_cost + $od_send_cost2;
@@ -457,8 +456,6 @@ $pg_anchor = '<ul class="anchor">
     ?>
 
     <h2 class="h2_frm">주문자/배송지 정보</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="compare_wrap">
 
         <section id="anc_sodr_orderer" class="compare_left">

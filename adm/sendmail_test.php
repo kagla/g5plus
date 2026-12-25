@@ -64,7 +64,7 @@ if (isset($_POST['email'])) {
         }
 
         if( $failed_email ){
-            echo '<div class="local_desc01 local_desc" style="color:#d9534f"><p>';
+            echo '<div class="local_desc01 local_desc" style="color:var(--danger)"><p>';
             echo '다음 '.count($failed_email).'개의 메일 주소는 <strong>발송에 실패</strong>했습니다.';
             echo '</p></div>';
             echo '<ul>';
@@ -101,7 +101,7 @@ if (isset($_POST['email'])) {
     <fieldset id="fsendmailtest">
         <legend>테스트메일 발송</legend>
         <label for="email">받는 메일주소<strong class="sound_only"> 필수</strong></label>
-        <input type="text" name="email" value="<?php echo $member['mb_email'] ?>" id="email" required class="required email frm_input" size="80">
+        <input type="text" name="email" value="<?php echo $member['mb_email'] ?>" id="email" required class="required email frm_input" size="40">
         <input type="submit" value="발송" class="btn_submit">
     </fieldset>
     </form>

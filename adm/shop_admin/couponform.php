@@ -71,13 +71,13 @@ include_once(G5_PLUGIN_PATH.'/jquery-ui/datepicker.php');
     <tr>
         <th scope="row"><label for="cp_method">쿠폰종류</label></th>
         <td>
-           <?php echo help("쿠폰 종류를 변경하시면 입력 서식도 일부 변경됩니다."); ?>
            <select name="cp_method" id="cp_method">
                 <option value="0"<?php echo get_selected('0', $cp['cp_method']); ?>>개별상품할인</option>
                 <option value="1"<?php echo get_selected('1', $cp['cp_method']); ?>>카테고리할인</option>
                 <option value="2"<?php echo get_selected('2', $cp['cp_method']); ?>>주문금액할인</option>
                 <option value="3"<?php echo get_selected('3', $cp['cp_method']); ?>>배송비할인</option>
            </select>
+           <?php echo help("쿠폰 종류를 변경하시면 입력 서식도 일부 변경됩니다."); ?>
         </td>
     </tr>
     <tr id="tr_cp_target">
@@ -99,25 +99,25 @@ include_once(G5_PLUGIN_PATH.'/jquery-ui/datepicker.php');
     <tr>
         <th scope="row"><label for="cp_start">사용시작일</label></th>
         <td>
-            <?php echo help('입력 예: '.date('Y-m-d')); ?>
             <input type="text" name="cp_start" value="<?php echo stripslashes($cp['cp_start']); ?>" id="cp_start" required class="frm_input required">
+            <?php echo help('입력 예: '.date('Y-m-d')); ?>
         </td>
     </tr>
     <tr>
         <th scope="row"><label for="cp_end">사용종료일</label></th>
         <td>
-            <?php echo help('입력 예: '.date('Y-m-d')); ?>
             <input type="text" name="cp_end" value="<?php echo stripslashes($cp['cp_end']); ?>" id="cp_end" required class="frm_input required">
+            <?php echo help('입력 예: '.date('Y-m-d')); ?>
         </td>
     </tr>
     <tr>
         <th scope="row"><label for="cp_type">쿠폰타입</label></th>
         <td>
-           <?php echo help("쿠폰 타입을 변경하시면 입력 서식도 일부 변경됩니다."); ?>
            <select name="cp_type" id="cp_type">
                 <option value="0"<?php echo get_selected('0', $cp['cp_type']); ?>>정액할인(원)</option>
                 <option value="1"<?php echo get_selected('1', $cp['cp_type']); ?>>정률할인(%)</option>
            </select>
+           <?php echo help("쿠폰 타입을 변경하시면 입력 서식도 일부 변경됩니다."); ?>
         </td>
     </tr>
     <tr>
@@ -164,7 +164,7 @@ include_once(G5_PLUGIN_PATH.'/jquery-ui/datepicker.php');
     </table>
 </div>
 
-<div class="btn_fixed_top">
+<div class="btn_save">
     <a href="./couponlist.php" class="btn btn_02">목록</a>
     <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
 </div>

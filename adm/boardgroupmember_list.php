@@ -146,7 +146,7 @@ $colspan = 7;
     </div>
 
     <div class="btn_list01 btn_list">
-        <input type="submit" name="" value="선택삭제">
+        <input type="submit" name="" value="선택삭제" class="btn btn_02">
     </div>
 </form>
 

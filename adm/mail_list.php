@@ -31,7 +31,16 @@ $colspan = 7;
 </div>
 
 
+<div class="btn_fixed_top">
+    <a href="./mail_form.php" id="mail_add" class="btn btn_01">메일내용추가</a>
+</div>
+
 <form name="fmaillist" id="fmaillist" action="./mail_delete.php" method="post">
+    <div class="btn_sel">
+        <span class="btn_sel_num" aria-live="polite">0건 선택</span>
+        <input type="submit" value="선택삭제" class="btn btn_02">
+    </div>
+
     <div class="tbl_head01 tbl_wrap">
         <table>
             <caption><?php echo $g5['title']; ?> 목록</caption>
@@ -77,10 +86,6 @@ $colspan = 7;
                 ?>
             </tbody>
         </table>
-    </div>
-    <div class="btn_fixed_top">
-        <input type="submit" value="선택삭제" class="btn btn_02">
-        <a href="./mail_form.php" id="mail_add" class="btn btn_01">메일내용추가</a>
     </div>
 </form>
 

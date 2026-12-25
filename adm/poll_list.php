@@ -60,6 +60,10 @@ require_once './admin.head.php';
 $colspan = 8;
 ?>
 
+<div class="btn_fixed_top">
+    <a href="./poll_form.php" id="poll_add" class="btn btn_01">투표 추가</a>
+</div>
+
 <div class="local_ov01 local_ov">
     <?php echo $listall ?>
     <span class="btn_ov01"><span class="ov_txt">투표수</span><span class="ov_num"> <?php echo number_format($total_count) ?>개</span></span>
@@ -85,6 +89,11 @@ $colspan = 8;
     <input type="hidden" name="stx" value="<?php echo $stx ?>">
     <input type="hidden" name="page" value="<?php echo $page ?>">
     <input type="hidden" name="token" value="">
+
+    <div class="btn_sel">
+        <span class="btn_sel_num" aria-live="polite">0건 선택</span>
+        <input type="submit" value="선택삭제" class="btn btn_02">
+    </div>
 
     <div class="tbl_head01 tbl_wrap">
         <table>
@@ -142,10 +151,6 @@ $colspan = 8;
         </table>
     </div>
 
-    <div class="btn_fixed_top">
-        <input type="submit" value="선택삭제" class="btn btn_02">
-        <a href="./poll_form.php" id="poll_add" class="btn btn_01">투표 추가</a>
-    </div>
 </form>
 
 <?php echo get_paging($config['cf_write_pages'], $page, $total_page, "{$_SERVER['SCRIPT_NAME']}?$qstr&amp;page="); ?>

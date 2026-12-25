@@ -792,9 +792,8 @@ $search_theme_url    = get_theme_url('search');
 $faq_theme_path      = get_theme_path('faq');
 $faq_theme_url       = get_theme_url('faq');
 
-// 라이트·다크 색상은 다른 테마를 쓰거나 기본 테마의 화면으로 대신할 때에도 필요하므로 여기에서 불러온다.
-if(!defined('G5_IS_ADMIN'))
-    add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('css/color.css').'">', -10);
+// 라이트·다크 색상은 다른 테마를 쓰거나 기본 테마의 화면으로 대신할 때에도 필요하므로 여기에서 불러온다. 관리자 화면도 같은 색을 쓴다.
+add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('css/color.css').'">', -10);
 //==============================================================================
 
 

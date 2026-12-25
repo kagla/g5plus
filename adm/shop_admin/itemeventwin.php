@@ -40,7 +40,7 @@ include_once(G5_PATH.'/head.sub.php');
             $href = shop_item_url($row['it_id']);
         ?>
         <tr>
-            <td>
+            <td class="td_left">
                 <a href="<?php echo $href; ?>" target="_blank">
                     <?php echo get_it_image($row['it_id'], 40, 40); ?>
                     <?php echo cut_str(stripslashes($row['it_name']), 60, "&#133"); ?>

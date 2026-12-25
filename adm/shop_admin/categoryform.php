@@ -117,10 +117,10 @@ $pg_anchor .= '</ul>';
 <input type="hidden" name="page" value="<?php echo $page; ?>">
 <input type="hidden" name="ca_explan_html" value="<?php echo $ca['ca_explan_html']; ?>">
 
+<?php echo $pg_anchor; ?>
+
 <section id="anc_scatefrm_basic">
     <h2 class="h2_frm">필수입력</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>분류 추가 필수입력</caption>
@@ -151,8 +151,8 @@ $pg_anchor .= '</ul>';
         <tr>
             <th scope="row"><label for="ca_order">출력순서</label></th>
             <td>
-                <?php echo help("숫자가 작을 수록 상위에 출력됩니다. 음수 입력도 가능하며 입력 가능 범위는 -2147483648 부터 2147483647 까지입니다.\n<b>입력하지 않으면 자동으로 출력됩니다.</b>"); ?>
                 <input type="text" name="ca_order" value="<?php echo $ca['ca_order']; ?>" id="ca_order" class="frm_input" size="12">
+                <?php echo help("숫자가 작을 수록 상위에 출력됩니다. 음수 입력도 가능하며 입력 가능 범위는 -2147483648 부터 2147483647 까지입니다.\n<b>입력하지 않으면 자동으로 출력됩니다.</b>"); ?>
             </td>
         </tr>
         <tr>
@@ -187,68 +187,68 @@ $pg_anchor .= '</ul>';
         <tr>
             <th scope="row"><label for="ca_skin">상품 목록 형태</label></th>
             <td>
-                <?php echo help('테마의 '.G5_SHOP_DIR.' 폴더에 있는 list.숫자.php 파일 가운데 고릅니다.'); ?>
                 <select id="ca_skin" name="ca_skin" required class="required">
                     <?php echo get_shop_form_options('list', $ca['ca_skin']); ?>
                 </select>
+                <?php echo help('테마의 '.G5_SHOP_DIR.' 폴더에 있는 list.숫자.php 파일 가운데 고릅니다.'); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_img_width">출력이미지 폭</label></th>
             <td>
-                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 넓이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 폭입니다."); ?>
                 <input type="text" name="ca_img_width" value="<?php echo $ca['ca_img_width']; ?>" id="ca_img_width" required class="required frm_input" size="5" > 픽셀
+                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 넓이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 폭입니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_img_height">출력이미지 높이</label></th>
             <td>
-                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 높이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 높이입니다."); ?>
                 <input type="text" name="ca_img_height"  value="<?php echo $ca['ca_img_height']; ?>" id="ca_img_height" required class="required frm_input" size="5" > 픽셀
+                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 높이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 높이입니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_list_mod">1줄당 이미지 수</label></th>
             <td>
-                <?php echo help("한 줄에 설정한 값만큼의 상품을 출력하지만 목록 형태에 따라 한 줄에 하나의 상품만 출력할 수도 있습니다."); ?>
                 <input type="text" name="ca_list_mod" size="3" value="<?php echo $ca['ca_list_mod']; ?>" id="ca_list_mod" required class="required frm_input"> 개
+                <?php echo help("한 줄에 설정한 값만큼의 상품을 출력하지만 목록 형태에 따라 한 줄에 하나의 상품만 출력할 수도 있습니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_list_row">이미지 줄 수</label></th>
             <td>
-                <?php echo help("한 페이지에 출력할 이미지 줄 수를 설정합니다.\n한 페이지에서 표시하는 상품수는 (1줄당 이미지 수 x 줄 수) 입니다."); ?>
                 <input type="text" name="ca_list_row" value='<?php echo $ca['ca_list_row']; ?>' id="ca_list_row" required class="required frm_input" size="3"> 줄
+                <?php echo help("한 페이지에 출력할 이미지 줄 수를 설정합니다.\n한 페이지에서 표시하는 상품수는 (1줄당 이미지 수 x 줄 수) 입니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_stock_qty">재고수량</label></th>
             <td>
-                <?php echo help("상품의 기본재고 수량을 설정합니다.\n재고를 사용하지 않는다면 숫자를 크게 입력하여 주십시오. 예) 999999"); ?>
                 <input type="text" name="ca_stock_qty" size="10" value="<?php echo $ca['ca_stock_qty']; ?>" id="ca_stock_qty" class="frm_input"> 개
+                <?php echo help("상품의 기본재고 수량을 설정합니다.\n재고를 사용하지 않는다면 숫자를 크게 입력하여 주십시오. 예) 999999"); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_sell_email">판매자 E-mail</label></th>
             <td>
-                <?php echo help("운영자와 판매자가 다른 경우에 사용합니다.\n이 분류에 속한 상품을 등록할 경우에 기본값으로 입력됩니다."); ?>
                 <input type="text" name="ca_sell_email" size="40" value="<?php echo get_sanitize_input($ca['ca_sell_email']); ?>" id="ca_sell_email" class="frm_input">
+                <?php echo help("운영자와 판매자가 다른 경우에 사용합니다.\n이 분류에 속한 상품을 등록할 경우에 기본값으로 입력됩니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_use">판매가능</label></th>
             <td>
-                <?php echo help("재고가 없거나 일시적으로 판매를 중단하시려면 체크 해제하십시오.\n체크 해제하시면 상품 출력을 하지 않으며, 주문도 받지 않습니다."); ?>
                 <input type="checkbox" name="ca_use" <?php echo ($ca['ca_use']) ? "checked" : ""; ?> value="1" id="ca_use">
                 예
+                <?php echo help("재고가 없거나 일시적으로 판매를 중단하시려면 체크 해제하십시오.\n체크 해제하시면 상품 출력을 하지 않으며, 주문도 받지 않습니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_nocoupon">쿠폰적용안함</label></th>
             <td>
-                <?php echo help("설정에 체크하시면 쿠폰생성 때 분류 검색 결과에 노출되지 않습니다."); ?>
                 <input type="checkbox" name="ca_nocoupon" <?php echo ($ca['ca_nocoupon']) ? "checked" : ""; ?> value="1" id="ca_nocoupon">
                 예
+                <?php echo help("설정에 체크하시면 쿠폰생성 때 분류 검색 결과에 노출되지 않습니다."); ?>
             </td>
         </tr>
         </tbody>
@@ -260,8 +260,6 @@ $pg_anchor .= '</ul>';
 
 <section id="anc_scatefrm_optional">
     <h2 class="h2_frm">선택 입력</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>분류 추가 선택입력</caption>
@@ -273,15 +271,15 @@ $pg_anchor .= '</ul>';
         <tr>
             <th scope="row"><label for="ca_include_head">상단파일경로</label></th>
             <td>
-                <?php echo help("입력하지 않으면 기본 상단 파일을 사용합니다.<br>상단 내용과 달리 PHP 코드를 사용할 수 있습니다."); ?>
                 <input type="text" name="ca_include_head" value="<?php echo $ca['ca_include_head']; ?>" id="ca_include_head" class="frm_input" size="60">
+                <?php echo help("입력하지 않으면 기본 상단 파일을 사용합니다.<br>상단 내용과 달리 PHP 코드를 사용할 수 있습니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_include_tail">하단 파일 경로</label></th>
             <td>
-                <?php echo help("입력하지 않으면 기본 하단 파일을 사용합니다.<br>하단 내용과 달리 PHP 코드를 사용할 수 있습니다."); ?>
                 <input type="text" name="ca_include_tail" value="<?php echo $ca['ca_include_tail']; ?>" id="ca_include_tail" class="frm_input" size="60">
+                <?php echo help("입력하지 않으면 기본 하단 파일을 사용합니다.<br>하단 내용과 달리 PHP 코드를 사용할 수 있습니다."); ?>
             </td>
         </tr>
         <tr id="admin_captcha_box" style="display:none;">
@@ -322,8 +320,6 @@ $pg_anchor .= '</ul>';
 
 <section id="anc_scatefrm_extra">
     <h2>여분필드 설정</h2>
-    <?php echo $pg_anchor ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <colgroup>
@@ -351,8 +347,6 @@ $pg_anchor .= '</ul>';
 <?php if ($w == "u") { ?>
 <section id="frm_etc">
     <h2 class="h2_frm">기타설정</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>분류 추가 기타설정</caption>
@@ -364,9 +358,9 @@ $pg_anchor .= '</ul>';
         <tr>
             <th scope="row">하위분류</th>
             <td>
-                <?php echo help("이 분류의 코드가 10 이라면 10 으로 시작하는 하위분류의 설정값을 이 분류와 동일하게 설정합니다.\n<strong>이 작업은 실행 후 복구할 수 없습니다.</strong>"); ?>
                 <label for="sub_category">이 분류의 하위분류 설정을, 이 분류와 동일하게 일괄수정</label>
                 <input type="checkbox" name="sub_category" value="1" id="sub_category" onclick="if (this.checked) if (confirm('이 분류에 속한 하위 분류의 속성을 똑같이 변경합니다.\n\n이 작업은 되돌릴 방법이 없습니다.\n\n그래도 변경하시겠습니까?')) return ; this.checked = false;">
+                <?php echo help("이 분류의 코드가 10 이라면 10 으로 시작하는 하위분류의 설정값을 이 분류와 동일하게 설정합니다.\n<strong>이 작업은 실행 후 복구할 수 없습니다.</strong>"); ?>
             </td>
         </tr>
         </tbody>
@@ -375,9 +369,9 @@ $pg_anchor .= '</ul>';
 </section>
 
 <?php } ?>
-<div class="btn_fixed_top">
-    <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
+<div class="btn_save">
     <a href="./categorylist.php?<?php echo $qstr; ?>" class="btn_02 btn">목록</a>
+    <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
 </div>
 </form>
 

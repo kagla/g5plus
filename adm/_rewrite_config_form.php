@@ -39,7 +39,6 @@ add_javascript('<script src="' . G5_JS_URL . '/remodal/remodal.js"></script>', 1
 ?>
 <section id="anc_cf_url">
     <h2 class="h2_frm">짧은 주소 설정</h2>
-    <?php echo $pg_anchor ?>
     <div class="local_desc02 local_desc">
         <p>
             게시판과 컨텐츠 페이지에 짧은 URL 을 사용합니다. Apache 서버에서는 아래 설정 코드가 적용되면 모든 주소에서 .php 확장자가 빠집니다. <a href="https://sir.kr/manual/g5/286" class="btn btn_03" target="_blank" style="margin-left:10px">설정 관련 메뉴얼 보기</a>

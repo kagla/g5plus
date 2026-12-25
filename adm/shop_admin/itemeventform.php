@@ -96,10 +96,10 @@ include_once (G5_ADMIN_PATH.'/admin.head.php');
     <tr>
         <th scope="row"><label for="ev_skin">상품 목록 형태</label></th>
         <td>
-            <?php echo help('테마의 '.G5_SHOP_DIR.' 폴더에 있는 list.숫자.php 파일 가운데 고릅니다.'); ?>
             <select name="ev_skin" id="ev_skin">
                 <?php echo get_shop_form_options('list', $ev['ev_skin']); ?>
             </select>
+            <?php echo help('테마의 '.G5_SHOP_DIR.' 폴더에 있는 list.숫자.php 파일 가운데 고릅니다.'); ?>
         </td>
     </tr>
     <tr>
@@ -117,25 +117,25 @@ include_once (G5_ADMIN_PATH.'/admin.head.php');
     <tr>
         <th scope="row"><label for="ev_list_mod">1줄당 이미지 수</label></th>
         <td>
-            <?php echo help("1행에 설정한 값만큼의 상품을 출력합니다. 목록 형태에 따라 1행에 하나의 상품만 출력할 수도 있습니다."); ?>
             <input type="text" name="ev_list_mod" value="<?php echo $ev['ev_list_mod']; ?>" id="ev_list_mod" required class="required frm_input" size="3"> 개
+            <?php echo help("1행에 설정한 값만큼의 상품을 출력합니다. 목록 형태에 따라 1행에 하나의 상품만 출력할 수도 있습니다."); ?>
         </td>
     </tr>
     <tr>
         <th scope="row"><label for="ev_list_row">이미지 줄 수</label></th>
         <td>
-            <?php echo help("한 페이지에 출력할 이미지 줄 수를 설정합니다.\n한 페이지에 표시되는 상품수는 (1줄당 이미지 수 x 줄 수) 입니다."); ?>
             <input type="text" name="ev_list_row" value="<?php echo $ev['ev_list_row']; ?>" id="ev_list_row" required class="required frm_input" size="3"> 줄
+            <?php echo help("한 페이지에 출력할 이미지 줄 수를 설정합니다.\n한 페이지에 표시되는 상품수는 (1줄당 이미지 수 x 줄 수) 입니다."); ?>
         </td>
     </tr>
     <tr>
         <th scope="row"><label for="ev_use">사용</label></th>
         <td>
-            <?php echo help("사용하지 않으면 레이아웃의 이벤트 메뉴 및 이벤트 관련 페이지에 접근할 수 없습니다."); ?>
             <select name="ev_use" id="ev_use">
                 <option value="1" <?php echo get_selected($ev['ev_use'], 1); ?>>사용</option>
                 <option value="0" <?php echo get_selected($ev['ev_use'], 0); ?>>사용안함</option>
             </select>
+            <?php echo help("사용하지 않으면 레이아웃의 이벤트 메뉴 및 이벤트 관련 페이지에 접근할 수 없습니다."); ?>
         </td>
     </tr>
     <tr>
@@ -288,7 +288,7 @@ include_once (G5_ADMIN_PATH.'/admin.head.php');
     </table>
 </div>
 
-<div class="btn_fixed_top">
+<div class="btn_save">
     <a href="./itemevent.php" class="btn btn_02">목록</a>
     <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
 </div>

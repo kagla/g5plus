@@ -215,9 +215,10 @@ if ($is_nicepay_vbank_pg_cancel) {
 }
 ?>
 
+<?php echo $pg_anchor; ?>
+
 <section id="anc_sodr_list">
     <h2 class="h2_frm">주문상품 목록</h2>
-    <?php echo $pg_anchor; ?>
     <div class="local_desc02 local_desc">
         <p>
             현재 주문상태 <strong><?php echo $od['od_status'] ?></strong>
@@ -471,8 +472,6 @@ if ($is_nicepay_vbank_pg_cancel) {
 
 <section id="anc_sodr_pay">
     <h2 class="h2_frm">주문결제 내역</h2>
-    <?php echo $pg_anchor; ?>
-
     <?php
     // 주문금액 = 상품구입금액 + 배송비 + 추가배송비
     $amount['order'] = $od['od_cart_price'] + $od['od_send_cost'] + $od['od_send_cost2'];
@@ -533,8 +532,6 @@ if ($is_nicepay_vbank_pg_cancel) {
 
 <section class="">
     <h2 class="h2_frm">결제상세정보</h2>
-    <?php echo $pg_anchor; ?>
-
     <form name="frmorderreceiptform" action="./orderformreceiptupdate.php" method="post" autocomplete="off">
     <input type="hidden" name="od_id" value="<?php echo $od_id; ?>">
     <input type="hidden" name="sort1" value="<?php echo $sort1; ?>">
@@ -1014,8 +1011,8 @@ if ($is_nicepay_vbank_pg_cancel) {
                 <tr>
                     <th scope="row"><label for="od_send_mail">메일발송</label></th>
                     <td>
-                        <?php echo help("주문자님께 입금, 배송내역을 메일로 발송합니다.\n메일발송시 상점메모에 기록됩니다."); ?>
                         <input type="checkbox" name="od_send_mail" value="1" id="od_send_mail"> 메일발송
+                        <?php echo help("주문자님께 입금, 배송내역을 메일로 발송합니다.\n메일발송시 상점메모에 기록됩니다."); ?>
                     </td>
                 </tr>
                 <?php } ?>
@@ -1042,7 +1039,6 @@ if ($is_nicepay_vbank_pg_cancel) {
 
 <section id="anc_sodr_memo">
     <h2 class="h2_frm">상점메모</h2>
-    <?php echo $pg_anchor; ?>
     <div class="local_desc02 local_desc">
         <p>
             현재 열람 중인 주문에 대한 내용을 메모하는곳입니다.<br>
@@ -1073,8 +1069,6 @@ if ($is_nicepay_vbank_pg_cancel) {
 
 <section>
     <h2 class="h2_frm">주문자/배송지 정보</h2>
-    <?php echo $pg_anchor; ?>
-
     <form name="frmorderform3" action="./orderformupdate.php" method="post">
     <input type="hidden" name="od_id" value="<?php echo $od_id; ?>">
     <input type="hidden" name="sort1" value="<?php echo $sort1; ?>">

@@ -110,6 +110,13 @@ $colspan = 4;
     <input type="hidden" name="page" value="<?php echo $page ?>">
     <input type="hidden" name="token" value="<?php echo isset($token) ? $token : ''; ?>">
 
+    <?php if ($is_admin == 'super') { ?>
+        <div class="btn_sel">
+            <span class="btn_sel_num" aria-live="polite">0건 선택</span>
+            <button type="submit" class="btn btn_02">선택삭제</button>
+        </div>
+    <?php } ?>
+
     <div class="tbl_head01 tbl_wrap">
         <table>
             <caption><?php echo $g5['title']; ?> 목록</caption>
@@ -150,12 +157,6 @@ $colspan = 4;
         </table>
 
     </div>
-
-    <?php if ($is_admin == 'super') { ?>
-        <div class=" btn_fixed_top">
-            <button type="submit" class="btn btn_02">선택삭제</button>
-        </div>
-    <?php } ?>
 
 </form>
 

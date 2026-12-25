@@ -294,7 +294,6 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
                 <tr>
                     <th scope="row"><label for="mb_icon">회원아이콘</label></th>
                     <td colspan="3">
-                        <?php echo help('이미지 크기는 <strong>넓이 ' . $config['cf_member_icon_width'] . '픽셀 높이 ' . $config['cf_member_icon_height'] . '픽셀</strong>로 해주세요.') ?>
                         <input type="file" name="mb_icon" id="mb_icon">
                         <?php
                         $mb_dir = substr(isset($mb['mb_id']) ? $mb['mb_id'] : '', 0, 2);
@@ -306,12 +305,12 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
                             echo '<input type="checkbox" id="del_mb_icon" name="del_mb_icon" value="1">삭제';
                         }
                         ?>
+                        <?php echo help('이미지 크기는 <strong>넓이 ' . $config['cf_member_icon_width'] . '픽셀 높이 ' . $config['cf_member_icon_height'] . '픽셀</strong>로 해주세요.') ?>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row"><label for="mb_img">회원이미지</label></th>
                     <td colspan="3">
-                        <?php echo help('이미지 크기는 <strong>넓이 ' . $config['cf_member_img_width'] . '픽셀 높이 ' . $config['cf_member_img_height'] . '픽셀</strong>로 해주세요.') ?>
                         <input type="file" name="mb_img" id="mb_img">
                         <?php
                         $mb_dir = substr(isset($mb['mb_id']) ? $mb['mb_id'] : '', 0, 2);
@@ -321,6 +320,7 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
                             echo '<input type="checkbox" id="del_mb_img" name="del_mb_img" value="1">삭제';
                         }
                         ?>
+                        <?php echo help('이미지 크기는 <strong>넓이 ' . $config['cf_member_img_width'] . '픽셀 높이 ' . $config['cf_member_img_height'] . '픽셀</strong>로 해주세요.') ?>
                     </td>
                 </tr>
                 <tr>
@@ -607,7 +607,7 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
         </table>
     </div>
 
-    <div class="btn_fixed_top">
+    <div class="btn_save">
         <a href="./member_list.php?<?php echo $qstr ?>" class="btn btn_02">목록</a>
         <input type="submit" value="확인" class="btn_submit btn" accesskey='s'>
     </div>

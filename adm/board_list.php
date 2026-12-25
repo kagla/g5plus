@@ -64,6 +64,12 @@ require_once './admin.head.php';
 $colspan = 13;
 ?>
 
+<div class="btn_fixed_top">
+    <?php if ($is_admin == 'super') { ?>
+        <a href="./board_form.php" id="bo_add" class="btn_01 btn">게시판 추가</a>
+    <?php } ?>
+</div>
+
 <div class="local_ov01 local_ov">
     <?php echo $listall ?>
     <span class="btn_ov01"><span class="ov_txt">생성된 게시판수</span><span class="ov_num"> <?php echo number_format($total_count) ?>개</span></span>
@@ -88,6 +94,14 @@ $colspan = 13;
     <input type="hidden" name="stx" value="<?php echo $stx ?>">
     <input type="hidden" name="page" value="<?php echo $page ?>">
     <input type="hidden" name="token" value="<?php echo isset($token) ? $token : ''; ?>">
+
+    <div class="btn_sel">
+        <span class="btn_sel_num" aria-live="polite">0건 선택</span>
+        <input type="submit" name="act_button" value="선택수정" onclick="document.pressed=this.value" class="btn_02 btn">
+        <?php if ($is_admin == 'super') { ?>
+            <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn_02 btn">
+        <?php } ?>
+    </div>
 
     <div class="tbl_head01 tbl_wrap">
         <table>
@@ -188,13 +202,6 @@ $colspan = 13;
         </table>
     </div>
 
-    <div class="btn_fixed_top">
-        <input type="submit" name="act_button" value="선택수정" onclick="document.pressed=this.value" class="btn_02 btn">
-        <?php if ($is_admin == 'super') { ?>
-            <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn_02 btn">
-            <a href="./board_form.php" id="bo_add" class="btn_01 btn">게시판 추가</a>
-        <?php } ?>
-    </div>
 
 </form>
 

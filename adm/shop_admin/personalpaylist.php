@@ -62,6 +62,10 @@ include_once (G5_ADMIN_PATH.'/admin.head.php');
 $colspan = 10;
 ?>
 
+<div class="btn_fixed_top">
+    <a href="./personalpayform.php" id="personalpay_add" class="btn btn_01">개인결제 추가</a>
+</div>
+
 <div class="local_ov01 local_ov">
    <span class="btn_ov01"><span class="ov_txt">전체 </span><span class="ov_num"> <?php echo number_format($total_count) ?>건 </span></span>
 </div>
@@ -86,6 +90,11 @@ $colspan = 10;
 <input type="hidden" name="stx" value="<?php echo $stx; ?>">
 <input type="hidden" name="page" value="<?php echo $page; ?>">
 <input type="hidden" name="token" value="">
+
+<div class="btn_sel">
+    <span class="btn_sel_num" aria-live="polite">0건 선택</span>
+    <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn btn_02">
+</div>
 
 <div class="tbl_head01 tbl_wrap">
     <table>
@@ -147,10 +156,6 @@ $colspan = 10;
     </table>
 </div>
 
-<div class="btn_fixed_top">
-    <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn btn_02">
-    <a href="./personalpayform.php" id="personalpay_add" class="btn btn_01">개인결제 추가</a>
-</div>
 
 </form>
 

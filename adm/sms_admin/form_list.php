@@ -108,6 +108,10 @@ function multi_update(sel)
 }
 </script>
 
+<div class="btn_fixed_top">
+    <a href="./form_write.php?page=<?php echo $page?>&amp;fg_no=<?php echo $fg_no?>" class="btn btn_01">이모티콘 추가</a>
+</div>
+
 <div class="local_ov01 local_ov">
     <span class="btn_ov01"><span class="ov_txt">건수</span><span class="ov_num"><?php echo number_format($total_count);?>건</span></span> 
 </div>
@@ -150,6 +154,11 @@ function multi_update(sel)
 <input type="hidden" name="fg_no" value="<?php echo $fg_no; ?>">
 <input type="hidden" name="sw" value="">
 <input type="hidden" name="atype" value="del">
+<div class="btn_sel">
+    <input type="submit" name="act_button" value="선택이동" onclick="document.pressed=this.value" class="btn btn_02">
+    <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn btn_02">
+</div>
+
 <ul id="sms5_preset" class="sms5_box">
     <?php
     $count = 1;
@@ -193,11 +202,6 @@ function multi_update(sel)
     <?php } ?>
 </ul>
 
-<div class="btn_fixed_top" >
-    <input type="submit" name="act_button" value="선택이동" onclick="document.pressed=this.value" class="btn btn_02">
-    <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn btn_02">
-    <a href="./form_write.php?page=<?php echo $page?>&amp;fg_no=<?php echo $fg_no?>" class="btn btn_01">이모티콘 추가</a>
-</div>
 
 </form>
 <script>

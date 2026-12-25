@@ -46,8 +46,8 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
                 <tr>
                     <th scope="row"><label for="fm_order">출력순서</label></th>
                     <td>
-                        <?php echo help('숫자가 작을수록 FAQ 분류에서 먼저 출력됩니다.'); ?>
                         <input type="text" name="fm_order" value="<?php echo $fm['fm_order']; ?>" id="fm_order" class="frm_input" maxlength="10" size="10">
+                        <?php echo help('숫자가 작을수록 FAQ 분류에서 먼저 출력됩니다.'); ?>
                     </td>
                 </tr>
                 <tr>
@@ -133,7 +133,7 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
         </table>
     </div>
 
-    <div class="btn_fixed_top">
+    <div class="btn_save">
         <a href="./faqmasterlist.php" class="btn btn_02">목록</a>
         <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
     </div>
