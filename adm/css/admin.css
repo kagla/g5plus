@@ -664,8 +664,18 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
 .sit_amt, .sit_camt, .sit_qty {text-align:right !important}
 .sit_wimg, .sbn_image {display:none}
 .sbn_image {margin:0 0 10px;text-align:left}
-#fitemlistupdate .td_sort select {width:32%;margin-right:0.6%}
-#fitemlistupdate .td_sort {min-width:210px}
+/* 상품관리: 한 상품을 상품명, 분류, 나머지 값의 세 줄로 보여 너비를 줄인다. */
+#fitemlistupdate, #fitemlistupdate ~ .pg_wrap {max-width:900px}
+#fitemlistupdate thead .th_left {text-align:left}
+#fitemlistupdate thead th {padding-top:5px;padding-bottom:5px}
+#fitemlistupdate tbody td {padding:3px 5px}
+#fitemlistupdate tbody tr:has(> .td_chk) > td {padding-top:10px}
+#fitemlistupdate tbody tr:has(> [headers="th_hit"]) > td, #fitemlistupdate tbody .td_chk, #fitemlistupdate tbody .td_mng {padding-bottom:10px}
+#fitemlistupdate .td_input input {width:100%}
+#fitemlistupdate .td_sort {text-align:left}
+#fitemlistupdate .td_sort select {width:calc((100% - 9px) / 3)}
+#fitemlistupdate .it_code {overflow-wrap:anywhere}
+#fitemlistupdate .td_img {width:72px}
 #sit_compact {padding:15px 0;background:var(--surface-2);text-align:center}
 .sit_option {margin:0 0 10px;padding:10px 10px 0;background:var(--surface-2)}
 .sit_option_frm_wrapper {max-height:500px;margin:0 0 10px;border:1px solid var(--line);overflow-y:auto}
