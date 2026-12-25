@@ -112,6 +112,7 @@ hr {height:1px;border:0;background:var(--line)}
 .gnb_small .gnb_name, #gnb.gnb_small .ico_down {display:none}
 #gnb.gnb_small .gnb_oparea {display:none;position:absolute;top:0;left:55px;width:208px;max-height:calc(100vh - 72px);padding:6px 0;overflow-y:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:0 4px 4px 0;box-shadow:0 6px 18px var(--shadow)}
 #gnb.gnb_small .gnb_li:hover .gnb_oparea, #gnb.gnb_small .is_fly .gnb_oparea {display:block}
+#gnb.gnb_small:has(.is_fly) .gnb_li:not(.is_fly):hover .gnb_oparea {display:none} /* 한 번에 하나만 펼친다. */
 .gnb_small .gnb_oparea_tit {display:block;padding:6px 16px}
 #gnb.gnb_small .gnb_2da {padding:5px 16px}
 

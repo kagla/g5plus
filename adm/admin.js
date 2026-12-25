@@ -329,8 +329,11 @@ $(function() {
         refresh();
     });
 
+    // 눌러서 펼쳐 둔 메뉴가 있어도 다른 그림에 올리면 그 메뉴만 보인다.
     $li.on("mouseenter", function() {
-        if (is_small()) fit_fly(this);
+        if (!is_small()) return;
+        if ($(this).siblings(".is_fly").removeClass("is_fly").length) refresh();
+        fit_fly(this);
     });
 
     $("#btn_gnb_all").on("click", function() {
