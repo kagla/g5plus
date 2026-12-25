@@ -70,10 +70,11 @@ add_javascript('<script src="' . G5_JS_URL . '/remodal/remodal.js"></script>', 1
             </colgroup>
             <tbody>
                 <?php
+                $board_url = G5_URL . (g5_board_url_dir() ? '/' . g5_board_url_dir() : '') . '/free';
                 $short_url_arrs = array(
                     '0' => array('label' => '사용안함', 'url' => g5_clean_url(G5_BBS_URL . '/board.php?bo_table=free&wr_id=123')),
-                    '1' => array('label' => '숫자', 'url' => G5_URL . '/free/123'),
-                    '2' => array('label' => '글 이름', 'url' => G5_URL . '/free/안녕하세요/'),
+                    '1' => array('label' => '숫자', 'url' => $board_url . '/123'),
+                    '2' => array('label' => '글 이름', 'url' => $board_url . '/안녕하세요/'),
                 );
                 foreach ($short_url_arrs as $k => $v) {
                     $checked = ((int) $config['cf_bbs_rewrite'] === (int) $k) ? 'checked' : '';

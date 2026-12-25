@@ -15,6 +15,26 @@ function g5_use_clean_url()
     return (bool) run_replace('use_clean_url', $use);
 }
 
+// 게시판의 짧은 주소 앞에 붙는 이름. /board/free 에서 board 이다.
+// .htaccess 규칙이 이 주소를 알 때(G5_CLEAN_URL 값이 2 이상)만 붙인다.
+// 규칙이 예전 것이거나 없는 서버(Nginx 등)에서는 예전처럼 /free 를 쓰므로 설정을 바꾸지 않아도 동작한다.
+function g5_board_url_dir()
+{
+    static $dir = null;
+
+    if ($dir === null) {
+        $level = 0;
+        foreach (array('G5_CLEAN_URL', 'REDIRECT_G5_CLEAN_URL') as $key) {
+            if (!empty($_SERVER[$key])) {
+                $level = max($level, (int) $_SERVER[$key]);
+            }
+        }
+        $dir = $level > 1 ? G5_BOARD_DIR : '';
+    }
+
+    return run_replace('board_url_dir', $dir);
+}
+
 // 최상위 폴더에서 페이지가 아니어서 확장자 없는 주소를 만들지 않는 파일. 같은 이름의 게시판 주소를 가리지 않게 한다.
 function g5_clean_url_except_names()
 {
@@ -217,7 +237,33 @@ function g5_clean_url_script_part($m)
     return substr($m[0], 0, -strlen($m[3])).$clean;
 }
 
-// 예전 .php 주소로 들어오면 확장자 없는 주소로 보낸다. 폼 전송(POST)과 스크립트 요청은 그대로 처리한다.
+// 예전 게시판 주소(/free/1)로 들어왔을 때 옮겨 갈 새 주소(/board/free/1). 옮길 필요가 없으면 빈 값
+function g5_old_board_url($uri)
+{
+    global $config, $board;
+
+    $dir = g5_board_url_dir();
+
+    if (!$dir || empty($config['cf_bbs_rewrite']) || empty($board['bo_table']) || empty($_GET['rewrite'])) {
+        return '';
+    }
+
+    if (!in_array(basename($_SERVER['SCRIPT_NAME']), array('board.php', 'write.php'), true)) {
+        return '';
+    }
+
+    $base = rtrim((string) parse_url(G5_URL, PHP_URL_PATH), '/').'/';
+    $old = $base.$board['bo_table'];
+
+    // 이미 새 주소이거나 /bbs/board.php 처럼 짧은 주소가 아니면 그대로 둔다.
+    if (strpos($uri, $base.$dir.'/') === 0 || !preg_match('#^'.preg_quote($old, '#').'(?=[/?]|$)#', $uri)) {
+        return '';
+    }
+
+    return $base.$dir.'/'.substr($uri, strlen($base));
+}
+
+// 예전 주소로 들어오면 지금 쓰는 주소로 보낸다. 폼 전송(POST)과 스크립트 요청은 그대로 처리한다.
 function g5_redirect_clean_url()
 {
     if (!g5_use_clean_url() || headers_sent() || !isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -230,7 +276,20 @@ function g5_redirect_clean_url()
 
     $uri = $_SERVER['REQUEST_URI'];
 
-    if (!preg_match('/^\/[^?]*\.php(?:\?|$)/i', $uri) || preg_match('/^\/\//', $uri) || preg_match('/[\x00-\x1F\x7F]/', $uri)) {
+    if (preg_match('/^\/\//', $uri) || preg_match('/[\x00-\x1F\x7F]/', $uri)) {
+        return;
+    }
+
+    if ($url = g5_old_board_url($uri)) {
+        if (run_replace('use_redirect_clean_url', true, $url)) {
+            header('Cache-Control: no-cache');
+            header('Location: '.$url, true, 301);
+            exit;
+        }
+        return;
+    }
+
+    if (!preg_match('/^\/[^?]*\.php(?:\?|$)/i', $uri)) {
         return;
     }
 
@@ -283,7 +342,7 @@ function get_pretty_url($folder, $no='', $query_string='', $action='')
 
         } else if(in_array($folder, $boards)) {     // 게시판
 
-            $segments[1] = $folder;
+            $segments[1] = g5_board_url_dir() ? g5_board_url_dir().'/'.$folder : $folder;
 
             if($no) {
 
@@ -422,6 +481,10 @@ function short_url_clean($string_url, $add_qry=''){
 
         if( $add_qry ){
             $add_param .= $add_param ? '&amp;'.$add_qry : '?'.$add_qry;
+        }
+
+        if( !empty($s['bo_table']) && g5_board_url_dir() ){
+            $return_url .= '/'.g5_board_url_dir();
         }
 
         foreach($s as $k => $v) { $return_url .= '/'.$v; }
@@ -620,6 +683,12 @@ function get_nginx_conf_rules($return_string = false)
     $rules[] = "rewrite ^{$base_path}content/([0-9a-zA-Z_]+)$ {$base_path}" . G5_BBS_DIR . "/content.php?co_id=$1&rewrite=1 break;";
     $rules[] = "rewrite ^{$base_path}content/([^/]+)/$ {$base_path}" . G5_BBS_DIR . "/content.php?co_seo_title=$1&rewrite=1 break;";
     $rules[] = "rewrite ^{$base_path}rss/([0-9a-zA-Z_]+)$ {$base_path}" . G5_BBS_DIR . "/rss.php?bo_table=$1 break;";
+    $board_path = $base_path . G5_BOARD_DIR . '/';
+    $rules[] = "rewrite ^{$board_path}([0-9a-zA-Z_]+)/?$ {$base_path}" . G5_BBS_DIR . "/board.php?bo_table=$1&rewrite=1 break;";
+    $rules[] = "rewrite ^{$board_path}([0-9a-zA-Z_]+)/write$ {$base_path}" . G5_BBS_DIR . "/write.php?bo_table=$1&rewrite=1 break;";
+    $rules[] = "rewrite ^{$board_path}([0-9a-zA-Z_]+)/([^/]+)/$ {$base_path}" . G5_BBS_DIR . "/board.php?bo_table=$1&wr_seo_title=$2&rewrite=1 break;";
+    $rules[] = "rewrite ^{$board_path}([0-9a-zA-Z_]+)/([0-9]+)$ {$base_path}" . G5_BBS_DIR . "/board.php?bo_table=$1&wr_id=$2&rewrite=1 break;";
+    // 예전 게시판 주소
     $rules[] = "rewrite ^{$base_path}([0-9a-zA-Z_]+)$ {$base_path}" . G5_BBS_DIR . "/board.php?bo_table=$1&rewrite=1 break;";
     $rules[] = "rewrite ^{$base_path}([0-9a-zA-Z_]+)/write$ {$base_path}" . G5_BBS_DIR . "/write.php?bo_table=$1&rewrite=1 break;";
     $rules[] = "rewrite ^{$base_path}([0-9a-zA-Z_]+)/([^/]+)/$ {$base_path}" . G5_BBS_DIR . "/board.php?bo_table=$1&wr_seo_title=$2&rewrite=1 break;";
@@ -645,8 +714,8 @@ function get_mod_rewrite_rules($return_string = false, $site_url = G5_URL)
         $rules[] = $add_rules;
     }
 
-    // 규칙이 동작한다는 것을 PHP에 알린다. (g5_use_clean_url 함수 참고)
-    $rules[] = 'RewriteRule ^ - [E=G5_CLEAN_URL:1]';
+    // 규칙이 동작한다는 것을 PHP에 알린다. 2는 /board/free 주소를 안다는 뜻이다. (g5_use_clean_url, g5_board_url_dir 함수 참고)
+    $rules[] = 'RewriteRule ^ - [E=G5_CLEAN_URL:2]';
     $rules[] = 'RewriteCond %{REQUEST_FILENAME} -f [OR]';
     $rules[] = 'RewriteCond %{REQUEST_FILENAME} -d';
     $rules[] = 'RewriteRule ^ - [L]';
@@ -664,6 +733,11 @@ function get_mod_rewrite_rules($return_string = false, $site_url = G5_URL)
     $rules[] = 'RewriteRule ^content/([0-9a-zA-Z_]+)$ ' . G5_BBS_DIR . '/content.php?co_id=$1&rewrite=1 [QSA,L]';
     $rules[] = 'RewriteRule ^content/([^/]+)/$ ' . G5_BBS_DIR . '/content.php?co_seo_title=$1&rewrite=1 [QSA,L]';
     $rules[] = 'RewriteRule ^rss/([0-9a-zA-Z_]+)$ ' . G5_BBS_DIR . '/rss.php?bo_table=$1 [QSA,L]';
+    $rules[] = 'RewriteRule ^' . G5_BOARD_DIR . '/([0-9a-zA-Z_]+)/?$ ' . G5_BBS_DIR . '/board.php?bo_table=$1&rewrite=1 [QSA,L]';
+    $rules[] = 'RewriteRule ^' . G5_BOARD_DIR . '/([0-9a-zA-Z_]+)/([^/]+)/$ ' . G5_BBS_DIR . '/board.php?bo_table=$1&wr_seo_title=$2&rewrite=1 [QSA,L]';
+    $rules[] = 'RewriteRule ^' . G5_BOARD_DIR . '/([0-9a-zA-Z_]+)/write$ ' . G5_BBS_DIR . '/write.php?bo_table=$1&rewrite=1 [QSA,L]';
+    $rules[] = 'RewriteRule ^' . G5_BOARD_DIR . '/([0-9a-zA-Z_]+)/([0-9]+)$ ' . G5_BBS_DIR . '/board.php?bo_table=$1&wr_id=$2&rewrite=1 [QSA,L]';
+    // 예전 게시판 주소. 새 주소로 보낸다. (g5_redirect_clean_url 함수 참고)
     $rules[] = 'RewriteRule ^([0-9a-zA-Z_]+)$ ' . G5_BBS_DIR . '/board.php?bo_table=$1&rewrite=1 [QSA,L]';
     $rules[] = 'RewriteRule ^([0-9a-zA-Z_]+)/([^/]+)/$ ' . G5_BBS_DIR . '/board.php?bo_table=$1&wr_seo_title=$2&rewrite=1 [QSA,L]';
     $rules[] = 'RewriteRule ^([0-9a-zA-Z_]+)/write$ ' . G5_BBS_DIR . '/write.php?bo_table=$1&rewrite=1 [QSA,L]';
@@ -677,7 +751,7 @@ function get_mod_rewrite_rules($return_string = false, $site_url = G5_URL)
 // .htaccess 내용에 지금 쓰는 규칙이 모두 있는지 검사한다. 예전 버전의 규칙이거나 쇼핑몰 규칙이 빠졌으면 false
 function g5_has_rewrite_rules($code)
 {
-    if (strpos($code, 'G5_CLEAN_URL') === false) {
+    if (strpos($code, 'G5_CLEAN_URL:2') === false) {
         return false;
     }
 
