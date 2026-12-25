@@ -312,7 +312,7 @@ html[data-color="dark"] .sctrl button span {filter:invert(0.91)}
 .sct_ct ul:after {display:block;visibility:hidden;clear:both;content:""}
 .sct_ct a {text-decoration:none}
 .sct_ct_parent {font-weight:bold}
-.sct_ct_here {color:var(--danger) !important}
+.sct_ct_here {color:var(--link) !important}
 
 #sct_ct_1 li {float:left;width:20%}
 #sct_ct_1 li a {display:block;padding:5px 0;font-weight:500}

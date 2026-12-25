@@ -394,8 +394,9 @@ a.btn_b03, .btn_b03 {display:inline-block;background:var(--surface);border:1px s
 a.btn_b03:hover, .btn_b03:hover {background:var(--surface-2)}
 a.btn_b04, .btn_b04 {display:inline-block;background:var(--surface);border:1px solid var(--line);color:var(--text-3);text-decoration:none;vertical-align:middle}
 a.btn_b04:hover, .btn_b04:hover {color:var(--text);background:var(--surface-2)}
-a.btn_admin,.btn_admin {display:inline-block;color:var(--danger);text-decoration:none;vertical-align:middle} /* 관리자 전용 버튼 */
-.btn_admin:hover, a.btn_admin:hover {color:var(--danger)}
+a.btn_admin,.btn_admin {display:inline-block;color:var(--link);text-decoration:none;vertical-align:middle} /* 관리자 전용 버튼 */
+.btn_admin:hover, a.btn_admin:hover {color:var(--link)}
+.fa-cog {color:var(--link)} /* 관리자 화면으로 가는 톱니는 어디서나 테마설정의 강조색 */
 
 
 /* 기본테이블 */

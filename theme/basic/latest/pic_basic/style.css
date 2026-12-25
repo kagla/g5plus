@@ -6,8 +6,8 @@
 .pic_lt li{float:left;width:20%;padding:0 10px}
 .pic_lt li .lt_img{margin:5px 0;display:block}
 .pic_lt li .lt_img img{width:100%;height:auto;border-radius:var(--round)}
-.pic_lt li a:hover{color:var(--danger)}
-.pic_lt li .fa-heart{color:var(--danger);}
+.pic_lt li a:hover{color:var(--link)}
+.pic_lt li .fa-heart{color:var(--link)}
 .pic_lt li .fa-lock{display: inline-block;line-height: 14px;width: 16px;font-size: 0.833em;color: var(--link);background: var(--primary-soft);text-align: center;border-radius: 2px;font-size: 12px;border:1px solid var(--primary-line)}
 .pic_lt li .new_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
 .pic_lt li .hot_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}

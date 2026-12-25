@@ -267,7 +267,7 @@
 #bo_gall .gall_li .gall_chk {position:absolute;top:0;left:0;padding:5px;z-index:1}
 #bo_gall .gall_box {position:relative;margin:0 0 50px 0;border-radius:0 0 2px 2px}
 #bo_gall .gall_con {position:relative}
-#bo_gall .gall_now .gall_text_href a {color:var(--danger)}
+#bo_gall .gall_now .gall_text_href a {color:var(--link)}
 #bo_gall .gall_href a:link, #bo_gall .gall_href a:focus, #bo_gall .gall_href a:hover {text-decoration:none}
 #bo_gall .gall_img {border-bottom:1px solid var(--line);text-align:center;overflow:hidden}
 #bo_gall .gall_img a,#bo_gall .gall_img .no_image,#bo_gall .gall_img .is_notice {display:block}

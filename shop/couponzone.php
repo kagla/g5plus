@@ -14,7 +14,7 @@ $g5['title'] = '쿠폰존';
 include_once(G5_SHOP_PATH.'/_head.php');
 
 if ($is_admin)
-    echo '<div class="sct_admin"><a href="'.G5_ADMIN_URL.'/shop_admin/couponzonelist.php" class="btn_admin btn"><span class="sound_only">쿠폰존 관리</span><i class="fa fa-cog fa-spin fa-fw"></i></a></div>';
+    echo '<div class="sct_admin"><a href="'.G5_ADMIN_URL.'/shop_admin/couponzonelist.php" class="btn_admin btn"><span class="sound_only">쿠폰존 관리</span><i class="fa fa-cog fa-fw"></i></a></div>';
 
 include_once(get_theme_path('shop/couponzone.10.php'));
 
