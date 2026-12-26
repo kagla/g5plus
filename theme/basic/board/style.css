@@ -129,6 +129,11 @@
 #bo_v_act .bo_btn {height:50px;padding:0 24px;font-size:16px}
 #bo_v_act .bo_v_good {border-color:var(--link);color:var(--link);font-weight:700}
 #bo_v_act .bo_v_good:hover {background:var(--primary-soft)}
+/* 내가 누른 단추 */
+#bo_v_act .bo_btn[aria-pressed="true"] {border-color:var(--ink);background:var(--ink);color:var(--on-ink);font-weight:700}
+#bo_v_act .bo_v_good[aria-pressed="true"] {border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+#bo_v_act [aria-pressed="true"] .fa-thumbs-o-up:before {content:"\f164"}
+#bo_v_act [aria-pressed="true"] .fa-thumbs-o-down:before {content:"\f165"}
 .bo_v_act_gng {position:relative}
 #bo_v_act_good, #bo_v_act_nogood {display:none;position:absolute;bottom:56px;left:50%;z-index:10;padding:8px 14px;border-radius:4px;background:var(--btn-dark);color:var(--on-primary);font-size:14px;font-weight:500;white-space:nowrap;transform:translateX(-50%)}
 

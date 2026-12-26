@@ -96,6 +96,7 @@ if ($write['wr_reply'] == '' && ($is_admin == 'super' || $is_admin == 'group')) 
 $scrap_href = '';
 $good_href = '';
 $nogood_href = '';
+$my_good = ''; // 내가 이 글에 누른 것: good, nogood, 없으면 빈 값
 if ($is_member) {
     // 스크랩 링크
     $scrap_href = G5_BBS_URL.'/scrap_popin.php?bo_table='.$bo_table.'&amp;wr_id='.$wr_id;
@@ -103,6 +104,11 @@ if ($is_member) {
     // 추천·비추천 링크에 이 회원·게시물 전용 토큰을 붙인다. 다른 사이트의 링크·이미지로 추천을 보내지 못하게 하고,
     // 스킨은 링크를 그대로 쓰므로 사용자 스킨도 고치지 않아도 된다.
     $good_token = ($board['bo_use_good'] || $board['bo_use_nogood']) ? g5_get_form_token('good_'.$bo_table.'_'.(int)$wr_id, $member['mb_id']) : '';
+
+    if ($good_token) {
+        $my_good_row = sql_fetch(" select bg_flag from {$g5['board_good_table']} where bo_table = '{$bo_table}' and wr_id = '{$wr_id}' and mb_id = '{$member['mb_id']}' ");
+        $my_good = isset($my_good_row['bg_flag']) ? $my_good_row['bg_flag'] : '';
+    }
 
     // 추천 링크
     if ($board['bo_use_good'])

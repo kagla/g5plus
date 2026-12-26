@@ -44,7 +44,7 @@ if ($sw_open) {
 }
 
 $sw_write = get_site_write_url($home['board']);
-$sw_can = $is_member && $sw_board && $member['mb_level'] >= $sw_board['bo_write_level'];
+$sw_can = $is_member && !empty($sw_board['bo_table']) && $member['mb_level'] >= $sw_board['bo_write_level'];
 include_once(get_theme_path('head.php'));
 ?>
 

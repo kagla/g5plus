@@ -164,7 +164,6 @@ jQuery(function($) {
     function good(slide) {
         var button = slide.querySelector(".good");
         if (!button || button.classList.contains("is_busy") || login(slide, "로그인하면 추천할 수 있습니다.")) return;
-        if (button.getAttribute("aria-pressed") === "true") return toast("이미 추천한 글입니다.");
         button.classList.add("is_busy");
         page(slide).then(function(doc) {
             var link = doc && doc.getElementById("good_button");
@@ -172,8 +171,8 @@ jQuery(function($) {
             return fetch(link.getAttribute("href"), {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest"}, body: "js=on"}).then(function(answer) { return answer.json(); });
         }).then(function(result) {
             if (result.error) return toast(escape(result.error));
-            button.setAttribute("aria-pressed", "true");
-            button.querySelector("b").textContent = result.count;
+            button.setAttribute("aria-pressed", String(result.flag === "good")); // 다시 누르면 취소된다
+            button.querySelector("b").textContent = result.good;
         }).catch(failed).then(function() { button.classList.remove("is_busy"); });
     }
     function keep(slide) {
@@ -238,7 +237,12 @@ jQuery(function($) {
     }).on("click", ".shut", closeTalk).on("click", ".is_talk", function(e) {
         if (!e.target.closest(".talk, .open, .peek")) { e.preventDefault(); closeTalk(); }
     }).on("click", ".good", function() { good($(this).closest(".bt")[0]); }).on("click", ".keep", function() { keep($(this).closest(".bt")[0]); })
-    .on("dblclick", ".fig", function() { good($(this).closest(".bt")[0]); })
+    .on("dblclick", ".fig", function() {
+        // 두 번 두드리기는 추천만 한다. 취소는 추천 단추로 한다
+        var slide = $(this).closest(".bt")[0];
+        if (slide.querySelector('.good[aria-pressed="true"]')) toast("이미 추천한 글입니다.");
+        else good(slide);
+    })
     .on("click", ".fig video", function() { if (this.paused) this.play(); else this.pause(); });
 
     // 담은 상품은 단추에 남긴다. 담는 일은 biz.js 가 한다

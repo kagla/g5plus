@@ -62,13 +62,13 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
         <div id="bo_v_act">
             <?php if ($good_href) { ?>
             <span class="bo_v_act_gng">
-                <a href="<?php echo $good_href.'&amp;'.$qstr ?>" id="good_button" class="bo_btn line bo_v_good"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> 추천 <strong><?php echo number_format($view['wr_good']) ?></strong></a>
+                <a href="<?php echo $good_href.'&amp;'.$qstr ?>" id="good_button" class="bo_btn line bo_v_good" role="button" aria-pressed="<?php echo $my_good === 'good' ? 'true' : 'false' ?>"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> 추천 <strong><?php echo number_format($view['wr_good']) ?></strong></a>
                 <b id="bo_v_act_good" role="status"></b>
             </span>
             <?php } ?>
             <?php if ($nogood_href) { ?>
             <span class="bo_v_act_gng">
-                <a href="<?php echo $nogood_href.'&amp;'.$qstr ?>" id="nogood_button" class="bo_btn line"><i class="fa fa-thumbs-o-down" aria-hidden="true"></i> 비추천 <strong><?php echo number_format($view['wr_nogood']) ?></strong></a>
+                <a href="<?php echo $nogood_href.'&amp;'.$qstr ?>" id="nogood_button" class="bo_btn line" role="button" aria-pressed="<?php echo $my_good === 'nogood' ? 'true' : 'false' ?>"><i class="fa fa-thumbs-o-down" aria-hidden="true"></i> 비추천 <strong><?php echo number_format($view['wr_nogood']) ?></strong></a>
                 <b id="bo_v_act_nogood" role="status"></b>
             </span>
             <?php } ?>
@@ -209,16 +209,15 @@ $(function() {
         return false;
     });
 
-    // 추천, 비추천
+    // 추천, 비추천: 다시 누르면 취소, 다른 쪽을 누르면 그쪽으로 옮긴다.
     $("#good_button, #nogood_button").click(function() {
-        var $tx;
-        if(this.id == "good_button")
-            $tx = $("#bo_v_act_good");
-        else
-            $tx = $("#bo_v_act_nogood");
-
-        excute_good(this.href, $(this), $tx);
+        excute_good(this.href, $(this), $(this.id == "good_button" ? "#bo_v_act_good" : "#bo_v_act_nogood"));
         return false;
+    }).keydown(function(e) {
+        if (e.key === " ") {
+            e.preventDefault();
+            $(this).click();
+        }
     });
 
     // 주소 복사. http 주소에서는 clipboard 를 쓸 수 없어 입력칸을 거쳐 복사한다.
@@ -245,8 +244,14 @@ $(function() {
     $("#bo_v_atc").viewimageresize();
 });
 
+var is_good_busy = false;
+
 function excute_good(href, $el, $tx)
 {
+    // 응답이 오기 전에 또 누르면 추천했다가 바로 취소되므로 기다린다.
+    if (is_good_busy) return;
+    is_good_busy = true;
+
     $.post(
         href,
         { js: "on" },
@@ -256,18 +261,19 @@ function excute_good(href, $el, $tx)
                 return false;
             }
 
-            if(data.count) {
-                $el.find("strong").text(number_format(String(data.count)));
-                if($tx.attr("id").search("nogood") > -1) {
-                    $tx.text("이 글을 비추천하셨습니다.");
-                    $tx.fadeIn(200).delay(2500).fadeOut(200);
-                } else {
-                    $tx.text("이 글을 추천하셨습니다.");
-                    $tx.fadeIn(200).delay(2500).fadeOut(200);
-                }
-            }
+            var name = $el.is("#nogood_button") ? "비추천" : "추천";
+
+            $("#good_button").attr("aria-pressed", String(data.flag === "good")).find("strong").text(number_format(data.good));
+            $("#nogood_button").attr("aria-pressed", String(data.flag === "nogood")).find("strong").text(number_format(data.nogood));
+
+            $("#bo_v_act_good, #bo_v_act_nogood").stop(true).hide().css("opacity", "");
+            $tx.text(data.flag ? "이 글을 " + name + "하셨습니다." : name + "을 취소하셨습니다.").fadeIn(200).delay(2500).fadeOut(200);
         }, "json"
-    );
+    ).fail(function() {
+        alert("보내지 못했습니다. 잠시 뒤 다시 눌러 주십시오.");
+    }).always(function() {
+        is_good_busy = false;
+    });
 }
 </script>
 <!-- } 게시글 읽기 끝 -->

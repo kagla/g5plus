@@ -311,7 +311,6 @@ jQuery(function($) {
         var button = this, key = open_key, in_link = box.querySelector(".in");
         if (button.classList.contains("is_busy")) return;
         if (in_link) return toast('로그인하면 추천할 수 있습니다. <a href="' + button.dataset.login + '">로그인</a>');
-        if (button.getAttribute("aria-pressed") === "true") return toast("이미 추천한 글입니다.");
         button.classList.add("is_busy");
         page(key).then(function(doc) {
             var link = doc && doc.getElementById("good_button");
@@ -319,8 +318,8 @@ jQuery(function($) {
             return fetch(link.getAttribute("href"), {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest"}, body: "js=on"}).then(function(answer) { return answer.json(); });
         }).then(function(result) {
             if (result.error) return toast(escape(result.error));
-            button.setAttribute("aria-pressed", "true");
-            button.querySelector("b").textContent = result.count;
+            button.setAttribute("aria-pressed", String(result.flag === "good")); // 다시 누르면 취소된다
+            button.querySelector("b").textContent = result.good;
             delete saved[key];
         }).catch(failed).then(function() { button.classList.remove("is_busy"); });
     });

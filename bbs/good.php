@@ -11,6 +11,42 @@ $good_token_ok = $is_member && $bo_table && $wr_id
     && g5_peek_form_token('good_'.$bo_table.'_'.(int)$wr_id, $member['mb_id'], $good_token, 7200);
 $good_token_error = '올바른 방법으로 이용해 주십시오. 게시물 화면을 새로고침한 뒤 다시 시도해 주십시오.';
 
+// 추천·비추천을 누를 때마다 바꾼다. 누른 뒤의 상태(good, nogood, 취소했으면 빈 값)를 돌려준다.
+//   처음 누르면 추가, 같은 것을 다시 누르면 취소, 다른 것을 누르면 그쪽으로 옮긴다.
+// 회원 한 명은 글마다 한 줄만 가진다(UNIQUE KEY bo_table, wr_id, mb_id).
+// 거의 동시에 들어온 요청이 숫자를 두 번 바꾸지 않도록, 그 줄이 실제로 바뀌었을 때만 글의 숫자를 고친다.
+function toggle_board_good($bo_table, $wr_id, $mb_id, $good)
+{
+    global $g5;
+
+    $other = $good === 'good' ? 'nogood' : 'good';
+    $write_table = $g5['write_prefix'].$bo_table;
+    $where = " bo_table = '{$bo_table}' and wr_id = '{$wr_id}' and mb_id = '{$mb_id}' ";
+    $add = " wr_{$good} = wr_{$good} + 1 ";
+
+    $row = sql_fetch(" select bg_flag from {$g5['board_good_table']} where {$where} ");
+    $flag = isset($row['bg_flag']) ? $row['bg_flag'] : '';
+
+    if ($flag === $good) {
+        sql_query(" delete from {$g5['board_good_table']} where {$where} and bg_flag = '{$good}' ");
+        $set = " wr_{$good} = if(wr_{$good} > 0, wr_{$good} - 1, 0) ";
+        $flag = '';
+    } else if ($flag === $other) {
+        sql_query(" update {$g5['board_good_table']} set bg_flag = '{$good}', bg_datetime = '".G5_TIME_YMDHIS."' where {$where} and bg_flag = '{$other}' ");
+        $set = $add.", wr_{$other} = if(wr_{$other} > 0, wr_{$other} - 1, 0) ";
+        $flag = $good;
+    } else {
+        sql_query(" insert ignore into {$g5['board_good_table']} set bo_table = '{$bo_table}', wr_id = '{$wr_id}', mb_id = '{$mb_id}', bg_flag = '{$good}', bg_datetime = '".G5_TIME_YMDHIS."' ");
+        $set = $add;
+        $flag = $good;
+    }
+
+    if (get_sql_affected_rows() > 0)
+        sql_query(" update {$write_table} set {$set} where wr_id = '{$wr_id}' ");
+
+    return $flag;
+}
+
 run_event('bbs_good_before', $bo_table, $wr_id, $good);
 
 @include_once($board_theme_path.'/good.head.php');
@@ -70,44 +106,19 @@ if(isset($_POST['js']) && $_POST['js'] === "on") {
             print_result($error, $count);
         }
 
-        $sql = " select bg_flag from {$g5['board_good_table']}
-                    where bo_table = '{$bo_table}'
-                    and wr_id = '{$wr_id}'
-                    and mb_id = '{$member['mb_id']}'
-                    and bg_flag in ('good', 'nogood') ";
-        $row = sql_fetch($sql);
-        if (isset($row['bg_flag']) && $row['bg_flag'])
-        {
-            if ($row['bg_flag'] == 'good')
-                $status = '추천';
-            else
-                $status = '비추천';
+        $flag = toggle_board_good($bo_table, $wr_id, $member['mb_id'], $good);
+        $row = sql_fetch(" select wr_good, wr_nogood from {$g5['write_prefix']}{$bo_table} where wr_id = '{$wr_id}' ");
 
-            $error = "이미 $status 하신 글 입니다.";
-            print_result($error, $count);
-        }
-        else
-        {
-            // 레이스 컨디션 방지: g5_board_good 테이블의 UNIQUE KEY(bo_table, wr_id, mb_id)를
-            // 이용해 INSERT IGNORE를 먼저 수행하고, 성공한 경우에만 카운터를 증가시킨다.
-            sql_query(" insert ignore into {$g5['board_good_table']} set bo_table = '{$bo_table}', wr_id = '{$wr_id}', mb_id = '{$member['mb_id']}', bg_flag = '{$good}', bg_datetime = '".G5_TIME_YMDHIS."' ");
-            if (get_sql_affected_rows() <= 0) {
-                $error = '이미 추천 또는 비추천 하신 글 입니다.';
-                print_result($error, $count);
-            }
+        run_event($flag ? 'bbs_increase_good_json' : 'bbs_decrease_good_json', $bo_table, $wr_id, $good);
 
-            // INSERT 성공 시에만 카운터 증가
-            sql_query(" update {$g5['write_prefix']}{$bo_table} set wr_{$good} = wr_{$good} + 1 where wr_id = '{$wr_id}' ");
-
-            $sql = " select wr_{$good} as count from {$g5['write_prefix']}{$bo_table} where wr_id = '$wr_id' ";
-            $row = sql_fetch($sql);
-
-            $count = $row['count'];
-
-			run_event('bbs_increase_good_json', $bo_table, $wr_id, $good);
-
-            print_result($error, $count);
-        }
+        // count 는 누른 단추의 숫자다. 한쪽을 누르면 다른 쪽 숫자도 바뀔 수 있어 둘 다 보낸다.
+        echo json_encode(array(
+            'error' => '',
+            'count' => (string) $row['wr_'.$good],
+            'flag' => $flag,
+            'good' => (string) $row['wr_good'],
+            'nogood' => (string) $row['wr_nogood']
+        ));
     }
 } else {
     include_once(G5_PATH.'/head.sub.php');
@@ -144,44 +155,13 @@ if(isset($_POST['js']) && $_POST['js'] === "on") {
         if (!$board['bo_use_nogood'] && $good == 'nogood')
             alert('이 게시판은 비추천 기능을 사용하지 않습니다.');
 
-        $sql = " select bg_flag from {$g5['board_good_table']}
-                    where bo_table = '{$bo_table}'
-                    and wr_id = '{$wr_id}'
-                    and mb_id = '{$member['mb_id']}'
-                    and bg_flag in ('good', 'nogood') ";
-        $row = sql_fetch($sql);
-        if (isset($row['bg_flag']) && $row['bg_flag'])
-        {
-            if ($row['bg_flag'] == 'good')
-                $status = '추천';
-            else
-                $status = '비추천';
+        $flag = toggle_board_good($bo_table, $wr_id, $member['mb_id'], $good);
+        $status = $good == 'good' ? '추천' : '비추천';
+        $href = get_pretty_url($bo_table, $wr_id);
 
-            alert("이미 $status 하신 글 입니다.");
-        }
-        else
-        {
-            // 레이스 컨디션 방지: g5_board_good 테이블의 UNIQUE KEY(bo_table, wr_id, mb_id)를
-            // 이용해 INSERT IGNORE를 먼저 수행하고, 성공한 경우에만 카운터를 증가시킨다.
-            sql_query(" insert ignore into {$g5['board_good_table']} set bo_table = '{$bo_table}', wr_id = '{$wr_id}', mb_id = '{$member['mb_id']}', bg_flag = '{$good}', bg_datetime = '".G5_TIME_YMDHIS."' ");
-            if (get_sql_affected_rows() <= 0) {
-                alert('이미 추천 또는 비추천 하신 글 입니다.');
-            }
+        run_event($flag ? 'bbs_increase_good_html' : 'bbs_decrease_good_html', $bo_table, $wr_id, $good, $href);
 
-            // INSERT 성공 시에만 카운터 증가
-            sql_query(" update {$g5['write_prefix']}{$bo_table} set wr_{$good} = wr_{$good} + 1 where wr_id = '{$wr_id}' ");
-
-            if ($good == 'good')
-                $status = '추천';
-            else
-                $status = '비추천';
-
-            $href = get_pretty_url($bo_table, $wr_id);
-
-			run_event('bbs_increase_good_html', $bo_table, $wr_id, $good, $href);
-
-            alert("이 글을 $status 하셨습니다.", '', false);
-        }
+        alert($flag ? "이 글을 $status 하셨습니다." : "{$status}을 취소하셨습니다.", '', false);
     }
 }
 
