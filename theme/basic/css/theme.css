@@ -475,8 +475,6 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .od_people_hd {margin-bottom:12px;padding:10px 0 0;border-bottom:0}
 #sod_frm .od_people_hd h2, .od_people_hd h2 {padding:0;font-size:19px}
 .od_people .od_chk {font-weight:500}
-.od_field textarea {border-radius:var(--field)}
-.od_field textarea:focus {border-color:var(--primary);outline:0}
 .od_zip .btn_address {border-radius:var(--field);background:var(--primary-soft);color:var(--link);font-weight:600}
 .od_zip .btn_address:hover {background:var(--primary);color:var(--on-primary)}
 #od_addr_card {border-radius:14px}

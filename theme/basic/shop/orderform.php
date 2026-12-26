@@ -163,7 +163,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                     <?php } ?>
                     <option value="etc">기타 (직접 입력)</option>
                 </select>
-                <textarea name="od_memo" id="od_memo" style="display:none" aria-label="배송 요청사항 직접 입력" placeholder="요청사항을 적어 주세요"></textarea>
+                <input type="text" name="od_memo" id="od_memo" class="frm_input" style="display:none" maxlength="100" aria-label="배송 요청사항 직접 입력" placeholder="요청사항을 적어 주세요">
             </div>
         </section>
         <!-- } 받는 분 입력 끝 -->
