@@ -37,7 +37,7 @@ if (! (isset($it['it_id']) && $it['it_id']))
 $subject = isset($_POST['subject']) ? stripslashes($_POST['subject']) : '';
 $content = isset($_POST['content']) ? nl2br(stripslashes($_POST['content'])) : '';
 
-$from_name = get_text($member['mb_name']);
+$from_name = get_text(get_member_name($member));
 $from_email = $member['mb_email'];
 $it_id = $it['it_id'];
 $it_name = $it['it_name'];

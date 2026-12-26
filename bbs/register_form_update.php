@@ -33,6 +33,10 @@ if ($w == 'u') {
         alert('회원정보 수정 화면을 다시 열어 주십시오.', G5_BBS_URL.'/member_confirm.php?url=register_form.php');
 }
 
+if ($w == '' && (empty($_POST['agree']) || empty($_POST['agree2']))) {
+    alert('회원가입약관과 개인정보 수집 및 이용에 동의하셔야 회원가입 하실 수 있습니다.');
+}
+
 if (run_replace('register_member_chk_captcha', !chk_captcha(), $w)) {
     alert('자동등록방지 숫자가 틀렸습니다.');
 }
@@ -98,6 +102,14 @@ for ($i = 1; $i <= 10; $i++) {
     ${'mb_' . $i} = addslashes(clean_xss_tags(stripslashes(${'mb_' . $i}), 1, 1));
 }
 
+// 가입 화면에서 닉네임을 받지 않으면 자동으로 짓는다. 이름을 받지 않으면 비워서 저장하고, 가입 메일에는 닉네임을 쓴다.
+$is_auto_nick = ($w == '' && !isset($_POST['mb_nick']));
+if ($is_auto_nick)
+    $mb_nick = make_mb_nick();
+$is_no_name = ($w == '' && !isset($_POST['mb_name']));
+if ($is_no_name)
+    $mb_name = $mb_nick;
+
 $mb_marketing_agree     = isset($_POST['mb_marketing_agree'])   ? trim($_POST['mb_marketing_agree'])    : "0";
 $mb_thirdparty_agree    = isset($_POST['mb_thirdparty_agree'])  ? trim($_POST['mb_thirdparty_agree'])   : "0";
 
@@ -148,11 +160,12 @@ if ($w == '' || $w == 'u') {
     if ($is_check_password){
         if ($w == '' && !$mb_password)
             alert('비밀번호가 넘어오지 않았습니다.');
-        if ($w == '' && $mb_password != $mb_password_re)
+        if ($w == '' && isset($_POST['mb_password_re']) && $mb_password != $mb_password_re)
             alert('비밀번호가 일치하지 않습니다.');
     }
 
-    if ($msg = empty_mb_name($mb_name))       alert($msg, "", true, true);
+    if (!($w == 'u' && $member['mb_name'] === '') && ($msg = empty_mb_name($mb_name)))
+        alert($msg, "", true, true);
     if ($msg = empty_mb_nick($mb_nick))     alert($msg, "", true, true);
     if ($msg = empty_mb_email($mb_email))   alert($msg, "", true, true);
     if ($msg = reserve_mb_id($mb_id))       alert($msg, "", true, true);
@@ -171,7 +184,7 @@ if ($w == '' || $w == 'u') {
     if ($w=='') {
         if ($msg = exist_mb_id($mb_id))     alert($msg);
 
-        if (get_session('ss_check_mb_id') != $mb_id || get_session('ss_check_mb_nick') != $mb_nick || get_session('ss_check_mb_email') != $mb_email) {
+        if (get_session('ss_check_mb_id') != $mb_id || (!$is_auto_nick && get_session('ss_check_mb_nick') != $mb_nick) || get_session('ss_check_mb_email') != $mb_email) {
             set_session('ss_check_mb_id', '');
             set_session('ss_check_mb_nick', '');
             set_session('ss_check_mb_email', '');
@@ -265,9 +278,9 @@ if ($w == '') {
     $sql = " insert into {$g5['member_table']}
                 set mb_id = '{$mb_id}',
                      mb_password = '".get_encrypt_string($mb_password)."',
-                     mb_name = '{$mb_name}',
+                     mb_name = '".($is_no_name ? '' : $mb_name)."',
                      mb_nick = '{$mb_nick}',
-                     mb_nick_date = '".G5_TIME_YMD."',
+                     mb_nick_date = '".($is_auto_nick ? '0000-00-00' : G5_TIME_YMD)."',
                      mb_email = '{$mb_email}',
                      mb_homepage = '{$mb_homepage}',
                      mb_tel = '{$mb_tel}',
@@ -288,7 +301,7 @@ if ($w == '') {
                      mb_mailling = '{$mb_mailling}',
                      mb_sms = '{$mb_sms}',
                      mb_open = '{$mb_open}',
-                     mb_open_date = '".G5_TIME_YMD."',
+                     mb_open_date = '".($mb_open ? G5_TIME_YMD : '0000-00-00')."',
                      mb_1 = '{$mb_1}',
                      mb_2 = '{$mb_2}',
                      mb_3 = '{$mb_3}',
@@ -656,6 +669,9 @@ if( $config['cf_member_img_size'] && $config['cf_member_img_width'] && $config['
 
 // 인증메일 발송
 if ($config['cf_use_email_certify'] && $old_email != $mb_email) {
+    if ($mb_name === '')
+        $mb_name = $mb_nick;
+
     $subject = '['.$config['cf_title'].'] 인증확인 메일입니다.';
 
     // 어떠한 회원정보도 포함되지 않은 일회용 난수를 생성하여 인증에 사용 (CSPRNG 사용)

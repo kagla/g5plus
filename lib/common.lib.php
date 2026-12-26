@@ -1131,6 +1131,13 @@ function get_group($gr_id, $is_cache=false)
  * 
  * @return array
  */
+// 화면에 보일 회원 이름. 가입할 때 이름을 받지 않은 회원은 이름이 비어 있으므로 닉네임을 쓴다.
+function get_member_name($mb)
+{
+    return $mb['mb_name'] !== '' ? $mb['mb_name'] : $mb['mb_nick'];
+}
+
+
 function get_member($mb_id, $fields = '*', $is_cache = false)
 {
     global $g5;

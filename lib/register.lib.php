@@ -92,6 +92,21 @@ function reserve_mb_nick($reg_mb_nick)
         return "";
 }
 
+// 가입 화면에서 닉네임을 받지 않을 때 쓸 닉네임을 짓는다. (예: 푸른고래4821)
+// 아이디로 지으면 로그인할 때 쓰는 아이디가 글마다 드러나므로 낱말을 섞는다.
+function make_mb_nick()
+{
+    $front = array('푸른', '하얀', '초록', '노란', '빛나는', '즐거운', '반가운', '느긋한', '씩씩한', '조용한', '다정한', '포근한', '용감한', '부지런한', '산뜻한', '맑은', '따뜻한', '시원한', '날쌘', '든든한');
+    $back  = array('고래', '다람쥐', '토끼', '수달', '펭귄', '참새', '사슴', '거북이', '고슴도치', '돌고래', '부엉이', '판다', '여우', '구름', '바람', '별빛', '달빛', '나무', '파도', '노을');
+
+    for ($i = 0; $i < 20; $i++) {
+        $nick = $front[random_int(0, count($front) - 1)].$back[random_int(0, count($back) - 1)].random_int(100, 9999);
+        if (!reserve_mb_nick($nick) && !exist_mb_nick($nick, '')) return $nick;
+    }
+
+    return '회원'.random_int(100000000, 999999999);
+}
+
 function empty_mb_email($reg_mb_email)
 {
     if (!trim($reg_mb_email))

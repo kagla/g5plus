@@ -17,13 +17,7 @@
 .register .btn_confirm {text-align:left}
 .register .btn_confirm .btn_submit {margin-left:1%}
 
-#fregister p {position:relative;text-align:center;color:var(--danger);padding:14px 20px;line-height:1.5em;font-size:1em;background:var(--danger-soft);margin:0 0 10px;border-radius:5px;font-weight:bold}
-#fregister p:before {content:"";position:absolute;top:0;left:0;width:5px;height:100%;border-radius:5px 0 0 5px;background:var(--danger-bg)}
-#fregister p i {font-size:1.2em;vertical-align:middle}
-#fregister section {margin:10px auto 15px;border:1px solid var(--line);position:relative;border-radius:3px}
 #fregister_chkall {position:relative;text-align:center;background:var(--surface-2);line-height:50px;border:1px solid var(--line);border-radius:3px;margin-bottom:15px}
-#fregister h2 {text-align:left;padding:20px;border-bottom:1px solid var(--line);font-size:1.2em}
-#fregister textarea {display:block;padding:20px;width:100%;height:150px;background:var(--surface);border:0;line-height:1.6em}
 .fregister_terms div {padding:20px;background:var(--surface)}
 .fregister_terms table {width:100%;border-collapse:collapse;font-size:1em;}
 .fregister_terms table caption {position:absolute;font-size:0;line-height:0;overflow:hidden}
@@ -60,6 +54,20 @@
 #fregisterform .btn_confirm {text-align:center}
 #fregisterform .form_01 div {margin:0 0 20px}
 #fregisterform .captcha {display:block;margin:5px 0 0}
+#fregisterform .reg_pw {position:relative}
+#fregisterform .reg_pw .frm_input {padding-right:76px}
+#reg_pw_show {position:absolute;right:1px;bottom:1px;height:calc(var(--reg-input-h, 40px) - 2px);padding:0 14px;border:0;background:none;color:var(--link);font-size:1em;cursor:pointer}
+#fregisterform .reg_agree {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+#fregisterform .reg_agree:after {content:none}
+#fregisterform .reg_agree label {flex:1;margin:0;padding:11px 0 11px 25px;line-height:22px;cursor:pointer}
+#fregisterform .reg_agree label span {position:absolute;left:0;top:14px}
+#fregisterform .reg_agree .selec_chk:focus-visible + label span {outline:2px solid var(--link);outline-offset:2px}
+#fregisterform .reg_agree .js-open-consent {flex:none;margin:0;padding:11px 4px;font-size:1em}
+.reg_privacy {width:100%;border-collapse:collapse}
+.reg_privacy th, .reg_privacy td {padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.reg_privacy th {background:var(--surface-2)}
+#reg_result .reg_result_nick {margin:0 0 20px}
+#reg_result .reg_result_nick a {color:var(--link);text-decoration:underline;white-space:nowrap}
 #fregisterform .reg_mb_img_file img {max-width:100%;height:auto}
 #reg_mb_icon, #reg_mb_img {float:right}
 #fregisterform .consent-line {display: flex; margin: 0 !important;}
@@ -342,8 +350,8 @@
     #mb_confirm fieldset, #pw_confirm fieldset {padding:24px 20px}
     #mb_confirm h1, #pw_confirm h1 {margin:30px 16px 20px;font-size:1.571em}
 
-    #fregister h2, #register_form h2, #member_cert_refresh h2 {padding:16px;padding-right:50px}
-    #fregister textarea, .fregister_terms div {padding:16px}
+    #register_form h2, #member_cert_refresh h2 {padding:16px;padding-right:50px}
+    .fregister_terms div {padding:16px}
     .fregister_agree input[type="checkbox"] + label span {top:18px}
     .fregister_terms table th, .fregister_terms table td {padding:8px;overflow-wrap:anywhere}
     .register_form_inner ul {padding:16px}

@@ -24,7 +24,7 @@ if (!$ckey || $ckey !== $key) {
 
 $esc_mb_id = sql_real_escape_string($mb_id);
 
-$sql = " select mb_name from {$g5['member_table']} where mb_id = '{$esc_mb_id}' and substring(mb_email_certify, 1, 1) = '0' ";
+$sql = " select mb_name, mb_nick from {$g5['member_table']} where mb_id = '{$esc_mb_id}' and substring(mb_email_certify, 1, 1) = '0' ";
 $mb = sql_fetch($sql);
 if (!$mb) {
     alert("이미 메일인증 하신 회원입니다.", G5_URL);
@@ -45,7 +45,7 @@ $security_mail_url = g5_require_security_mail_url();
 // 인증메일 발송
 $subject = '['.$config['cf_title'].'] 인증확인 메일입니다.';
 
-$mb_name = $mb['mb_name'];
+$mb_name = get_member_name($mb);
 
 // 어떠한 회원정보도 포함되지 않은 일회용 난수를 생성하여 인증에 사용 (CSPRNG 사용)
 $mb_md5 = get_email_certify_token();

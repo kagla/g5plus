@@ -6,17 +6,25 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
 add_javascript('<script src="'.G5_JS_URL.'/jquery.register_form.js"></script>', 0);
 if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp']))
     add_javascript('<script src="'.G5_JS_URL.'/certify.js"></script>', 0);
+
+// 가입할 때는 아이디, 비밀번호, 이메일만 받는다. 닉네임은 자동으로 짓고 정보수정에서 바꾼다.
+// 이름은 본인확인을 쓰거나 이미 적은 회원에게만 보인다.
+$is_join = ($w == '');
+$show_name = $config['cf_cert_use'] || (!$is_join && $member['mb_name'] !== '');
+$show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'] || $config['cf_use_recommend'];
 ?>
 
 <!-- 회원정보 입력/수정 시작 { -->
 
 <div class="register">
+	<?php
+	// 소셜로그인 사용시 소셜로그인 버튼
+	if ($is_join) @include_once(get_social_theme_path().'/social_register.php');
+	?>
 	<form id="fregisterform" name="fregisterform" action="<?php echo $register_action_url ?>" onsubmit="return fregisterform_submit(this);" method="post" enctype="multipart/form-data" autocomplete="off">
 	<input type="hidden" name="w" value="<?php echo $w ?>">
 	<input type="hidden" name="member_update_token" value="<?php echo isset($member_update_token) ? $member_update_token : ''; ?>">
 	<input type="hidden" name="url" value="<?php echo $urlencode ?>">
-	<input type="hidden" name="agree" value="<?php echo $agree ?>">
-	<input type="hidden" name="agree2" value="<?php echo $agree2 ?>">
 	<input type="hidden" name="cert_type" value="<?php echo $member['mb_certify']; ?>">
 	<input type="hidden" name="cert_no" value="">
 	<?php if (isset($member['mb_sex'])) {  ?><input type="hidden" name="mb_sex" value="<?php echo $member['mb_sex'] ?>"><?php }  ?>
@@ -27,7 +35,7 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 	
 	<div id="register_form" class="form_01">   
 	    <div class="register_form_inner">
-	        <h2>사이트 이용정보 입력</h2>
+	        <?php if (!$is_join) { ?><h2>사이트 이용정보 입력</h2><?php } ?>
 	        <ul>
 	            <li>
 	                <label for="reg_mb_id">
@@ -38,10 +46,12 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 	                <input type="text" name="mb_id" value="<?php echo $member['mb_id'] ?>" id="reg_mb_id" <?php echo $required ?> <?php echo $readonly ?> class="frm_input full_input <?php echo $required ?> <?php echo $readonly ?>" minlength="3" maxlength="20" placeholder="아이디">
 	                <span id="msg_mb_id"></span>
 	            </li>
-	            <li class="half_input left_input margin_input">
+	            <li class="<?php echo $is_join ? 'reg_pw' : 'half_input left_input margin_input'; ?>">
 	                <label for="reg_mb_password">비밀번호 (필수)</label>
 	                <input type="password" name="mb_password" id="reg_mb_password" <?php echo $required ?> class="frm_input full_input <?php echo $required ?>" minlength="3" maxlength="20" placeholder="비밀번호">
+	                <?php if ($is_join) { ?><button type="button" id="reg_pw_show" aria-pressed="false" aria-label="비밀번호 보기">보기</button><?php } ?>
 				</li>
+	            <?php if (!$is_join) { ?>
 	            <li class="half_input left_input">
 	                <label for="reg_mb_password_re">비밀번호 확인 (필수)</label>
 	                <input type="password" name="mb_password_re" id="reg_mb_password_re" <?php echo $required ?> class="frm_input full_input <?php echo $required ?>" minlength="3" maxlength="20" placeholder="비밀번호 확인">
@@ -52,6 +62,7 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 	    <div class="tbl_frm01 tbl_wrap register_form_inner">
 	        <h2>개인정보 입력</h2>
 	        <ul>
+	            <?php } ?>
                 <?php 
 					$desc_name = '';
 					$desc_phone = '';
@@ -91,11 +102,13 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 					<?php } ?>
 				</li>
 				<?php } ?>
+	            <?php if ($show_name) { ?>
 	            <li>
 	                <label for="reg_mb_name">이름 (필수)<?php echo $desc_name ?></label>
 	                <input type="text" id="reg_mb_name" name="mb_name" value="<?php echo get_text($member['mb_name']) ?>" <?php echo $required ?> <?php echo $name_readonly; ?> class="frm_input full_input <?php echo $required ?> <?php echo $name_readonly ?>" size="10" placeholder="이름">
 	            </li>
-	            <?php if ($req_nick) {  ?>
+	            <?php } ?>
+	            <?php if (!$is_join && $req_nick) {  ?>
 	            <li>
 	                <label for="reg_mb_nick">
 	                	닉네임 (필수)
@@ -138,16 +151,16 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 	                <input type="text" name="mb_tel" value="<?php echo get_text($member['mb_tel']) ?>" id="reg_mb_tel" <?php echo $config['cf_req_tel']?"required":""; ?> class="frm_input full_input <?php echo $config['cf_req_tel']?"required":""; ?>" maxlength="20" placeholder="전화번호">
 				</li>
 				<?php }  ?>
-				<li>
 	            <?php if ($config['cf_use_hp'] || ($config["cf_cert_use"] && ($config['cf_cert_hp'] || $config['cf_cert_simple']))) {  ?>
+				<li>
 	                <label for="reg_mb_hp">휴대폰번호<?php if (!empty($hp_required)) { ?> (필수)<?php } ?><?php echo $desc_phone ?></label>
 	                
 	                <input type="text" name="mb_hp" value="<?php echo get_text($member['mb_hp']) ?>" id="reg_mb_hp" <?php echo $hp_required; ?> <?php echo $hp_readonly; ?> class="frm_input full_input <?php echo $hp_required; ?> <?php echo $hp_readonly; ?>" maxlength="20" placeholder="휴대폰번호">
 	                <?php if ($config['cf_cert_use'] && ($config['cf_cert_hp'] || $config['cf_cert_simple'])) { ?>
 	                <input type="hidden" name="old_mb_hp" value="<?php echo get_text($member['mb_hp']) ?>">
 	                <?php } ?>
-	            <?php }  ?>
 	            </li>
+	            <?php }  ?>
 	
 	            <?php if ($config['cf_use_addr']) { ?>
 	            <li>
@@ -169,6 +182,7 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 	        </ul>
 	    </div>
 	
+	    <?php if ($show_etc) { ?>
 	    <div class="tbl_frm01 tbl_wrap register_form_inner">
 	        <h2>기타 개인설정</h2>
 	        <ul>
@@ -224,9 +238,10 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 	            </li>
 	            <?php } ?>
 	
-		        <?php if (isset($member['mb_open_date']) && $member['mb_open_date'] <= date("Y-m-d", G5_SERVER_TIME - ($config['cf_open_modify'] * 86400)) || empty($member['mb_open_date'])) { // 정보공개 수정일이 지났다면 수정가능 ?>
+		        <?php if ($is_join) { // 가입할 때는 묻지 않고 공개하지 않음으로 둔다. ?>
+		        <?php } else if (isset($member['mb_open_date']) && $member['mb_open_date'] <= date("Y-m-d", G5_SERVER_TIME - ($config['cf_open_modify'] * 86400)) || empty($member['mb_open_date'])) { // 정보공개 수정일이 지났다면 수정가능 ?>
 		        <li class="chk_box">
-		            <input type="checkbox" name="mb_open" value="1" id="reg_mb_open" <?php echo ($w=='' || $member['mb_open'])?'checked':''; ?> class="selec_chk">
+		            <input type="checkbox" name="mb_open" value="1" id="reg_mb_open" <?php echo $member['mb_open']?'checked':''; ?> class="selec_chk">
 		      		<label for="reg_mb_open">
 		      			<span></span>
 		      			<b class="sound_only">정보공개</b>
@@ -266,6 +281,7 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 	            <?php }  ?>
 	        </ul>
 	    </div>
+	    <?php } ?>
 
 		<!-- 회원가입 약관 동의에 광고성 정보 수신 동의 표시 여부가 사용시에만 -->
 		<?php if($config['cf_use_promotion'] == 1) { ?>
@@ -287,7 +303,7 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 
 					<template id="tpl_marketing">
 						* 목적: 서비스 마케팅 및 프로모션<br>
-						* 항목: 이름, 이메일<?php echo ($config['cf_use_hp'] || ($config["cf_cert_use"] && ($config['cf_cert_hp'] || $config['cf_cert_simple']))) ? ", 휴대폰 번호" : "";?><br>
+						* 항목: <?php echo $show_name ? '이름, ' : ''; ?>이메일<?php echo ($config['cf_use_hp'] || ($config["cf_cert_use"] && ($config['cf_cert_hp'] || $config['cf_cert_simple']))) ? ", 휴대폰 번호" : "";?><br>
 						* 보유기간: 회원 탈퇴 시까지<br>
 						동의를 거부하셔도 서비스 기본 이용은 가능하나, 맞춤형 혜택 제공은 제한될 수 있습니다.
 					</template>
@@ -370,12 +386,49 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 		<?php } ?>
 
 		<div class="tbl_frm01 tbl_wrap register_form_inner">
-			<h2>자동등록방지</h2>
+			<?php if (!$is_join) { ?><h2>자동등록방지</h2><?php } ?>
+
 			<ul>
 				<li class="is_captcha_use">
 					자동등록방지
 					<?php echo captcha_html(); ?>
 				</li>
+			<?php if ($w == '') { ?>
+				<li class="chk_box reg_agree">
+					<input type="checkbox" name="agree" value="1" id="reg_agree" class="selec_chk">
+					<label for="reg_agree"><span></span>(필수) 회원가입약관에 동의합니다</label>
+					<button type="button" class="js-open-consent" data-title="회원가입약관" data-template="#tpl_agree" data-check="#reg_agree" aria-controls="consentDialog" aria-label="회원가입약관 보기">보기</button>
+					<template id="tpl_agree"><?php echo nl2br(get_text($config['cf_stipulation'])) ?></template>
+				</li>
+				<li class="chk_box reg_agree">
+					<input type="checkbox" name="agree2" value="1" id="reg_agree2" class="selec_chk">
+					<label for="reg_agree2"><span></span>(필수) 개인정보 수집 및 이용에 동의합니다</label>
+					<button type="button" class="js-open-consent" data-title="개인정보 수집 및 이용" data-template="#tpl_agree2" data-check="#reg_agree2" aria-controls="consentDialog" aria-label="개인정보 수집 및 이용 보기">보기</button>
+					<template id="tpl_agree2">
+						<table class="reg_privacy">
+							<thead>
+							<tr>
+								<th scope="col">목적</th>
+								<th scope="col">항목</th>
+								<th scope="col">보유기간</th>
+							</tr>
+							</thead>
+							<tbody>
+							<tr>
+								<td>이용자 식별 및 본인여부 확인</td>
+								<td>아이디, 비밀번호<?php echo $config['cf_cert_use'] ? ', 이름, 생년월일, 휴대폰 번호(본인인증 할 때만, 아이핀 제외), 암호화된 개인식별부호(CI)' : ''; ?></td>
+								<td>회원 탈퇴 시까지</td>
+							</tr>
+							<tr>
+								<td>고객서비스 이용에 관한 통지, CS대응을 위한 이용자 식별</td>
+								<td>연락처 (이메일<?php echo ($config['cf_use_hp'] || $config['cf_cert_use']) ? ', 휴대전화번호' : ''; ?>)</td>
+								<td>회원 탈퇴 시까지</td>
+							</tr>
+							</tbody>
+						</table>
+					</template>
+				</li>
+			<?php } ?>
 			</ul>
 		</div>
 	</div>
@@ -462,6 +515,7 @@ function fregisterform_submit(f)
         }
     }
 
+    <?php if (!$is_join) { ?>
     if (f.mb_password.value != f.mb_password_re.value) {
         alert("비밀번호가 같지 않습니다.");
         f.mb_password_re.focus();
@@ -475,7 +529,9 @@ function fregisterform_submit(f)
             return false;
         }
     }
+    <?php } ?>
 
+    <?php if ($show_name) { ?>
     // 이름 검사
     if (f.w.value=="") {
         if (f.mb_name.value.length < 1) {
@@ -493,6 +549,7 @@ function fregisterform_submit(f)
         }
         */
     }
+    <?php } ?>
 
     <?php if($w == '' && $config['cf_cert_use'] && $config['cf_cert_req']) { ?>
     // 본인확인 체크
@@ -503,7 +560,7 @@ function fregisterform_submit(f)
     <?php } ?>
 
     // 닉네임 검사
-    if ((f.w.value == "") || (f.w.value == "u" && f.mb_nick.defaultValue != f.mb_nick.value)) {
+    if (f.w.value == "u" && f.mb_nick.defaultValue != f.mb_nick.value) {
         var msg = reg_mb_nick_check();
         if (msg) {
             alert(msg);
@@ -567,6 +624,20 @@ function fregisterform_submit(f)
         }
     }
 
+    <?php if ($is_join) { ?>
+    if (!f.agree.checked) {
+        alert("회원가입약관에 동의하셔야 회원가입 하실 수 있습니다.");
+        f.agree.focus();
+        return false;
+    }
+
+    if (!f.agree2.checked) {
+        alert("개인정보 수집 및 이용에 동의하셔야 회원가입 하실 수 있습니다.");
+        f.agree2.focus();
+        return false;
+    }
+    <?php } ?>
+
     <?php echo chk_captcha_js();  ?>
 
     document.getElementById("btn_submit").disabled = "disabled";
@@ -580,6 +651,13 @@ jQuery(function($){
         $(this).next(".tooltip").fadeIn(400).css("display","inline-block");
     }).on("mouseout", ".tooltip_icon", function(e){
         $(this).next(".tooltip").fadeOut();
+    });
+
+    // 비밀번호를 한 번만 받으므로 적은 글자를 볼 수 있게 한다.
+    $("#reg_pw_show").on("click", function() {
+        var show = $("#reg_mb_password").attr("type") == "password";
+        $("#reg_mb_password").attr("type", show ? "text" : "password").focus();
+        $(this).text(show ? "숨기기" : "보기").attr({"aria-pressed": show, "aria-label": show ? "비밀번호 숨기기" : "비밀번호 보기"});
     });
 });
 
