@@ -117,7 +117,7 @@ html[data-color="dark"] :is(.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #mod
 }
 /* 사진은 상자에 꽉 차게, 글만 있으면 안쪽 여백을 준다 */
 .hd_pops_con:not(:has(img)) {box-sizing:border-box;padding:18px 20px}
-.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close, .hd_pops_footer .hd_pops_all {background:var(--surface-2);color:var(--text-2)}
+.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close {background:var(--surface-2);color:var(--text-2)}
 .hd_pops_footer {border-top:1px solid var(--line)}
 .hd_pops_footer button {color:var(--text-2);font-size:14px}
 #top_btn {border:1px solid var(--line);border-radius:50%;box-shadow:0 4px 16px var(--shadow-2)}

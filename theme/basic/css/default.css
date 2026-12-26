@@ -87,8 +87,7 @@ border-color:var(--primary) !important;
 .hd_pops_footer {display:flex;padding:0;background:#000;color:#fff;text-align:left}
 .hd_pops_footer button {padding:10px;border:0;color:#fff}
 .hd_pops_footer .hd_pops_reject {flex:1;background:#000;text-align:left;word-break:keep-all}
-.hd_pops_footer .hd_pops_close, .hd_pops_footer .hd_pops_all {flex:none;background:#393939}
-.hd_pops_footer .hd_pops_all[hidden] {display:none}
+.hd_pops_footer .hd_pops_close {flex:none;background:#393939}
 /* PC 또는 모바일에서만 쓰도록 설정한 팝업, 메뉴, 배너 */
 @media (min-width: 769px) { .hd_pops_mobile, .mobile_only, .bn_mobile {display:none !important} }
 @media (max-width: 768px) { .pc_only, .bn_pc {display:none !important} }
