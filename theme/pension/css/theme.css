@@ -1,0 +1,210 @@
+@charset "utf-8";
+
+/* 베이직 테마의 모양에서 펜션·숙소 테마만 다르게 하는 것. 다른 css 보다 나중에 불러온다.
+   색은 color.css 의 변수를 쓰고, 1024px 와 768px 에서 모양이 바뀐다. */
+
+/* 글꼴: SUIT 는 theme.config.php 의 주소에서 불러온다.
+   늦게 도착하면 맑은 고딕이 먼저 보이는데, 바뀔 때 글자 크기가 달라지지 않도록 폭과 높이를 맞춘다. (한글, 띄어쓰기, 숫자, 영문 순) */
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:87.4%;ascent-override:113.3%;descent-override:29.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:87.4%;ascent-override:113.3%;descent-override:29.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+20,U+A0;size-adjust:65.4%;ascent-override:151.3%;descent-override:39.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+20,U+A0;size-adjust:65.4%;ascent-override:151.3%;descent-override:39.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:104.8%;ascent-override:94.5%;descent-override:24.8%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:101.6%;ascent-override:97.5%;descent-override:25.6%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:100.5%;ascent-override:98.5%;descent-override:25.9%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:99.1%;ascent-override:99.9%;descent-override:26.2%;line-gap-override:0%}
+
+:root {
+    --font:'SUIT Variable', 'Pretendard Fallback', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    --head:'Gowun Batang', 'Nanum Myeongjo', serif;
+    --head-w:400;
+    --h2:48px;
+    --sec:130px;
+    --wide:1320px;
+    --gutter:40px;
+    --card:10px;
+    --btn:26px;
+    --photo:10px;
+    --field:8px;
+    --menu-bg:#1f3a30;
+    --menu-text:#f3efe2;
+}
+@view-transition {navigation:auto}
+#wrapper {overflow-x:clip}
+
+/* 위쪽: 하늘 위에서는 바탕이 없고, 하늘 색에 맞춰 글자색이 바뀐다 */
+#hd {position:fixed;top:0;right:0;left:0;z-index:80;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:30px;padding:16px var(--gutter);transition:color 0.4s, background 0.3s}
+#hd > h1, #hd > .sound_only {position:absolute}
+#hd #hd_pop {position:absolute;top:80px;left:var(--gutter)}
+#hd.is_stuck {background:color-mix(in srgb, var(--bg) 90%, transparent);backdrop-filter:blur(14px)}
+.is_scene #hd {background:none;color:#1c2c27;backdrop-filter:none}
+.is_scene #hd .hd_icon, .is_scene #hd .t_logo {color:inherit}
+.is_night #hd {color:#f6f1e4}
+#hd .t_logo {grid-column:2;grid-row:1;overflow:visible;font-family:var(--head);font-size:27px;font-weight:400;letter-spacing:-0.05em}
+#hd nav {grid-column:1;grid-row:1}
+#hd .right {display:flex;align-items:center;justify-content:flex-end;gap:14px;grid-column:3;grid-row:1}
+#hd .s_gnb {display:flex}
+#hd nav .s_gnb {margin-left:-15px}
+#hd .s_gnb ul {display:none}
+#hd .s_gnb a, .ps_day a, .ps_night header a {color:inherit}
+#hd .s_gnb > li > a {padding:8px 15px;font-size:16px;white-space:nowrap}
+#hd .s_gnb > li > a:hover, #hd .s_gnb > li > [aria-current] {text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+#hd .tools {display:flex;margin-right:-12px}
+#hd .hd_me {display:none}
+#wrapper > #container:not(.is_home) {padding-top:36px}
+#wrapper > #container.is_shop {padding-top:120px}
+
+/* 하루: 하늘(--s1~3)과 산(--h1~4)의 색을 스크립트가 바꾼다 */
+.ps_day {color:#1c2c27}
+.ps_day .stage {--s1:#a9c3cd;--s2:#e3dccd;--s3:#f8e4ca;--h1:#a3b9b6;--h2:#7d9b92;--h3:#48695c;--h4:#35544a;overflow:hidden;transition:color 0.4s}
+.ps_day .is_dark {color:#f6f1e4}
+.ps_day .sky, .ps_day .sky canvas {position:absolute;inset:0;width:100%;height:100%}
+.ps_day .sky {background:linear-gradient(var(--s1), var(--s2) 52%, var(--s3) 82%)}
+.ps_day .sky i {position:absolute;top:0;left:0;border-radius:50%}
+.ps_day .sun {width:min(12vw, 130px);aspect-ratio:1;background:#fff6dc;box-shadow:0 0 90px 40px rgba(255,238,196,0.7)}
+.ps_day .moon {width:74px;height:74px;background:#f7f0dc;box-shadow:0 0 60px 14px rgba(247,240,220,0.28);opacity:0}
+.ps_day .land {position:absolute;right:0;bottom:-1px;left:0;width:100%;height:31vh}
+.ps_day .h1 {fill:var(--h1)}
+.ps_day .h2 {fill:var(--h2)}
+.ps_day .h3 {fill:var(--h3)}
+.ps_day .h4 {fill:var(--h4)}
+.ps_day .fog i {position:absolute;bottom:4vh;left:-10vw;width:70vw;height:17vh;border-radius:50%;background:rgba(255,253,246,0.78);filter:blur(34px);animation:ps_fog 26s ease-in-out infinite alternate}
+.ps_day .fog i + i {bottom:13vh;left:36vw;animation-duration:34s;animation-direction:alternate-reverse}
+.ps_day .fog i + i + i {bottom:-3vh;left:50vw;animation-duration:20s}
+@keyframes ps_fog {to {transform:translateX(16vw)}}
+.ps_day h2 {position:absolute;top:21vh;left:var(--gutter);z-index:2;font-family:var(--head);font-size:clamp(48px, 7.2vw, 122px);font-weight:400;line-height:1.24;letter-spacing:-0.07em}
+.ps_day time {position:absolute;top:12vh;left:calc(var(--gutter) - 0.04em);z-index:2;font-family:var(--head);font-size:min(20vw, 37vh);font-weight:400;line-height:1;letter-spacing:-0.075em;font-variant-numeric:tabular-nums;opacity:var(--in, 0)}
+.ps_day .say {position:absolute;top:calc(15vh + min(20vw, 37vh));left:var(--gutter);z-index:2;width:min(46vw, 620px)}
+.ps_day .say li {list-style:none;position:absolute;inset:0 0 auto;opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.45s}
+.ps_day .say .is_on {opacity:1;visibility:visible;transform:none}
+.ps_day h3 {font-family:var(--head);font-size:clamp(25px, 2.7vw, 44px);font-weight:400;line-height:1.35;letter-spacing:-0.05em}
+.ps_day .say p {margin-top:6px;font-size:18px}
+.ps_day .buy {display:flex;align-items:center;gap:14px;margin-top:16px;font-size:17px}
+.ps_day .buy > * {white-space:nowrap}
+.ps_day .buy a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.ps_day .buy b {font-weight:600}
+.ps_day .add {padding:9px 18px;border:0;border-radius:22px;background:#1f3a30;color:#fff;font-size:16px;font-weight:500}
+.ps_day .is_dark .add {background:#f6f1e4;color:#1a1f33}
+.ps_day .win {position:absolute;top:15vh;right:9vw;z-index:1;width:min(31vw, 50vh);height:68vh;border-radius:50vw 50vw 10px 10px;outline:1px solid currentColor;outline-offset:11px}
+.ps_day .win img {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+
+/* 밤: 이야기가 풍등으로 떠오른다. 움직임을 줄이면 가지런히 놓는다 */
+.ps_night {background:linear-gradient(#060a1a, #0e1735 60%, #1b2b4c);color:#f6f1e4}
+.ps_night .stage {overflow:hidden;padding:120px var(--gutter)}
+.ps_night canvas {position:absolute;inset:0;width:100%;height:100%}
+.ps_night header {position:relative;z-index:2;max-width:34vw}
+.ps_night h2 {font-family:var(--head);font-size:clamp(44px, 5.8vw, 100px);font-weight:400;line-height:1.2;letter-spacing:-0.07em}
+.ps_night header p {margin:18px 0 28px;font-size:18px}
+.ps_night header a {display:inline-block;padding:13px 26px;border:1px solid currentColor;border-radius:28px;font-weight:500;transition:background 0.2s, color 0.2s}
+.ps_night header a:hover {background:#f6f1e4;color:#0e1735}
+.ps_night ul {position:relative;display:grid;grid-template-columns:repeat(4, 1fr);gap:24px;margin-top:50px}
+.has_motion .ps_night:not(.is_calm) ul {position:absolute;inset:0;z-index:1;display:block;margin:0;pointer-events:none}
+.has_motion .ps_night:not(.is_calm) li {position:absolute;top:0;left:0;width:min(17vw, 250px);pointer-events:auto;will-change:transform}
+.ps_night li a {display:flex;flex-direction:column;min-height:270px;padding:46px 26px 24px;border-radius:44% 44% 20px 20px / 26% 26% 20px 20px;background:linear-gradient(#ffedc4, #ffc873 55%, #ff9c42);color:#38200a;box-shadow:0 0 70px rgba(255,166,77,0.42), inset 0 -16px 26px rgba(255,120,30,0.35);text-align:center;transition:box-shadow 0.3s}
+.ps_night li a:hover {box-shadow:0 0 120px rgba(255,186,97,0.8), inset 0 -16px 26px rgba(255,120,30,0.2)}
+.ps_night li h3 {font-family:var(--head);font-size:21px;font-weight:700;line-height:1.45;letter-spacing:-0.04em}
+.ps_night li h3 span {font-weight:400}
+.ps_night li p {margin:8px 0 12px;font-size:16px;line-height:1.55}
+.ps_night li small {margin-top:auto;font-size:15px}
+
+/* 방: 다시 아침 */
+.ps_rooms {position:relative;padding:62vh var(--gutter) 60px}
+.ps_rooms:before {position:absolute;top:0;right:0;left:0;height:56vh;background:linear-gradient(#1b2b4c, #6b5a78 34%, #d99a86 62%, #f6dcb8 82%, var(--bg));content:""}
+html[data-color="dark"] .ps_rooms:before {background:linear-gradient(#1b2b4c, #4a4260 38%, #3c3a45 62%, var(--bg))}
+.ps_rooms > h2 {position:relative;max-width:var(--wide);margin:0 auto 90px;font-family:var(--head);font-size:clamp(44px, 6.6vw, 112px);font-weight:400;line-height:1.24;letter-spacing:-0.07em}
+.ps_rooms article {display:grid;grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr);align-items:center;gap:8vw;max-width:var(--wide);margin:0 auto 130px}
+.ps_rooms article:nth-of-type(even) figure {order:2}
+.ps_rooms figure {overflow:hidden;aspect-ratio:5 / 6;margin:0;border-radius:50vw 50vw var(--photo) var(--photo)}
+.ps_rooms article:nth-of-type(2) figure {aspect-ratio:1}
+.ps_rooms img {display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.18) translateY(calc((var(--v, 0.5) - 0.5) * -12%))}
+.ps_rooms h3 {font-family:var(--head);font-size:clamp(40px, 5vw, 84px);font-weight:400;line-height:1.2;letter-spacing:-0.06em}
+.ps_rooms article p {margin:8px 0 30px;color:var(--text-2);font-size:19px}
+.ps_rooms dl > div {display:flex;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line)}
+.ps_rooms dl > div:last-child {border-bottom:1px solid var(--line)}
+.ps_rooms dt {color:var(--text-2)}
+.ps_rooms dd {font-weight:600;font-variant-numeric:tabular-nums}
+.ps_rooms article a {display:inline-block;margin-top:28px;padding:14px 28px;border-radius:28px;background:var(--primary);color:var(--on-primary);font-weight:600}
+.ps_rooms article a:hover {background:var(--primary-h)}
+
+/* 안쪽 화면 */
+.s_top .t_wide {max-width:none;padding-top:160px;text-align:center}
+.s_top.is_thin .t_wide {padding-top:92px}
+.s_top #container_title {font-family:var(--head);font-size:clamp(46px, 7.4vw, 124px);line-height:1.2;letter-spacing:-0.07em}
+.s_top .lead {max-width:none;font-size:20px}
+.s_tabs {margin-top:36px}
+.s_tabs ul {justify-content:center}
+.s_h h2, .s_text h2, .s_cta h2 {font-family:var(--head);font-weight:400;letter-spacing:-0.06em;line-height:1.3}
+.s_card.has_img img {border-radius:50vw 50vw var(--photo) var(--photo);aspect-ratio:4 / 5;object-fit:cover}
+.s_card h3 {font-family:var(--head);font-size:26px;font-weight:400}
+.s_cta {padding:70px 60px;background:#1f3a30;color:#f3efe2}
+.s_cta h2 {font-size:42px}
+.s_cta p {color:inherit}
+.s_cta .t_btn {border-color:#f3efe2;background:#f3efe2;color:#1f3a30}
+.s_cta .t_btn.line {background:none;color:inherit}
+
+#ft {overflow:hidden;border:0;background:#16291f;color:#f3efe2}
+#ft_wr {max-width:none;padding-top:90px;padding-bottom:34px}
+#ft a, #ft p, #ft dt, #ft dd, #ft #ft_company, #ft .is_today dt, #ft .is_today dd, #ft .s_note {color:#d9dccb}
+.ft_call {display:contents}
+.ft_name {grid-column:1 / -1;order:9;font-family:var(--head);font-size:calc((100vw - var(--gutter) * 2) / var(--len) * 1.13);font-weight:400;line-height:1.1;letter-spacing:-0.075em;white-space:nowrap}
+#ft .ft_tel {margin:0;color:#fff;font-family:var(--head);font-size:36px}
+.ft_sns {margin:0;justify-content:flex-end}
+.ft_info {grid-column:1 / 3}
+
+@media (max-width: 1024px) {
+    :root {--gutter:24px}
+    #hd {grid-template-columns:auto 1fr;gap:10px}
+    #hd .t_logo {grid-column:1;grid-row:1}
+    #hd nav {display:none}
+    #hd .right .s_gnb {display:none}
+    #hd .right {grid-column:2}
+    .ps_night header {max-width:38vw}
+    #ft_wr {grid-template-columns:1fr 1fr}
+    .ft_info {grid-column:1 / -1}
+}
+@media (max-width: 768px) {
+    :root {--gutter:20px;--h2:32px;--sec:84px}
+    #hd {padding:11px var(--gutter)}
+    #hd .t_logo {font-size:23px}
+    #wrapper > #container:not(.is_home) {padding-top:22px}
+    #wrapper > #container.is_shop {padding-top:88px}
+    .ps_day .sky {height:calc(100% - 52px)}
+    .ps_day .win {top:84px;right:auto;left:50%;width:min(56vw, 30vh);height:37vh;transform:translateX(-50%);outline-offset:8px}
+    .ps_day h2 {top:54vh;font-size:40px}
+    .ps_day time {top:52vh;font-size:92px}
+    .ps_day .say {top:calc(52vh + 98px);width:auto;right:var(--gutter)}
+    .ps_day .say h3 {font-size:24px}
+    .ps_day .say p {margin-top:2px;font-size:16px;line-height:1.5}
+    .ps_day .buy {gap:12px;margin-top:10px;font-size:16px}
+    .ps_day .add {padding:7px 14px}
+    .ps_day .land {bottom:52px;height:17vh}
+    .ps_day .stage {background:var(--h4)}
+    .ps_day .sky .sun {width:76px}
+    .ps_night .stage {padding:86px var(--gutter)}
+    .ps_night header {max-width:none}
+    .ps_night h2 {font-size:42px}
+    .ps_night header p {margin:6px 0 14px;font-size:16px}
+    .ps_night header a {padding:10px 20px}
+    .ps_night ul {grid-template-columns:1fr 1fr;gap:12px}
+    .has_motion .ps_night:not(.is_calm) li {width:43vw}
+    .ps_night li a {min-height:230px;padding:34px 16px 18px}
+    .ps_night li h3 {font-size:18px}
+    .ps_night li p {font-size:15px}
+    .ps_rooms {padding-top:46vh;padding-bottom:10px}
+    .ps_rooms:before {height:42vh}
+    .ps_rooms > h2 {margin-bottom:38px;font-size:40px}
+    .ps_rooms article {display:block;margin-bottom:70px}
+    .ps_rooms h3 {margin-top:22px;font-size:38px}
+    .ps_rooms article p {margin:2px 0 16px;font-size:17px}
+    .ps_rooms article a {margin-top:20px}
+    .s_top .t_wide {padding-top:104px}
+    .s_top.is_thin .t_wide {padding-top:74px}
+    .s_top .lead {font-size:17px}
+    .s_tabs {margin-top:24px}
+    .s_tabs ul {justify-content:flex-start}
+    .s_cta {padding:38px 26px}
+    .s_cta h2 {font-size:28px}
+    #ft_wr {grid-template-columns:1fr;padding-top:50px;padding-bottom:84px}
+    .ft_sns {justify-content:flex-start}
+    .ft_info {grid-column:auto}
+}

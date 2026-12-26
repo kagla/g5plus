@@ -1,0 +1,14 @@
+사진 출처: 모두 CC0 이거나 퍼블릭 도메인입니다
+p_acacia.webp  CC0  https://commons.wikimedia.org/wiki/File:20210731Robinia_pseudoacacia.jpg
+p_branch.webp  Public domain  https://commons.wikimedia.org/wiki/File:Flowered_wild_acacia_tree_in_park.jpg
+p_bunch.webp  CC0  https://commons.wikimedia.org/wiki/File:20160908Robinia_pseudoacacia3.jpg
+p_chest.webp  CC0  https://commons.wikimedia.org/wiki/File:20180616Castanea_sativa3.jpg
+p_chest2.webp  CC0  https://commons.wikimedia.org/wiki/File:20180616Castanea_sativa1.jpg
+p_buck.webp  CC0  https://commons.wikimedia.org/wiki/File:20160603Fagopyrum_esculentum3.jpg
+p_buck2.webp  CC0  https://commons.wikimedia.org/wiki/File:20150629Fagopyrum_esculentum1.jpg
+p_rape.webp  CC0  https://commons.wikimedia.org/wiki/File:20120422Brassica_napus_-_Rapsfeld_Altlussheim2.jpg
+p_apiary.webp  Public domain  https://commons.wikimedia.org/wiki/File:Pollinators0036_(38153498705).jpg
+p_pour.webp  Public domain  https://commons.wikimedia.org/wiki/File:20140910-ARS-LSC-01176_(15271492165).jpg
+p_white.webp  CC0  https://commons.wikimedia.org/wiki/File:Apis_mellifera_462897321.jpg
+p_clover.webp  CC0  https://commons.wikimedia.org/wiki/File:20170503Trifolium_repens1.jpg
+p_comb.webp  Public domain  https://commons.wikimedia.org/wiki/File:2540_NRCS_projects_(38285697255).jpg

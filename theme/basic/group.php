@@ -2,7 +2,7 @@
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
 $g5['title'] = $group['gr_subject'];
-include_once(G5_THEME_PATH.'/head.php');
+include_once(get_theme_path('head.php'));
 include_once(G5_LIB_PATH.'/latest.lib.php');
 ?>
 
@@ -34,4 +34,4 @@ for ($i=0; $row=sql_fetch_array($result); $i++) {
 <!-- 메인화면 최신글 끝 -->
 </div>
 <?php
-include_once(G5_THEME_PATH.'/tail.php');
+include_once(get_theme_path('tail.php'));

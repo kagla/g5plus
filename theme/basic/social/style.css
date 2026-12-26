@@ -203,7 +203,7 @@
 .member_connect:after {display:block;visibility:hidden;clear:both;content:""}
 .member_connect {margin-top:80px;background:var(--surface-3);border-radius:3px;padding:10px;text-align:left}
 .member_connect .strong {font-size:1em;font-weight:bold;margin:0 0 10px}
-.member_connect button {color:var(--on-primary);border:0;padding:6px 20px 7px;border:1px solid var(--violet);font-weight:bold;background:#6f50e7;border-radius:3px;font-size:0.91em}
+.member_connect button {color:#fff;border:0;padding:6px 20px 7px;border:1px solid var(--violet);font-weight:bold;background:#6f50e7;border-radius:3px;font-size:0.91em}
 .member_connect button:hover {background:#6446e7}
 
 html.remodal-is-locked {overflow-y:scroll !important}

@@ -3,7 +3,7 @@ if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
 include_once(G5_LIB_PATH.'/thumbnail.lib.php');
 
 // add_stylesheet('css 구문', 출력순서); 숫자가 작을 수록 먼저 출력됨
-add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 0);
+add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').'">', 0);
 ?>
 
 <script src="<?php echo G5_JS_URL; ?>/viewimageresize.js"></script>
@@ -46,6 +46,8 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
             echo "</div>\n";
         }
          ?>
+
+        <?php if (function_exists('print_site_view_fields')) print_site_view_fields(); ?>
 
         <!-- 본문 내용 시작 { -->
         <div id="bo_v_con"><?php echo get_view_thumbnail($view['content']); ?></div>

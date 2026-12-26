@@ -299,10 +299,10 @@ if ($g5_install || $is_install === false) {
         $bo_skin = ($tmp_bo_table[$i] === 'gallery') ? 'gallery' : 'basic';
 
         if (in_array($tmp_bo_table[$i], array('gallery', 'qa'))) {
-            $read_bo_point = -1;
+            $read_bo_point = 0;
             $write_bo_point = 5;
             $comment_bo_point = 1;
-            $download_bo_point = -20;
+            $download_bo_point = 0;
         } else {
             $read_bo_point = $read_point;
             $write_bo_point = $write_point;

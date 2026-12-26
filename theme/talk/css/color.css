@@ -1,0 +1,143 @@
+@charset "utf-8";
+
+/* 라이트·다크 색상과 강조색
+   화면의 색은 모두 여기에 있는 변수를 쓴다. 관리자 화면도 이 파일을 함께 쓴다.
+   html 의 data-color 값이 dark 이면 다크모드이고, data-accent 는 관리자가 고른 강조색이다. */
+
+:root {
+    color-scheme:light;
+
+    --bg:#dce3e9;             /* 화면 바탕 */
+    --surface:#ffffff;        /* 상자, 입력칸 */
+    --surface-2:#f0f3f6;      /* 옅은 구분 바탕 */
+    --surface-3:#dfe5ea;      /* 진한 구분 바탕 */
+
+    --text:#161b20;
+    --text-2:#3d464f;
+    --text-3:#4f5963;
+
+    --line:#e0e5ea;
+    --line-strong:#7f8a95;
+    --ink:#161b20;
+    --on-ink:#ffffff;
+
+    --on-primary:#ffffff;     /* 진한 바탕 위의 글자 */
+    --btn-dark:#3d464f;
+
+    --danger:#c4263a;
+    --danger-bg:#c4263a;
+    --danger-soft:#fdecef;
+    --ok:#14764a;
+    --ok-soft:#dff5ea;
+    --warn:#8a5600;
+    --warn-soft:#fdf1d3;
+    --violet:#6d43c0;
+    --violet-soft:#f0eafb;
+
+    --shadow:rgba(20,24,34,0.12);
+
+    --round:12px;             /* 사진 모서리 */
+    --round-s:8px;            /* 작은 사진 모서리 */
+}
+
+/* 다크모드의 진한 단추는 밝은 바탕에 어두운 글자를 올린다. 그래서 on-primary 가 어둡다. */
+html[data-color="dark"] {
+    color-scheme:dark;
+
+    --bg:#0b0e11;
+    --surface:#181d22;
+    --surface-2:#222930;
+    --surface-3:#303942;
+
+    --text:#e9edf1;
+    --text-2:#c0c8d0;
+    --text-3:#9aa4ae;
+
+    --line:#2a3239;
+    --line-strong:#6b7680;
+    --ink:#c0c8d0;
+    --on-ink:#0b0e11;
+
+    --on-primary:#12141a;
+    --btn-dark:#c0c8d0;
+
+    --danger:#ff98a4;
+    --danger-bg:#ff98a4;
+    --danger-soft:#3a2027;
+    --ok:#74d8a5;
+    --ok-soft:#183326;
+    --warn:#eac069;
+    --warn-soft:#372c14;
+    --violet:#c6aaf7;
+    --violet-soft:#2d243c;
+
+    --shadow:rgba(0,0,0,0.5);
+}
+
+/* 체크 표시 그림은 흰색이므로 밝은 바탕에서는 어두운 그림으로 바꾼다. */
+html[data-color="dark"] .chk_box input[type]:checked + label span {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2312141a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6.4 2.7 2.7L10 3.4'/%3E%3C/svg%3E") !important}
+
+/* 강조색
+   link : 글자에 쓰는 강조색, primary : 단추와 배지의 바탕(위에 on-primary 를 올린다),
+   point : 선과 작은 표시, focus : 입력칸에 들어갔을 때의 테두리
+   맨 앞의 것(라임)이 기본값이다. 색을 더하려면 아래에 한 벌을 더 만들고 theme.config.php 에 이름을 추가한다. */
+
+/* 라임 */
+:root {
+    --link:#546107;
+    --primary:#546107;
+    --primary-hover:#424d04;
+    --primary-soft:#e8f0b9;
+    --primary-line:#c4d078;
+    --point:#94a81c;
+    --focus:#d9e3a0;
+}
+html[data-color="dark"] {
+    --link:#cbdb63;
+    --primary:#cbdb63;
+    --primary-hover:#dbe88a;
+    --primary-soft:#2f3514;
+    --primary-line:#66702a;
+    --point:#a9ba3e;
+    --focus:#525a22;
+}
+
+/* 하늘 */
+html[data-accent="sky"] {
+    --link:#1765a3;
+    --primary:#1765a3;
+    --primary-hover:#114f80;
+    --primary-soft:#d8ebfb;
+    --primary-line:#a3cbec;
+    --point:#3f93d6;
+    --focus:#c0dcf3;
+}
+html[data-accent="sky"][data-color="dark"] {
+    --link:#8ec8f7;
+    --primary:#8ec8f7;
+    --primary-hover:#b0d9fb;
+    --primary-soft:#1a2f42;
+    --primary-line:#36607f;
+    --point:#5aa7e2;
+    --focus:#2a4d68;
+}
+
+/* 복숭아 */
+html[data-accent="peach"] {
+    --link:#a8432c;
+    --primary:#a8432c;
+    --primary-hover:#883420;
+    --primary-soft:#fde3da;
+    --primary-line:#f2b9a8;
+    --point:#e4745a;
+    --focus:#f8d0c4;
+}
+html[data-accent="peach"][data-color="dark"] {
+    --link:#ffab95;
+    --primary:#ffab95;
+    --primary-hover:#ffc4b4;
+    --primary-soft:#402620;
+    --primary-line:#83493c;
+    --point:#f0846a;
+    --focus:#6b3c31;
+}

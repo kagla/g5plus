@@ -101,7 +101,7 @@ function latest($form='', $bo_table='', $rows=10, $subject_len=40, $cache_time=1
 
 // 여러 게시판의 최근 원글을 새글 순서로 가져온다. 새글 화면과 같은 자료를 쓰며, 볼 수 있는 게시판의 글만 담는다.
 // 본문은 담지 않고 제목, 글쓴이, 날짜, 조회수, 댓글수만 담는다.
-function get_recent_posts($limit=200)
+function get_recent_posts($limit=200, $from='', $to='')
 {
     global $g5, $config;
 
@@ -112,6 +112,7 @@ function get_recent_posts($limit=200)
                 where a.wr_id = a.wr_parent
                   and b.bo_use_search = 1
                   and a.bo_table in (".g5_visible_board_ids().")
+                  ".($from ? "and a.bn_datetime between '".sql_real_escape_string($from)." 00:00:00' and '".sql_real_escape_string($to)." 23:59:59'" : "")."
                 order by a.bn_id desc
                 limit ".(int) $limit;
     $result = sql_query($sql);
@@ -150,6 +151,40 @@ function sort_recent_posts($list, $field)
         if ($a[$field] != $b[$field]) return $a[$field] < $b[$field] ? 1 : -1;
         return strcmp($b['wr_datetime'], $a['wr_datetime']);
     });
+
+    return $list;
+}
+
+// get_recent_posts() 의 결과에 본문 앞부분, 사진, 추천수, 회원아이디를 더한다. 화면에 보일 글만 잘라서 넘긴다.
+// 읽기 권한이 없는 게시판의 글과 비밀글은 본문과 사진을 비워 둔다.
+function get_recent_post_details($list, $thumb_width, $thumb_height, $length=120)
+{
+    global $g5;
+
+    $wr_ids = $rows = array();
+    foreach ($list as $post)
+        $wr_ids[$post['bo_table']][] = (int) $post['wr_id'];
+
+    foreach ($wr_ids as $bo_table => $ids) {
+        $can_read = g5_board_visible(get_board_db($bo_table, true), true);
+        $result = sql_query(" select wr_id, wr_option, wr_good, wr_file, mb_id".($can_read ? ", wr_content" : "")." from {$g5['write_prefix']}{$bo_table} where wr_id in (".implode(',', $ids).") ");
+        while ($row = sql_fetch_array($result))
+            $rows[$bo_table.'-'.$row['wr_id']] = $row + array('wr_content' => null);
+    }
+
+    foreach ($list as &$post) {
+        $row = isset($rows[$post['bo_table'].'-'.$post['wr_id']]) ? $rows[$post['bo_table'].'-'.$post['wr_id']] : array('wr_content' => null, 'wr_good' => 0, 'mb_id' => '');
+        $post['wr_good'] = (int) $row['wr_good'];
+        $post['mb_id'] = $row['mb_id'];
+        $post['excerpt'] = $post['thumb'] = $post['thumb_alt'] = '';
+        if ($row['wr_content'] === null || $post['is_secret']) continue;
+
+        $post['excerpt'] = get_post_excerpt($row['wr_content'], $length);
+
+        $thumb = get_list_thumbnail($post['bo_table'], $post['wr_id'], $thumb_width, $thumb_height, false, true);
+        $post['thumb'] = $thumb['src'];
+        $post['thumb_alt'] = $thumb['alt'];
+    }
 
     return $list;
 }

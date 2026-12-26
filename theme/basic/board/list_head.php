@@ -3,7 +3,7 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 // 목록 위쪽: 제목, 검색, 글쓰기, 분류. list.php 와 list.gallery.php 가 함께 쓴다.
 
 // add_stylesheet('css 구문', 출력순서); 숫자가 작을 수록 먼저 출력됨
-add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 0);
+add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').'">', 0);
 ?>
 
 <?php if ($wr_id) { // 글 아래에 이어지는 목록 ?>

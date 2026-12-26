@@ -7,7 +7,7 @@ if(G5_COMMUNITY_USE === false) {
     return;
 }
 
-include_once(G5_THEME_PATH.'/head.php');
+include_once(get_theme_path('head.php'));
 
 $posts = get_recent_posts();
 
@@ -102,4 +102,4 @@ jQuery(function($){
 </script>
 
 <?php
-include_once(G5_THEME_PATH.'/tail.php');
+include_once(get_theme_path('tail.php'));
