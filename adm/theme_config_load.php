@@ -58,7 +58,7 @@ if($type == 'board') {
     $i = 0;
     foreach($keys as $val) {
         if(strlen($tconfig[$val])) {
-            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_theme_form(trim($tconfig[$val])) : trim($tconfig[$val]);
+            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_saved_form(trim($tconfig[$val])) : trim($tconfig[$val]);
             $i++;
         }
     }
@@ -73,7 +73,7 @@ if($type == 'board') {
     $i = 0;
     foreach($keys as $val) {
         if(strlen($tconfig[$val])) {
-            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_theme_form(trim($tconfig[$val])) : trim($tconfig[$val]);
+            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_saved_form(trim($tconfig[$val])) : trim($tconfig[$val]);
             $i++;
         }
     }
@@ -88,7 +88,7 @@ if($type == 'board') {
     $i = 0;
     foreach($keys as $val) {
         if(strlen($tconfig[$val])) {
-            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_theme_form(trim($tconfig[$val])) : trim($tconfig[$val]);
+            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_saved_form(trim($tconfig[$val])) : trim($tconfig[$val]);
             $i++;
         }
     }
@@ -103,7 +103,7 @@ if($type == 'board') {
     $i = 0;
     foreach($keys as $val) {
         if(strlen($tconfig[$val])) {
-            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_theme_form(trim($tconfig[$val])) : trim($tconfig[$val]);
+            $data[$val] = preg_match('#_skin$#', $val) ? get_shop_saved_form(trim($tconfig[$val])) : trim($tconfig[$val]);
             $i++;
         }
     }

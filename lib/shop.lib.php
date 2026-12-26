@@ -153,7 +153,7 @@ echo $disp->run();
 */
 
 // 테마의 shop 폴더에 있는 화면 파일의 경로
-// 상품 목록처럼 모양을 고르는 화면은 파일 이름이 DB에 저장된다. 예전 값(list.10.skin.php)은 list.10.php 로 읽는다.
+// 상품 목록처럼 모양을 고르는 화면은 파일 이름이 DB에 저장된다. DB에는 그누보드5와 같은 이름(list.10.skin.php)을 두고 list.10.php 를 읽는다.
 // 테마에 없는 파일이면 $default 파일을 쓰고, 그것도 없으면 빈 값을 돌려준다.
 function get_shop_theme_file($name, $default='')
 {
@@ -175,6 +175,12 @@ function get_shop_theme_form($name)
     $name = preg_replace('/\.skin\.php$/', '.php', $name);
 
     return preg_match('/^[\w\-]+(\.[\w\-]+)*\.php$/', $name) ? $name : '';
+}
+
+// 화면 파일의 이름을 DB에 저장하는 이름으로 바꾼다. 예) list.10.php, theme/basic/list.10.skin.php : list.10.skin.php
+function get_shop_saved_form($name)
+{
+    return preg_replace('/\.php$/', '.skin.php', get_shop_theme_form($name));
 }
 
 class item_list
@@ -1425,7 +1431,7 @@ function get_shop_form_options($type, $sval='')
 
     sort($arr);
     foreach($arr as $value) {
-        $str .= '<option value="'.$value.'"'.($value === $sval ? ' selected="selected"' : '').'>'.$value.'</option>'.PHP_EOL;
+        $str .= '<option value="'.get_shop_saved_form($value).'"'.($value === $sval ? ' selected="selected"' : '').'>'.$value.'</option>'.PHP_EOL;
     }
 
     return $str;

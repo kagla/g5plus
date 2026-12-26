@@ -190,9 +190,17 @@ if ($w == "")
     // 소문자로 변환
     $ca_id = strtolower($ca_id);
 
+    // 모바일 칸은 이 화면에 없지만, 같은 DB를 그누보드5에서도 쓸 수 있게 채워 둔다.
     $sql = " insert {$g5['g5_shop_category_table']}
                 set ca_id   = '$ca_id',
                     ca_name = '$ca_name',
+                    ca_mobile_skin       = 'list.10.skin.php',
+                    ca_mobile_img_width  = '$ca_img_width',
+                    ca_mobile_img_height = '$ca_img_height',
+                    ca_mobile_list_mod   = '$ca_list_mod',
+                    ca_mobile_list_row   = '$ca_list_row',
+                    ca_mobile_head_html  = '',
+                    ca_mobile_tail_html  = '',
                     $sql_common ";
     sql_query($sql);
     run_event('shop_admin_category_created', $ca_id);

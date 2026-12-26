@@ -79,7 +79,7 @@ if ($w == "")
         $ca['ca_list_row'] = 5;
         $ca['ca_stock_qty'] = 99999;
     }
-    $ca['ca_skin'] = "list.10.php";
+    $ca['ca_skin'] = "list.10.skin.php";
 }
 else if ($w == "u")
 {

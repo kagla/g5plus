@@ -128,8 +128,12 @@ if ($w == "") {
         alert("이미 같은 ID로 등록된 내용이 있습니다.");
     }
 
+    // 스킨과 모바일 칸은 이 화면에 없지만, 같은 DB를 그누보드5에서도 쓸 수 있게 채워 둔다.
     $sql = " insert {$g5['content_table']}
                 set co_id = '$co_id',
+                    co_skin = 'basic',
+                    co_mobile_skin = 'basic',
+                    co_mobile_content = '',
                     $sql_common ";
     sql_query($sql);
     run_event('admin_content_created', $co_id);

@@ -43,7 +43,7 @@ if ($ev_timg_del)  @unlink(G5_DATA_PATH."/event/{$ev_id}_t");
 
 // 상품 목록 형태는 테마의 shop/list.숫자.php 만 쓸 수 있다.
 $ev_skin = get_shop_theme_form($ev_skin);
-$ev_skin = (preg_match('/^list\.[0-9]+\.php$/', $ev_skin) && is_file(get_theme_path(G5_SHOP_DIR.'/'.$ev_skin))) ? $ev_skin : '';
+$ev_skin = (preg_match('/^list\.[0-9]+\.php$/', $ev_skin) && is_file(get_theme_path(G5_SHOP_DIR.'/'.$ev_skin))) ? get_shop_saved_form($ev_skin) : '';
 $ev_subject = strip_tags($ev_subject);
 
 $sql_common = " set ev_skin             = '$ev_skin',
@@ -62,8 +62,14 @@ if ($w == "")
 {
     $ev_id = G5_SERVER_TIME;
 
+    // 모바일 칸은 이 화면에 없지만, 같은 DB를 그누보드5에서도 쓸 수 있게 채워 둔다.
     $sql = " insert {$g5['g5_shop_event_table']}
                     $sql_common
+                  , ev_mobile_skin       = 'list.10.skin.php'
+                  , ev_mobile_img_width  = '$ev_img_width'
+                  , ev_mobile_img_height = '$ev_img_height'
+                  , ev_mobile_list_mod   = '$ev_list_mod'
+                  , ev_mobile_list_row   = '$ev_list_row'
                   , ev_id = '$ev_id' ";
     sql_query($sql);
     run_event('shop_admin_event_created', $ev_id);

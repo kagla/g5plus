@@ -474,8 +474,12 @@ if ($w == "")
 
     $sql_common .= " , it_time = '".G5_TIME_YMDHIS."' ";
     $sql_common .= " , it_update_time = '".G5_TIME_YMDHIS."' ";
+    // 모바일 칸은 이 화면에 없지만, 같은 DB를 그누보드5에서도 쓸 수 있게 채워 둔다.
     $sql = " insert {$g5['g5_shop_item_table']}
                 set it_id = '$it_id',
+                    it_mobile_explan = '',
+                    it_mobile_head_html = '',
+                    it_mobile_tail_html = '',
 					$sql_common	";
     sql_query($sql);
 }

@@ -43,7 +43,8 @@ $sql_common = " set fm_subject = '$fm_subject',
                     fm_order = '$fm_order' ";
 
 if ($w == "") {
-    $sql = " insert {$g5['faq_master_table']} $sql_common ";
+    // 모바일 칸은 이 화면에 없지만, 같은 DB를 그누보드5에서도 쓸 수 있게 채워 둔다.
+    $sql = " insert {$g5['faq_master_table']} $sql_common, fm_mobile_head_html = '', fm_mobile_tail_html = '' ";
     sql_query($sql);
 
     $fm_id = sql_insert_id();

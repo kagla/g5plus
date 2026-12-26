@@ -304,10 +304,19 @@ if ($w == '') {
         alert($bo_table . ' 은(는) 이미 존재하는 TABLE 입니다.');
     }
 
+    // 모바일 칸은 이 화면에 없지만, 같은 DB를 그누보드5에서도 쓸 수 있게 채워 둔다.
+    $bo_mobile_skin = $bo_skin === 'gallery' ? 'gallery' : 'basic';
     $sql = " insert into {$g5['board_table']}
                 set bo_table = '{$bo_table}',
                     bo_count_write = '0',
                     bo_count_comment = '0',
+                    bo_mobile_skin = '{$bo_mobile_skin}',
+                    bo_mobile_subject_len = '30',
+                    bo_mobile_page_rows = '{$bo_page_rows}',
+                    bo_mobile_gallery_width = '125',
+                    bo_mobile_gallery_height = '100',
+                    bo_mobile_content_head = '',
+                    bo_mobile_content_tail = '',
                     $sql_common ";
     sql_query($sql);
 

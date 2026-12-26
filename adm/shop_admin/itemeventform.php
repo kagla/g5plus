@@ -38,7 +38,7 @@ if ($w == "u")
 else
 {
     $html_title .= " 입력";
-    $ev['ev_skin'] = 'list.10.php';
+    $ev['ev_skin'] = 'list.10.skin.php';
     $ev['ev_use'] = 1;
 
     $ev['ev_img_width']  = 230;
