@@ -1,0 +1,19 @@
+사진 출처: StockSnap (https://stocksnap.io), CC0. 고치고 팔아도 되며 출처를 적지 않아도 된다.
+g_ 로 시작하는 상품 그림은 js/sea.js 로 그린 것이다.
+l_fins.webp  https://stocksnap.io/photo/OPSNOLSZPS
+l_turtle.webp  https://stocksnap.io/photo/18PXAI1ZTV
+l_school.webp  https://stocksnap.io/photo/EV03CBMZIP
+l_deep.webp  https://stocksnap.io/photo/9C9TVYUCKN
+l_reef.webp  https://stocksnap.io/photo/1S3SUI4VRD
+l_split.webp  https://stocksnap.io/photo/E6MRGDGACA
+l_wall.webp  https://stocksnap.io/photo/49FACD680A
+s_jelly.webp  https://stocksnap.io/photo/KCUKTUPDC3
+s_moon.webp  https://stocksnap.io/photo/L5GPTOUAN3
+s_turtle.webp  https://stocksnap.io/photo/RUKEU2R518
+s_file.webp  https://stocksnap.io/photo/62BMWMICW0
+s_stripe.webp  https://stocksnap.io/photo/TCMM02V2OX
+s_star.webp  https://stocksnap.io/photo/02RE2I2VU5
+s_white.webp  https://stocksnap.io/photo/OYTIXHQTFP
+s_orange.webp  https://stocksnap.io/photo/QXCT1BYIZO
+shop.webp  https://stocksnap.io/photo/37D8247181
+s_plant.webp  https://stocksnap.io/photo/55DNGHXYL2
