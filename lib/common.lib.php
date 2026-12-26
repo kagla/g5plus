@@ -4968,14 +4968,20 @@ function get_theme_colors($theme='')
 }
 
 // 관리자가 고른 강조색의 이름. 고르지 않았거나 목록에 없는 값이면 첫 번째 색을 쓴다.
+// DB 구조를 그누보드5와 똑같이 두기 위해 DB가 아니라 data 폴더의 파일에 적어 둔다.
 function get_theme_color()
 {
-    global $config;
-
     $colors = get_theme_colors();
-    $color = isset($config['cf_theme_color']) ? $config['cf_theme_color'] : '';
+    $file = G5_DATA_PATH.'/theme_color.txt';
+    $color = is_file($file) ? trim((string) @file_get_contents($file, false, null, 0, 50)) : '';
 
     return isset($colors[$color]) ? $color : (string) key($colors);
+}
+
+// 고른 강조색을 적어 둔다. 적지 못하면 false 를 돌려준다.
+function set_theme_color($color)
+{
+    return @file_put_contents(G5_DATA_PATH.'/theme_color.txt', $color, LOCK_EX) !== false;
 }
 
 // 발신번호 유효성 체크
