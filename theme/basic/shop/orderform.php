@@ -72,7 +72,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         <input type="hidden" name="od_goods_name" value="<?php echo get_text($goods); ?>">
         <?php echo $order_pay['fields']; ?>
 
-        <!-- 주문자는 따로 묻지 않는다. js/shop.orderform.js 가 받는 분이나 보내는 분으로 채운다. -->
+        <!-- 주문자는 따로 묻지 않는다. js/shop.orderform.js 가 받는 분이나 본인으로 채운다. -->
         <input type="hidden" name="od_name" value="">
         <input type="hidden" name="od_tel" value="">
         <input type="hidden" name="od_hp" value="">
@@ -86,21 +86,6 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         <section id="sod_frm_taker" class="od_people">
             <div class="od_people_hd">
                 <h2>받는 분</h2>
-                <label class="od_chk"><input type="checkbox" id="od_gift"> 선물로 보내기</label>
-            </div>
-
-            <div id="od_sender" style="display:none">
-                <div class="od_pair">
-                    <div class="od_field">
-                        <label for="od_sender_name">보내는 분 이름<strong class="sound_only"> 필수</strong></label>
-                        <input type="text" name="od_sender_name" id="od_sender_name" class="frm_input required" maxlength="20">
-                    </div>
-                    <div class="od_field">
-                        <label for="od_sender_hp">보내는 분 휴대폰<strong class="sound_only"> 필수</strong></label>
-                        <input type="tel" name="od_sender_hp" id="od_sender_hp" class="frm_input required" maxlength="20">
-                    </div>
-                </div>
-                <p>주문 알림은 선물 받는 분께 가지 않고 보내는 분께만 갑니다.</p>
             </div>
 
             <?php if ($order_addresses) { ?>
@@ -167,17 +152,35 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 
         <!-- 주문 확인 시작 { -->
         <?php $has_email = $is_member && preg_match('/^\S+@\S+\.\S+$/', $member['mb_email']); ?>
-        <section id="sod_frm_orderer" class="od_people<?php echo $has_email ? ' od_email_only' : ''; ?>">
-            <?php if (!$has_email) { ?>
+        <section id="sod_frm_orderer" class="od_people">
             <div class="od_people_hd"><h2>주문 확인</h2></div>
-            <?php } ?>
             <?php if (!$is_member) { ?>
             <p>비회원 주문은 주문번호와 비밀번호로 다시 찾아볼 수 있습니다.</p>
             <?php } ?>
 
+            <div class="od_line">
+                <span>주문자</span>
+                <b id="od_orderer_view">받는 분과 같음</b>
+                <button type="button" id="od_orderer_edit" aria-expanded="false" aria-controls="od_orderer">바꾸기</button>
+            </div>
+            <div id="od_orderer" style="display:none">
+                <div class="od_pair">
+                    <div class="od_field">
+                        <label for="od_orderer_name">주문자 이름<strong class="sound_only"> 필수</strong></label>
+                        <input type="text" name="od_orderer_name" id="od_orderer_name" class="frm_input required" maxlength="20">
+                    </div>
+                    <div class="od_field">
+                        <label for="od_orderer_hp">주문자 휴대폰<strong class="sound_only"> 필수</strong></label>
+                        <input type="tel" name="od_orderer_hp" id="od_orderer_hp" class="frm_input required" maxlength="20">
+                    </div>
+                </div>
+                <p>주문 알림을 이 번호로 보냅니다.</p>
+            </div>
+
             <?php if ($has_email) { ?>
-            <div id="od_email_view">
-                <span>주문 확인 메일 <b><?php echo get_text($member['mb_email']); ?></b></span>
+            <div class="od_line" id="od_email_view">
+                <span>이메일</span>
+                <b><?php echo get_text($member['mb_email']); ?></b>
                 <button type="button" id="od_email_edit">바꾸기</button>
             </div>
             <?php } ?>
@@ -609,7 +612,7 @@ $(function() {
         $("#show_pay_btn").hide();
     });
 
-    // 받는 분과 보내는 분
+    // 받는 분과 주문자
     order_people.init(<?php echo json_encode($order_self, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
 
     // 배송지목록

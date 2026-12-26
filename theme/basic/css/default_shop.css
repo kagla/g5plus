@@ -267,9 +267,10 @@ box-shadow: 1px 2px 2px var(--shadow);}
 .od_zip .frm_input {width:130px}
 .od_zip .btn_address {flex:none;padding:0 18px;border:0;border-radius:var(--field, 3px);background:var(--btn-dark);color:var(--on-primary)}
 #sod_frm #od_hope_date {width:220px;max-width:100%}
-#od_sender {margin:0 0 18px;padding:16px 16px 14px;border-radius:6px;background:var(--surface-2)}
-#od_sender .od_field {margin-bottom:10px}
-#sod_frm #sod_frm_orderer > p {margin:0 0 14px}
+#od_orderer {margin:4px 0 12px;padding:16px 16px 14px;border-radius:6px;background:var(--surface-2)}
+#od_orderer .od_field {margin-bottom:10px}
+#sod_frm #sod_frm_orderer > p {margin:0 0 10px}
+#sod_frm_orderer > .od_pair {margin-top:14px}
 .od_addr_pick {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
 .od_addr_pick input {position:absolute;width:1px;height:1px;margin:0;opacity:0}
 .od_addr_pick label {display:inline-flex;align-items:center;min-height:38px;padding:0 15px;border:1px solid var(--line);border-radius:20px;color:var(--text-2);cursor:pointer}
@@ -278,11 +279,10 @@ box-shadow: 1px 2px 2px var(--shadow);}
 .od_addr_pick a {display:inline-flex;align-items:center;min-height:38px;margin-left:auto;color:var(--link)}
 #od_addr_save {display:flex;align-items:flex-end;gap:16px}
 #od_addr_save .od_chk {flex:1;margin:0 0 20px}
-.od_email_only {padding:14px 0 0;border-top:1px solid var(--line)}
-#od_email_view {display:flex;align-items:center;justify-content:space-between;gap:12px}
-#od_email_view span {min-width:0;color:var(--text-2);overflow-wrap:anywhere}
-#od_email_view b {margin-left:4px;color:var(--text);font-weight:600}
-#od_email_view button {flex:none;height:36px;padding:0 14px;border:0;border-radius:var(--field, 3px);background:var(--surface-2);color:var(--text)}
+.od_line {display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.od_line span {flex:none;width:52px;color:var(--text-2)}
+.od_line b {flex:1;min-width:0;color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.od_line button {flex:none;height:36px;padding:0 14px;border:0;border-radius:var(--field, 3px);background:var(--surface-2);color:var(--text)}
 #sod_frm section h2 {border-bottom:1px solid var(--ink);font-size:17px;padding:0 0 10px}
 
 /* 5.4.1.3 버전이후 추가 css */
