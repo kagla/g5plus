@@ -318,6 +318,7 @@ box-shadow: 1px 2px 2px var(--shadow);}
 #sod_frm_paysel .skpay_icon{background:url('../../../img/skpay11_icon.png') no-repeat 50% 50% #fff;background-size:70px;overflow:hidden;text-indent:-999px}
 #settle_bank {margin-top:14px;padding:16px 18px 2px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
 #settle_bank b {display:block;margin:0 0 6px}
+#settle_bank #od_deposit_name {width:50%}
 #sod_frm #sod_frm_pt_alert {margin-top:12px}
 
 /* 주문서 작성 - 오른쪽: 결제 금액과 주문하기 */
