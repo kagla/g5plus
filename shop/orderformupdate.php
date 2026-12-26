@@ -1066,12 +1066,14 @@ if($is_member) {
                 where mb_id = '{$member['mb_id']}'
                   and ad_name = '$od_b_name'
                   and ad_tel = '$od_b_tel'
-                  and ad_hp = '$od_b_hp'
+                  and ad_hp in ('$od_b_hp', '')
                   and ad_zip1 = '$od_b_zip1'
                   and ad_zip2 = '$od_b_zip2'
                   and ad_addr1 = '$od_b_addr1'
                   and ad_addr2 = '$od_b_addr2'
-                  and ad_addr3 = '$od_b_addr3' ";
+                  and ad_addr3 = '$od_b_addr3'
+                order by ad_hp desc
+                limit 1 ";
     $row = sql_fetch($sql);
 
     // 기본배송지 체크
@@ -1088,6 +1090,7 @@ if($is_member) {
         $sql = " update {$g5['g5_shop_order_address_table']}
                       set ad_default = '$ad_default',
                           ad_subject = '$ad_subject',
+                          ad_hp      = '$od_b_hp',
                           ad_jibeon  = '$od_b_addr_jibeon'
                     where mb_id = '{$member['mb_id']}'
                       and ad_id = '{$row['ad_id']}' ";

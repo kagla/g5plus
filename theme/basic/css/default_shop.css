@@ -249,46 +249,43 @@ box-shadow: 1px 2px 2px var(--shadow);}
 /* 주문서 작성 - 왼쪽 */
 .sod_left {float:left;width:calc(100% - 360px);margin-right:20px}
 
-/* 주문서 작성 - 주문하시는 분 */
-#sod_frm .tbl_frm01 {padding:20px 10px}
-#sod_frm .tbl_frm01 th,#sod_frm .tbl_frm01 td {text-align:left;padding:10px;vertical-align:top}
-#sod_frm .tbl_frm01 th{padding:0px 10px}
-#sod_frm .tbl_frm01 td input {width:100%}
-#sod_frm .tbl_frm01 td .addr input {width:20%}
-#sod_frm .tbl_frm01 td .addr button {background:var(--btn-dark);color:var(--on-primary);width:128px;height:45px;border:0;border-radius:3px}
-
-/* 주문서 작성 - 받으시는 분 */
-#sod_frm_taker .tbl_frm01 {padding:20px 10px}
-#sod_frm_taker .tbl_frm01 .choice_place {display:block;background:var(--primary-soft);padding:10px 15px;border:1px solid var(--line);margin:0 10px 10px}
-#sod_frm_taker .tbl_frm01 .choice_place:after {display:block;visibility:hidden;clear:both;content:""}
-#sod_frm_taker .tbl_frm01 .choice_place .chk_box {float:left;display:inline-block;width:85%;line-height:30px}
-#sod_frm_taker .tbl_frm01 .choice_tit {float:left;display:inline-block;width:15% !important;line-height:30px}
-#sod_frm_taker .tbl_frm01 .choice_place input[type="radio"] + label span {top:7px}
-#sod_frm_taker .tbl_frm01 .choice_place input,
-#sod_frm_taker .tbl_frm01 .choice_place label {margin-left:10px}
-#sod_frm_taker .tbl_frm01 .btn_frmline {padding:0;width:80px;height:30px;line-height:28px;background:var(--surface);border:1px solid var(--line);color:var(--text-2);text-align:center;float:right}
-
-#sod_frm_taker .tbl_frm01 td input {width:100%}
-#sod_frm_taker .tbl_frm01 td .addr input {width:20%}
-#sod_frm_taker .tbl_frm01 td .addr button {background:var(--btn-dark);color:var(--on-primary);width:128px;height:45px;border:0;border-radius:3px}
-#sod_frm_taker .tbl_frm01 td .ad_choice {padding:5px 0}
-#sod_frm_taker .tbl_frm01 td .ad_choice input {width:auto}
-
-#sod_frm_orderer, #sod_frm_taker {margin:0 0 30px}
+/* 주문서 작성 - 받는 분, 주문 확인 */
+.od_people {margin:0 0 30px}
+.od_people_hd {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--ink)}
+#sod_frm .od_people_hd h2 {margin:0;padding:0;border:0;font-size:17px}
+#sod_frm .od_people p {margin:0;color:var(--text-3);font-size:14px;line-height:1.6;word-break:keep-all}
+.od_people .od_chk {display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.od_people .od_chk input {flex:none;width:18px;height:18px;margin:0;accent-color:var(--primary)}
+.od_pair {display:flex;gap:14px}
+.od_field {flex:1;min-width:0;margin:0 0 16px}
+.od_field > label:not(.sound_only) {display:block;margin:0 0 6px;font-weight:600}
+.od_field > label span {color:var(--text-3);font-weight:400}
+.od_field .frm_input {box-sizing:border-box;width:100%}
+.od_field > .frm_input + label + .frm_input {margin-top:6px}
+.od_field textarea {display:block;box-sizing:border-box;width:100%;height:76px;padding:10px 13px;border:1px solid var(--line);border-radius:var(--field, 4px);background:var(--surface);color:var(--text)}
+.od_zip {display:flex;gap:6px;margin:0 0 6px}
+.od_zip .frm_input {width:130px}
+.od_zip .btn_address {flex:none;padding:0 18px;border:0;border-radius:var(--field, 3px);background:var(--btn-dark);color:var(--on-primary)}
+#sod_frm #od_hope_date {width:220px;max-width:100%}
+#od_sender {margin:0 0 18px;padding:16px 16px 14px;border-radius:6px;background:var(--surface-2)}
+#od_sender .od_field {margin-bottom:10px}
+#sod_frm #sod_frm_orderer > p {margin:0 0 14px}
+.od_addr_pick {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
+.od_addr_pick input {position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.od_addr_pick label {display:inline-flex;align-items:center;min-height:38px;padding:0 15px;border:1px solid var(--line);border-radius:20px;color:var(--text-2);cursor:pointer}
+.od_addr_pick input:checked + label {border-color:var(--ink);background:var(--ink);color:var(--on-ink);font-weight:600}
+.od_addr_pick input:focus-visible + label {outline:2px solid var(--primary);outline-offset:2px}
+.od_addr_pick a {display:inline-flex;align-items:center;min-height:38px;margin-left:auto;color:var(--link)}
+#od_addr_save {display:flex;align-items:flex-end;gap:16px}
+#od_addr_save .od_chk {flex:1;margin:0 0 20px}
+.od_email_only {padding:14px 0 0;border-top:1px solid var(--line)}
+#od_email_view {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#od_email_view span {min-width:0;color:var(--text-2);overflow-wrap:anywhere}
+#od_email_view b {margin-left:4px;color:var(--text);font-weight:600}
+#od_email_view button {flex:none;height:36px;padding:0 14px;border:0;border-radius:var(--field, 3px);background:var(--surface-2);color:var(--text)}
 #sod_frm section h2 {border-bottom:1px solid var(--ink);font-size:17px;padding:0 0 10px}
-#sod_frm_orderer #od_addr_jibeon,
-#sod_frm_taker #od_b_addr_jibeon {display:inline-block;margin:5px 0 0}
 
 /* 5.4.1.3 버전이후 추가 css */
-#sod_frm div.tbl_frm01, #sod_frm_taker div.tbl_frm01{padding:0 !important}
-#sod_frm .tbl_frm01 th, #sod_frm .tbl_frm01 td{padding:10px;line-height:45px}
-#sod_frm .tbl_frm01 th{width:94px}
-#sod_frm #od_name,#sod_frm #od_tel,#sod_frm #od_hp,#sod_frm #od_pwd,#sod_frm #od_b_name,#sod_frm #od_b_tel,#sod_frm #od_b_hp,#sod_frm #ad_subject,#sod_frm #od_hope_date{width:40%}
-#sod_frm #od_zip,#sod_frm #od_b_zip{width:90px}
-#sod_frm .tbl_frm01 td .btn_address {background:var(--btn-dark);color:var(--on-primary);width:128px;height:45px;border:0;border-radius:3px}
-#sod_frm #od_memo{min-height:100px}
-#sod_frm_taker .order_choice_place{position:relative;background:var(--primary-soft);border:1px solid var(--line);padding-left:10px}
-#sod_frm_taker .tbl_frm01 .btn_frmline{float:none;position:absolute;top:8px;right:10px}
 #sod_frm  #sod_bsk_tot:after {display:block;visibility:hidden;clear:both;content:""}
 #sod_frm  #sod_bsk_tot li{position:relative;float:left;background:var(--surface);width:33.333%;height:70px;text-align:center;border-bottom:1px solid var(--line);padding:15px 0}
 #sod_frm  #sod_bsk_tot li:after {display:block;visibility:hidden;clear:both;content:""}
@@ -430,9 +427,6 @@ box-shadow: 1px 2px 2px var(--shadow);}
 .display_setup_message {margin:0 0 10px;padding:15px;border:1px solid var(--line);background:var(--surface-2)}
 .display_setup_message strong {display:block;margin:0 0 10px}
 
-#sod_frm_taker td input[type="radio"], #sod_frm_taker td input[type="checkbox"]{width:auto;-webkit-appearance:radio;-webkit-border-radius:initial}
-#sod_frm_taker label {display:inline-block;font-weight:normal;margin-right:1em}
-#sod_frm_same {margin:0 0 10px}
 
 #sod_frm #display_pay_process {text-align:center}
 #sod_frm #display_pay_process span {display:block;margin:5px 0 0}
@@ -692,7 +686,7 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
 .tbl_head03 .td_numbig {width:100px}
 .tbl_head03 .td_num, .tbl_head03 .td_dvr, .tbl_head03 .td_mngsmall {width:70px}
 .tbl_head03 thead th {padding-left:8px;padding-right:8px;font-size:1em;white-space:nowrap}
-#sod_frm .tbl_frm01 th, #sod_frm .tbl_frm01 td, .pesonal .tbl_frm01 th, .pesonal .tbl_frm01 td {border:0;background:transparent}
+.pesonal .tbl_frm01 th, .pesonal .tbl_frm01 td {border:0;background:transparent}
 .tbl_frm01 .frm_address {width:100%;margin-top:5px}
 #display_pay_button .btn01, #display_pay_button .btn_cancel {display:block;box-sizing:border-box;padding:0;width:100%;height:50px;margin:5px 0 0;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);color:var(--text);font-size:1.071em;font-weight:bold;line-height:48px;text-align:center}
 #sod_fin .sod_left .tbl_wrap table {border:0}
@@ -785,15 +779,13 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
     .btn_cart_del {padding:10px 0;border:0}
 
     /* 주문서 */
-    #sod_frm .tbl_frm01 tr {display:block}
-    #sod_frm .tbl_frm01 th, #sod_frm .tbl_frm01 td {display:block;width:auto;padding:0;line-height:1.6}
+    .od_people .od_pair {flex-direction:column;gap:0}
+    #od_addr_save {display:block}
+    #od_addr_save .od_field {margin-bottom:4px}
     .pesonal .tbl_frm01 th, .pesonal .tbl_frm01 td {width:50%;padding:0 3px;line-height:1.6}
-    #sod_frm .tbl_frm01 th, .pesonal .tbl_frm01 th {padding-top:12px}
-    #sod_frm .tbl_frm01, .pesonal .tbl_frm01 {padding:0 0 14px !important}
+    .pesonal .tbl_frm01 th {padding-top:12px}
+    .pesonal .tbl_frm01 {padding:0 0 14px !important}
     #personal_pay h2 {padding:15px 14px}
-    #sod_frm #od_name, #sod_frm #od_tel, #sod_frm #od_hp, #sod_frm #od_pwd, #sod_frm #od_b_name, #sod_frm #od_b_tel, #sod_frm #od_b_hp, #sod_frm #ad_subject, #sod_frm #od_hope_date {width:100%}
-    #sod_frm_taker .order_choice_place {padding:8px 10px;margin-top:4px}
-    #sod_frm_taker .order_choice_place #order_address {position:static;display:inline-block;margin:4px 0 0}
 
     /* 주문상세 */
     #sod_fin .sod_left th {width:90px}

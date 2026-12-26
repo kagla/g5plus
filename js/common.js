@@ -19,12 +19,14 @@ function error_field(fld, msg)
         errmsg += msg + "\n";
     if (!errfld) errfld = fld;
     fld.style.background = "#BDDEF7";
+    fld.style.color = "#191f28";   // 다크모드에서도 밝은 바탕 위의 글자가 보이게
 }
 
 // 필드를 깨끗하게
 function clear_field(fld)
 {
-    fld.style.background = "#FFFFFF";
+    fld.style.background = "";
+    fld.style.color = "";
 }
 
 function trim(s)

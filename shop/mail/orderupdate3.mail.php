@@ -69,10 +69,12 @@ $ft_a_st = 'display:block;padding:30px 0;background:#484848;color:#fff;text-alig
             <th scope="row" style="<?php echo $th_st; ?>">핸드폰</th>
             <td style="<?php echo $td_st; ?>"><?php echo $od_hp; ?></td>
         </tr>
+        <?php if ($od_addr1) { ?>
         <tr>
             <th scope="row" style="<?php echo $th_st; ?>">주소</th>
             <td style="<?php echo $td_st; ?>"><?php echo sprintf("(%s%s)", $od_zip1, $od_zip2).' '.print_address($od_addr1, $od_addr2, $od_addr3, $od_addr_jibeon); ?></td>
         </tr>
+        <?php } ?>
 
         <?php if ($od_hope_date) { ?>
         <tr>

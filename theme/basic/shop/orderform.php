@@ -72,133 +72,129 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         <input type="hidden" name="od_goods_name" value="<?php echo get_text($goods); ?>">
         <?php echo $order_pay['fields']; ?>
 
-        <!-- 주문하시는 분 입력 시작 { -->
-        <section id="sod_frm_orderer">
-            <h2>주문하시는 분</h2>
+        <!-- 주문자는 따로 묻지 않는다. js/shop.orderform.js 가 받는 분이나 보내는 분으로 채운다. -->
+        <input type="hidden" name="od_name" value="">
+        <input type="hidden" name="od_tel" value="">
+        <input type="hidden" name="od_hp" value="">
+        <input type="hidden" name="od_zip" value="">
+        <input type="hidden" name="od_addr1" value="">
+        <input type="hidden" name="od_addr2" value="">
+        <input type="hidden" name="od_addr3" value="">
+        <input type="hidden" name="od_addr_jibeon" value="">
 
-            <div class="tbl_frm01 tbl_wrap">
-                <table>
-                <tbody>
-                <tr>
-                    <th scope="row"><label for="od_name">이름<strong class="sound_only"> 필수</strong></label></th>
-                    <td><input type="text" name="od_name" value="<?php echo isset($member['mb_name']) ? get_text($member['mb_name']) : ''; ?>" id="od_name" required class="frm_input required" maxlength="20"></td>
-                </tr>
+        <!-- 받는 분 입력 시작 { -->
+        <section id="sod_frm_taker" class="od_people">
+            <div class="od_people_hd">
+                <h2>받는 분</h2>
+                <label class="od_chk"><input type="checkbox" id="od_gift"> 다른 분께 보내요</label>
+            </div>
 
-                <?php if (!$is_member) { // 비회원이면 ?>
-                <tr>
-                    <th scope="row"><label for="od_pwd">비밀번호</label></th>
-                    <td>
-                        <span class="frm_info">영,숫자 3~20자 (주문서 조회시 필요)</span>
-                        <input type="password" name="od_pwd" id="od_pwd" required class="frm_input required" maxlength="20">
-                    </td>
-                </tr>
+            <div id="od_sender" style="display:none">
+                <div class="od_pair">
+                    <div class="od_field">
+                        <label for="od_sender_name">보내는 분 이름<strong class="sound_only"> 필수</strong></label>
+                        <input type="text" name="od_sender_name" id="od_sender_name" class="frm_input required" maxlength="20">
+                    </div>
+                    <div class="od_field">
+                        <label for="od_sender_hp">보내는 분 휴대폰<strong class="sound_only"> 필수</strong></label>
+                        <input type="tel" name="od_sender_hp" id="od_sender_hp" class="frm_input required" maxlength="20">
+                    </div>
+                </div>
+                <p>주문 알림은 받는 분이 아니라 보내는 분께 갑니다.</p>
+            </div>
+
+            <?php if ($order_addresses) { ?>
+            <div class="od_addr_pick" role="group" aria-label="배송지 선택">
+                <?php foreach ($order_addresses as $i => $row) { ?>
+                <input type="radio" name="ad_sel_addr" value="<?php echo get_text($row['value']); ?>" id="ad_sel_addr_<?php echo $i; ?>" data-default="<?php echo $row['default']; ?>"<?php echo $row['default'] ? ' checked' : ''; ?>>
+                <label for="ad_sel_addr_<?php echo $i; ?>"><?php echo get_text($row['label']); ?></label>
                 <?php } ?>
+                <input type="radio" name="ad_sel_addr" value="new" id="ad_sel_addr_new"<?php echo $order_addresses[0]['default'] ? '' : ' checked'; ?>>
+                <label for="ad_sel_addr_new">새 배송지</label>
+                <a href="<?php echo G5_SHOP_URL; ?>/orderaddress.php" id="order_address">배송지 목록</a>
+            </div>
+            <?php } ?>
 
-                <tr>
-                    <th scope="row"><label for="od_tel">전화번호<strong class="sound_only"> 필수</strong></label></th>
-                    <td><input type="text" name="od_tel" value="<?php echo get_text($member['mb_tel']); ?>" id="od_tel" required class="frm_input required" maxlength="20"></td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="od_hp">핸드폰</label></th>
-                    <td><input type="text" name="od_hp" value="<?php echo get_text($member['mb_hp']); ?>" id="od_hp" class="frm_input" maxlength="20"></td>
-                </tr>
-                <tr>
-                    <th scope="row">주소</th>
-                    <td>
-                        <label for="od_zip" class="sound_only">우편번호<strong class="sound_only"> 필수</strong></label>
-                        <input type="text" name="od_zip" value="<?php echo $member['mb_zip1'].$member['mb_zip2']; ?>" id="od_zip" required class="frm_input required" size="8" maxlength="6" placeholder="우편번호">
-                        <button type="button" class="btn_address" onclick="win_zip('forderform', 'od_zip', 'od_addr1', 'od_addr2', 'od_addr3', 'od_addr_jibeon');">주소 검색</button><br>
-                        <input type="text" name="od_addr1" value="<?php echo get_text($member['mb_addr1']) ?>" id="od_addr1" required class="frm_input frm_address required" size="60" placeholder="기본주소">
-                        <label for="od_addr1" class="sound_only">기본주소<strong class="sound_only"> 필수</strong></label><br>
-                        <input type="text" name="od_addr2" value="<?php echo get_text($member['mb_addr2']) ?>" id="od_addr2" class="frm_input frm_address" size="60" placeholder="상세주소">
-                        <label for="od_addr2" class="sound_only">상세주소</label>
-                        <br>
-                        <input type="text" name="od_addr3" value="<?php echo get_text($member['mb_addr3']) ?>" id="od_addr3" class="frm_input frm_address" size="60" readonly="readonly" placeholder="참고항목">
-                        <label for="od_addr3" class="sound_only">참고항목</label><br>
-                        <input type="hidden" name="od_addr_jibeon" value="<?php echo get_text($member['mb_addr_jibeon']); ?>">
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="od_email">E-mail<strong class="sound_only"> 필수</strong></label></th>
-                    <td><input type="email" name="od_email" value="<?php echo $member['mb_email']; ?>" id="od_email" required class="frm_input required" size="35" maxlength="100"></td>
-                </tr>
+            <div class="od_pair">
+                <div class="od_field">
+                    <label for="od_b_name">받는 분 이름<strong class="sound_only"> 필수</strong></label>
+                    <input type="text" name="od_b_name" id="od_b_name" required class="frm_input required" maxlength="20">
+                </div>
+                <div class="od_field">
+                    <label for="od_b_hp">휴대폰<strong class="sound_only"> 필수</strong></label>
+                    <input type="tel" name="od_b_hp" id="od_b_hp" required class="frm_input required" maxlength="20">
+                    <input type="hidden" name="od_b_tel" value="">
+                </div>
+            </div>
 
-                <?php if ($default['de_hope_date_use']) { // 배송희망일 사용 ?>
-                <tr>
-                    <th scope="row"><label for="od_hope_date">희망배송일</label></th>
-                    <td>
-                        <input type="text" name="od_hope_date" value="" id="od_hope_date" required class="frm_input required" size="11" maxlength="10" readonly="readonly"> 이후로 배송 바랍니다.
-                    </td>
-                </tr>
-                <?php } ?>
-                </tbody>
-                </table>
+            <div class="od_field" id="sod_frm_addr">
+                <label for="od_b_zip">주소<strong class="sound_only"> 우편번호 필수</strong></label>
+                <div class="od_zip">
+                    <input type="text" name="od_b_zip" id="od_b_zip" required class="frm_input required" maxlength="6" inputmode="numeric" placeholder="우편번호">
+                    <button type="button" class="btn_address" onclick="win_zip('forderform', 'od_b_zip', 'od_b_addr1', 'od_b_addr2', 'od_b_addr3', 'od_b_addr_jibeon');">주소 검색</button>
+                </div>
+                <label for="od_b_addr1" class="sound_only">기본주소<strong> 필수</strong></label>
+                <input type="text" name="od_b_addr1" id="od_b_addr1" required class="frm_input required" placeholder="기본주소">
+                <label for="od_b_addr2" class="sound_only">상세주소</label>
+                <input type="text" name="od_b_addr2" id="od_b_addr2" class="frm_input" placeholder="상세주소">
+                <input type="hidden" name="od_b_addr3" value="">
+                <input type="hidden" name="od_b_addr_jibeon" value="">
+            </div>
+
+            <?php if ($is_member) { ?>
+            <div id="od_addr_save">
+                <div class="od_field">
+                    <label for="ad_subject">배송지 이름 <span>(선택)</span></label>
+                    <input type="text" name="ad_subject" id="ad_subject" class="frm_input" maxlength="20" placeholder="예: 집, 회사">
+                </div>
+                <label class="od_chk"><input type="checkbox" name="ad_default" id="ad_default" value="1"> 기본배송지로 저장</label>
+            </div>
+            <?php } ?>
+
+            <?php if ($default['de_hope_date_use']) { // 배송희망일 사용 ?>
+            <div class="od_field">
+                <label for="od_hope_date">희망배송일<strong class="sound_only"> 필수</strong></label>
+                <input type="text" name="od_hope_date" value="" id="od_hope_date" required class="frm_input required" maxlength="10" readonly="readonly" placeholder="이 날짜 이후로 배송">
+            </div>
+            <?php } ?>
+
+            <div class="od_field">
+                <label for="od_memo">배송 요청사항 <span>(선택)</span></label>
+                <textarea name="od_memo" id="od_memo" placeholder="예: 문 앞에 놓아 주세요"></textarea>
             </div>
         </section>
-        <!-- } 주문하시는 분 입력 끝 -->
+        <!-- } 받는 분 입력 끝 -->
 
-        <!-- 받으시는 분 입력 시작 { -->
-        <section id="sod_frm_taker">
-            <h2>받으시는 분</h2>
+        <!-- 주문 확인 시작 { -->
+        <?php $has_email = $is_member && preg_match('/^\S+@\S+\.\S+$/', $member['mb_email']); ?>
+        <section id="sod_frm_orderer" class="od_people<?php echo $has_email ? ' od_email_only' : ''; ?>">
+            <?php if (!$has_email) { ?>
+            <div class="od_people_hd"><h2>주문 확인</h2></div>
+            <?php } ?>
+            <?php if (!$is_member) { ?>
+            <p>비회원 주문은 주문번호와 비밀번호로 다시 찾아볼 수 있습니다.</p>
+            <?php } ?>
 
-            <div class="tbl_frm01 tbl_wrap">
-                <table>
-                <tbody>
-                <tr>
-                    <th scope="row">배송지선택</th>
-                    <td>
-						<div class="order_choice_place">
-                        <?php echo $addr_list; ?>
-						</div>
-                    </td>
-                </tr>
-                <?php if($is_member) { ?>
-                <tr>
-                    <th scope="row"><label for="ad_subject">배송지명</label></th>
-                    <td>
-                        <input type="text" name="ad_subject" id="ad_subject" class="frm_input" maxlength="20">
-                        <input type="checkbox" name="ad_default" id="ad_default" value="1">
-                        <label for="ad_default">기본배송지로 설정</label>
-                    </td>
-                </tr>
+            <?php if ($has_email) { ?>
+            <div id="od_email_view">
+                <span>주문 확인 메일 <b><?php echo get_text($member['mb_email']); ?></b></span>
+                <button type="button" id="od_email_edit">바꾸기</button>
+            </div>
+            <?php } ?>
+            <div class="od_pair">
+                <div class="od_field" id="od_email_input"<?php echo $has_email ? ' style="display:none"' : ''; ?>>
+                    <label for="od_email">이메일<strong class="sound_only"> 필수</strong></label>
+                    <input type="email" name="od_email" value="<?php echo get_text($member['mb_email']); ?>" id="od_email" required class="frm_input required" maxlength="100">
+                </div>
+                <?php if (!$is_member) { ?>
+                <div class="od_field">
+                    <label for="od_pwd">주문 조회 비밀번호<strong class="sound_only"> 필수</strong></label>
+                    <input type="password" name="od_pwd" id="od_pwd" required class="frm_input required" maxlength="20" placeholder="영문, 숫자 3~20자">
+                </div>
                 <?php } ?>
-                <tr>
-                    <th scope="row"><label for="od_b_name">이름<strong class="sound_only"> 필수</strong></label></th>
-                    <td><input type="text" name="od_b_name" id="od_b_name" required class="frm_input required" maxlength="20"></td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="od_b_tel">전화번호<strong class="sound_only"> 필수</strong></label></th>
-                    <td><input type="text" name="od_b_tel" id="od_b_tel" required class="frm_input required" maxlength="20"></td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="od_b_hp">핸드폰</label></th>
-                    <td><input type="text" name="od_b_hp" id="od_b_hp" class="frm_input" maxlength="20"></td>
-                </tr>
-                <tr>
-                    <th scope="row">주소</th>
-                    <td id="sod_frm_addr">
-                        <label for="od_b_zip" class="sound_only">우편번호<strong class="sound_only"> 필수</strong></label>
-                        <input type="text" name="od_b_zip" id="od_b_zip" required class="frm_input required" size="8" maxlength="6" placeholder="우편번호">
-                        <button type="button" class="btn_address" onclick="win_zip('forderform', 'od_b_zip', 'od_b_addr1', 'od_b_addr2', 'od_b_addr3', 'od_b_addr_jibeon');">주소 검색</button><br>
-                        <input type="text" name="od_b_addr1" id="od_b_addr1" required class="frm_input frm_address required" size="60" placeholder="기본주소">
-                        <label for="od_b_addr1" class="sound_only">기본주소<strong> 필수</strong></label><br>
-                        <input type="text" name="od_b_addr2" id="od_b_addr2" class="frm_input frm_address" size="60" placeholder="상세주소">
-                        <label for="od_b_addr2" class="sound_only">상세주소</label>
-                        <br>
-                        <input type="text" name="od_b_addr3" id="od_b_addr3" readonly="readonly" class="frm_input frm_address" size="60" placeholder="참고항목">
-                        <label for="od_b_addr3" class="sound_only">참고항목</label><br>
-                        <input type="hidden" name="od_b_addr_jibeon" value="">
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="od_memo">전하실말씀</label></th>
-                    <td><textarea name="od_memo" id="od_memo"></textarea></td>
-                </tr>
-                </tbody>
-                </table>
             </div>
         </section>
-        <!-- } 받으시는 분 입력 끝 -->
+        <!-- } 주문 확인 끝 -->
     </div>
 
     <div class="sod_right">
@@ -601,7 +597,6 @@ $(function() {
     });
 
     $("#od_settle_bank").on("click", function() {
-        $("[name=od_deposit_name]").val( $("[name=od_name]").val() );
         $("#settle_bank").show();
         // 모바일 결제 모듈은 결제등록과 주문하기 단추가 나뉘어 있다.
         $("#show_req_btn").hide();
@@ -614,40 +609,8 @@ $(function() {
         $("#show_pay_btn").hide();
     });
 
-    // 배송지선택
-    $("input[name=ad_sel_addr]").on("click", function() {
-        var addr = $(this).val().split(String.fromCharCode(30));
-
-        if (addr[0] == "same") {
-            gumae2baesong();
-        } else {
-            if(addr[0] == "new") {
-                for(i=0; i<10; i++) {
-                    addr[i] = "";
-                }
-            }
-
-            var f = document.forderform;
-            f.od_b_name.value        = addr[0];
-            f.od_b_tel.value         = addr[1];
-            f.od_b_hp.value          = addr[2];
-            f.od_b_zip.value         = addr[3] + addr[4];
-            f.od_b_addr1.value       = addr[5];
-            f.od_b_addr2.value       = addr[6];
-            f.od_b_addr3.value       = addr[7];
-            f.od_b_addr_jibeon.value = addr[8];
-            f.ad_subject.value       = addr[9];
-
-            var zip1 = addr[3].replace(/[^0-9]/g, "");
-            var zip2 = addr[4].replace(/[^0-9]/g, "");
-
-            var code = String(zip1) + String(zip2);
-
-            if(zipcode != code) {
-                calculate_sendcost(code);
-            }
-        }
-    });
+    // 받는 분과 보내는 분
+    order_people.init(<?php echo json_encode($order_self, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
 
     // 배송지목록
     $("#order_address").on("click", function() {
@@ -811,22 +774,6 @@ function calculate_tax()
     $("input[name=comm_tax_mny]").val(tax_mny);
     $("input[name=comm_vat_mny]").val(vat_mny);
     $("input[name=comm_free_mny]").val(comm_free_mny);
-}
-
-// 구매자 정보와 동일합니다.
-function gumae2baesong() {
-    var f = document.forderform;
-
-    f.od_b_name.value = f.od_name.value;
-    f.od_b_tel.value  = f.od_tel.value;
-    f.od_b_hp.value   = f.od_hp.value;
-    f.od_b_zip.value  = f.od_zip.value;
-    f.od_b_addr1.value = f.od_addr1.value;
-    f.od_b_addr2.value = f.od_addr2.value;
-    f.od_b_addr3.value = f.od_addr3.value;
-    f.od_b_addr_jibeon.value = f.od_addr_jibeon.value;
-
-    calculate_sendcost(String(f.od_b_zip.value));
 }
 
 <?php if ($default['de_hope_date_use']) { ?>

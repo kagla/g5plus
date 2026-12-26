@@ -472,13 +472,16 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 /* 주문서: 왼쪽은 적는 칸, 오른쪽은 금액과 결제 */
 .shop-content:not(.is_index) {display:flow-root}
 #sod_frm section h2, .pesonal h2 {padding:14px 0 6px;border-bottom:0;font-size:18px}
-#sod_frm .tbl_frm01 table {border:0}
-@media (min-width: 769px) {#sod_frm .tbl_frm01 th {width:92px;padding-left:0;white-space:nowrap}}
-#sod_frm_taker .tbl_frm01 th label {margin:0;font-weight:600}
-#sod_frm .tbl_frm01 td .btn_address, #sod_frm .tbl_frm01 td .addr button, #sod_frm_taker .tbl_frm01 td .addr button {width:auto;height:44px;padding:0 18px;background:var(--primary-soft);color:var(--link);font-weight:600}
-#sod_frm .tbl_frm01 td .btn_address:hover {background:var(--primary);color:var(--on-primary)}
-#sod_frm_taker .order_choice_place, #sod_frm_taker .tbl_frm01 .choice_place {border:0;border-radius:var(--round)}
-#sod_frm_taker .tbl_frm01 .btn_frmline {border:0}
+.od_people_hd {margin-bottom:12px;padding:10px 0 0;border-bottom:0}
+#sod_frm .od_people_hd h2 {padding:0;font-size:19px}
+.od_people .od_chk {font-weight:500}
+.od_field textarea {border-radius:var(--field)}
+.od_field textarea:focus {border-color:var(--primary);outline:0}
+.od_zip .btn_address {border-radius:var(--field);background:var(--primary-soft);color:var(--link);font-weight:600}
+.od_zip .btn_address:hover {background:var(--primary);color:var(--on-primary)}
+#od_sender {border-radius:var(--round)}
+.od_addr_pick label {border:0;background:var(--surface-2);font-weight:500}
+#od_email_view button {border-radius:var(--field);font-weight:600}
 #forderform .sod_right #sod_bsk_tot, .sod_right .pay_tbl, .sod_right #od_tot_price, #forderform .od_pay_buttons_el, #sod_frm_pay .sod_frm_point, #sod_point {border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .sod_right .sod_info_bt li span {font-weight:500}
 .sod_right .sod_info_bt li strong, #sod_frm #sod_bsk_tot .sod_bsk_cnt strong {color:var(--text)}

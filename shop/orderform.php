@@ -6,6 +6,8 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
 
 // 주문상품 재고체크 js 파일
 add_javascript('<script src="'.G5_JS_URL.'/shop.order.js"></script>', 0);
+// 받는 분과 보내는 분 js 파일
+add_javascript('<script src="'.G5_JS_URL.'/shop.orderform.js"></script>', 0);
 
 $sw_direct = isset($_REQUEST['sw_direct']) ? preg_replace('/[^a-z0-9_]/i', '', $_REQUEST['sw_direct']) : '';
 
@@ -236,49 +238,51 @@ if($default['de_tax_flag_use']) {
 //------------------------------------------------------------------------------
 // 배송지, 쿠폰, 포인트
 //------------------------------------------------------------------------------
-$addr_list = '';
+// 저장된 배송지. 화면에서 고르면 js/shop.orderform.js 가 받는 분 칸에 넣는다.
+$order_addresses = array();
+// 본인 정보. 받는 분과 보내는 분 칸을 미리 채울 때 쓴다. 회원정보에 없으면 기본배송지에서 가져온다.
+$order_self = array('name'=>'', 'phone'=>'', 'zip'=>'', 'addr1'=>'', 'addr2'=>'', 'addr3'=>'', 'jibeon'=>'');
 if($is_member) {
-    // 배송지 이력
-    $sep = chr(30);
-
-    // 주문자와 동일
-    $addr_list .= '<input type="radio" name="ad_sel_addr" value="same" id="ad_sel_addr_same">'.PHP_EOL;
-    $addr_list .= '<label for="ad_sel_addr_same">주문자와 동일</label>'.PHP_EOL;
-
-    // 기본배송지
-    $sql = " select *
-                from {$g5['g5_shop_order_address_table']}
-                where mb_id = '{$member['mb_id']}'
-                  and ad_default = '1' ";
-    $row = sql_fetch($sql);
-    if(isset($row['ad_id']) && $row['ad_id']) {
-        $val1 = $row['ad_name'].$sep.$row['ad_tel'].$sep.$row['ad_hp'].$sep.$row['ad_zip1'].$sep.$row['ad_zip2'].$sep.$row['ad_addr1'].$sep.$row['ad_addr2'].$sep.$row['ad_addr3'].$sep.$row['ad_jibeon'].$sep.$row['ad_subject'];
-        $addr_list .= '<input type="radio" name="ad_sel_addr" value="'.get_text($val1).'" id="ad_sel_addr_def">'.PHP_EOL;
-        $addr_list .= '<label for="ad_sel_addr_def">기본배송지</label>'.PHP_EOL;
+    $order_self['name'] = $member['mb_name'];
+    $order_self['phone'] = $member['mb_hp'] ? $member['mb_hp'] : $member['mb_tel'];
+    if($member['mb_addr1']) {
+        $order_self['zip'] = $member['mb_zip1'].$member['mb_zip2'];
+        $order_self['addr1'] = $member['mb_addr1'];
+        $order_self['addr2'] = $member['mb_addr2'];
+        $order_self['addr3'] = $member['mb_addr3'];
+        $order_self['jibeon'] = $member['mb_addr_jibeon'];
     }
 
-    // 최근배송지
-    $sql = " select *
-                from {$g5['g5_shop_order_address_table']}
-                where mb_id = '{$member['mb_id']}'
-                  and ad_default = '0'
-                order by ad_id desc
-                limit 1 ";
-    $result = sql_query($sql);
-    for($i=0; $row=sql_fetch_array($result); $i++) {
-        $val1 = $row['ad_name'].$sep.$row['ad_tel'].$sep.$row['ad_hp'].$sep.$row['ad_zip1'].$sep.$row['ad_zip2'].$sep.$row['ad_addr1'].$sep.$row['ad_addr2'].$sep.$row['ad_addr3'].$sep.$row['ad_jibeon'].$sep.$row['ad_subject'];
-        $val2 = '<label for="ad_sel_addr_'.($i+1).'">최근배송지('.($row['ad_subject'] ? get_text($row['ad_subject']) : get_text($row['ad_name'])).')</label>';
-        $addr_list .= '<input type="radio" name="ad_sel_addr" value="'.get_text($val1).'" id="ad_sel_addr_'.($i+1).'"> '.PHP_EOL.$val2.PHP_EOL;
+    // 기본배송지와 최근배송지 하나씩
+    foreach(array(1, 0) as $ad_default) {
+        $row = sql_fetch(" select *
+                    from {$g5['g5_shop_order_address_table']}
+                    where mb_id = '{$member['mb_id']}'
+                      and ad_default = '$ad_default'
+                    order by ad_id desc
+                    limit 1 ");
+        if(! (isset($row['ad_id']) && $row['ad_id']))
+            continue;
+
+        $ad_label = $row['ad_subject'] ? $row['ad_subject'] : $row['ad_name'];
+        $order_addresses[] = array(
+            'label'   => $ad_default ? ($row['ad_subject'] ? $row['ad_subject'].' (기본배송지)' : '기본배송지') : '최근 배송지 ('.$ad_label.')',
+            'value'   => implode(chr(30), array($row['ad_name'], $row['ad_tel'], $row['ad_hp'], $row['ad_zip1'], $row['ad_zip2'], $row['ad_addr1'], $row['ad_addr2'], $row['ad_addr3'], $row['ad_jibeon'], $row['ad_subject'])),
+            'default' => $ad_default
+        );
+
+        if($ad_default) {
+            if(!$order_self['name']) $order_self['name'] = $row['ad_name'];
+            if(!$order_self['phone']) $order_self['phone'] = $row['ad_hp'] ? $row['ad_hp'] : $row['ad_tel'];
+            if(!$order_self['addr1']) {
+                $order_self['zip'] = $row['ad_zip1'].$row['ad_zip2'];
+                $order_self['addr1'] = $row['ad_addr1'];
+                $order_self['addr2'] = $row['ad_addr2'];
+                $order_self['addr3'] = $row['ad_addr3'];
+                $order_self['jibeon'] = $row['ad_jibeon'];
+            }
+        }
     }
-
-    $addr_list .= '<input type="radio" name="ad_sel_addr" value="new" id="od_sel_addr_new">'.PHP_EOL;
-    $addr_list .= '<label for="od_sel_addr_new">신규배송지</label>'.PHP_EOL;
-
-    $addr_list .= '<a href="'.G5_SHOP_URL.'/orderaddress.php" id="order_address" class="btn_frmline">배송지목록</a>';
-} else {
-    // 주문자와 동일
-    $addr_list .= '<input type="checkbox" name="ad_sel_addr" value="same" id="ad_sel_addr_same">'.PHP_EOL;
-    $addr_list .= '<label for="ad_sel_addr_same">주문자와 동일</label>'.PHP_EOL;
 }
 
 $oc_cnt = $sc_cnt = 0;

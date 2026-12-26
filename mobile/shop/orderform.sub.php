@@ -509,34 +509,8 @@ function orderfield_check(f)
     errfld = "";
     var deffld = "";
 
-    check_field(f.od_name, "주문하시는 분 이름을 입력하십시오.");
-    if (typeof(f.od_pwd) != 'undefined')
-    {
-        clear_field(f.od_pwd);
-        if( (f.od_pwd.value.length<3) || (f.od_pwd.value.search(/([^A-Za-z0-9]+)/)!=-1) )
-            error_field(f.od_pwd, "회원이 아니신 경우 주문서 조회시 필요한 비밀번호를 3자리 이상 입력해 주십시오.");
-    }
-    check_field(f.od_tel, "주문하시는 분 전화번호를 입력하십시오.");
-    check_field(f.od_addr1, "주소검색을 이용하여 주문하시는 분 주소를 입력하십시오.");
-    //check_field(f.od_addr2, " 주문하시는 분의 상세주소를 입력하십시오.");
-    check_field(f.od_zip, "");
-
-    clear_field(f.od_email);
-    if(f.od_email.value=='' || f.od_email.value.search(/(\S+)@(\S+)\.(\S+)/) == -1)
-        error_field(f.od_email, "E-mail을 바르게 입력해 주십시오.");
-
-    if (typeof(f.od_hope_date) != "undefined")
-    {
-        clear_field(f.od_hope_date);
-        if (!f.od_hope_date.value)
-            error_field(f.od_hope_date, "희망배송일을 선택하여 주십시오.");
-    }
-
-    check_field(f.od_b_name, "받으시는 분 이름을 입력하십시오.");
-    check_field(f.od_b_tel, "받으시는 분 전화번호를 입력하십시오.");
-    check_field(f.od_b_addr1, "주소검색을 이용하여 받으시는 분 주소를 입력하십시오.");
-    //check_field(f.od_b_addr2, "받으시는 분의 상세주소를 입력하십시오.");
-    check_field(f.od_b_zip, "");
+    // 받는 분, 보내는 분, 이메일, 비밀번호 (js/shop.orderform.js)
+    order_people.check(f);
 
     var od_settle_bank = document.getElementById("od_settle_bank");
     if (od_settle_bank) {

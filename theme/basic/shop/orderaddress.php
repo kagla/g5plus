@@ -44,7 +44,7 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
             </td>
             <td class="td_mng">
                 <input type="hidden" value="<?php echo $addr; ?>" >
-                <button type="button" class="sel_address mng_btn">선택</button>
+                <button type="button" class="sel_address mng_btn" data-default="<?php echo (int)$row['ad_default']; ?>">선택</button>
                 <a href="<?php echo $_SERVER['SCRIPT_NAME']; ?>?w=d&amp;ad_id=<?php echo $row['ad_id']; ?>&amp;token=<?php echo $orderaddress_delete_token; ?>" class="del_address mng_btn">삭제</a>
                 <input type="radio" name="ad_default" value="<?php echo $row['ad_id'];?>" id="ad_default<?php echo $i;?>" <?php if($row['ad_default']) echo 'checked="checked"';?>>
                 <label for="ad_default<?php echo $i;?>" class="default_lb mng_btn">기본배송지</label>
@@ -73,29 +73,7 @@ $(function() {
     $(".sel_address").on("click", function() {
         var addr = $(this).siblings("input").val().split(String.fromCharCode(30));
 
-        var f = window.opener.forderform;
-        f.od_b_name.value        = addr[0];
-        f.od_b_tel.value         = addr[1];
-        f.od_b_hp.value          = addr[2];
-        f.od_b_zip.value         = addr[3] + addr[4];
-        f.od_b_addr1.value       = addr[5];
-        f.od_b_addr2.value       = addr[6];
-        f.od_b_addr3.value       = addr[7];
-        f.od_b_addr_jibeon.value = addr[8];
-        f.ad_subject.value       = addr[9];
-
-        var zip1 = addr[3].replace(/[^0-9]/g, "");
-        var zip2 = addr[4].replace(/[^0-9]/g, "");
-
-        if(zip1 != "" && zip2 != "") {
-            var code = String(zip1) + String(zip2);
-
-            if(window.opener.zipcode != code) {
-                window.opener.zipcode = code;
-                window.opener.calculate_sendcost(code);
-            }
-        }
-
+        window.opener.order_people.pick_from_list(addr, $(this).data("default") == 1);
         window.close();
     });
 
