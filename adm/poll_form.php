@@ -74,22 +74,22 @@ require_once './admin.head.php';
                 <tr>
                     <th scope="row"><label for="po_etc">기타의견</label></th>
                     <td>
-                        <?php echo help('기타 의견을 남길 수 있도록 하려면, 간단한 질문을 입력하세요.') ?>
                         <input type="text" name="po_etc" value="<?php echo get_text($po['po_etc']) ?>" id="po_etc" class="frm_input" size="80" maxlength="125">
+                        <?php echo help('기타 의견을 남길 수 있도록 하려면, 간단한 질문을 입력하세요.') ?>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row"><label for="po_level">투표가능 회원레벨</label></th>
                     <td>
-                        <?php echo help("레벨을 1로 설정하면 손님도 투표할 수 있습니다.") ?>
                         <?php echo get_member_level_select('po_level', 1, 10, $po['po_level']) ?> 이상 투표할 수 있음
+                        <?php echo help("레벨을 1로 설정하면 손님도 투표할 수 있습니다.") ?>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row"><label for="po_point">포인트</label></th>
                     <td>
-                        <?php echo help('투표에 참여한 회원에게 포인트를 부여합니다.') ?>
                         <input type="text" name="po_point" value="<?php echo $po['po_point'] ?>" id="po_point" class="frm_input"> 점
+                        <?php echo help('투표에 참여한 회원에게 포인트를 부여합니다.') ?>
                     </td>
                 </tr>
 
@@ -116,7 +116,7 @@ require_once './admin.head.php';
 
     </div>
 
-    <div class="btn_fixed_top ">
+    <div class="btn_save">
         <a href="./poll_list.php?<?php echo $qstr ?>" class="btn_02 btn">목록</a>
         <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
     </div>

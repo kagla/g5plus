@@ -90,11 +90,11 @@ $dbupgrade_token = get_admin_token();
 </div>
 
 <?php if ($shop_install_result !== null && !$shop_install_result['success']) { ?>
-<div class="local_desc01 local_desc" style="color:#d00">
+<div class="local_desc01 local_desc" style="color:var(--danger)">
     <p><?php echo htmlspecialchars($shop_install_result['error'], ENT_QUOTES, 'UTF-8'); ?></p>
 </div>
 <?php } elseif ($migration_result['errors']) { ?>
-<div class="local_desc01 local_desc" style="color:#d00">
+<div class="local_desc01 local_desc" style="color:var(--danger)">
     <?php foreach ($migration_result['errors'] as $migration_error) { ?>
     <p><?php echo htmlspecialchars($migration_error, ENT_QUOTES, 'UTF-8'); ?></p>
     <?php } ?>
@@ -201,7 +201,7 @@ $dbupgrade_token = get_admin_token();
 
 <section id="abuse_rate_storage" class="dbupgrade_storage">
     <h2 class="h2_frm">비밀번호 찾기 요청 제한 저장소 점검</h2>
-    <div class="local_desc01 local_desc"<?php echo ($abuse_rate_diagnosis['ready'] && $abuse_rate_diagnosis['lock'] !== false) ? '' : ' style="color:#d00"'; ?>>
+    <div class="local_desc01 local_desc"<?php echo ($abuse_rate_diagnosis['ready'] && $abuse_rate_diagnosis['lock'] !== false) ? '' : ' style="color:var(--danger)"'; ?>>
         <p><strong><?php echo $abuse_rate_diagnosis['ready'] ? '정상' : '사용 불가'; ?>:</strong> <?php echo htmlspecialchars($abuse_rate_messages['reason'], ENT_QUOTES, 'UTF-8'); ?></p>
         <?php if ($abuse_rate_messages['action'] !== '') { ?>
         <p><?php echo htmlspecialchars($abuse_rate_messages['action'], ENT_QUOTES, 'UTF-8'); ?></p>
@@ -244,16 +244,6 @@ $dbupgrade_token = get_admin_token();
     </div>
 </section>
 
-<style>
-.dbupgrade_all_actions {display:flex;width:100%;margin:0 0 20px;justify-content:flex-end;gap:5px}
-.dbupgrade_all_actions form {margin:0}
-.dbupgrade_all_actions .dbupgrade_existing_action {margin-right:auto}
-.dbupgrade_all_actions .btn_submit {display:inline-block;float:none;position:static;width:auto;height:30px;margin:0;padding:0 15px;border:0}
-.dbupgrade_sort {width:100%; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer}
-#dbupgrade_migration_table td.dbupgrade_description {text-align:left}
-#dbupgrade_migration_table th.dbupgrade_description, #dbupgrade_migration_table th.dbupgrade_description .dbupgrade_sort {text-align:center}
-.btn_frmline:disabled {background:#b7b7b7;color:#fff;cursor:not-allowed}
-</style>
 <script>
 (function () {
     var table = document.getElementById('dbupgrade_migration_table');

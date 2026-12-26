@@ -247,3 +247,379 @@ $(function() {
         return true;
     });
 });
+
+/** 왼쪽 메뉴: 펼치기, 전체메뉴 닫기, 메뉴명 숨기기, 메뉴 찾기 */
+$(function() {
+    var $hd = $("#hd"),
+        $gnb = $("#gnb"),
+        $li = $gnb.find(".gnb_li"),
+        year = 24 * 365;
+
+    if (!$gnb.length) return;
+
+    function is_phone() {
+        return $("#btn_gnb").is(":visible");
+    }
+
+    function is_small() {
+        return $gnb.hasClass("gnb_small") && !is_phone();
+    }
+
+    function set_title($btn, text) {
+        $btn.attr({"title": text, "aria-label": text});
+    }
+
+    // 상태에 맞추어 버튼의 그림과 이름을 바꾼다.
+    function refresh() {
+        var small = is_small(),
+            any_open = !small && $li.filter(".is_open").length > 0;
+
+        $("#btn_gnb_all").toggleClass("is_open", any_open);
+        set_title($("#btn_gnb_all"), any_open ? "전체메뉴 닫기" : "전체메뉴 열기");
+        set_title($("#btn_gnb_name"), small ? "메뉴명 보이기" : "메뉴명 숨기기");
+        $li.each(function() {
+            $(this).children(".btn_op").attr("aria-expanded", $(this).hasClass(small ? "is_fly" : "is_open"));
+        });
+    }
+
+    // 다음 화면에서도 같은 모양으로 보이도록 쿠키에 담는다. (admin.head.php 에서 읽는다)
+    function save_open() {
+        var keys = $li.filter(".is_open").map(function() {
+            return $(this).data("key");
+        }).get();
+
+        set_cookie("g5_admin_gnb_open", keys.length ? keys.join(".") : "none", year);
+    }
+
+    function set_small(small) {
+        $gnb.toggleClass("gnb_small", small);
+        $("#container").toggleClass("container-small", small);
+        $li.removeClass("is_fly");
+
+        if (small)
+            set_cookie("g5_admin_btn_gnb", 1, year);
+        else
+            delete_cookie("g5_admin_btn_gnb");
+    }
+
+    function open_phone(open) {
+        $hd.toggleClass("is_menu", open);
+        $("#btn_gnb").attr("aria-expanded", open);
+    }
+
+    // 옆으로 펼친 메뉴가 화면 아래로 넘치면 위로 올린다.
+    function fit_fly(li) {
+        var $box = $(li).children(".gnb_oparea").css("top", 0);
+        var over = $box[0].getBoundingClientRect().bottom - (window.innerHeight - 8);
+
+        if (over > 0)
+            $box.css("top", -over);
+    }
+
+    $li.children(".btn_op").on("click", function() {
+        var $this = $(this).parent();
+
+        if (is_small()) {
+            $this.toggleClass("is_fly").siblings().removeClass("is_fly");
+            if ($this.hasClass("is_fly")) fit_fly(this.parentNode);
+        } else {
+            $this.toggleClass("is_open").children(".gnb_oparea").css("top", "");
+            save_open();
+        }
+        refresh();
+    });
+
+    // 눌러서 펼쳐 둔 메뉴가 있어도 다른 그림에 올리면 그 메뉴만 보인다.
+    $li.on("mouseenter", function() {
+        if (!is_small()) return;
+        if ($(this).siblings(".is_fly").removeClass("is_fly").length) refresh();
+        fit_fly(this);
+    });
+
+    $("#btn_gnb_all").on("click", function() {
+        var open = !$(this).hasClass("is_open");
+
+        if (open && is_small())
+            set_small(false);
+
+        $li.toggleClass("is_open", open);
+        save_open();
+        refresh();
+    });
+
+    $("#btn_gnb_name").on("click", function() {
+        set_small(!$gnb.hasClass("gnb_small"));
+        refresh();
+    });
+
+    $("#btn_gnb").on("click", function() {
+        open_phone(!$hd.hasClass("is_menu"));
+    });
+
+    $("#gnb_back").on("click", function() {
+        open_phone(false);
+    });
+
+    $(document).on("click", function(e) {
+        if (!$(e.target).closest("#gnb").length && $li.filter(".is_fly").length) {
+            $li.removeClass("is_fly");
+            refresh();
+        }
+    }).on("keydown", function(e) {
+        if (e.key !== "Escape") return;
+        if ($hd.hasClass("is_menu")) {
+            open_phone(false);
+            $("#btn_gnb").focus();
+        }
+        $li.removeClass("is_fly");
+        refresh();
+    });
+
+    $(window).on("resize", refresh);
+    refresh();
+
+    // 지금 화면의 메뉴가 아래쪽에 있으면 보이는 자리까지 내린다.
+    var on = $gnb.find(".is_open .gnb_2da.on")[0];
+    if (on && on.offsetTop > $gnb.height() - 60)
+        $gnb.scrollTop(on.offsetTop - $gnb.height() / 2);
+
+    // 메뉴 찾기
+    var $find = $("#gnb_find"),
+        $list = $("#gnb_find_list"),
+        items = $gnb.find(".gnb_2da").map(function() {
+            return {
+                name: $(this).text(),
+                group: $(this).closest(".gnb_li").find(".gnb_name").text(),
+                href: this.href
+            };
+        }).get();
+
+    function squeeze(text) {
+        return text.toLowerCase().replace(/[\s,.:\/\-]/g, "");
+    }
+
+    function find_close() {
+        $list.prop("hidden", true).empty();
+        $find.attr("aria-expanded", "false").removeAttr("aria-activedescendant");
+    }
+
+    function find_select(i) {
+        var $rows = $list.children("[role=option]");
+        if (!$rows.length) return;
+        i = (i + $rows.length) % $rows.length;
+        $rows.removeClass("on").attr("aria-selected", "false").eq(i).addClass("on").attr("aria-selected", "true");
+        $rows[i].scrollIntoView({block: "nearest"});
+        $find.attr("aria-activedescendant", $rows[i].id);
+    }
+
+    $find.on("input focus", function() {
+        var word = squeeze(this.value);
+
+        if (!word) {
+            find_close();
+            return;
+        }
+
+        var found = items.filter(function(row) {
+            return squeeze(row.name).indexOf(word) > -1 || squeeze(row.group).indexOf(word) > -1;
+        });
+        // 이름이 맞는 메뉴를 묶음 이름만 맞는 메뉴보다 먼저 보인다.
+        found.sort(function(a, b) {
+            return (squeeze(a.name).indexOf(word) < 0) - (squeeze(b.name).indexOf(word) < 0);
+        });
+
+        $list.empty();
+        $.each(found, function(i, row) {
+            $("<li>", {role: "option", id: "gnb_find_" + i}).append(
+                $("<a>", {href: row.href, tabindex: -1, text: row.name}).append($("<span>", {text: row.group}))
+            ).appendTo($list);
+        });
+        if (!found.length)
+            $("<li>", {"class": "empty", text: "찾는 메뉴가 없습니다."}).appendTo($list);
+
+        $list.prop("hidden", false);
+        $find.attr("aria-expanded", "true");
+        find_select(0);
+    }).on("keydown", function(e) {
+        var i = $list.children(".on").index();
+
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            find_select(i + (e.key === "ArrowDown" ? 1 : -1));
+        } else if (e.key === "Enter" && !e.originalEvent.isComposing) {
+            e.preventDefault();
+            if (i > -1 && $list.find(".on a").length)
+                location.href = $list.find(".on a")[0].href;
+        } else if (e.key === "Escape") {
+            find_close();
+        }
+    });
+
+    $(document).on("click focusin", function(e) {
+        if (!$(e.target).closest("#hd_find").length) find_close();
+    });
+});
+
+/** 목록: 고른 줄을 표시하고 몇 건인지 보인다. */
+$(function() {
+    var $chk = $("input[type=checkbox][name='chk[]']").filter(function() {
+        return $(this).closest(".tbl_head01").length > 0;
+    });
+
+    if (!$chk.length) return;
+
+    window.admin_checked_refresh = function() {
+        var cnt = 0;
+
+        $chk.each(function() {
+            var $tr = $(this).closest("tr"),
+                rows = parseInt($(this).closest("td").attr("rowspan") || 1, 10);
+
+            if (this.checked) cnt++;
+            // 한 건이 여러 줄이면 그 줄을 모두 표시한다.
+            $tr.nextAll().slice(0, rows - 1).add($tr).toggleClass("is_checked", this.checked);
+        });
+
+        $(".btn_sel").toggleClass("is_on", cnt > 0).find(".btn_sel_num").text(cnt + "건 선택");
+        $("input[name=chkall]").prop("checked", cnt > 0 && cnt === $chk.length);
+    };
+
+    $(document).on("change click", "input[type=checkbox]", function() {
+        setTimeout(admin_checked_refresh, 0);
+    });
+    admin_checked_refresh();
+});
+
+/** 회원 이름을 누르면 나오는 메뉴를 누른 자리에 띄운다. 옆으로 미는 표 안에서도 잘리지 않는다. */
+$(function() {
+    $(document).on("click focusin", ".sv_member, .sv_guest", function() {
+        var box = $(this).closest(".sv_wrap").find(".sv")[0],
+            at = this.getBoundingClientRect();
+
+        if (!box) return;
+        box.style.left = Math.max(8, Math.min(at.left, window.innerWidth - box.offsetWidth - 8)) + "px";
+        box.style.top = (at.bottom + box.offsetHeight + 8 > window.innerHeight ? at.top - box.offsetHeight - 4 : at.bottom + 4) + "px";
+    });
+
+    window.addEventListener("scroll", function() {
+        $(".sv_on").removeClass("sv_on");
+    }, true);
+});
+
+/** 항목 탭: 보고 있는 항목을 표시한다. */
+$(function() {
+    var $links = $(".anchor").first().find("a[href^='#']").filter(function() {
+        return $(this.hash).length > 0;
+    });
+
+    if (!$links.length) return;
+
+    var bar = $links.closest(".anchor")[0], now = null, wait = false;
+
+    function mark() {
+        var line = bar.getBoundingClientRect().bottom + 40,
+            end = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2,
+            on = $links[0];
+
+        $links.each(function() {
+            var el = $(this.hash)[0];
+            if (el.offsetParent !== null && el.getBoundingClientRect().top <= line) on = this;
+        });
+        if (end && window.pageYOffset > 0) on = $links.last()[0];
+
+        wait = false;
+        if (on === now) return;
+        now = on;
+        $links.removeAttr("aria-current").parent().removeClass("on");
+        $(on).attr("aria-current", "true").parent().addClass("on");
+        bar.scrollLeft = on.parentNode.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+    }
+
+    window.addEventListener("scroll", function() {
+        if (!wait) {
+            wait = true;
+            requestAnimationFrame(mark);
+        }
+    }, {passive: true});
+    mark();
+});
+
+/** 환경설정: 설정 이름 찾기, 바뀐 항목 보이기 */
+$(function() {
+    var $find = $(".cf_find"),
+        $msg = $(".btn_save_msg");
+
+    // 이름을 입력하면 그 설정으로 옮긴다. Enter 를 누르면 다음 것으로 간다.
+    if ($find.length) {
+        var at = -1, word = "";
+
+        var find = function(next) {
+            var text = $.trim($find.val()).toLowerCase().replace(/\s/g, "");
+
+            $("th.is_found").removeClass("is_found");
+            if (!text) {
+                word = "";
+                return;
+            }
+
+            var $th = $(".tbl_frm01 th:visible").filter(function() {
+                return $(this).text().toLowerCase().replace(/\s/g, "").indexOf(text) > -1;
+            });
+            if (!$th.length) return;
+
+            at = (next && text === word) ? (at + 1) % $th.length : 0;
+            word = text;
+            $th.addClass("is_found");
+            window.scrollTo(0, $th.eq(at).offset().top - $("#hd_top").outerHeight() - $(".anchor").outerHeight() - 16);
+        };
+
+        $find.on("input", function() {
+            find(false);
+        }).on("keydown", function(e) {
+            if (e.key !== "Enter" || e.originalEvent.isComposing) return;
+            e.preventDefault();
+            find(true);
+        });
+    }
+
+    if ($msg.length) {
+        var form = $msg.closest("form")[0],
+            $undo = $(".btn_save_undo");
+
+        var changed = function() {
+            var names = [];
+
+            $(form).find("input[name], select[name], textarea[name]").not("[type=hidden], [type=submit], [type=button]").each(function() {
+                var diff = false;
+
+                if (this.type === "checkbox" || this.type === "radio") {
+                    diff = this.checked !== this.defaultChecked;
+                } else if (this.tagName === "SELECT") {
+                    var first = $(this).find("option").filter(function() {
+                        return this.defaultSelected;
+                    }).last()[0];
+                    diff = this.selectedIndex !== (first ? first.index : 0);
+                } else {
+                    diff = this.value !== this.defaultValue;
+                }
+                if (!diff) return;
+
+                var $th = $(this).closest("td").prevAll("th").first().clone();
+                $th.find(".sound_only").remove();
+                var name = $.trim($th.text()) || this.name;
+                if ($.inArray(name, names) < 0) names.push(name);
+            });
+
+            $undo.prop("hidden", !names.length);
+            $msg.text(names.length ? "바뀐 항목 " + names.length + "개: " + names.slice(0, 3).join(", ") + (names.length > 3 ? " 외" : "") : "");
+        };
+
+        $(form).on("input change", changed);
+        $undo.on("click", function() {
+            form.reset();
+            $(form).find("select, input[type=radio]:checked, input[type=checkbox]").trigger("change");
+            changed();
+        });
+        changed();
+    }
+});

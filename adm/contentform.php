@@ -63,9 +63,9 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
                 <tr>
                     <th scope="row"><label for="co_id">ID</label></th>
                     <td>
-                        <?php echo help('20자 이내의 영문자, 숫자, _ 만 가능합니다.'); ?>
                         <input type="text" value="<?php echo $co['co_id']; ?>" name="co_id" id="co_id" required <?php echo $readonly; ?> class="required <?php echo $readonly; ?> frm_input" size="20" maxlength="20">
                         <?php if ($w == 'u') { ?><a href="<?php echo get_pretty_url('content', $co_id); ?>" class="btn_frmline">내용확인</a><?php } ?>
+                        <?php echo help('20자 이내의 영문자, 숫자, _ 만 가능합니다.'); ?>
                     </td>
                 </tr>
                 <tr>
@@ -80,26 +80,26 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
     <tr>
         <th scope="row"><label for="co_tag_filter_use">태그 필터링 사용</label></th>
         <td>
-            <?php echo help("내용에서 iframe 등의 태그를 사용하려면 사용안함으로 선택해 주십시오."); ?>
             <select name="co_tag_filter_use" id="co_tag_filter_use">
                 <option value="1"<?php echo get_selected($co['co_tag_filter_use'], 1); ?>>사용함</option>
                 <option value="0"<?php echo get_selected($co['co_tag_filter_use'], 0); ?>>사용안함</option>
             </select>
+            <?php echo help("내용에서 iframe 등의 태그를 사용하려면 사용안함으로 선택해 주십시오."); ?>
         </td>
     </tr>
     -->
                 <tr>
                     <th scope="row"><label for="co_include_head">상단 파일 경로</label></th>
                     <td>
-                        <?php echo help("설정값이 없으면 기본 상단 파일을 사용합니다."); ?>
                         <input type="text" name="co_include_head" value="<?php echo get_sanitize_input($co['co_include_head']); ?>" id="co_include_head" class="frm_input" size="60">
+                        <?php echo help("설정값이 없으면 기본 상단 파일을 사용합니다."); ?>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row"><label for="co_include_tail">하단 파일 경로</label></th>
                     <td>
-                        <?php echo help("설정값이 없으면 기본 하단 파일을 사용합니다."); ?>
                         <input type="text" name="co_include_tail" value="<?php echo get_sanitize_input($co['co_include_tail']); ?>" id="co_include_tail" class="frm_input" size="60">
+                        <?php echo help("설정값이 없으면 기본 하단 파일을 사용합니다."); ?>
                     </td>
                 </tr>
                 <tr id="admin_captcha_box" style="display:none;">
@@ -174,7 +174,7 @@ require_once G5_ADMIN_PATH . '/admin.head.php';
         </table>
     </div>
 
-    <div class="btn_fixed_top">
+    <div class="btn_save">
         <a href="./contentlist.php" class="btn btn_02">목록</a>
         <input type="submit" value="확인" class="btn btn_submit" accesskey="s">
     </div>

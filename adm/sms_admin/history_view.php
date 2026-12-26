@@ -37,7 +37,7 @@ else
 
 if ($wr_renum) {
     $sql_renum = " and wr_renum='$wr_renum' ";
-    $re_text = " <span style='font-weight:normal; color:red;'>(재전송)</span>";
+    $re_text = " <span style='font-weight:normal; color:var(--danger);'>(재전송)</span>";
 } else
     $sql_renum = " and wr_renum='0'";
 

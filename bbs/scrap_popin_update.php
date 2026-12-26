@@ -81,7 +81,7 @@ if ($is_scrap_comment)
         set_session('ss_datetime', G5_SERVER_TIME);
 
         $mb_id = $member['mb_id'];
-        $wr_name = addslashes(clean_xss_tags($board['bo_use_name'] ? $member['mb_name'] : $member['mb_nick']));
+        $wr_name = addslashes(clean_xss_tags($board['bo_use_name'] ? get_member_name($member) : $member['mb_nick']));
         $wr_password = $member['mb_password'];
         $wr_email = addslashes($member['mb_email']);
         $wr_homepage = addslashes(clean_xss_tags($member['mb_homepage']));

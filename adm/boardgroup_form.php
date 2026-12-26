@@ -107,9 +107,9 @@ require_once './admin.head.php';
                 <tr>
                     <th scope="row"><label for="gr_use_access">접근회원사용</label></th>
                     <td>
-                        <?php echo help("사용에 체크하시면 이 그룹에 속한 게시판은 접근가능한 회원만 접근이 가능합니다.") ?>
                         <input type="checkbox" name="gr_use_access" value="1" id="gr_use_access" <?php echo $gr['gr_use_access'] ? 'checked' : ''; ?>>
                         사용
+                        <?php echo help("사용에 체크하시면 이 그룹에 속한 게시판은 접근가능한 회원만 접근이 가능합니다.") ?>
                     </td>
                 </tr>
                 <tr>
@@ -135,7 +135,7 @@ require_once './admin.head.php';
         </table>
     </div>
 
-    <div class="btn_fixed_top">
+    <div class="btn_save">
         <a href="./boardgroup_list.php?<?php echo $qstr ?>" class="btn btn_02">목록</a>
         <input type="submit" class="btn_submit btn" accesskey="s" value="확인">
     </div>

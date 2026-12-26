@@ -59,10 +59,11 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 <form name="fconfigform" id="fconfigform" method="post" onsubmit="return fconfigform_submit(this);">
     <input type="hidden" name="token" value="" id="token">
 
+    <input type="search" class="cf_find" placeholder="설정 이름 찾기" aria-label="설정 이름 찾기">
+    <?php echo $pg_anchor; ?>
+
     <section id="anc_cf_basic">
         <h2 class="h2_frm">홈페이지 기본환경 설정</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>홈페이지 기본환경 설정</caption>
@@ -94,8 +95,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_admin_email_name">관리자 메일 발송이름<strong class="sound_only">필수</strong></label></th>
                         <td colspan="3">
-                            <?php echo help('관리자가 보내고 받는 용도로 사용하는 메일의 발송이름을 입력합니다. (회원가입, 인증메일, 테스트, 회원메일발송 등에서 사용)') ?>
                             <input type="text" name="cf_admin_email_name" value="<?php echo get_sanitize_input($config['cf_admin_email_name']); ?>" id="cf_admin_email_name" required class="required frm_input" size="40">
+                            <?php echo help('관리자가 보내고 받는 용도로 사용하는 메일의 발송이름을 입력합니다. (회원가입, 인증메일, 테스트, 회원메일발송 등에서 사용)') ?>
                         </td>
                     </tr>
                     <tr>
@@ -105,13 +106,13 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_login_point">로그인시 포인트<strong class="sound_only">필수</strong></label></th>
                         <td>
-                            <?php echo help('회원이 로그인시 하루에 한번만 적립') ?>
                             <input type="text" name="cf_login_point" value="<?php echo (int) $config['cf_login_point'] ?>" id="cf_login_point" required class="required frm_input" size="5"> 점
+                            <?php echo help('회원이 로그인시 하루에 한번만 적립') ?>
                         </td>
                         <th scope="row"><label for="cf_memo_send_point">쪽지보낼시 차감 포인트<strong class="sound_only">필수</strong></label></th>
                         <td>
-                            <?php echo help('양수로 입력하십시오. 0점은 쪽지 보낼시 포인트를 차감하지 않습니다.') ?>
                             <input type="text" name="cf_memo_send_point" value="<?php echo (int) $config['cf_memo_send_point']; ?>" id="cf_memo_send_point" required class="required frm_input" size="5"> 점
+                            <?php echo help('양수로 입력하십시오. 0점은 쪽지 보낼시 포인트를 차감하지 않습니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -129,44 +130,44 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_new_del">최근게시물 삭제</label></th>
                         <td>
-                            <?php echo help('설정일이 지난 최근게시물 자동 삭제') ?>
                             <input type="text" name="cf_new_del" value="<?php echo (int) $config['cf_new_del'] ?>" id="cf_new_del" class="frm_input" size="5"> 일
+                            <?php echo help('설정일이 지난 최근게시물 자동 삭제') ?>
                         </td>
                         <th scope="row"><label for="cf_memo_del">쪽지 삭제</label></th>
                         <td>
-                            <?php echo help('설정일이 지난 쪽지 자동 삭제') ?>
                             <input type="text" name="cf_memo_del" value="<?php echo (int) $config['cf_memo_del'] ?>" id="cf_memo_del" class="frm_input" size="5"> 일
+                            <?php echo help('설정일이 지난 쪽지 자동 삭제') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_visit_del">접속자로그 삭제</label></th>
                         <td>
-                            <?php echo help('설정일이 지난 접속자 로그 자동 삭제') ?>
                             <input type="text" name="cf_visit_del" value="<?php echo (int) $config['cf_visit_del'] ?>" id="cf_visit_del" class="frm_input" size="5"> 일
+                            <?php echo help('설정일이 지난 접속자 로그 자동 삭제') ?>
                         </td>
                         <th scope="row"><label for="cf_popular_del">인기검색어 삭제</label></th>
                         <td>
-                            <?php echo help('설정일이 지난 인기검색어 자동 삭제') ?>
                             <input type="text" name="cf_popular_del" value="<?php echo (int) $config['cf_popular_del'] ?>" id="cf_popular_del" class="frm_input" size="5"> 일
+                            <?php echo help('설정일이 지난 인기검색어 자동 삭제') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_login_minutes">현재 접속자</label></th>
                         <td>
-                            <?php echo help('설정값 이내의 접속자를 접속자 수에 포함') ?>
                             <input type="text" name="cf_login_minutes" value="<?php echo (int) $config['cf_login_minutes'] ?>" id="cf_login_minutes" class="frm_input" size="3"> 분
+                            <?php echo help('설정값 이내의 접속자를 접속자 수에 포함') ?>
                         </td>
                         <th scope="row"><label for="cf_new_rows">최근게시물 라인수</label></th>
                         <td>
-                            <?php echo help('목록 한페이지당 라인수') ?>
                             <input type="text" name="cf_new_rows" value="<?php echo (int) $config['cf_new_rows'] ?>" id="cf_new_rows" class="frm_input" size="3"> 라인
+                            <?php echo help('목록 한페이지당 라인수') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_page_rows">한페이지당 라인수</label></th>
                         <td>
-                            <?php echo help('목록(리스트) 한페이지당 라인수') ?>
                             <input type="text" name="cf_page_rows" value="<?php echo (int) $config['cf_page_rows'] ?>" id="cf_page_rows" class="frm_input" size="3"> 라인
+                            <?php echo help('목록(리스트) 한페이지당 라인수') ?>
                         </td>
                         <th scope="row"><label for="cf_write_pages">페이지 표시 수<strong class="sound_only">필수</strong></label></th>
                         <td><input type="text" name="cf_write_pages" value="<?php echo (int) $config['cf_write_pages'] ?>" id="cf_write_pages" required class="required numeric frm_input" size="3"> 페이지씩 표시</td>
@@ -174,7 +175,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_editor">에디터 선택</label></th>
                         <td colspan="3">
-                            <?php echo help(G5_EDITOR_URL . ' 밑의 DHTML 에디터 폴더를 선택합니다.') ?>
                             <select name="cf_editor" id="cf_editor">
                                 <?php
                                 $arr = get_sub_dir_names('', G5_EDITOR_PATH);
@@ -186,6 +186,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 }
                                 ?>
                             </select>
+                            <?php echo help(G5_EDITOR_URL . ' 밑의 DHTML 에디터 폴더를 선택합니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -197,7 +198,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 <option value="recaptcha" <?php echo get_selected($config['cf_captcha'], 'recaptcha'); ?>>reCAPTCHA V2</option>
                                 <option value="recaptcha_inv" <?php echo get_selected($config['cf_captcha'], 'recaptcha_inv'); ?>>Invisible reCAPTCHA</option>
                                 <?php if ($config_extra !== false) { ?><option value="turnstile" <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option><?php } ?>
-
                             </select>
                             <?php if ($config['cf_captcha'] && G5_CAPTCHA_DIR !== $config['cf_captcha']) echo help('<strong>고른 캡챠의 키가 비어 있어 지금은 Kcaptcha가 나옵니다.</strong>'); ?>
                             <?php echo help('기본 Kcaptcha는 음성 정답이 자동 복원될 수 있습니다. Turnstile, reCAPTCHA V2, Invisible reCAPTCHA 가운데 하나를 권장하며, 운영 도메인과 유형에 맞는 키를 설정한 뒤 PC·모바일에서 확인해 주세요.') ?>
@@ -206,7 +206,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr class="kcaptcha_mp3">
                         <th scope="row"><label for="cf_captcha_mp3">음성캡챠 선택<strong class="sound_only">필수</strong></label></th>
                         <td colspan="3">
-                            <?php echo help('kcaptcha 사용시 ' . G5_PLUGIN_URL . '/kcaptcha/mp3 밑의 음성 폴더를 선택합니다.') ?>
                             <select name="cf_captcha_mp3" id="cf_captcha_mp3" required class="required">
                                 <?php
                                 $arr = get_sub_dir_names('mp3', G5_PLUGIN_PATH . '/kcaptcha');
@@ -218,13 +217,14 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 }
                                 ?>
                             </select>
+                            <?php echo help('kcaptcha 사용시 ' . G5_PLUGIN_URL . '/kcaptcha/mp3 밑의 음성 폴더를 선택합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_recaptcha_site_key">구글 reCAPTCHA Site key</label></th>
                         <td colspan="3">
-                            <?php echo help('reCAPTCHA V2와 Invisible reCAPTCHA 캡챠의 sitekey 와 secret 키는 동일하지 않고, 서로 발급받는 키가 다릅니다.') ?>
                             <input type="text" name="cf_recaptcha_site_key" value="<?php echo get_sanitize_input($config['cf_recaptcha_site_key']); ?>" id="cf_recaptcha_site_key" class="frm_input" size="52"> <a href="https://www.google.com/recaptcha/admin" target="_blank" class="btn_frmline">reCAPTCHA 등록하기</a>
+                            <?php echo help('reCAPTCHA V2와 Invisible reCAPTCHA 캡챠의 sitekey 와 secret 키는 동일하지 않고, 서로 발급받는 키가 다릅니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -237,9 +237,9 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="turnstile_site_key">Cloudflare Turnstile Site key</label></th>
                         <td colspan="3">
-                            <?php echo help('Cloudflare의 Turnstile 화면에서 위젯을 만들 때 이 사이트의 도메인을 넣고, 발급된 키를 적습니다. 구글 reCAPTCHA 키와는 다릅니다.') ?>
-                            <?php if (preg_match('/^[1-3]x0/m', $config['turnstile_site_key'] . "\n" . $config['turnstile_secret_key'])) echo help('<strong>지금 키는 Cloudflare의 시험용 키라서 자동 등록을 막지 못합니다. 운영하기 전에 발급받은 키로 바꾸십시오.</strong>'); ?>
                             <input type="text" name="turnstile_site_key" value="<?php echo get_sanitize_input($config['turnstile_site_key']); ?>" id="turnstile_site_key" class="frm_input" size="52" maxlength="100"> <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener" class="btn_frmline">Turnstile 등록하기</a>
+                            <?php if (preg_match('/^[1-3]x0/m', $config['turnstile_site_key'] . "\n" . $config['turnstile_secret_key'])) echo help('<strong>지금 키는 Cloudflare의 시험용 키라서 자동 등록을 막지 못합니다. 운영하기 전에 발급받은 키로 바꾸십시오.</strong>'); ?>
+                            <?php echo help('Cloudflare의 Turnstile 화면에서 위젯을 만들 때 이 사이트의 도메인을 넣고, 발급된 키를 적습니다. 구글 reCAPTCHA 키와는 다릅니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -252,41 +252,41 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_use_copy_log">복사, 이동시 로그</label></th>
                         <td colspan="3">
-                            <?php echo help('게시물 아래에 누구로 부터 복사, 이동됨 표시') ?>
                             <input type="checkbox" name="cf_use_copy_log" value="1" id="cf_use_copy_log" <?php echo $config['cf_use_copy_log'] ? 'checked' : ''; ?>> 남김
+                            <?php echo help('게시물 아래에 누구로 부터 복사, 이동됨 표시') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_point_term">포인트 유효기간</label></th>
                         <td colspan="3">
-                            <?php echo help('기간을 0으로 설정시 포인트 유효기간이 적용되지 않습니다.') ?>
                             <input type="text" name="cf_point_term" value="<?php echo (int) $config['cf_point_term']; ?>" id="cf_point_term" required class="required frm_input" size="5"> 일
+                            <?php echo help('기간을 0으로 설정시 포인트 유효기간이 적용되지 않습니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_possible_ip">접근가능 IP</label></th>
                         <td>
-                            <?php echo help('입력된 IP의 컴퓨터만 접근할 수 있습니다.<br>123.123.+ 도 입력 가능. (엔터로 구분)') ?>
                             <textarea name="cf_possible_ip" id="cf_possible_ip"><?php echo get_sanitize_input($config['cf_possible_ip']); ?></textarea>
+                            <?php echo help('입력된 IP의 컴퓨터만 접근할 수 있습니다.<br>123.123.+ 도 입력 가능. (엔터로 구분)') ?>
                         </td>
                         <th scope="row"><label for="cf_intercept_ip">접근차단 IP</label></th>
                         <td>
-                            <?php echo help('입력된 IP의 컴퓨터는 접근할 수 없음.<br>123.123.+ 도 입력 가능. (엔터로 구분)') ?>
                             <textarea name="cf_intercept_ip" id="cf_intercept_ip"><?php echo get_sanitize_input($config['cf_intercept_ip']); ?></textarea>
+                            <?php echo help('입력된 IP의 컴퓨터는 접근할 수 없음.<br>123.123.+ 도 입력 가능. (엔터로 구분)') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_analytics">방문자분석 스크립트</label></th>
                         <td colspan="3">
-                            <?php echo help('방문자분석 스크립트 코드를 입력합니다. 예) 구글 애널리틱스<br>관리자 페이지에서는 이 코드를 사용하지 않습니다.'); ?>
                             <textarea name="cf_analytics" id="cf_analytics"><?php echo get_text($config['cf_analytics']); ?></textarea>
+                            <?php echo help('방문자분석 스크립트 코드를 입력합니다. 예) 구글 애널리틱스<br>관리자 페이지에서는 이 코드를 사용하지 않습니다.'); ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_add_meta">추가 메타태그</label></th>
                         <td colspan="3">
-                            <?php echo help('추가로 사용하실 meta 태그를 입력합니다.<br>관리자 페이지에서는 이 코드를 사용하지 않습니다.'); ?>
                             <textarea name="cf_add_meta" id="cf_add_meta"><?php echo get_text($config['cf_add_meta']); ?></textarea>
+                            <?php echo help('추가로 사용하실 meta 태그를 입력합니다.<br>관리자 페이지에서는 이 코드를 사용하지 않습니다.'); ?>
                         </td>
                     </tr>
                 </tbody>
@@ -296,7 +296,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_board">
         <h2 class="h2_frm">게시판 기본 설정</h2>
-        <?php echo $pg_anchor ?>
         <div class="local_desc02 local_desc">
             <p>각 게시판 관리에서 개별적으로 설정 가능합니다.</p>
         </div>
@@ -316,13 +315,13 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <td><input type="text" name="cf_delay_sec" value="<?php echo (int) $config['cf_delay_sec'] ?>" id="cf_delay_sec" required class="required numeric frm_input" size="3"> 초 지난후 가능</td>
                         <th scope="row"><label for="cf_link_target">새창 링크</label></th>
                         <td>
-                            <?php echo help('글내용중 자동 링크되는 타켓을 지정합니다.') ?>
                             <select name="cf_link_target" id="cf_link_target">
                                 <option value="_blank" <?php echo get_selected($config['cf_link_target'], '_blank') ?>>_blank</option>
                                 <option value="_self" <?php echo get_selected($config['cf_link_target'], '_self') ?>>_self</option>
                                 <option value="_top" <?php echo get_selected($config['cf_link_target'], '_top') ?>>_top</option>
                                 <option value="_new" <?php echo get_selected($config['cf_link_target'], '_new') ?>>_new</option>
                             </select>
+                            <?php echo help('글내용중 자동 링크되는 타켓을 지정합니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -344,29 +343,29 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_image_extension">이미지 업로드 확장자</label></th>
                         <td colspan="3">
-                            <?php echo help('게시판 글작성시 이미지 파일 업로드 가능 확장자. | 로 구분') ?>
                             <input type="text" name="cf_image_extension" value="<?php echo get_sanitize_input($config['cf_image_extension']); ?>" id="cf_image_extension" class="frm_input" size="70">
+                            <?php echo help('게시판 글작성시 이미지 파일 업로드 가능 확장자. | 로 구분') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_flash_extension">플래쉬 업로드 확장자</label></th>
                         <td colspan="3">
-                            <?php echo help('게시판 글작성시 플래쉬 파일 업로드 가능 확장자. | 로 구분') ?>
                             <input type="text" name="cf_flash_extension" value="<?php echo get_sanitize_input($config['cf_flash_extension']); ?>" id="cf_flash_extension" class="frm_input" size="70">
+                            <?php echo help('게시판 글작성시 플래쉬 파일 업로드 가능 확장자. | 로 구분') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_movie_extension">동영상 업로드 확장자</label></th>
                         <td colspan="3">
-                            <?php echo help('게시판 글작성시 동영상 파일 업로드 가능 확장자. | 로 구분') ?>
                             <input type="text" name="cf_movie_extension" value="<?php echo get_sanitize_input($config['cf_movie_extension']); ?>" id="cf_movie_extension" class="frm_input" size="70">
+                            <?php echo help('게시판 글작성시 동영상 파일 업로드 가능 확장자. | 로 구분') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_filter">단어 필터링</label></th>
                         <td colspan="3">
-                            <?php echo help('입력된 단어가 포함된 내용은 게시할 수 없습니다. 단어와 단어 사이는 ,로 구분합니다.') ?>
                             <textarea name="cf_filter" id="cf_filter" rows="7"><?php echo get_sanitize_input($config['cf_filter']); ?></textarea>
+                            <?php echo help('입력된 단어가 포함된 내용은 게시할 수 없습니다. 단어와 단어 사이는 ,로 구분합니다.') ?>
                         </td>
                     </tr>
                 </tbody>
@@ -376,7 +375,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_join">
         <h2 class="h2_frm">회원가입 설정</h2>
-        <?php echo $pg_anchor ?>
         <div class="local_desc02 local_desc">
             <p>회원가입 시 사용할 스킨과 입력 받을 정보 등을 설정할 수 있습니다.</p>
         </div>
@@ -440,12 +438,12 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_use_member_icon">회원아이콘 사용</label></th>
                         <td>
-                            <?php echo help('게시물에 게시자 닉네임 대신 아이콘 사용') ?>
                             <select name="cf_use_member_icon" id="cf_use_member_icon">
                                 <option value="0" <?php echo get_selected($config['cf_use_member_icon'], '0') ?>>미사용
                                 <option value="1" <?php echo get_selected($config['cf_use_member_icon'], '1') ?>>아이콘만 표시
                                 <option value="2" <?php echo get_selected($config['cf_use_member_icon'], '2') ?>>아이콘+이름 표시
                             </select>
+                            <?php echo help('게시물에 게시자 닉네임 대신 아이콘 사용') ?>
                         </td>
                         <th scope="row"><label for="cf_icon_level">회원 아이콘, 이미지 업로드 권한</label></th>
                         <td><?php echo get_member_level_select('cf_icon_level', 1, 9, $config['cf_icon_level']) ?> 이상</td>
@@ -483,13 +481,13 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_prohibit_id">아이디,닉네임 금지단어</label></th>
                         <td>
-                            <?php echo help('회원아이디, 닉네임으로 사용할 수 없는 단어를 정합니다. 쉼표 (,) 로 구분') ?>
                             <textarea name="cf_prohibit_id" id="cf_prohibit_id" rows="5"><?php echo get_sanitize_input($config['cf_prohibit_id']); ?></textarea>
+                            <?php echo help('회원아이디, 닉네임으로 사용할 수 없는 단어를 정합니다. 쉼표 (,) 로 구분') ?>
                         </td>
                         <th scope="row"><label for="cf_prohibit_email">입력 금지 메일</label></th>
                         <td>
-                            <?php echo help('입력 받지 않을 도메인을 지정합니다. 엔터로 구분 ex) hotmail.com') ?>
                             <textarea name="cf_prohibit_email" id="cf_prohibit_email" rows="5"><?php echo get_sanitize_input($config['cf_prohibit_email']); ?></textarea>
+                            <?php echo help('입력 받지 않을 도메인을 지정합니다. 엔터로 구분 ex) hotmail.com') ?>
                         </td>
                     </tr>
                     <tr>
@@ -519,7 +517,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_cert">
         <h2 class="h2_frm">본인확인 설정</h2>
-        <?php echo $pg_anchor ?>
         <div class="local_desc02 local_desc">
             <p>
                 회원가입 시 본인확인 수단을 설정합니다.<br>
@@ -545,7 +542,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 <?php echo option_selected("2", $config['cf_cert_use'], "실서비스"); ?>
                             </select>
                             <?php if ($config['cf_cert_use'] && !$config['cf_cert_hp'] && !$config['cf_cert_simple']) { ?>
-                            <div style="margin-top:8px; padding:10px 12px; background:#fdecea; border:1px solid #f5c2c0;">
+                            <div style="margin-top:8px; padding:10px 12px; background:var(--danger-soft); border:1px solid var(--danger);">
                                 <strong>사용할 수 있는 본인확인 서비스가 없습니다.</strong> 코리아크레딧뷰로(KCB) 휴대폰·아이핀 본인확인은 지원을 종료하여 제거되었습니다.<br>
                                 KG이니시스 통합인증(간편인증) 또는 NHN KCP 휴대폰 본인확인(api_v2)을 설정하거나 본인확인을 사용안함으로 바꿔 주십시오. 본인확인 필수를 켠 상태에서는 회원가입과 본인확인이 필요한 화면을 이용할 수 없습니다.
                             </div>
@@ -555,28 +552,28 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_find">회원정보찾기</label></th>
                         <td class="cf_cert_service">
-                            <?php echo help('휴대폰 본인확인을 이용하시다가 간편인증을 이용하시는 경우, 기존 회원은 아이디/비밀번호 찾기에 사용할 수 없을 수 있습니다.') ?>
                             <input type="checkbox" name="cf_cert_find" id="cf_cert_find" value="1" <?php if (isset($config['cf_cert_find']) && $config['cf_cert_find'] == 1) { echo "checked"; } ?>><label for="cf_cert_find"> 아이디/비밀번호 찾기에 사용하기</label>
+                            <?php echo help('휴대폰 본인확인을 이용하시다가 간편인증을 이용하시는 경우, 기존 회원은 아이디/비밀번호 찾기에 사용할 수 없을 수 있습니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_simple">통합인증(간편인증)</label></th>
                         <td class="cf_cert_service">
-                            <?php echo help('KG이니시스의 통합인증(간편인증+전자서명) 서비스에서 전자서명을 제외한 간편인증 서비스 입니다. <a href="https://www.inicis.com/all-auth-service" target="_blank"><u>KG이니시스 통합인증 안내</u></a>') ?>
                             <select name="cf_cert_simple" id="cf_cert_simple">
                                 <?php echo option_selected("", $config['cf_cert_simple'], "사용안함"); ?>
                                 <?php echo option_selected("inicis", $config['cf_cert_simple'], "KG이니시스 통합인증(간편인증)"); ?>
                             </select>
+                            <?php echo help('KG이니시스의 통합인증(간편인증+전자서명) 서비스에서 전자서명을 제외한 간편인증 서비스 입니다. <a href="https://www.inicis.com/all-auth-service" target="_blank"><u>KG이니시스 통합인증 안내</u></a>') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_use_seed">통합인증 암호화 적용</label></th>
                         <td class="cf_cert_service">
-                            <?php echo help('KG이니시스 통합인증서비스에 암호화를 적용합니다. 만일 글자가 깨지는 문제가 발생하면 사용안함으로 적용해 주세요.') ?>
                             <select name="cf_cert_use_seed" id="cf_cert_use_seed">
                                 <?php echo option_selected("0", $config['cf_cert_use_seed'], "사용안함"); ?>
                                 <?php echo option_selected("1", $config['cf_cert_use_seed'], "사용함"); ?>
                             </select>
+                            <?php echo help('KG이니시스 통합인증서비스에 암호화를 적용합니다. 만일 글자가 깨지는 문제가 발생하면 사용안함으로 적용해 주세요.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -587,12 +584,12 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 <?php echo option_selected("kcp", $config['cf_cert_hp'], "NHN KCP 휴대폰 본인확인"); ?>
                                 <?php echo option_selected("kcp_v2", $config['cf_cert_hp'], "NHN KCP 휴대폰 본인확인(api_v2)"); ?>
                             </select>
-                            <div id="cf_cert_hp_kcp_v2_notice" style="display:<?php echo ($config['cf_cert_hp'] == 'kcp_v2') ? 'block' : 'none'; ?>; margin-top:8px; padding:10px 12px; background:#fff8e1; border:1px solid #ffd54f; border-radius:4px; color:#5d4037; line-height:1.5;">
+                            <div id="cf_cert_hp_kcp_v2_notice" style="display:<?php echo ($config['cf_cert_hp'] == 'kcp_v2') ? 'block' : 'none'; ?>; margin-top:8px; padding:10px 12px; background:var(--warn-soft); border:1px solid var(--warn); border-radius:4px; line-height:1.5;">
                                 <strong>NHN KCP 휴대폰 본인확인(api_v2)</strong> 사용 시,<br>
                                 NHN KCP 상점관리자 &gt; 부가서비스 &gt; 휴대폰본인확인 &gt; 연동방식 설정 에서 <strong>신규 연동방식(V2) 사용여부를 &lsquo;사용&rsquo;</strong> 으로 변경해야 정상 동작합니다.<br>
                                 PHP 7.0 이상 환경에서만 동작하며, PHP 7.0 미만에서는 사용할 수 없습니다.
                             </div>
-                            <div id="cf_cert_hp_kcp_v1_notice" style="display:<?php echo ($config['cf_cert_hp'] == 'kcp') ? 'block' : 'none'; ?>; margin-top:8px; padding:10px 12px; background:#fdecea; border:1px solid #f5a6a0; border-radius:4px; color:#611a15; line-height:1.5;">
+                            <div id="cf_cert_hp_kcp_v1_notice" style="display:<?php echo ($config['cf_cert_hp'] == 'kcp') ? 'block' : 'none'; ?>; margin-top:8px; padding:10px 12px; background:var(--danger-soft); border:1px solid var(--danger); border-radius:4px; line-height:1.5;">
                                 <strong>기존 NHN KCP 휴대폰 본인확인</strong>은 결과를 브라우저가 전달한 값으로만 확인하는 구형 방식입니다. 서버 간 결과 조회를 하는 <strong>NHN KCP 휴대폰 본인확인(api_v2)</strong>으로 전환할 것을 권장합니다.
                                 <span id="cf_cert_hp_kcp_test_notice" style="display:<?php echo ((int)$config['cf_cert_use'] === 1) ? 'inline' : 'none'; ?>;"><br><strong>테스트 모드</strong>는 모든 설치가 같은 사이트코드·키를 쓰므로 다른 테스트 사이트의 인증 결과도 통과할 수 있습니다. 운영 중인 사이트에서는 테스트 모드를 쓰지 마십시오.</span>
                             </div>
@@ -642,22 +639,22 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_kcp_enckey">NHN KCP 가맹점 인증키</label></th>
                         <td class="cf_cert_service">
-                            <?php echo help('NHN KCP 상점관리자 > 기술관리센터 > 인증센터 > 가맹점 인증키관리 에서 인증키를 발급받아 입력해 주십시오.<br>NHN KCP 휴대폰 본인확인(api_v2)도 이 인증키 값을 사용합니다.') ?>
                             <input type="text" name="cf_cert_kcp_enckey" value="<?php echo get_sanitize_input($config['cf_cert_kcp_enckey']); ?>" id="cf_cert_kcp_enckey" class="frm_input" maxlength="100" size="70"> <a href="https://partner.kcp.co.kr" target="_blank" class="btn_frmline">NHN KCP 상점관리자</a>
+                            <?php echo help('NHN KCP 상점관리자 > 기술관리센터 > 인증센터 > 가맹점 인증키관리 에서 인증키를 발급받아 입력해 주십시오.<br>NHN KCP 휴대폰 본인확인(api_v2)도 이 인증키 값을 사용합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_limit">본인확인 이용제한</label></th>
                         <td class="cf_cert_service">
-                            <?php echo help('1일 단위 본인인증을 시도할 수 있는 최대횟수를 지정합니다. (0으로 설정 시 무한으로 인증시도 가능)<br>휴대폰/간편인증에서 개별 적용됩니다.)'); ?>
                             <input type="text" name="cf_cert_limit" value="<?php echo (int) $config['cf_cert_limit']; ?>" id="cf_cert_limit" class="frm_input" size="3"> 회
+                            <?php echo help('1일 단위 본인인증을 시도할 수 있는 최대횟수를 지정합니다. (0으로 설정 시 무한으로 인증시도 가능)<br>휴대폰/간편인증에서 개별 적용됩니다.)'); ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_req">본인확인 필수</label></th>
                         <td class="cf_cert_service">
-                            <?php echo help('회원가입 때 본인확인을 필수로 할지 설정합니다. 필수로 설정하시면 본인확인을 하지 않은 경우 회원가입이 안됩니다.'); ?>
                             <input type="checkbox" name="cf_cert_req" value="1" id="cf_cert_req" <?php echo get_checked($config['cf_cert_req'], 1); ?>> 예
+                            <?php echo help('회원가입 때 본인확인을 필수로 할지 설정합니다. 필수로 설정하시면 본인확인을 하지 않은 경우 회원가입이 안됩니다.'); ?>
                         </td>
                     </tr>
                 </tbody>
@@ -671,8 +668,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_mail">
         <h2 class="h2_frm">기본 메일 환경 설정</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>기본 메일 환경 설정</caption>
@@ -684,8 +679,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_email_use">메일발송 사용</label></th>
                         <td>
-                            <?php echo help('체크하지 않으면 메일발송을 아예 사용하지 않습니다. 메일 테스트도 불가합니다.') ?>
                             <input type="checkbox" name="cf_email_use" value="1" id="cf_email_use" <?php echo $config['cf_email_use'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('체크하지 않으면 메일발송을 아예 사용하지 않습니다. 메일 테스트도 불가합니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -724,15 +719,15 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_email_certify_minutes">메일인증 유효시간</label></th>
                         <td>
-                            <?php echo help('인증메일 발송 후 링크를 사용할 수 있는 시간을 분 단위로 설정합니다. 0은 만료시간과 미인증 만료 정리를 적용하지 않습니다.<br>만료된 미인증 회원은 최고관리자 접속 시 하루 한 번 실행되는 정리에서 탈퇴 처리하며, 본인확인 정보와 소셜 연결을 해제합니다. 나머지 회원자료는 회원탈퇴후 삭제일 설정에 따라 정리합니다.') ?>
                             <input type="number" name="cf_email_certify_minutes" value="<?php echo isset($config['cf_email_certify_minutes']) ? (int) $config['cf_email_certify_minutes'] : 60; ?>" id="cf_email_certify_minutes" class="frm_input" min="0"> 분
+                            <?php echo help('인증메일 발송 후 링크를 사용할 수 있는 시간을 분 단위로 설정합니다. 0은 만료시간과 미인증 만료 정리를 적용하지 않습니다.<br>만료된 미인증 회원은 최고관리자 접속 시 하루 한 번 실행되는 정리에서 탈퇴 처리하며, 본인확인 정보와 소셜 연결을 해제합니다. 나머지 회원자료는 회원탈퇴후 삭제일 설정에 따라 정리합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_formmail_is_member">폼메일 사용 여부</label></th>
                         <td>
-                            <?php echo help('체크하지 않으면 비회원도 사용 할 수 있습니다.') ?>
                             <input type="checkbox" name="cf_formmail_is_member" value="1" id="cf_formmail_is_member" <?php echo $config['cf_formmail_is_member'] ? 'checked' : ''; ?>> 회원만 사용
+                            <?php echo help('체크하지 않으면 비회원도 사용 할 수 있습니다.') ?>
                         </td>
                     </tr>
                 </tbody>
@@ -743,8 +738,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_article_mail">
         <h2 class="h2_frm">게시판 글 작성 시 메일 설정</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>게시판 글 작성 시 메일 설정</caption>
@@ -756,36 +749,36 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_email_wr_super_admin">최고관리자</label></th>
                         <td>
-                            <?php echo help('최고관리자에게 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_wr_super_admin" value="1" id="cf_email_wr_super_admin" <?php echo $config['cf_email_wr_super_admin'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('최고관리자에게 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_email_wr_group_admin">그룹관리자</label></th>
                         <td>
-                            <?php echo help('그룹관리자에게 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_wr_group_admin" value="1" id="cf_email_wr_group_admin" <?php echo $config['cf_email_wr_group_admin'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('그룹관리자에게 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_email_wr_board_admin">게시판관리자</label></th>
                         <td>
-                            <?php echo help('게시판관리자에게 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_wr_board_admin" value="1" id="cf_email_wr_board_admin" <?php echo $config['cf_email_wr_board_admin'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('게시판관리자에게 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_email_wr_write">원글작성자</label></th>
                         <td>
-                            <?php echo help('게시자님께 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_wr_write" value="1" id="cf_email_wr_write" <?php echo $config['cf_email_wr_write'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('게시자님께 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_email_wr_comment_all">댓글작성자</label></th>
                         <td>
-                            <?php echo help('원글에 댓글이 올라오는 경우 댓글 쓴 모든 분들께 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_wr_comment_all" value="1" id="cf_email_wr_comment_all" <?php echo $config['cf_email_wr_comment_all'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('원글에 댓글이 올라오는 경우 댓글 쓴 모든 분들께 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                 </tbody>
@@ -796,8 +789,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_join_mail">
         <h2 class="h2_frm">회원가입 시 메일 설정</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>회원가입 시 메일 설정</caption>
@@ -809,15 +800,15 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_email_mb_super_admin">최고관리자 메일발송</label></th>
                         <td>
-                            <?php echo help('최고관리자에게 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_mb_super_admin" value="1" id="cf_email_mb_super_admin" <?php echo $config['cf_email_mb_super_admin'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('최고관리자에게 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="cf_email_mb_member">회원님께 메일발송</label></th>
                         <td>
-                            <?php echo help('회원가입한 회원님께 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_mb_member" value="1" id="cf_email_mb_member" <?php echo $config['cf_email_mb_member'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('회원가입한 회원님께 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                 </tbody>
@@ -828,8 +819,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_vote_mail">
         <h2 class="h2_frm">투표 기타의견 작성 시 메일 설정</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>투표 기타의견 작성 시 메일 설정</caption>
@@ -841,8 +830,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_email_po_super_admin">최고관리자 메일발송</label></th>
                         <td>
-                            <?php echo help('최고관리자에게 메일을 발송합니다.') ?>
                             <input type="checkbox" name="cf_email_po_super_admin" value="1" id="cf_email_po_super_admin" <?php echo $config['cf_email_po_super_admin'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('최고관리자에게 메일을 발송합니다.') ?>
                         </td>
                     </tr>
                 </tbody>
@@ -853,8 +842,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_sns">
         <h2 class="h2_frm">소셜네트워크서비스(SNS : Social Network Service)</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>소셜네트워크서비스 설정</caption>
@@ -868,8 +855,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_social_login_use">소셜로그인설정</label></th>
                         <td colspan="3">
-                            <?php echo help('소셜로그인을 사용합니다. <a href="https://sir.kr/manual/g5/276" class="btn btn_03" target="_blank" style="margin-left:10px" >설정 관련 메뉴얼 보기</a> ') ?>
                             <input type="checkbox" name="cf_social_login_use" value="1" id="cf_social_login_use" <?php echo (!empty($config['cf_social_login_use'])) ? 'checked' : ''; ?>> 사용
+                            <?php echo help('소셜로그인을 사용합니다. <a href="https://sir.kr/manual/g5/276" class="btn btn_03" target="_blank" style="margin-left:10px" >설정 관련 메뉴얼 보기</a> ') ?>
                         </td>
                     </tr>
                     <tr>
@@ -1005,7 +992,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_lay">
         <h2 class="h2_frm">레이아웃 추가설정</h2>
-        <?php echo $pg_anchor; ?>
         <div class="local_desc02 local_desc">
             <p>기본 설정된 파일 경로 및 script, css 를 추가하거나 변경할 수 있습니다.</p>
         </div>
@@ -1021,8 +1007,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_add_script">추가 script, css</label></th>
                         <td>
-                            <?php echo help('HTML의 &lt;/HEAD&gt; 태그위로 추가될 JavaScript와 css 코드를 설정합니다.<br>관리자 페이지에서는 이 코드를 사용하지 않습니다.') ?>
                             <textarea name="cf_add_script" id="cf_add_script"><?php echo get_text($config['cf_add_script']); ?></textarea>
+                            <?php echo help('HTML의 &lt;/HEAD&gt; 태그위로 추가될 JavaScript와 css 코드를 설정합니다.<br>관리자 페이지에서는 이 코드를 사용하지 않습니다.') ?>
                         </td>
                     </tr>
                 </tbody>
@@ -1033,8 +1019,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_sms">
         <h2 class="h2_frm">SMS</h2>
-        <?php echo $pg_anchor ?>
-
         <div class="tbl_frm01 tbl_wrap">
             <table>
                 <caption>SMS 설정</caption>
@@ -1055,25 +1039,25 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_sms_type">SMS 전송유형</label></th>
                         <td>
-                            <?php echo help("전송유형을 SMS로 선택하시면 최대 80바이트까지 전송하실 수 있으며<br>LMS로 선택하시면 90바이트 이하는 SMS로, 그 이상은 " . G5_ICODE_LMS_MAX_LENGTH . "바이트까지 LMS로 전송됩니다.<br>요금은 건당 SMS는 16원, LMS는 48원입니다."); ?>
                             <select id="cf_sms_type" name="cf_sms_type">
                                 <option value="" <?php echo get_selected($config['cf_sms_type'], ''); ?>>SMS</option>
                                 <option value="LMS" <?php echo get_selected($config['cf_sms_type'], 'LMS'); ?>>LMS</option>
                             </select>
+                            <?php echo help("전송유형을 SMS로 선택하시면 최대 80바이트까지 전송하실 수 있으며<br>LMS로 선택하시면 90바이트 이하는 SMS로, 그 이상은 " . G5_ICODE_LMS_MAX_LENGTH . "바이트까지 LMS로 전송됩니다.<br>요금은 건당 SMS는 16원, LMS는 48원입니다."); ?>
                         </td>
                     </tr>
                     <tr class="icode_old_version">
                         <th scope="row"><label for="cf_icode_id">아이코드 회원아이디<br>(구버전)</label></th>
                         <td>
-                            <?php echo help("아이코드에서 사용하시는 회원아이디를 입력합니다."); ?>
                             <input type="text" name="cf_icode_id" value="<?php echo get_sanitize_input($config['cf_icode_id']); ?>" id="cf_icode_id" class="frm_input" size="20" autocomplete="off">
+                            <?php echo help("아이코드에서 사용하시는 회원아이디를 입력합니다."); ?>
                         </td>
                     </tr>
                     <tr class="icode_old_version">
                         <th scope="row"><label for="cf_icode_pw">아이코드 비밀번호<br>(구버전)</label></th>
                         <td>
-                            <?php echo help("아이코드에서 사용하시는 비밀번호를 입력합니다."); ?>
                             <input type="password" name="cf_icode_pw" value="<?php echo get_sanitize_input($config['cf_icode_pw']); ?>" id="cf_icode_pw" class="frm_input" autocomplete="new-password">
+                            <?php echo help("아이코드에서 사용하시는 비밀번호를 입력합니다."); ?>
                         </td>
                     </tr>
                     <tr class="icode_old_version <?php if (!(isset($userinfo['payment']) && $userinfo['payment'])) { echo 'cf_tr_hide'; } ?>">
@@ -1126,7 +1110,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 
     <section id="anc_cf_extra">
         <h2 class="h2_frm">여분필드 기본 설정</h2>
-        <?php echo $pg_anchor ?>
         <div class="local_desc02 local_desc">
             <p>각 게시판 관리에서 개별적으로 설정 가능합니다.</p>
         </div>
@@ -1155,14 +1138,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
         </div>
     </section>
     
-    <style>
-    .btn_fixed_top.btn_confirm {display:flex;align-items:flex-start;gap:8px;z-index:1001}
-    #config_captcha_wrap {max-width:calc(100vw - 40px);padding:10px 12px;border:1px solid #c5cbd5;border-radius:3px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.15);text-align:left}
-    #config_captcha_wrap h2 {margin:0 0 6px;padding:0;font-size:1em;line-height:1.2;color:#3a3a3a}
-    #config_captcha_wrap #mp_captcha_tooltip {margin:6px 0 0;color:#e8180c}
-    </style>
-
-    <div class="btn_fixed_top btn_confirm">
+    <div class="btn_save">
         <div id="config_captcha_wrap" style="display:none">
             <h2>캡챠입력</h2>
             <?php
@@ -1173,6 +1149,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             ?>
         </div>
 
+        <span class="btn_save_msg" aria-live="polite"></span>
+        <button type="button" class="btn btn_save_undo" hidden>되돌리기</button>
         <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
     </div>
 

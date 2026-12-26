@@ -12,10 +12,10 @@ $pg_anchor = '<ul class="anchor">
 </ul>';
 ?>
 
+<?php echo $pg_anchor; ?>
+
 <section id="anc_pricecompare_info">
     <h2>가격비교사이트 연동 안내</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="local_desc01 local_desc">
         <ol>
             <li>가격비교사이트는 네이버 지식쇼핑, 다음 쇼핑하우 등이 있습니다.</li>
@@ -27,8 +27,6 @@ $pg_anchor = '<ul class="anchor">
 
 <section id="anc_pricecompare_engine">
     <h2>사이트별 엔진페이지 URL</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="local_desc01 local_desc">
         <p>사이트 명을 클릭하시면 해당 사이트로 이동합니다.</p>
 

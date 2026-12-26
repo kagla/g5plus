@@ -106,6 +106,10 @@ function no_hp_click(val)
 }
 </script>
 
+<div class="btn_fixed_top">
+    <a href="./num_book_write.php?page=<?php echo $page?>&amp;bg_no=<?php echo $bg_no?>" class="btn btn_01">번호추가</a>
+</div>
+
 <div class="local_ov01 local_ov">
     <span class="btn_ov01"><span class="ov_txt">업데이트 </span><span class="ov_num"><?php echo isset($sms5['cf_datetime']) ? $sms5['cf_datetime'] : ''; ?></span></span>
     <span class="btn_ov01"><span class="ov_txt"> 건수  </span><span class="ov_num"><?php echo number_format($total_count)?>명</span></span>
@@ -149,6 +153,14 @@ function no_hp_click(val)
 <input type="hidden" name="sw" value="">
 <input type="hidden" name="atype" value="del">
 <input type="hidden" name="str_query" value="<?php echo clean_query_string($_SERVER['QUERY_STRING']); ?>" >
+
+<div class="btn_sel">
+    <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn btn_02">
+    <input type="submit" name="act_button" value="수신허용" onclick="document.pressed=this.value" class="btn btn_02">
+    <input type="submit" name="act_button" value="수신거부" onclick="document.pressed=this.value" class="btn btn_02">
+    <input type="submit" name="act_button" value="선택이동" onclick="document.pressed=this.value" class="btn btn_02">
+    <input type="submit" name="act_button" value="선택복사" onclick="document.pressed=this.value" class="btn btn_02">
+</div>
 
 <div class="tbl_head01 tbl_wrap">
     <table>
@@ -195,7 +207,7 @@ function no_hp_click(val)
         <td><?php echo $group_name?></td>
         <td class="td_mbname"><?php echo get_text($res['bk_name']) ?></td>
         <td class="td_numbig"><?php echo $res['bk_hp']?></td>
-        <td class="td_boolean"><?php echo $res['bk_receipt'] ? '<font color=blue>수신</font>' : '<font color=red>거부</font>'?></td>
+        <td class="td_boolean"><?php echo $res['bk_receipt'] ? '<span class="sms5_txt_success">수신</span>' : '<span class="sms5_txt_fail">거부</span>'?></td>
         <td class="td_mbid"><?php echo $res['mb_id'] ? $res['mb_id'] : '비회원'?></td>
         <td class="td_datetime"><?php echo $res['bk_datetime']?></td>
         <td class="td_mng td_mng_l">
@@ -207,14 +219,6 @@ function no_hp_click(val)
     <?php } ?>
     </tbody>
     </table>
-</div>
-<div class="btn_fixed_top">
-    <input type="submit" name="act_button" value="선택삭제" onclick="document.pressed=this.value" class="btn btn_02">
-    <input type="submit" name="act_button" value="수신허용" onclick="document.pressed=this.value" class="btn btn_02">
-    <input type="submit" name="act_button" value="수신거부" onclick="document.pressed=this.value" class="btn btn_02">
-    <input type="submit" name="act_button" value="선택이동" onclick="document.pressed=this.value" class="btn btn_02">
-    <input type="submit" name="act_button" value="선택복사" onclick="document.pressed=this.value" class="btn btn_02">
-    <a href="./num_book_write.php?page=<?php echo $page?>&amp;bg_no=<?php echo $bg_no?>" class="btn btn_01">번호추가</a>
 </div>
 </form>
 <script>

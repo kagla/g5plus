@@ -22,7 +22,7 @@ $iq_email = isset($_POST['iq_email']) ? addslashes(clean_xss_tags(stripslashes($
 $iq_hp = isset($_POST['iq_hp']) ? addslashes(clean_xss_tags(stripslashes($_POST['iq_hp']), 1, 1)) : '';
 
 if ($w == "" || $w == "u") {
-    $iq_name     = addslashes(strip_tags($member['mb_name']));
+    $iq_name     = addslashes(strip_tags(get_member_name($member)));
     $iq_password = $member['mb_password'];
 
     if (!$iq_subject) alert("제목을 입력하여 주십시오.");

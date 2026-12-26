@@ -135,7 +135,7 @@ $view_query_string = $query_string.'&amp;page='.$page;
 <div class="local_desc01 local_desc">
     <p>이 화면은 INIpay PRO의 결제 요청, 인증, 승인, 주문 저장, 서버 통보 및 취소 이력을 표시합니다. KG 거래조회 결과가 있으면 실제 PG 상태와 주문 DB를 함께 비교합니다. 거래조회 실패 또는 조회 전 거래는 KG이니시스 상점관리자에서 TID와 금액을 다시 확인하십시오.</p>
     <p>최근 자동 감시: <?php echo !empty($default['de_inicis_pro_monitor_at']) ? get_text($default['de_inicis_pro_monitor_at']) : '실행 기록 없음'; ?><?php if (!empty($default['de_inicis_pro_monitor_message'])) { ?> / <?php echo get_text($default['de_inicis_pro_monitor_message']); ?><?php } ?></p>
-    <p>감사 이력 기록 오류: <strong<?php echo !empty($audit_error_count['cnt']) ? ' style="color:#d00"' : ''; ?>><?php echo number_format((int) $audit_error_count['cnt']); ?>건</strong> / 통보 허용 IP: <?php echo get_text(implode(', ', inicis_pro_noti_allowed_ips())); ?></p>
+    <p>감사 이력 기록 오류: <strong<?php echo !empty($audit_error_count['cnt']) ? ' style="color:var(--danger)"' : ''; ?>><?php echo number_format((int) $audit_error_count['cnt']); ?>건</strong> / 통보 허용 IP: <?php echo get_text(implode(', ', inicis_pro_noti_allowed_ips())); ?></p>
 </div>
 
 <form method="post" action="./inicislogcheck.php" style="margin-bottom:10px">
@@ -213,22 +213,22 @@ $view_query_string = $query_string.'&amp;page='.$page;
         <td class="td_left"><?php echo $row['ip_tid'] !== '' ? get_text($row['ip_tid']) : '-'; ?></td>
         <td class="td_name"><?php echo $row['mb_id'] !== '' ? get_text($row['mb_id']) : '비회원'; ?></td>
         <td class="td_center"><?php echo get_text($order_type_label.' / '.$device_label); ?><br><?php
-            if ($row['ip_environment'] === 'test') echo '<strong style="color:#d00">테스트</strong>';
+            if ($row['ip_environment'] === 'test') echo '<strong style="color:var(--danger)">테스트</strong>';
             elseif ($row['ip_environment'] === 'live') echo '<span style="font-size:11px">실결제</span>';
-            else echo '<span style="font-size:11px;color:#d00">확인 필요</span>';
+            else echo '<span style="font-size:11px;color:var(--danger)">확인 필요</span>';
         ?></td>
         <td class="td_center"><?php echo get_text(inicis_admin_pay_type_label($row['ip_pay_type'], $row['ip_easy_pay'])); ?></td>
         <td class="td_price"><?php echo number_format((int) $row['ip_amount']); ?></td>
         <td class="td_center"><?php echo get_text(inicis_admin_status_label(inicis_admin_primary_status($row))); ?></td>
         <td class="td_center">
             <?php if (!empty($row['ip_pg_checked_at'])) { ?>
-                <?php echo $row['ip_pg_result_code'] === '00' ? get_text(inicis_admin_pg_status_label($row['ip_pg_status'])) : '<strong style="color:#d00">조회 실패</strong>'; ?><br>
+                <?php echo $row['ip_pg_result_code'] === '00' ? get_text(inicis_admin_pg_status_label($row['ip_pg_status'])) : '<strong style="color:var(--danger)">조회 실패</strong>'; ?><br>
                 <span style="font-size:11px"><?php echo get_text($row['ip_pg_checked_at']); ?></span>
             <?php } else { ?>미조회<?php } ?>
         </td>
         <td class="td_center">
-            <?php if ($is_anomaly) { ?><strong style="color:#d00">확인 필요</strong>
-            <?php } elseif ($has_order) { ?><span style="color:#168b3f">정상 연결</span>
+            <?php if ($is_anomaly) { ?><strong style="color:var(--danger)">확인 필요</strong>
+            <?php } elseif ($has_order) { ?><span style="color:var(--ok)">정상 연결</span>
             <?php } elseif ($row['ip_status'] === 'canceled') { ?>취소됨
             <?php } else { ?>미생성<?php } ?>
         </td>

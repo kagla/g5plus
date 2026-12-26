@@ -67,11 +67,11 @@ include_once(G5_PLUGIN_PATH.'/jquery-ui/datepicker.php');
     <tr>
         <th scope="row"><label for="cz_type">발행쿠폰타입</label></th>
         <td>
-           <?php echo help("발행 쿠폰의 타입을 설정합니다.<br>포인트쿠폰은 회원의 포인트를 쿠폰으로 교환하는 쿠폰이며 다운로드 쿠폰은 회원이 다운로드하여 사용할 수 있는 쿠폰입니다."); ?>
            <select name="cz_type" id="cz_type">
                 <option value="0"<?php echo get_selected('0', $cp['cz_type']); ?>>다운로드쿠폰</option>
                 <option value="1"<?php echo get_selected('1', $cp['cz_type']); ?>>포인트쿠폰</option>
            </select>
+           <?php echo help("발행 쿠폰의 타입을 설정합니다.<br>포인트쿠폰은 회원의 포인트를 쿠폰으로 교환하는 쿠폰이며 다운로드 쿠폰은 회원이 다운로드하여 사용할 수 있는 쿠폰입니다."); ?>
         </td>
     </tr>
     <tr>
@@ -83,29 +83,29 @@ include_once(G5_PLUGIN_PATH.'/jquery-ui/datepicker.php');
     <tr>
         <th scope="row"><label for="cz_start">사용시작일</label></th>
         <td>
-            <?php echo help('입력 예: '.date('Y-m-d')); ?>
             <input type="text" name="cz_start" value="<?php echo stripslashes($cp['cz_start']); ?>" id="cz_start" required class="frm_input required">
+            <?php echo help('입력 예: '.date('Y-m-d')); ?>
         </td>
     </tr>
     <tr>
         <th scope="row"><label for="cz_end">사용종료일</label></th>
         <td>
-            <?php echo help('입력 예: '.date('Y-m-d')); ?>
             <input type="text" name="cz_end" value="<?php echo stripslashes($cp['cz_end']); ?>" id="cz_end" required class="frm_input required">
+            <?php echo help('입력 예: '.date('Y-m-d')); ?>
         </td>
     </tr>
     <tr id="tr_cz_point">
         <th scope="row"><label for="cz_point">쿠폰교환 포인트</label></th>
         <td>
-            <?php echo help("쿠폰으로 교환할 회원의 포인트를 지정합니다. 쿠폰 다운로드 때 설정한 값만큼 회원의 포인트를 차감합니다."); ?>
             <input type="text" name="cz_point" value="<?php echo get_text($cp['cz_point']); ?>" id="cz_point" class="frm_input">
+            <?php echo help("쿠폰으로 교환할 회원의 포인트를 지정합니다. 쿠폰 다운로드 때 설정한 값만큼 회원의 포인트를 차감합니다."); ?>
         </td>
     </tr>
     <tr>
         <th scope="row"><label for="cz_period">쿠폰사용기한</label></th>
         <td>
-            <?php echo help("쿠폰 다운로드 후 사용할 수 있는 기간을 설정합니다."); ?>
             <input type="text" name="cz_period" value="<?php echo stripslashes($cp['cz_period']); ?>" id="cz_period" required class="frm_input required" size="5"> 일
+            <?php echo help("쿠폰 다운로드 후 사용할 수 있는 기간을 설정합니다."); ?>
         </td>
     </tr>
     <tr>
@@ -193,7 +193,7 @@ include_once(G5_PLUGIN_PATH.'/jquery-ui/datepicker.php');
     </table>
 </div>
 
-<div class="btn_fixed_top">
+<div class="btn_save">
     <a href="./couponzonelist.php?<?php echo $qstr; ?>" class="btn_02 btn">목록</a>
     <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
 </div>

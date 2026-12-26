@@ -9,10 +9,5 @@ if ($is_member) {
 // 세션을 지웁니다.
 set_session("ss_mb_reg", "");
 
-$g5['title'] = '회원가입약관';
-include_once('./_head.php');
-
-$register_action_url = G5_BBS_URL.'/register_form.php';
-include_once($member_theme_path.'/register.php');
-
-include_once('./_tail.php');
+// 약관 동의는 가입 화면에서 함께 받는다.
+goto_url(G5_BBS_URL.'/register_form.php');

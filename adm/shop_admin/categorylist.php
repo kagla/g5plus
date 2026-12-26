@@ -57,6 +57,12 @@ $result = sql_query($sql);
 $listall = '<a href="'.$_SERVER['SCRIPT_NAME'].'" class="ov_listall">전체목록</a>';
 ?>
 
+<div class="btn_fixed_top">
+    <?php if ($is_admin == 'super') {?>
+        <a href="./categoryform.php" id="cate_add" class="btn btn_01">분류 추가</a>
+    <?php } ?>
+</div>
+
 <div class="local_ov01 local_ov">
     <?php echo $listall; ?>
     <span class="btn_ov01"><span class="ov_txt">생성된  분류 수</span><span class="ov_num">  <?php echo number_format($total_count); ?>개</span></span>
@@ -85,6 +91,10 @@ $listall = '<a href="'.$_SERVER['SCRIPT_NAME'].'" class="ov_listall">전체목�
 <input type="hidden" name="sfl" value="<?php echo $sfl; ?>">
 <input type="hidden" name="stx" value="<?php echo $stx; ?>">
 <input type="hidden" name="page" value="<?php echo $page; ?>">
+
+<div class="btn_sel">
+    <input type="submit" value="일괄수정" class="btn_02 btn">
+</div>
 
 <div id="sct" class="tbl_head01 tbl_wrap">
     <table>
@@ -214,13 +224,6 @@ $listall = '<a href="'.$_SERVER['SCRIPT_NAME'].'" class="ov_listall">전체목�
     </table>
 </div>
 
-<div class="btn_fixed_top">
-    <input type="submit" value="일괄수정" class="btn_02 btn">
-
-    <?php if ($is_admin == 'super') {?>
-    <a href="./categoryform.php" id="cate_add" class="btn btn_01">분류 추가</a>
-    <?php } ?>
-</div>
 
 </form>
 

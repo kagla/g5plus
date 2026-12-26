@@ -83,9 +83,10 @@ $pg_anchor = '<ul class="anchor">
 
 <?php echo $wrp_tag_st; ?>
 
+    <?php if($popup != 'yes') echo $pg_anchor; ?>
+
     <section id="anc_spp_info">
         <h2 class="h2_frm">주문 정보</h2>
-        <?php if($popup != 'yes') echo $pg_anchor; ?>
         <div class="local_desc">
             <p>주문 관련 기본 정보입니다.</p>
         </div>
@@ -124,7 +125,6 @@ $pg_anchor = '<ul class="anchor">
     <?php if($popup != 'yes') { ?>
     <section id="anc_spp_pay" class="cbox">
         <h2 class="h2_frm">결제 정보</h2>
-        <?php echo $pg_anchor; ?>
         <div class="local_desc02 local_desc">
             <p>결제 관련 정보입니다.</p>
         </div>
@@ -243,15 +243,15 @@ $pg_anchor = '<ul class="anchor">
     <?php } ?>
 
     <?php
-    $btn_class = (isset($popup) && $popup === 'yes') ? 'btn_win' : 'btn_fixed_top';
+    $btn_class = (isset($popup) && $popup === 'yes') ? 'btn_win' : 'btn_save';
     ?>
     <div class="<?php echo $btn_class; ?>">
-        <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
         <?php if($popup == 'yes') { ?>
         <button type="button" onclick="self.close();" class="btn btn_02">닫기</button>
         <?php } else { ?>
         <a href="./personalpaylist.php?<?php echo $qstr; ?>" class="btn btn_02">목록</a>
         <?php } ?>
+        <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
         <?php if($w == 'u') { ?>
         <a href="./personalpayformupdate.php?w=d&amp;pp_id=<?php echo $pp['pp_id']; ?>" onclick="return delete_confirm(this);" class="btn btn_02">삭제</a>
         <?php } ?>

@@ -113,7 +113,7 @@ $sub_menu_info = '';
         </table>
     </div>
 
-    <div class="btn_fixed_top">
+    <div class="btn_save">
         <button type="button" onclick="return add_menu();" class="btn btn_02">메뉴추가<span class="sound_only"> 새창</span></button>
         <input type="submit" name="act_button" value="확인" class="btn_submit btn ">
     </div>

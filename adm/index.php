@@ -12,334 +12,249 @@ if (function_exists('social_log_file_delete')) {
 $g5['title'] = '관리자메인';
 require_once './admin.head.php';
 
-$new_member_rows = 5;
+$new_member_rows = 6;
 $new_point_rows = 5;
-$new_write_rows = 5;
+$new_write_rows = 7;
 
 $addtional_content_before = run_replace('adm_index_addtional_content_before', '', $is_admin, $auth, $member);
 if ($addtional_content_before) {
     echo $addtional_content_before;
 }
 
-if (!auth_check_menu($auth, '200100', 'r', true)) {
-    $sql_common = " from {$g5['member_table']} ";
+$can_order  = defined('G5_USE_SHOP') && G5_USE_SHOP && !auth_check_menu($auth, '400400', 'r', true);
+$can_member = !auth_check_menu($auth, '200100', 'r', true);
+$can_board  = !auth_check_menu($auth, '300100', 'r', true);
+$can_point  = !auth_check_menu($auth, '200200', 'r', true);
 
-    $sql_search = " where (1) ";
+/**
+ * 처리할 일: 제목, 건수, 설명, 주소
+ */
+$todo = array();
 
-    if ($is_admin != 'super') {
-        $sql_search .= " and mb_level <= '{$member['mb_level']}' ";
+if ($can_order) {
+    foreach (array('주문' => array('입금 확인할 주문', '주문 → 입금'), '입금' => array('배송 준비할 주문', '입금 → 준비'), '준비' => array('보낼 주문', '준비 → 배송')) as $status => $text) {
+        $row = sql_fetch(" select count(*) as cnt, sum(od_cart_price + od_send_cost + od_send_cost2 - od_cancel_price) as price from {$g5['g5_shop_order_table']} where od_status = '{$status}' ");
+        $todo[] = array($text[0], $row['cnt'], $text[1] . ($row['cnt'] ? ', ' . number_format($row['price']) . '원' : ''), G5_ADMIN_URL . '/shop_admin/orderlist.php?od_status=' . urlencode($status));
+    }
+}
+
+if (defined('G5_USE_SHOP') && G5_USE_SHOP) {
+    if (!auth_check_menu($auth, '400660', 'r', true)) {
+        $row = sql_fetch(" select count(*) as cnt, min(iq_time) as old from {$g5['g5_shop_item_qa_table']} where iq_answer = '' ");
+        $todo[] = array('답변할 상품문의', $row['cnt'], $row['cnt'] ? '가장 오래된 문의 ' . substr($row['old'], 5, 11) : '모두 답변했습니다', G5_ADMIN_URL . '/shop_admin/itemqalist.php');
     }
 
-    if (!$sst) {
-        $sst = "mb_datetime";
-        $sod = "desc";
+    if (!auth_check_menu($auth, '400620', 'r', true)) {
+        $row = sql_fetch(" select count(*) as cnt from {$g5['g5_shop_item_table']} where it_use = '1' and it_option_subject = '' and it_stock_qty <= it_noti_qty ");
+        $todo[] = array('재고가 부족한 상품', $row['cnt'], '재고가 통보 수량 이하', G5_ADMIN_URL . '/shop_admin/itemstocklist.php');
     }
+}
 
-    $allowed_sst = array('mb_datetime');
-    if ($sst && !in_array($sst, $allowed_sst)) $sst = 'mb_datetime';
-    if ($sod && !in_array(strtolower($sod), array('asc', 'desc'))) $sod = '';
+if ($is_admin == 'super') {
+    $row = sql_fetch(" select count(*) as cnt, min(qa_datetime) as old from {$g5['qa_content_table']} where qa_type = '0' and qa_status = '0' ");
+    $todo[] = array('답변할 1:1문의', $row['cnt'], $row['cnt'] ? '가장 오래된 문의 ' . substr($row['old'], 5, 11) : '모두 답변했습니다', G5_BBS_URL . '/qalist.php');
+}
+?>
 
-    $sql_order = " order by {$sst} {$sod} ";
+<?php if ($todo) { ?>
+<h2 class="sound_only">처리할 일</h2>
+<ul class="hm_todo">
+    <?php foreach ($todo as $row) { ?>
+        <li><a href="<?php echo $row[3] ?>">
+            <span class="hm_tit"><?php echo $row[0] ?></span>
+            <b<?php echo $row[1] ? '' : ' class="zero"' ?>><?php echo number_format($row[1]) ?></b>
+            <span class="hm_sub"><?php echo $row[2] ?></span>
+        </a></li>
+    <?php } ?>
+</ul>
+<?php } ?>
 
-    $sql = " SELECT count(*) as cnt {$sql_common} {$sql_search} {$sql_order} ";
-    $row = sql_fetch($sql);
-    $total_count = $row['cnt'];
+<div class="hm<?php echo ($can_board || $can_order) && ($can_member || $can_point) ? '' : ' one'; ?>">
 
-    // 탈퇴회원수
-    $sql = " select count(*) as cnt {$sql_common} {$sql_search} and mb_leave_date <> '' {$sql_order} ";
-    $row = sql_fetch($sql);
-    $leave_count = $row['cnt'];
-
-    // 차단회원수
-    $sql = " SELECT count(*) as cnt {$sql_common} {$sql_search} and mb_intercept_date <> '' {$sql_order} ";
-    $row = sql_fetch($sql);
-    $intercept_count = $row['cnt'];
-
-    $sql = " SELECT * {$sql_common} {$sql_search} {$sql_order} limit {$new_member_rows} ";
-    $result = sql_query($sql);
-
-    $colspan = 12;
-    ?>
-
-    <section>
-        <h2>신규가입회원 <?php echo $new_member_rows ?>건 목록</h2>
-        <div class="local_desc02 local_desc">
-            총회원수 <?php echo number_format($total_count) ?>명 중 차단 <?php echo number_format($intercept_count) ?>명, 탈퇴 : <?php echo number_format($leave_count) ?>명
-        </div>
-
-        <div class="tbl_head01 tbl_wrap">
-            <table>
-                <caption>신규가입회원</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">회원아이디</th>
-                        <th scope="col">이름</th>
-                        <th scope="col">닉네임</th>
-                        <th scope="col">권한</th>
-                        <th scope="col">포인트</th>
-                        <th scope="col">수신</th>
-                        <th scope="col">공개</th>
-                        <th scope="col">인증</th>
-                        <th scope="col">차단</th>
-                        <th scope="col">그룹</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    for ($i = 0; $row = sql_fetch_array($result); $i++) {
-                        // 접근가능한 그룹수
-                        $sql2 = " SELECT count(*) as cnt from {$g5['group_member_table']} where mb_id = '{$row['mb_id']}' ";
-                        $row2 = sql_fetch($sql2);
-                        $group = "";
-                        if ($row2['cnt']) {
-                            $group = '<a href="./boardgroupmember_form.php?mb_id=' . $row['mb_id'] . '">' . $row2['cnt'] . '</a>';
-                        }
-
-                        if ($is_admin == 'group') {
-                            $s_mod = '';
-                            $s_del = '';
-                        } else {
-                            $s_mod = '<a href="./member_form.php?$qstr&amp;w=u&amp;mb_id=' . $row['mb_id'] . '">수정</a>';
-                            $s_del = '<a href="./member_delete.php?' . $qstr . '&amp;w=d&amp;mb_id=' . $row['mb_id'] . '&amp;url=' . $_SERVER['SCRIPT_NAME'] . '" onclick="return delete_confirm(this);">삭제</a>';
-                        }
-                        $s_grp = '<a href="./boardgroupmember_form.php?mb_id=' . $row['mb_id'] . '">그룹</a>';
-
-                        $leave_date = $row['mb_leave_date'] ? $row['mb_leave_date'] : date("Ymd", G5_SERVER_TIME);
-                        $intercept_date = $row['mb_intercept_date'] ? $row['mb_intercept_date'] : date("Ymd", G5_SERVER_TIME);
-
-                        $mb_nick = get_sideview($row['mb_id'], get_text($row['mb_nick']), $row['mb_email'], $row['mb_homepage']);
-
-                        $mb_id = $row['mb_id'];
-                        ?>
-                        <tr>
-                            <td class="td_mbid"><?php echo $mb_id ?></td>
-                            <td class="td_mbname"><?php echo get_text($row['mb_name']); ?></td>
-                            <td class="td_mbname sv_use">
-                                <div><?php echo $mb_nick ?></div>
-                            </td>
-                            <td class="td_num"><?php echo $row['mb_level'] ?></td>
-                            <td><a href="./point_list.php?sfl=mb_id&amp;stx=<?php echo $row['mb_id'] ?>"><?php echo number_format($row['mb_point']) ?></a></td>
-                            <td class="td_boolean"><?php echo $row['mb_mailling'] ? '예' : '아니오'; ?></td>
-                            <td class="td_boolean"><?php echo $row['mb_open'] ? '예' : '아니오'; ?></td>
-                            <td class="td_boolean"><?php echo preg_match('/[1-9]/', $row['mb_email_certify']) ? '예' : '아니오'; ?></td>
-                            <td class="td_boolean"><?php echo $row['mb_intercept_date'] ? '예' : '아니오'; ?></td>
-                            <td class="td_category"><?php echo $group ?></td>
-                        </tr>
-                        <?php
-                    }
-                    if ($i == 0) {
-                        echo '<tr><td colspan="' . $colspan . '" class="empty_table">자료가 없습니다.</td></tr>';
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="btn_list03 btn_list">
-            <a href="./member_list.php">회원 전체보기</a>
-        </div>
-    </section>
-
+<?php if ($can_board || $can_order) { ?>
+<div>
     <?php
-} //endif 최신 회원
+    if ($can_board) {
+        $sql_common = " from {$g5['board_new_table']} a, {$g5['board_table']} b, {$g5['group_table']} c where a.bo_table = b.bo_table and b.gr_id = c.gr_id ";
 
-if (!auth_check_menu($auth, '300100', 'r', true)) {
-
-    $sql_common = " from {$g5['board_new_table']} a, {$g5['board_table']} b, {$g5['group_table']} c where a.bo_table = b.bo_table and b.gr_id = c.gr_id ";
-
-    if ($gr_id) {
-        $sql_common .= " and b.gr_id = '{$gr_id}' ";
-    }
-    if (isset($view) && $view) {
-        if ($view == 'w') {
-            $sql_common .= " and a.wr_id = a.wr_parent ";
-        } elseif ($view == 'c') {
-            $sql_common .= " and a.wr_id <> a.wr_parent ";
+        if ($gr_id) {
+            $sql_common .= " and b.gr_id = '{$gr_id}' ";
         }
-    }
-    $sql_order = " order by a.bn_id desc ";
-
-    $sql = " SELECT count(*) as cnt {$sql_common} ";
-    $row = sql_fetch($sql);
-    $total_count = $row['cnt'];
-
-    $colspan = 5;
-    ?>
-
-    <section>
-        <h2>최근게시물</h2>
-
-        <div class="tbl_head01 tbl_wrap">
-            <table>
-                <caption>최근게시물</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">그룹</th>
-                        <th scope="col">게시판</th>
-                        <th scope="col">제목</th>
-                        <th scope="col">이름</th>
-                        <th scope="col">일시</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    $sql = " SELECT a.*, b.bo_subject, c.gr_subject, c.gr_id {$sql_common} {$sql_order} limit {$new_write_rows} ";
-                    $result = sql_query($sql);
-                    for ($i = 0; $row = sql_fetch_array($result); $i++) {
-                        $tmp_write_table = $g5['write_prefix'] . $row['bo_table'];
-
-                        if ($row['wr_id'] == $row['wr_parent']) {
-                            // 원글
-                            $comment = "";
-                            $comment_link = "";
-                            $row2 = sql_fetch(" SELECT * from {$tmp_write_table} where wr_id = '{$row['wr_id']}' ");
-
-                            $name = get_sideview($row2['mb_id'], get_text(cut_str($row2['wr_name'], $config['cf_cut_name'])), $row2['wr_email'], $row2['wr_homepage']);
-                            // 당일인 경우 시간으로 표시함
-                            $datetime = substr($row2['wr_datetime'], 0, 10);
-                            $datetime2 = $row2['wr_datetime'];
-                            if ($datetime == G5_TIME_YMD) {
-                                $datetime2 = substr($datetime2, 11, 5);
-                            } else {
-                                $datetime2 = substr($datetime2, 5, 5);
-                            }
-                        } else {
-                            // 코멘트
-                            $comment = '댓글. ';
-                            $comment_link = '#c_' . $row['wr_id'];
-                            $row2 = sql_fetch(" SELECT * from {$tmp_write_table} where wr_id = '{$row['wr_parent']}' ");
-                            $row3 = sql_fetch(" SELECT mb_id, wr_name, wr_email, wr_homepage, wr_datetime from {$tmp_write_table} where wr_id = '{$row['wr_id']}' ");
-
-                            $name = get_sideview($row3['mb_id'], get_text(cut_str($row3['wr_name'], $config['cf_cut_name'])), $row3['wr_email'], $row3['wr_homepage']);
-                            // 당일인 경우 시간으로 표시함
-                            $datetime = substr($row3['wr_datetime'], 0, 10);
-                            $datetime2 = $row3['wr_datetime'];
-                            if ($datetime == G5_TIME_YMD) {
-                                $datetime2 = substr($datetime2, 11, 5);
-                            } else {
-                                $datetime2 = substr($datetime2, 5, 5);
-                            }
-                        }
-                        ?>
-
-                        <tr>
-                            <td class="td_category"><a href="<?php echo G5_BBS_URL ?>/new.php?gr_id=<?php echo $row['gr_id'] ?>"><?php echo cut_str($row['gr_subject'], 10) ?></a></td>
-                            <td class="td_category"><a href="<?php echo get_pretty_url($row['bo_table']) ?>"><?php echo cut_str($row['bo_subject'], 20) ?></a></td>
-                            <td><a href="<?php echo get_pretty_url($row['bo_table'], $row2['wr_id']); ?><?php echo $comment_link ?>"><?php echo $comment ?><?php echo conv_subject($row2['wr_subject'], 100) ?></a></td>
-                            <td class="td_mbname">
-                                <div><?php echo $name ?></div>
-                            </td>
-                            <td class="td_datetime"><?php echo $datetime ?></td>
-                        </tr>
-
-                        <?php
-                    }
-                    if ($i == 0) {
-                        echo '<tr><td colspan="' . $colspan . '" class="empty_table">자료가 없습니다.</td></tr>';
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="btn_list03 btn_list">
-            <a href="<?php echo G5_BBS_URL ?>/new.php">최근게시물 더보기</a>
-        </div>
-    </section>
-
-    <?php
-} //endif 최근게시물
-
-if (!auth_check_menu($auth, '200200', 'r', true)) {
-
-    $sql_common = " from {$g5['point_table']} ";
-    $sql_search = " where (1) ";
-    $sql_order = " order by po_id desc ";
-
-    $sql = " SELECT count(*) as cnt {$sql_common} {$sql_search} {$sql_order} ";
-    $row = sql_fetch($sql);
-    $total_count = $row['cnt'];
-
-    $sql = " SELECT * {$sql_common} {$sql_search} {$sql_order} limit {$new_point_rows} ";
-    $result = sql_query($sql);
-
-    $colspan = 7;
-    ?>
+        if (isset($view) && $view) {
+            if ($view == 'w') {
+                $sql_common .= " and a.wr_id = a.wr_parent ";
+            } elseif ($view == 'c') {
+                $sql_common .= " and a.wr_id <> a.wr_parent ";
+            }
+        }
+        ?>
 
     <section>
-        <h2>최근 포인트 발생내역</h2>
-        <div class="local_desc02 local_desc">
-            전체 <?php echo number_format($total_count) ?> 건 중 <?php echo $new_point_rows ?>건 목록
-        </div>
+        <h2 class="hm_h">최근게시물 <a href="<?php echo G5_BBS_URL ?>/new.php">더보기</a></h2>
+        <ul class="hm_list hm_post">
+            <?php
+            $result = sql_query(" SELECT a.*, b.bo_subject, c.gr_subject, c.gr_id {$sql_common} order by a.bn_id desc limit {$new_write_rows} ");
+            for ($i = 0; $row = sql_fetch_array($result); $i++) {
+                $tmp_write_table = $g5['write_prefix'] . $row['bo_table'];
 
-        <div class="tbl_head01 tbl_wrap">
-            <table>
-                <caption>최근 포인트 발생내역</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">회원아이디</th>
-                        <th scope="col">이름</th>
-                        <th scope="col">닉네임</th>
-                        <th scope="col">일시</th>
-                        <th scope="col">포인트 내용</th>
-                        <th scope="col">포인트</th>
-                        <th scope="col">포인트합</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    $row2 = array('mb_id'=>'');
-                    for ($i = 0; $row = sql_fetch_array($result); $i++) {
-                        if (empty($row2) || $row2['mb_id'] != $row['mb_id']) {
-                            $sql2 = " SELECT mb_id, mb_name, mb_nick, mb_email, mb_homepage, mb_point from {$g5['member_table']} where mb_id = '{$row['mb_id']}' ";
-                            $row2 = sql_fetch($sql2);
-                        }
+                $row2 = $row3 = sql_fetch(" SELECT * from {$tmp_write_table} where wr_id = '{$row['wr_parent']}' ");
+                $comment = $comment_link = '';
 
-                        $mb_nick = get_sideview(
-                            $row['mb_id'], 
-                            isset($row2['mb_nick']) ? $row2['mb_nick'] : '', 
-                            isset($row2['mb_email']) ? $row2['mb_email'] : '', 
-                            isset($row2['mb_homepage']) ? $row2['mb_homepage'] : ''
-                        );
+                // 댓글은 원글의 제목과 댓글을 쓴 사람을 보인다.
+                if ($row['wr_id'] != $row['wr_parent']) {
+                    $comment = '<span class="hm_sub">댓글</span> ';
+                    $comment_link = '#c_' . $row['wr_id'];
+                    $row3 = sql_fetch(" SELECT mb_id, wr_name, wr_email, wr_homepage, wr_datetime from {$tmp_write_table} where wr_id = '{$row['wr_id']}' ");
+                }
 
-                        $link1 = $link2 = "";
-                        if (!preg_match("/^\@/", $row['po_rel_table']) && $row['po_rel_table']) {
-                            $link1 = '<a href="' . get_pretty_url($row['po_rel_table'], $row['po_rel_id']) . '" target="_blank">';
-                            $link2 = '</a>';
-                        }
-                        ?>
-
-                        <tr>
-                            <td class="td_mbid"><a href="./point_list.php?sfl=mb_id&amp;stx=<?php echo $row['mb_id'] ?>"><?php echo $row['mb_id'] ?></a></td>
-                            <td class="td_mbname"><?php echo isset($row2['mb_name']) ? get_text($row2['mb_name']) : ''; ?></td>
-                            <td class="td_name sv_use">
-                                <div><?php echo $mb_nick ?></div>
-                            </td>
-                            <td class="td_datetime"><?php echo $row['po_datetime'] ?></td>
-                            <td><?php echo $link1 . $row['po_content'] . $link2 ?></td>
-                            <td class="td_numbig"><?php echo number_format($row['po_point']) ?></td>
-                            <td class="td_numbig"><?php echo number_format($row['po_mb_point']) ?></td>
-                        </tr>
-
-                        <?php
-                    }
-
-                    if ($i == 0) {
-                        echo '<tr><td colspan="' . $colspan . '" class="empty_table">자료가 없습니다.</td></tr>';
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="btn_list03 btn_list">
-            <a href="./point_list.php">포인트내역 전체보기</a>
-        </div>
+                $name = get_sideview($row3['mb_id'], get_text(cut_str($row3['wr_name'], $config['cf_cut_name'])), $row3['wr_email'], $row3['wr_homepage']);
+                // 당일인 경우 시간으로 표시함
+                $datetime = substr($row3['wr_datetime'], 0, 10) == G5_TIME_YMD ? substr($row3['wr_datetime'], 11, 5) : substr($row3['wr_datetime'], 5, 5);
+                ?>
+                <li>
+                    <a href="<?php echo get_pretty_url($row['bo_table']) ?>" class="hm_sub"><?php echo cut_str($row['bo_subject'], 20) ?></a>
+                    <a href="<?php echo get_pretty_url($row['bo_table'], $row2['wr_id']); ?><?php echo $comment_link ?>" class="hm_tit"><?php echo $comment ?><?php echo conv_subject($row2['wr_subject'], 100) ?></a>
+                    <span class="hm_sub"><?php echo $name ?></span>
+                    <span class="hm_sub r"><?php echo $datetime ?></span>
+                </li>
+                <?php
+            }
+            if ($i == 0) {
+                echo '<li class="empty_list">자료가 없습니다.</li>';
+            }
+            ?>
+        </ul>
     </section>
 
-    <?php
-} //endif
+        <?php
+    } //endif 최근게시물
 
+    if ($can_order) {
+        $from_date = date('Y-m-d', strtotime('-6 days', G5_SERVER_TIME));
+        $orders = array();
+        $result = sql_query(" select SUBSTRING(od_time, 1, 10) as od_date,
+                                     count(*) as cnt,
+                                     sum(if(od_status = '취소', 1, 0)) as cancel,
+                                     sum(od_cart_price + od_send_cost + od_send_cost2 - od_cancel_price) as price
+                                from {$g5['g5_shop_order_table']}
+                                where od_time >= '{$from_date} 00:00:00'
+                                group by od_date ");
+        while ($row = sql_fetch_array($result)) {
+            $orders[$row['od_date']] = $row;
+        }
+        ?>
+
+    <section>
+        <h2 class="hm_h">최근 7일 주문 <a href="<?php echo G5_ADMIN_URL ?>/shop_admin/orderlist.php">주문내역</a></h2>
+        <table class="hm_order">
+            <caption>최근 7일 주문</caption>
+            <thead>
+                <tr>
+                    <th scope="col">날짜</th>
+                    <th scope="col">주문</th>
+                    <th scope="col">취소</th>
+                    <th scope="col">주문 금액</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                for ($i = 0; $i < 7; $i++) {
+                    $date = date('Y-m-d', strtotime('-' . $i . ' days', G5_SERVER_TIME));
+                    $row = isset($orders[$date]) ? $orders[$date] : array('cnt' => 0, 'cancel' => 0, 'price' => 0);
+                    ?>
+                    <tr>
+                        <td><?php echo substr($date, 5) . ' ' . get_yoil($date); ?><?php echo $i ? '' : '<span class="today">오늘</span>'; ?></td>
+                        <td><?php echo $row['cnt'] ? '<a href="' . G5_ADMIN_URL . '/shop_admin/orderlist.php?fr_date=' . $date . '&amp;to_date=' . $date . '">' . number_format($row['cnt']) . '</a>' : '<span class="hm_sub">0</span>'; ?></td>
+                        <td><?php echo $row['cancel'] ? number_format($row['cancel']) : '<span class="hm_sub">0</span>'; ?></td>
+                        <td><?php echo number_format($row['price']) ?>원</td>
+                    </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </section>
+
+        <?php
+    } //endif 최근 7일 주문
+    ?>
+</div>
+<?php } ?>
+
+<?php if ($can_member || $can_point) { ?>
+<div>
+    <?php
+    if ($can_member) {
+        $sql_common = " from {$g5['member_table']} where (1) ";
+
+        if ($is_admin != 'super') {
+            $sql_common .= " and mb_level <= '{$member['mb_level']}' ";
+        }
+
+        $count = sql_fetch(" SELECT count(*) as total, sum(mb_leave_date <> '') as leaved, sum(mb_intercept_date <> '') as intercept {$sql_common} ");
+        $result = sql_query(" SELECT * {$sql_common} order by mb_datetime desc limit {$new_member_rows} ");
+        ?>
+
+    <section>
+        <h2 class="hm_h">신규가입회원 <a href="./member_list.php">더보기</a></h2>
+        <ul class="hm_list hm_mb">
+            <?php for ($i = 0; $row = sql_fetch_array($result); $i++) { ?>
+                <li>
+                    <span><?php echo get_sideview($row['mb_id'], get_text($row['mb_nick']), $row['mb_email'], $row['mb_homepage']) ?> <span class="hm_sub"><?php echo $row['mb_id'] ?></span></span>
+                    <span><?php echo $row['mb_intercept_date'] ? '<span class="mb_intercept_msg">차단</span>' : ($row['mb_leave_date'] ? '<span class="mb_leave_msg">탈퇴</span>' : ''); ?></span>
+                    <span class="hm_sub r"><?php echo substr($row['mb_datetime'], 2, 8) ?></span>
+                </li>
+            <?php }
+            if ($i == 0) {
+                echo '<li class="empty_list">자료가 없습니다.</li>';
+            }
+            ?>
+        </ul>
+        <p class="hm_sub hm_foot">전체 <?php echo number_format($count['total']) ?>명, 차단 <?php echo number_format($count['intercept']) ?>명, 탈퇴 <?php echo number_format($count['leaved']) ?>명</p>
+    </section>
+
+        <?php
+    } //endif 신규가입회원
+
+    if ($can_point) {
+        $result = sql_query(" SELECT * from {$g5['point_table']} order by po_id desc limit {$new_point_rows} ");
+        ?>
+
+    <section>
+        <h2 class="hm_h">최근 포인트 <a href="./point_list.php">더보기</a></h2>
+        <ul class="hm_list hm_po">
+            <?php
+            for ($i = 0; $row = sql_fetch_array($result); $i++) {
+                $row2 = sql_fetch(" SELECT mb_nick, mb_email, mb_homepage from {$g5['member_table']} where mb_id = '{$row['mb_id']}' ");
+                $mb_nick = get_sideview($row['mb_id'], isset($row2['mb_nick']) ? get_text($row2['mb_nick']) : $row['mb_id'], isset($row2['mb_email']) ? $row2['mb_email'] : '', isset($row2['mb_homepage']) ? $row2['mb_homepage'] : '');
+
+                $link1 = $link2 = '';
+                if (!preg_match("/^\@/", $row['po_rel_table']) && $row['po_rel_table']) {
+                    $link1 = '<a href="' . get_pretty_url($row['po_rel_table'], $row['po_rel_id']) . '" target="_blank">';
+                    $link2 = '</a>';
+                }
+                ?>
+                <li>
+                    <span><?php echo $mb_nick ?></span>
+                    <span class="hm_sub hm_tit"><?php echo $link1 . $row['po_content'] . $link2 ?></span>
+                    <a href="./point_list.php?sfl=mb_id&amp;stx=<?php echo $row['mb_id'] ?>" class="r"><?php echo ($row['po_point'] > 0 ? '+' : '') . number_format($row['po_point']) ?></a>
+                </li>
+                <?php
+            }
+            if ($i == 0) {
+                echo '<li class="empty_list">자료가 없습니다.</li>';
+            }
+            ?>
+        </ul>
+    </section>
+
+        <?php
+    } //endif 최근 포인트
+    ?>
+</div>
+<?php } ?>
+
+</div>
+
+<?php
 $addtional_content_after = run_replace('adm_index_addtional_content_after', '', $is_admin, $auth, $member);
 if ($addtional_content_after) {
     echo $addtional_content_after;

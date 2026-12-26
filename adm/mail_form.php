@@ -56,7 +56,7 @@ require_once './admin.head.php';
         </table>
     </div>
 
-    <div class="btn_fixed_top ">
+    <div class="btn_save">
         <input type="submit" class="btn_submit btn" accesskey="s" value="확인">
     </div>
 </form>

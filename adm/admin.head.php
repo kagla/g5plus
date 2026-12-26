@@ -73,17 +73,67 @@ function print_menu2($key, $no = '')
     return $str;
 }
 
-$adm_menu_cookie = array(
-    'container' => '',
-    'gnb'       => '',
-    'btn_gnb'   => '',
-);
+// 메뉴에 붙는 그림 (선 하나로 그린 24x24 그림)
+function admin_icon($name, $size = 20)
+{
+    $path = array(
+        '100'   => '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+        '200'   => '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+        '300'   => '<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>',
+        '400'   => '<path d="M3 4h2.5l2 11h10l2-8H6.3"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>',
+        '500'   => '<path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/>',
+        '900'   => '<rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="M4 7l8 6 8-6"/>',
+        'etc'   => '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+        'menu'  => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        'close' => '<path d="M7 20l5-5 5 5M7 4l5 5 5-5"/>',
+        'open'  => '<path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>',
+        'name'  => '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9.5 4.5v15"/><path class="arrow" d="M16.5 9.5L14 12l2.5 2.5"/>',
+        'down'  => '<path d="M6 9l6 6 6-6"/>',
+        'top'   => '<path d="M12 19.5V5M5.5 11.5L12 5l6.5 6.5"/>',
+        'find'  => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+        'color' => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+    );
+    $name = isset($path[$name]) ? $name : 'etc';
 
-if (!empty($_COOKIE['g5_admin_btn_gnb'])) {
-    $adm_menu_cookie['container'] = 'container-small';
-    $adm_menu_cookie['gnb'] = 'gnb_small';
-    $adm_menu_cookie['btn_gnb'] = 'btn_gnb_open';
+    return '<svg class="ico ico_' . $name . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path[$name] . '</svg>';
 }
+
+// 메뉴의 상태는 쿠키에 있으며, 화면이 그려진 뒤에 바뀌어 깜빡이지 않도록 여기에서 정한다.
+// g5_admin_btn_gnb  : 값이 있으면 메뉴명을 숨기고 그림만 보인다.
+// g5_admin_gnb_open : 펼쳐 둔 메뉴의 번호 (예: 100.300). 전부 닫으면 none 이고, 쿠키가 없으면 지금 화면의 메뉴만 펼친다.
+$gnb_small = !empty($_COOKIE['g5_admin_btn_gnb']);
+$gnb_open  = isset($_COOKIE['g5_admin_gnb_open']) ? explode('.', (string) $_COOKIE['g5_admin_gnb_open']) : null;
+
+$gnb_list = array();
+foreach ($amenu as $key => $value) {
+    if (empty($menu['menu' . $key][0][2])) {
+        continue;
+    }
+
+    // 권한이 없어 하위 메뉴가 하나도 없는 묶음은 보이지 않는다.
+    $sub_html = print_menu1('menu' . $key, 1);
+    if (strpos($sub_html, '<li') === false) {
+        continue;
+    }
+
+    // 첫 화면(100000)은 어느 메뉴에도 들어 있지 않다.
+    $is_current = isset($sub_menu) && $sub_menu !== '100000' && substr($sub_menu, 0, 3) === substr($menu['menu' . $key][0][0], 0, 3);
+
+    $gnb_list[$key] = array(
+        'name'    => $menu['menu' . $key][0][1],
+        'current' => $is_current,
+        'open'    => is_array($gnb_open) ? in_array((string) $key, $gnb_open, true) : $is_current,
+        'sub'     => $sub_html,
+    );
+}
+
+$gnb_any_open = false;
+foreach ($gnb_list as $row) {
+    $gnb_any_open = $gnb_any_open || $row['open'];
+}
+$gnb_any_open  = $gnb_any_open && !$gnb_small;
+$gnb_all_text  = $gnb_any_open ? '전체메뉴 닫기' : '전체메뉴 열기';
+$gnb_name_text = $gnb_small ? '메뉴명 보이기' : '메뉴명 숨기기';
 ?>
 
 <script>
@@ -112,56 +162,45 @@ if (!empty($_COOKIE['g5_admin_btn_gnb'])) {
 <div id="to_content"><a href="#container">본문 바로가기</a></div>
 
 <header id="hd">
-    <h1><?php echo $config['cf_title'] ?></h1>
     <div id="hd_top">
-        <button type="button" id="btn_gnb" class="btn_gnb_close <?php echo $adm_menu_cookie['btn_gnb']; ?>">메뉴</button>
-        <div id="logo"><a href="<?php echo correct_goto_url(G5_ADMIN_URL); ?>"><img src="<?php echo G5_ADMIN_URL ?>/img/logo.png" alt="<?php echo get_text($config['cf_title']); ?> 관리자"></a></div>
-
-        <div id="tnb">
-            <ul>
-                <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
-                    <li class="tnb_li"><a href="<?php echo G5_SHOP_URL ?>/" class="tnb_shop" target="_blank" title="쇼핑몰 바로가기">쇼핑몰 바로가기</a></li>
-                <?php } ?>
-                <li class="tnb_li"><a href="<?php echo G5_URL ?>/" class="tnb_community" target="_blank" title="커뮤니티 바로가기">커뮤니티 바로가기</a></li>
-                <li class="tnb_li"><a href="<?php echo G5_ADMIN_URL ?>/service.php" class="tnb_service">부가서비스</a></li>
-                <li class="tnb_li"><button type="button" class="tnb_mb_btn">관리자<span class="./img/btn_gnb.png">메뉴열기</span></button>
-                    <ul class="tnb_mb_area">
-                        <li><a href="<?php echo G5_ADMIN_URL ?>/member_form.php?w=u&amp;mb_id=<?php echo $member['mb_id'] ?>">관리자정보</a></li>
-                        <li id="tnb_logout"><a href="<?php echo G5_BBS_URL ?>/logout.php">로그아웃</a></li>
-                    </ul>
-                </li>
-            </ul>
+        <div id="hd_left">
+            <button type="button" id="btn_gnb" title="메뉴" aria-label="메뉴" aria-controls="gnb" aria-expanded="false"><?php echo admin_icon('menu', 22); ?></button>
+            <div id="logo"><a href="<?php echo correct_goto_url(G5_ADMIN_URL); ?>">관리자</a></div>
+            <button type="button" id="btn_gnb_all" class="<?php echo $gnb_any_open ? 'is_open' : ''; ?>" title="<?php echo $gnb_all_text; ?>" aria-label="<?php echo $gnb_all_text; ?>"><?php echo admin_icon('close') . admin_icon('open'); ?></button>
+            <button type="button" id="btn_gnb_name" title="<?php echo $gnb_name_text; ?>" aria-label="<?php echo $gnb_name_text; ?>"><?php echo admin_icon('name'); ?></button>
         </div>
+
+        <div id="hd_find" role="search">
+            <label for="gnb_find" class="sound_only">메뉴 찾기</label>
+            <input type="search" id="gnb_find" placeholder="메뉴 찾기" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gnb_find_list">
+            <?php echo admin_icon('find'); ?>
+            <ul id="gnb_find_list" role="listbox" aria-label="찾은 메뉴" hidden></ul>
+        </div>
+
+        <ul id="tnb">
+            <li><a href="<?php echo G5_URL ?>/" target="_blank">커뮤니티</a></li>
+            <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
+                <li><a href="<?php echo G5_SHOP_URL ?>/" target="_blank">쇼핑몰</a></li>
+            <?php } ?>
+            <li><a href="<?php echo G5_ADMIN_URL ?>/member_form.php?w=u&amp;mb_id=<?php echo $member['mb_id'] ?>">관리자정보</a></li>
+            <li id="tnb_logout"><a href="<?php echo G5_BBS_URL ?>/logout.php">로그아웃</a></li>
+        </ul>
+        <button type="button" id="btn_color_mode" title="화면 색상 바꾸기" aria-label="화면 색상 바꾸기"><?php echo admin_icon('color'); ?></button>
     </div>
-    <nav id="gnb" class="gnb_large <?php echo $adm_menu_cookie['gnb']; ?>">
-        <h2>관리자 주메뉴</h2>
+
+    <nav id="gnb" class="<?php echo $gnb_small ? 'gnb_small' : ''; ?>" aria-label="관리자 주메뉴">
         <ul class="gnb_ul">
             <?php
             $jj = 1;
-            foreach ($amenu as $key => $value) {
-                $href1 = $href2 = '';
-
-                if (isset($menu['menu' . $key][0][2]) && $menu['menu' . $key][0][2]) {
-                    $href1 = '<a href="' . $menu['menu' . $key][0][2] . '" class="gnb_1da">';
-                    $href2 = '</a>';
-                } else {
-                    continue;
-                }
-
-                $current_class = "";
-                if (isset($sub_menu) && (substr($sub_menu, 0, 3) == substr($menu['menu' . $key][0][0], 0, 3))) {
-                    $current_class = " on";
-                }
-
-                $button_title = $menu['menu' . $key][0][1];
+            foreach ($gnb_list as $key => $row) {
             ?>
-                <li class="gnb_li<?php echo $current_class; ?>">
-                    <button type="button" class="btn_op menu-<?php echo $key; ?> menu-order-<?php echo $jj; ?>" title="<?php echo $button_title; ?>"><?php echo $button_title; ?></button>
-                    <div class="gnb_oparea_wr">
-                        <div class="gnb_oparea">
-                            <h3><?php echo $menu['menu' . $key][0][1]; ?></h3>
-                            <?php echo print_menu1('menu' . $key, 1); ?>
-                        </div>
+                <li class="gnb_li<?php echo ($row['current'] ? ' on' : '') . ($row['open'] ? ' is_open' : ''); ?>" data-key="<?php echo $key; ?>">
+                    <button type="button" class="btn_op menu-<?php echo $key; ?> menu-order-<?php echo $jj; ?>" aria-expanded="<?php echo $row['open'] && !$gnb_small ? 'true' : 'false'; ?>">
+                        <?php echo admin_icon($key); ?><span class="gnb_name"><?php echo $row['name']; ?></span><?php echo admin_icon('down', 16); ?>
+                    </button>
+                    <div class="gnb_oparea">
+                        <strong class="gnb_oparea_tit"><?php echo $row['name']; ?></strong>
+                        <?php echo $row['sub']; ?>
                     </div>
                 </li>
             <?php
@@ -169,47 +208,21 @@ if (!empty($_COOKIE['g5_admin_btn_gnb'])) {
             }     //end foreach
             ?>
         </ul>
+        <ul class="gnb_util">
+            <li><a href="<?php echo G5_URL ?>/" target="_blank">커뮤니티</a></li>
+            <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
+                <li><a href="<?php echo G5_SHOP_URL ?>/" target="_blank">쇼핑몰</a></li>
+            <?php } ?>
+            <li><a href="<?php echo G5_ADMIN_URL ?>/member_form.php?w=u&amp;mb_id=<?php echo $member['mb_id'] ?>">관리자정보</a></li>
+            <li><a href="<?php echo G5_BBS_URL ?>/logout.php">로그아웃</a></li>
+        </ul>
     </nav>
-
+    <button type="button" id="gnb_back" aria-label="메뉴 닫기" tabindex="-1"></button>
 </header>
-<script>
-    jQuery(function($) {
-
-        var menu_cookie_key = 'g5_admin_btn_gnb';
-
-        $(".tnb_mb_btn").click(function() {
-            $(".tnb_mb_area").toggle();
-        });
-
-        $("#btn_gnb").click(function() {
-
-            var $this = $(this);
-
-            try {
-                if (!$this.hasClass("btn_gnb_open")) {
-                    set_cookie(menu_cookie_key, 1, 60 * 60 * 24 * 365);
-                } else {
-                    delete_cookie(menu_cookie_key);
-                }
-            } catch (err) {}
-
-            $("#container").toggleClass("container-small");
-            $("#gnb").toggleClass("gnb_small");
-            $this.toggleClass("btn_gnb_open");
-
-        });
-
-        $(".gnb_ul li .btn_op").click(function() {
-            $(this).parent().addClass("on").siblings().removeClass("on");
-        });
-
-    });
-</script>
-
 
 <div id="wrapper">
 
-    <div id="container" class="<?php echo $adm_menu_cookie['container']; ?>">
+    <div id="container" class="<?php echo $gnb_small ? 'container-small' : ''; ?>">
 
         <h1 id="container_title"><?php echo $g5['title'] ?></h1>
         <div class="container_wr">

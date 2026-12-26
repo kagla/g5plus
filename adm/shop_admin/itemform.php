@@ -189,9 +189,10 @@ $pg_anchor ='<ul class="anchor">
 <input type="hidden" name="stx"  value="<?php echo $stx; ?>">
 <input type="hidden" name="page" value="<?php echo $page; ?>">
 
+<?php echo $pg_anchor; ?>
+
 <section id="anc_sitfrm_cate">
     <h2 class="h2_frm">상품분류</h2>
-    <?php echo $pg_anchor; ?>
     <div class="local_desc02 local_desc">
         <p>기본분류는 반드시 선택하셔야 합니다. 하나의 상품에 최대 3개의 다른 분류를 지정할 수 있습니다.</p>
     </div>
@@ -231,11 +232,11 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="ca_id<?php echo $i; ?>"><?php echo $i; ?>차 분류</label></th>
             <td>
-                <?php echo help($i.'차 분류는 기본 분류의 하위 분류 개념이 아니므로 기본 분류 선택시 해당 상품이 포함될 최하위 분류만 선택하시면 됩니다.'); ?>
                 <select name="ca_id<?php echo $i; ?>" id="ca_id<?php echo $i; ?>">
                     <option value="">선택하세요</option>
                     <?php echo conv_selected_option($category_select, $it['ca_id'.$i]); ?>
                 </select>
+                <?php echo help($i.'차 분류는 기본 분류의 하위 분류 개념이 아니므로 기본 분류 선택시 해당 상품이 포함될 최하위 분류만 선택하시면 됩니다.'); ?>
             </td>
         </tr>
         <?php } ?>
@@ -247,7 +248,6 @@ $pg_anchor ='<ul class="anchor">
 
 <section id="anc_sitfrm_ini">
     <h2 class="h2_frm">기본정보</h2>
-    <?php echo $pg_anchor; ?>
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>기본정보 입력</caption>
@@ -275,15 +275,15 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_name">상품명</label></th>
             <td colspan="2">
-                <?php echo help("HTML 입력이 불가합니다."); ?>
                 <input type="text" name="it_name" value="<?php echo get_text(cut_str($it['it_name'], 250, "")); ?>" id="it_name" required class="frm_input required" size="95">
+                <?php echo help("HTML 입력이 불가합니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="it_basic">기본설명</label></th>
             <td>
-                <?php echo help("상품명 하단에 상품에 대한 추가적인 설명이 필요한 경우에 입력합니다. HTML 입력도 가능합니다."); ?>
                 <input type="text" name="it_basic" value="<?php echo get_text(html_purifier($it['it_basic'])); ?>" id="it_basic" class="frm_input" size="95">
+                <?php echo help("상품명 하단에 상품에 대한 추가적인 설명이 필요한 경우에 입력합니다. HTML 입력도 가능합니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_basic" value="1" id="chk_ca_it_basic">
@@ -295,8 +295,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_order">출력순서</label></th>
             <td>
-                <?php echo help("숫자가 작을 수록 상위에 출력됩니다. 음수 입력도 가능하며 입력 가능 범위는 -2147483648 부터 2147483647 까지입니다.\n<b>입력하지 않으면 자동으로 출력됩니다.</b>"); ?>
                 <input type="text" name="it_order" value="<?php echo $it['it_order']; ?>" id="it_order" class="frm_input" size="12">
+                <?php echo help("숫자가 작을 수록 상위에 출력됩니다. 음수 입력도 가능하며 입력 가능 범위는 -2147483648 부터 2147483647 까지입니다.\n<b>입력하지 않으면 자동으로 출력됩니다.</b>"); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_order" value="1" id="chk_ca_it_order">
@@ -308,7 +308,6 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row">상품유형</th>
             <td>
-                <?php echo help("메인화면에 유형별로 출력할때 사용합니다.\n이곳에 체크하게되면 상품리스트에서 유형별로 정렬할때 체크된 상품이 가장 먼저 출력됩니다."); ?>
                 <input type="checkbox" name="it_type1" value="1" <?php echo ($it['it_type1'] ? "checked" : ""); ?> id="it_type1">
                 <label for="it_type1">히트 <img src="<?php echo G5_SHOP_URL; ?>/img/icon_hit.gif" alt=""></label>
                 <input type="checkbox" name="it_type2" value="1" <?php echo ($it['it_type2'] ? "checked" : ""); ?> id="it_type2">
@@ -319,6 +318,7 @@ $pg_anchor ='<ul class="anchor">
                 <label for="it_type4">인기 <img src="<?php echo G5_SHOP_URL; ?>/img/icon_best.gif" alt=""></label>
                 <input type="checkbox" name="it_type5" value="1" <?php echo ($it['it_type5'] ? "checked" : ""); ?> id="it_type5">
                 <label for="it_type5">할인 <img src="<?php echo G5_SHOP_URL; ?>/img/icon_discount.gif" alt=""></label>
+                <?php echo help("메인화면에 유형별로 출력할때 사용합니다.\n이곳에 체크하게되면 상품리스트에서 유형별로 정렬할때 체크된 상품이 가장 먼저 출력됩니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_type" value="1" id="chk_ca_it_type">
@@ -330,8 +330,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_maker">제조사</label></th>
             <td>
-                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
                 <input type="text" name="it_maker" value="<?php echo get_text($it['it_maker']); ?>" id="it_maker" class="frm_input" size="40">
+                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_maker" value="1" id="chk_ca_it_maker">
@@ -343,8 +343,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_origin">원산지</label></th>
             <td>
-                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
                 <input type="text" name="it_origin" value="<?php echo get_text($it['it_origin']); ?>" id="it_origin" class="frm_input" size="40">
+                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_origin" value="1" id="chk_ca_it_origin">
@@ -356,8 +356,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_brand">브랜드</label></th>
             <td>
-                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
                 <input type="text" name="it_brand" value="<?php echo get_text($it['it_brand']); ?>" id="it_brand" class="frm_input" size="40">
+                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_brand" value="1" id="chk_ca_it_brand">
@@ -369,8 +369,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_model">모델</label></th>
             <td>
-                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
                 <input type="text" name="it_model" value="<?php echo get_text($it['it_model']); ?>" id="it_model" class="frm_input" size="40">
+                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_model" value="1" id="chk_ca_it_model">
@@ -382,8 +382,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_tel_inq">전화문의</label></th>
             <td>
-                <?php echo help("상품 금액 대신 전화문의로 표시됩니다."); ?>
                 <input type="checkbox" name="it_tel_inq" value="1" id="it_tel_inq" <?php echo ($it['it_tel_inq']) ? "checked" : ""; ?>> 예
+                <?php echo help("상품 금액 대신 전화문의로 표시됩니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_tel_inq" value="1" id="chk_ca_it_tel_inq">
@@ -395,8 +395,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_use">판매가능</label></th>
             <td>
-                <?php echo help("잠시 판매를 중단하거나 재고가 없을 경우에 체크를 해제해 놓으면 출력되지 않으며, 주문도 받지 않습니다."); ?>
                 <input type="checkbox" name="it_use" value="1" id="it_use" <?php echo ($it['it_use']) ? "checked" : ""; ?>> 예
+                <?php echo help("잠시 판매를 중단하거나 재고가 없을 경우에 체크를 해제해 놓으면 출력되지 않으며, 주문도 받지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_use" value="1" id="chk_ca_it_use">
@@ -408,8 +408,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_nocoupon">쿠폰적용안함</label></th>
             <td>
-                <?php echo help("설정에 체크하시면 쿠폰 생성 때 상품 검색 결과에 노출되지 않습니다."); ?>
                 <input type="checkbox" name="it_nocoupon" value="1" id="it_nocoupon" <?php echo ($it['it_nocoupon']) ? "checked" : ""; ?>> 예
+                <?php echo help("설정에 체크하시면 쿠폰 생성 때 상품 검색 결과에 노출되지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_nocoupon" value="1" id="chk_ca_it_nocoupon">
@@ -421,8 +421,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="ec_mall_pid">네이버쇼핑 상품ID</label></th>
             <td colspan="2">
-                <?php echo help("네이버쇼핑에 입점한 경우 네이버쇼핑 상품ID를 입력하시면 네이버페이와 연동됩니다.<br>일부 쇼핑몰의 경우 네이버쇼핑 상품ID 대신 쇼핑몰 상품ID를 입력해야 하는 경우가 있습니다.<br>네이버페이 연동과정에서 이 부분에 대한 안내가 이뤄지니 안내받은 대로 값을 입력하시면 됩니다."); ?>
                 <input type="text" name="ec_mall_pid" value="<?php echo get_text($it['ec_mall_pid']); ?>" id="ec_mall_pid" class="frm_input" size="20">
+                <?php echo help("네이버쇼핑에 입점한 경우 네이버쇼핑 상품ID를 입력하시면 네이버페이와 연동됩니다.<br>일부 쇼핑몰의 경우 네이버쇼핑 상품ID 대신 쇼핑몰 상품ID를 입력해야 하는 경우가 있습니다.<br>네이버페이 연동과정에서 이 부분에 대한 안내가 이뤄지니 안내받은 대로 값을 입력하시면 됩니다."); ?>
             </td>
         </tr>
         <tr>
@@ -432,8 +432,8 @@ $pg_anchor ='<ul class="anchor">
         <tr>
             <th scope="row"><label for="it_sell_email">판매자 e-mail</label></th>
             <td>
-                <?php echo help("운영자와 실제 판매자가 다른 경우 실제 판매자의 e-mail을 입력하면, 상품 주문 시점을 기준으로 실제 판매자에게도 주문서를 발송합니다."); ?>
                 <input type="text" name="it_sell_email" value="<?php echo get_sanitize_input($it['it_sell_email']); ?>" id="it_sell_email" class="frm_input" size="40">
+                <?php echo help("운영자와 실제 판매자가 다른 경우 실제 판매자의 e-mail을 입력하면, 상품 주문 시점을 기준으로 실제 판매자에게도 주문서를 발송합니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_sell_email" value="1" id="chk_ca_it_sell_email">
@@ -460,7 +460,6 @@ $pg_anchor ='<ul class="anchor">
 
 <section id="anc_sitfrm_compact">
     <h2 class="h2_frm">상품요약정보</h2>
-    <?php echo $pg_anchor; ?>
     <div class="local_desc02 local_desc">
         <p><strong>전자상거래 등에서의 상품 등의 정보제공에 관한 고시</strong>에 따라 총 35개 상품군에 대해 상품 특성 등을 양식에 따라 입력할 수 있습니다.</p>
     </div>
@@ -500,8 +499,6 @@ $(function(){
 
 <section id="anc_sitfrm_cost">
     <h2 class="h2_frm">가격 및 재고</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>가격 및 재고 입력</caption>
@@ -526,8 +523,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_cust_price">시중가격</label></th>
             <td>
-                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
                 <input type="text" name="it_cust_price" value="<?php echo $it['it_cust_price']; ?>" id="it_cust_price" class="frm_input" size="8"> 원
+                <?php echo help("입력하지 않으면 상품상세페이지에 출력하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_cust_price" value="1" id="chk_ca_it_cust_price">
@@ -539,7 +536,6 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_point_type">포인트 유형</label></th>
             <td>
-                <?php echo help("포인트 유형을 설정할 수 있습니다. 비율로 설정했을 경우 설정 기준금액의 %비율로 포인트가 지급됩니다."); ?>
                 <select name="it_point_type" id="it_point_type">
                     <option value="0"<?php echo get_selected('0', $it['it_point_type']); ?>>설정금액</option>
                     <option value="1"<?php echo get_selected('1', $it['it_point_type']); ?>>판매가기준 설정비율</option>
@@ -555,6 +551,7 @@ $(function(){
                     });
                 });
                 </script>
+                <?php echo help("포인트 유형을 설정할 수 있습니다. 비율로 설정했을 경우 설정 기준금액의 %비율로 포인트가 지급됩니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_point_type" value="1" id="chk_ca_it_point_type">
@@ -566,8 +563,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_point">포인트</label></th>
             <td>
-                <?php echo help("주문완료후 환경설정에서 설정한 주문완료 설정일 후 회원에게 부여하는 포인트입니다.\n또, 포인트부여를 '아니오'로 설정한 경우 신용카드, 계좌이체로 주문하는 회원께는 부여하지 않습니다."); ?>
                 <input type="text" name="it_point" value="<?php echo $it['it_point']; ?>" id="it_point" class="frm_input" size="8"> <span id="it_point_unit"><?php if($it['it_point_type']) echo '%'; else echo '점'; ?></span>
+                <?php echo help("주문완료후 환경설정에서 설정한 주문완료 설정일 후 회원에게 부여하는 포인트입니다.\n또, 포인트부여를 '아니오'로 설정한 경우 신용카드, 계좌이체로 주문하는 회원께는 부여하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_point" value="1" id="chk_ca_it_point">
@@ -579,8 +576,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_supply_point">추가옵션상품 포인트</label></th>
             <td>
-                <?php echo help("상품의 추가옵션상품 구매에 일괄적으로 지급하는 포인트입니다. 0으로 설정하시면 구매포인트를 지급하지 않습니다.\n주문완료후 환경설정에서 설정한 주문완료 설정일 후 회원에게 부여하는 포인트입니다.\n또, 포인트부여를 '아니오'로 설정한 경우 신용카드, 계좌이체로 주문하는 회원께는 부여하지 않습니다."); ?>
                 <input type="text" name="it_supply_point" value="<?php echo $it['it_supply_point']; ?>" id="it_supply_point" class="frm_input" size="8"> 점
+                <?php echo help("상품의 추가옵션상품 구매에 일괄적으로 지급하는 포인트입니다. 0으로 설정하시면 구매포인트를 지급하지 않습니다.\n주문완료후 환경설정에서 설정한 주문완료 설정일 후 회원에게 부여하는 포인트입니다.\n또, 포인트부여를 '아니오'로 설정한 경우 신용카드, 계좌이체로 주문하는 회원께는 부여하지 않습니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_supply_point" value="1" id="chk_ca_it_supply_point">
@@ -592,8 +589,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_soldout">상품품절</label></th>
             <td>
-                <?php echo help("잠시 판매를 중단하거나 재고가 없을 경우에 체크해 놓으면 품절상품으로 표시됩니다."); ?>
                 <input type="checkbox" name="it_soldout" value="1" id="it_soldout" <?php echo ($it['it_soldout']) ? "checked" : ""; ?>> 예
+                <?php echo help("잠시 판매를 중단하거나 재고가 없을 경우에 체크해 놓으면 품절상품으로 표시됩니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_soldout" value="1" id="chk_ca_it_soldout">
@@ -605,15 +602,15 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_stock_sms">재입고SMS 알림</label></th>
             <td colspan="2">
-                <?php echo help("상품이 품절인 경우에 체크해 놓으면 상품상세보기에서 고객이 재입고SMS 알림을 신청할 수 있게 됩니다."); ?>
                 <input type="checkbox" name="it_stock_sms" value="1" id="it_stock_sms" <?php echo ($it['it_stock_sms']) ? "checked" : ""; ?>> 예
+                <?php echo help("상품이 품절인 경우에 체크해 놓으면 상품상세보기에서 고객이 재입고SMS 알림을 신청할 수 있게 됩니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="it_stock_qty">재고수량</label></th>
             <td>
-                <?php echo help("<b>주문관리에서 상품별 상태 변경에 따라 자동으로 재고를 가감합니다.</b> 재고는 규격/색상별이 아닌, 상품별로만 관리됩니다.<br>재고수량을 0으로 설정하시면 품절상품으로 표시됩니다."); ?>
                 <input type="text" name="it_stock_qty" value="<?php echo $it['it_stock_qty']; ?>" id="it_stock_qty" class="frm_input" size="8"> 개
+                <?php echo help("<b>주문관리에서 상품별 상태 변경에 따라 자동으로 재고를 가감합니다.</b> 재고는 규격/색상별이 아닌, 상품별로만 관리됩니다.<br>재고수량을 0으로 설정하시면 품절상품으로 표시됩니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_stock_qty" value="1" id="chk_ca_it_stock_qty">
@@ -625,8 +622,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_noti_qty">재고 통보수량</label></th>
             <td>
-                <?php echo help("상품의 재고가 통보수량보다 작을 때 쇼핑몰관리 메인화면의 재고현황에 재고부족 상품으로 표시됩니다.<br>옵션이 있는 상품은 개별 옵션의 통보수량이 적용됩니다."); ?>
                 <input type="text" name="it_noti_qty" value="<?php echo $it['it_noti_qty']; ?>" id="it_noti_qty" class="frm_input" size="8"> 개
+                <?php echo help("상품의 재고가 통보수량보다 작을 때 쇼핑몰관리 메인화면의 재고현황에 재고부족 상품으로 표시됩니다.<br>옵션이 있는 상품은 개별 옵션의 통보수량이 적용됩니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_noti_qty" value="1" id="chk_ca_it_noti_qty">
@@ -638,8 +635,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_buy_min_qty">최소구매수량</label></th>
             <td>
-                <?php echo help("상품 구매시 최소 구매 수량을 설정합니다."); ?>
                 <input type="text" name="it_buy_min_qty" value="<?php echo $it['it_buy_min_qty']; ?>" id="it_buy_min_qty" class="frm_input" size="8"> 개
+                <?php echo help("상품 구매시 최소 구매 수량을 설정합니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_buy_min_qty" value="1" id="chk_ca_it_buy_min_qty">
@@ -651,8 +648,8 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_buy_max_qty">최대구매수량</label></th>
             <td>
-                <?php echo help("상품 구매시 최대 구매 수량을 설정합니다."); ?>
                 <input type="text" name="it_buy_max_qty" value="<?php echo $it['it_buy_max_qty']; ?>" id="it_buy_max_qty" class="frm_input" size="8"> 개
+                <?php echo help("상품 구매시 최대 구매 수량을 설정합니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_buy_max_qty" value="1" id="chk_ca_it_buy_max_qty">
@@ -664,11 +661,11 @@ $(function(){
         <tr>
             <th scope="row"><label for="it_notax">상품과세 유형</label></th>
             <td>
-                <?php echo help("상품의 과세유형(과세, 비과세)을 설정합니다."); ?>
                 <select name="it_notax" id="it_notax">
                     <option value="0"<?php echo get_selected('0', $it['it_notax']); ?>>과세</option>
                     <option value="1"<?php echo get_selected('1', $it['it_notax']); ?>>비과세</option>
                 </select>
+                <?php echo help("상품의 과세유형(과세, 비과세)을 설정합니다."); ?>
             </td>
             <td class="td_grpset">
                 <input type="checkbox" name="chk_ca_it_notax" value="1" id="chk_ca_it_notax">
@@ -1085,7 +1082,6 @@ $(function(){
 
 <section id="anc_sitfrm_sendcost">
     <h2 class="h2_frm">배송비</h2>
-    <?php echo $pg_anchor; ?>
     <div class="local_desc02 local_desc">
         <p>쇼핑몰설정 &gt; 배송비유형 설정보다 <strong>개별상품 배송비설정이 우선</strong> 적용됩니다.</p>
     </div>
@@ -1102,7 +1098,6 @@ $(function(){
             <tr>
                 <th scope="row"><label for="it_sc_type">배송비 유형</label></th>
                 <td>
-                    <?php echo help("배송비 유형을 선택하면 자동으로 항목이 변환됩니다."); ?>
                     <select name="it_sc_type" id="it_sc_type">
                         <option value="0"<?php echo get_selected('0', $it['it_sc_type']); ?>>쇼핑몰 기본설정 사용</option>
                         <option value="1"<?php echo get_selected('1', $it['it_sc_type']); ?>>무료배송</option>
@@ -1110,6 +1105,7 @@ $(function(){
                         <option value="3"<?php echo get_selected('3', $it['it_sc_type']); ?>>유료배송</option>
                         <option value="4"<?php echo get_selected('4', $it['it_sc_type']); ?>>수량별 부과</option>
                     </select>
+                    <?php echo help("배송비 유형을 선택하면 자동으로 항목이 변환됩니다."); ?>
                 </td>
                 <td rowspan="4" id="sc_grp" class="td_grpset">
                     <input type="checkbox" name="chk_ca_it_sendcost" value="1" id="chk_ca_it_sendcost">
@@ -1131,8 +1127,8 @@ $(function(){
             <tr id="sc_con_basic">
                 <th scope="row"><label for="it_sc_price">기본배송비</label></th>
                 <td>
-                    <?php echo help("무료배송 이외의 설정에 적용되는 배송비 금액입니다."); ?>
                     <input type="text" name="it_sc_price" value="<?php echo $it['it_sc_price']; ?>" id="it_sc_price" class="frm_input" size="8"> 원
+                    <?php echo help("무료배송 이외의 설정에 적용되는 배송비 금액입니다."); ?>
                 </td>
             </tr>
             <tr id="sc_con_minimum">
@@ -1144,8 +1140,8 @@ $(function(){
             <tr id="sc_con_qty">
                 <th scope="row"><label for="it_sc_qty">배송비 상세조건</label></th>
                 <td>
-                    <?php echo help("상품의 주문 수량에 따라 배송비가 부과됩니다. 예를 들어 기본배송비가 3,000원 수량을 3으로 설정했을 경우 상품의 주문수량이 5개이면 6,000원 배송비가 부과됩니다."); ?>
                     주문수량 <input type="text" name="it_sc_qty" value="<?php echo $it['it_sc_qty']; ?>" id="it_sc_qty" class="frm_input" size="8"> 마다 배송비 부과
+                    <?php echo help("상품의 주문 수량에 따라 배송비가 부과됩니다. 예를 들어 기본배송비가 3,000원 수량을 3으로 설정했을 경우 상품의 주문수량이 5개이면 6,000원 배송비가 부과됩니다."); ?>
                 </td>
             </tr>
         </tbody>
@@ -1241,8 +1237,6 @@ $(function(){
 
 <section id="anc_sitfrm_img">
     <h2 class="h2_frm">이미지</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>이미지 업로드</caption>
@@ -1286,8 +1280,6 @@ $(function(){
 
 <section id="anc_sitfrm_relation" class="srel">
     <h2 class="h2_frm">관련상품</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="local_desc02 local_desc">
         <p>
             등록된 전체상품 목록에서 상품분류를 선택하면 해당 상품 리스트가 연이어 나타납니다.<br>
@@ -1438,8 +1430,6 @@ $(function(){
 
 <section id="anc_sitfrm_event" class="srel">
     <h2 class="h2_frm">관련이벤트</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="compare_wrap">
         <section class="compare_left">
             <h3>등록된 전체이벤트 목록</h3>
@@ -1552,8 +1542,6 @@ $(function(){
 
 <section id="anc_sitfrm_optional">
     <h2 class="h2_frm">상세설명설정</h2>
-    <?php echo $pg_anchor; ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <caption>상세설명설정</caption>
@@ -1591,8 +1579,6 @@ $(function(){
 
 <section id="anc_sitfrm_extra">
     <h2>여분필드 설정</h2>
-    <?php echo $pg_anchor ?>
-
     <div class="tbl_frm01 tbl_wrap">
         <table>
         <colgroup>
@@ -1639,7 +1625,7 @@ $(function(){
     </div>
 </section>
 
-<div class="btn_fixed_top">
+<div class="btn_save">
     <a href="./itemlist.php?<?php echo $qstr; ?>" class="btn btn_02">목록</a>
     <a href="<?php echo shop_item_url($it_id); ?>" class="btn_02  btn">상품보기</a>
     <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
