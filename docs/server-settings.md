@@ -17,6 +17,7 @@
 | `G5_DOMAIN` | 5.6.37 | 비어 있음 | 모든 사이트 |
 | `G5_ORDER_DATA_ACCESS_TTL` | 5.6.39 | 7200초 | 결제창을 오래 띄워 두는 쇼핑몰 |
 | `password_lost_rate_policy` 훅 | 5.6.42 | IP 10회/6초 등 | 관리자 설정으로 부족한 경우 |
+| `login_guard_policy` 훅 | 반응형 | 5번 틀리면 캡챠, IP당 연속 50회·72초에 1회 | 한 IP를 많은 회원이 함께 쓰는 사이트 |
 | `shop_order_sms_rate_limits` 훅 | 5.6.67 | IP 연속 10회·6분에 1회, 수신번호 연속 3회·20분에 1회 | 한 IP에서 주문이 많이 들어오는 쇼핑몰 |
 | `G5_KCP_REST_*` | 5.6.44 / 5.6.59 | 없음 | KCP REST API를 사용하는 쇼핑몰 |
 | `G5_CERT_FIND_TTL` | 5.6.51 | 600초 | 본인인증 비밀번호 찾기 사용 사이트 |
@@ -255,6 +256,20 @@ array(
 ```
 
 반환한 값이 올바른 형식이 아니면 비밀번호 찾기가 처리되지 않으므로 세 항목을 모두 유지해 주세요.
+
+### `login_guard_policy`: 로그인 실패 제한 정책 (반응형)
+
+같은 아이디나 같은 접속 주소에서 비밀번호를 5번 틀리면 로그인할 때 관리자가 고른 캡챠를 함께 입력해야 하고, 한 접속 주소에서 50번을 이어서 틀리면 그 주소만 잠시 막습니다. 맞게 로그인하면 틀린 횟수를 돌려줍니다. 횟수는 비밀번호 찾기 요청 제한과 같은 저장소(`g5_abuse_rate`)에 기록합니다.
+
+회사나 학교처럼 한 IP를 여럿이 쓰는 곳에서만 값을 늘리면 됩니다(`burst`: 연속 허용 횟수, `interval`: 1회가 회복되는 간격(초)).
+
+```php
+function site_login_guard_policy($policy) {
+    $policy['ip'] = array('interval' => 36, 'burst' => 100);
+    return $policy;
+}
+add_replace('login_guard_policy', 'site_login_guard_policy', 10, 1);
+```
 
 ### `shop_order_sms_rate_limits`: 주문 완료 문자 발송 빈도 제한 (5.6.67)
 

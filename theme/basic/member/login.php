@@ -19,9 +19,10 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <fieldset id="login_fs">
             <legend>회원로그인</legend>
             <label for="login_id" class="sound_only">회원아이디<strong class="sound_only"> 필수</strong></label>
-            <input type="text" name="mb_id" id="login_id" required class="frm_input required" size="20" maxLength="20" placeholder="아이디">
+            <input type="text" name="mb_id" id="login_id" required class="frm_input required" size="20" maxLength="20" placeholder="아이디" value="<?php echo get_text($login_guard['mb_id']); ?>">
             <label for="login_pw" class="sound_only">비밀번호<strong class="sound_only"> 필수</strong></label>
             <input type="password" name="mb_password" id="login_pw" required class="frm_input required" size="20" maxLength="20" placeholder="비밀번호">
+            <?php echo $login_guard['html']; // 여러 번 틀렸을 때만 나오는 캡챠 ?>
             <button type="submit" class="btn_submit">로그인</button>
             
             <div id="login_info">
@@ -118,6 +119,7 @@ jQuery(function($){
 
 function flogin_submit(f)
 {
+    <?php echo $login_guard['js']; ?>
     if( $( document.body ).triggerHandler( 'login_sumit', [f, 'flogin'] ) !== false ){
         return true;
     }

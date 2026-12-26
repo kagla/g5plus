@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/login_guard.lib.php');
 
 if( function_exists('social_check_login_before') ){
     $social_login_html = social_check_login_before();
@@ -23,6 +24,7 @@ if ($is_member) {
 
 $login_url        = login_url($url);
 $login_action_url = G5_HTTPS_BBS_URL."/login_check.php";
+$login_guard      = g5_login_guard_form(); // 여러 번 틀렸을 때만 캡챠가 들어 있다.
 
 include_once($member_theme_path.'/login.php');
 

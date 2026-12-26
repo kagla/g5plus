@@ -17,6 +17,32 @@ function valid_mb_id($reg_mb_id)
         return "";
 }
 
+// 새로 정하는 비밀번호를 확인한다. 이미 쓰고 있는 짧은 비밀번호로 로그인하는 것은 막지 않는다.
+// common.php 를 거친 $_POST 값을 받는다.
+function valid_mb_password($password, $mb_id = '')
+{
+    $password = strtolower(stripslashes($password));
+    $mb_id = strtolower($mb_id);
+
+    if (mb_strlen($password, 'UTF-8') < 8)
+        return "비밀번호는 8글자 이상 입력해 주십시오.";
+
+    if ($mb_id !== '' && strpos($password, $mb_id) !== false && strlen($password) - strlen($mb_id) <= 4)
+        return "아이디가 들어간 비밀번호는 쉽게 알아낼 수 있습니다. 다른 비밀번호를 입력해 주십시오.";
+
+    // 같은 글자 되풀이(11111111, abcabcabc), 이어진 글자(12345678, qwertyui), 많이 쓰는 낱말에 숫자만 붙인 것
+    $is_easy = preg_match('/\A(.{1,4})\1+\z/u', $password)
+        || preg_match('/\A(?:password|passwd|passw0rd|qwerty|qwer|asdf|zxcv|abcd?|a{1,3}|admin|test|welcome|iloveyou|letmein|gnuboard)[0-9]*[!@#$.]?\z/', $password)
+        || preg_match('/\A[0-9]{1,6}(?:qwer|asdf|zxcv|abcd?|a{1,3})[!@#$.]?\z/', $password);
+    foreach (array('01234567890', '09876543210', 'abcdefghijklmnopqrstuvwxyz', 'zyxwvutsrqponmlkjihgfedcba', 'qwertyuiop', 'asdfghjkl', '1q2w3e4r5t6y7u8i9o0p', 'q1w2e3r4t5y6u7i8o9p0') as $line) {
+        if (strpos($line, $password) !== false) $is_easy = true;
+    }
+    if ($is_easy)
+        return "너무 쉬운 비밀번호입니다. 다른 비밀번호를 입력해 주십시오.";
+
+    return "";
+}
+
 function count_mb_id($reg_mb_id)
 {
     if (strlen($reg_mb_id) < 3)

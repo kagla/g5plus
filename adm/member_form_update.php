@@ -29,6 +29,10 @@ if ($mb_password) {
     if (!chk_captcha()) {
         alert('자동등록방지 숫자가 틀렸습니다.');
     }
+
+    if ($msg = valid_mb_password($mb_password, $mb_id)) {
+        alert($msg);
+    }
 }
 
 // 휴대폰번호 체크

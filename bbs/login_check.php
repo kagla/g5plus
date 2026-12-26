@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/login_guard.lib.php');
 
 $g5['title'] = "로그인 검사";
 
@@ -29,6 +30,23 @@ if(function_exists('social_is_login_check')){
 
 $is_need_not_password = run_replace('login_check_need_not_password', $is_social_password_check, $mb_id, $mb_password, $mb, $is_social_login);
 
+// 비밀번호를 여러 번 틀리면 캡챠를 받고, 더 틀리면 접속 주소를 잠시 막는다.
+if (!$is_need_not_password) {
+    $guard_id = isset($mb['mb_id']) && $mb['mb_id'] ? $mb['mb_id'] : $mb_id;
+    // 캡챠가 있는 화면으로 돌려보낸다. 소셜 계정 연결은 보던 화면에, 작은 로그인 칸은 로그인 화면에 캡챠가 나온다.
+    $guard_url = !empty($_POST['provider']) ? '' : G5_BBS_URL.'/login.php'.($url ? '?url='.urlencode(urldecode($url)) : '');
+    set_session('ss_login_guard_id', $guard_id);
+
+    $guard_state = g5_login_guard_begin($guard_id);
+    if ($guard_state === 'captcha') {
+        alert(empty($_POST['captcha_key']) && empty($_POST['g-recaptcha-response']) && empty($_POST['cf-turnstile-response'])
+            ? '로그인을 여러 번 틀려 자동등록방지 확인이 필요합니다.'
+            : (G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.'), $guard_url);
+    }
+    if ($guard_state === 'blocked')
+        alert('로그인을 너무 많이 틀려 잠시 막았습니다.\\n잠시 후 다시 시도하거나 ID/PW 찾기를 이용해 주십시오.', $guard_url);
+}
+
 // $is_need_not_password 변수가 true 이면 패스워드를 체크하지 않습니다.
 // 가입된 회원이 아니다. 비밀번호가 틀리다. 라는 메세지를 따로 보여주지 않는 이유는
 // 회원아이디를 입력해 보고 맞으면 또 비밀번호를 입력해보는 경우를 방지하기 위해서입니다.
@@ -37,8 +55,13 @@ if (!$is_need_not_password && (! (isset($mb['mb_id']) && $mb['mb_id']) || !login
 
     run_event('password_is_wrong', 'login', $mb);
 
+    if (g5_login_guard_needs_captcha($guard_id))
+        alert('가입된 회원아이디가 아니거나 비밀번호가 틀립니다.\\n여러 번 틀려 다음부터는 자동등록방지도 확인해야 합니다.', $guard_url);
+
     alert('가입된 회원아이디가 아니거나 비밀번호가 틀립니다.\\n비밀번호는 대소문자를 구분합니다.');
 }
+
+if (!$is_need_not_password) g5_login_guard_success($guard_id);
 
 // 차단된 아이디인가?
 if ($mb['mb_intercept_date'] && $mb['mb_intercept_date'] <= date("Ymd", G5_SERVER_TIME)) {

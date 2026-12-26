@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/register.lib.php');
 
 // 본인인증 비밀번호 재설정은 재설정 화면에서 발급한 1회용 토큰을 가진
 // 같은 출처의 POST 요청만 허용한다. (KVE-2026-3199)
@@ -34,6 +35,8 @@ if (!$mb_password)
     alert('비밀번호가 넘어오지 않았습니다.');
 if ($mb_password != $mb_password_re)
     alert('비밀번호가 일치하지 않습니다.');
+if ($msg = valid_mb_password($mb_password, $mb_id))
+    alert($msg);
 
 $sql_password = "mb_password = '".get_encrypt_string($mb_password)."' ";
 
@@ -46,4 +49,4 @@ if (isset($g5['member_auto_login_table'])) {
 
 g5_clear_cert_find();
 
-goto_url(G5_BBS_URL.'/login.php');
+alert('비밀번호를 바꾸었습니다. 다시 로그인해 주십시오.', G5_BBS_URL.'/login.php', false);

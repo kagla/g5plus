@@ -140,6 +140,8 @@
 #login_fs {padding:35px}
 #mb_login #login_fs .frm_input {margin:0 0 10px}
 #mb_login #login_fs .btn_submit {margin:0 0 15px}
+#login_fs .captcha {display:block;margin:0 0 15px;text-align:left}
+#login_fs #captcha.m_captcha #captcha_key {margin:0;height:40px;line-height:38px;vertical-align:top}
 
 #login_info {}
 #login_info:after {display:block;visibility:hidden;clear:both;content:""}

@@ -150,6 +150,8 @@ if ($w == '' || $w == 'u') {
             alert('비밀번호가 넘어오지 않았습니다.');
         if ($w == '' && $mb_password != $mb_password_re)
             alert('비밀번호가 일치하지 않습니다.');
+        if ($mb_password !== '' && ($msg = valid_mb_password($mb_password, $mb_id)))
+            alert($msg, "", true, true);
     }
 
     if ($msg = empty_mb_name($mb_name))       alert($msg, "", true, true);

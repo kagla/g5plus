@@ -16,7 +16,7 @@ add_stylesheet('<link rel="stylesheet" href="' . $member_theme_url . '/style.css
                 <br>
                 <b>회원 아이디 : <?php echo get_text($_POST['mb_id']); ?></b>
                 <label for="mb_pw" class="sound_only">새 비밀번호<strong class="sound_only">필수</strong></label>
-                <input type="password" name="mb_password" id="mb_pw" required class="required frm_input full_input" size="30" placeholder="새 비밀번호">
+                <input type="password" name="mb_password" id="mb_pw" required class="required frm_input full_input" size="30" minlength="8" placeholder="새 비밀번호 (8글자 이상)">
                 <label for="mb_pw2" class="sound_only">새 비밀번호 확인<strong class="sound_only">필수</strong></label>
                 <input type="password" name="mb_password_re" id="mb_pw2" required class="required frm_input full_input" size="30" placeholder="새 비밀번호 확인">
             </fieldset>
@@ -29,9 +29,7 @@ add_stylesheet('<link rel="stylesheet" href="' . $member_theme_url . '/style.css
 
 <script>
 function fpasswordreset_submit(f) {
-    if ($("#mb_pw").val() == $("#mb_pw2").val()) {
-        alert("비밀번호 변경되었습니다. 다시 로그인해 주세요.");
-    } else {
+    if ($("#mb_pw").val() != $("#mb_pw2").val()) {
         alert("새 비밀번호와 비밀번호 확인이 일치하지 않습니다.");
         return false;
     }

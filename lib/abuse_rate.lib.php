@@ -95,13 +95,14 @@ function g5_abuse_rate_storage_state()
     }
     // 테이블 접근으로 잠금을 확보한 뒤 메타데이터를 한 번에 읽는다.
     // 요청 사이 또는 두 트랜잭션 사이의 구조 변경을 캐시로 놓치지 않는다.
+    // 조인마다 DB와 테이블 이름을 직접 적어야 서버의 다른 DB까지 훑지 않는다. (DB가 많은 서버에서 1초 넘게 걸림)
     $result = g5_abuse_rate_query($connection, "SELECT t.ENGINE, k.COLUMN_TYPE AS key_type, k.IS_NULLABLE AS key_null,
         n.COLUMN_TYPE AS next_type, n.IS_NULLABLE AS next_null, p.COLUMN_NAME AS primary_column, p.SUB_PART,
         (SELECT COUNT(*) FROM information_schema.STATISTICS s WHERE s.TABLE_SCHEMA = DATABASE() AND s.TABLE_NAME = '{$table}' AND s.INDEX_NAME = 'PRIMARY') AS primary_parts
         FROM information_schema.TABLES t
-        JOIN information_schema.COLUMNS k ON k.TABLE_SCHEMA = t.TABLE_SCHEMA AND k.TABLE_NAME = t.TABLE_NAME AND k.COLUMN_NAME = 'ar_key'
-        JOIN information_schema.COLUMNS n ON n.TABLE_SCHEMA = t.TABLE_SCHEMA AND n.TABLE_NAME = t.TABLE_NAME AND n.COLUMN_NAME = 'ar_next'
-        JOIN information_schema.STATISTICS p ON p.TABLE_SCHEMA = t.TABLE_SCHEMA AND p.TABLE_NAME = t.TABLE_NAME AND p.INDEX_NAME = 'PRIMARY' AND p.SEQ_IN_INDEX = 1
+        JOIN information_schema.COLUMNS k ON k.TABLE_SCHEMA = DATABASE() AND k.TABLE_NAME = '{$table}' AND k.COLUMN_NAME = 'ar_key'
+        JOIN information_schema.COLUMNS n ON n.TABLE_SCHEMA = DATABASE() AND n.TABLE_NAME = '{$table}' AND n.COLUMN_NAME = 'ar_next'
+        JOIN information_schema.STATISTICS p ON p.TABLE_SCHEMA = DATABASE() AND p.TABLE_NAME = '{$table}' AND p.INDEX_NAME = 'PRIMARY' AND p.SEQ_IN_INDEX = 1
         WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = '{$table}'");
     if (!$result) {
         $state['reason'] = 'metadata';
@@ -266,6 +267,14 @@ function g5_abuse_rate_next($connection, $table, $key)
     return $row && preg_match('/\A[0-9]+\z/', (string)$row['ar_next']) ? (string)$row['ar_next'] : false;
 }
 
+// 아이디나 접속 주소를 그대로 남기지 않도록 서버 비밀값으로 바꾼 저장 키
+function g5_abuse_rate_key($scope, $identity)
+{
+    $secret = defined('G5_TOKEN_ENCRYPTION_KEY') && G5_TOKEN_ENCRYPTION_KEY
+        ? G5_TOKEN_ENCRYPTION_KEY : G5_MYSQL_PASSWORD;
+    return hash_hmac('sha256', $scope."\0".$identity, $secret);
+}
+
 // true: 전체 한도 확보, false: 한도 초과, null: 저장소·설정 오류.
 // 여러 한도는 함께 확보하고 하나라도 실패하면 모두 되돌린다.
 // InnoDB는 한 트랜잭션으로, MyISAM·Aria는 이름 잠금과 확보 직전 값 복원으로 처리한다.
@@ -274,8 +283,6 @@ function g5_abuse_rate_allow_many($limits, &$reservation = null)
     $reservation = array();
     $connection = g5_abuse_rate_connection();
     if (!$connection || !is_array($limits) || !$limits) return g5_abuse_rate_error();
-    $secret = defined('G5_TOKEN_ENCRYPTION_KEY') && G5_TOKEN_ENCRYPTION_KEY
-        ? G5_TOKEN_ENCRYPTION_KEY : G5_MYSQL_PASSWORD;
     $buckets = array();
     foreach ($limits as $limit) {
         if (!isset($limit['scope'], $limit['identity'], $limit['interval'], $limit['burst']) ||
@@ -283,7 +290,7 @@ function g5_abuse_rate_allow_many($limits, &$reservation = null)
         $interval = (int)$limit['interval'];
         $burst = (int)$limit['burst'];
         if ($interval < 1 || $interval > 86400 || $burst < 1 || $burst > 10000) return g5_abuse_rate_error();
-        $key = hash_hmac('sha256', $limit['scope']."\0".$limit['identity'], $secret);
+        $key = g5_abuse_rate_key($limit['scope'], $limit['identity']);
         if (isset($buckets[$key])) return g5_abuse_rate_error();
         $buckets[$key] = array('scope'=>$limit['scope'], 'interval'=>$interval, 'tolerance'=>$interval * ($burst - 1));
     }
