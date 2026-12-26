@@ -96,8 +96,9 @@ a.gnb_2da:hover, a.gnb_2da:focus {background:var(--surface-2);color:var(--text)}
 .sod_right .sod_info_option .sod_ifop_tit .od_coupon {border:0;border-radius:16px;box-shadow:0 16px 48px var(--shadow-2)}
 .bo_sch_bg, .review_detail_cnt, #sod_bsk_list .mod_option_bg, .sod_fin_bg {background:rgba(16,22,32,.4)}
 .hd_pops {border:0;border-radius:16px;box-shadow:0 16px 48px var(--shadow-2);overflow:hidden}
-.hd_pops_con {padding:2px}
-.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close {background:var(--surface);color:var(--text-2)}
+/* 사진은 상자에 꽉 차게, 글만 있으면 안쪽 여백을 준다 */
+.hd_pops_con:not(:has(img)) {box-sizing:border-box;padding:18px 20px}
+.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close, .hd_pops_footer .hd_pops_all {background:var(--surface);color:var(--text-2)}
 .hd_pops_footer {border-top:1px solid var(--line)}
 .hd_pops_footer button {color:var(--text-2);font-size:14px}
 #top_btn {border:1px solid var(--line);border-radius:50%;box-shadow:0 4px 16px var(--shadow-2)}
