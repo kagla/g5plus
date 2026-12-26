@@ -10,11 +10,13 @@ function g5_turnstile_render()
 
     // 기본 크기는 가로 300px이다. 그보다 많이 좁은 자리에는 작은 것을 넣는다. 숨겨 둔 자리는 너비를 잴 수 없어 기본 크기로 둔다.
     var room = jQuery("#captcha").is(":visible") ? jQuery("#captcha").parent().width() : 0;
+    var size = window.innerWidth < 400 && room > 0 && room < 280 ? "compact" : "normal";
+    box.style.minWidth = size === "normal" ? "300px" : ""; // 자리가 300px보다 조금만 좁아도 오른쪽이 잘린다.
     g5_turnstile_id = turnstile.render(box, {
         sitekey: box.getAttribute("data-sitekey"),
         language: "ko",
         theme: document.documentElement.getAttribute("data-color") === "dark" ? "dark" : "light",
-        size: window.innerWidth < 400 && room > 0 && room < 280 ? "compact" : "normal"
+        size: size
     });
 }
 
