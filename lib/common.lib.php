@@ -4973,9 +4973,30 @@ function get_theme_color()
     global $config;
 
     $colors = get_theme_colors();
-    $color = isset($config['cf_theme_color']) ? $config['cf_theme_color'] : '';
+    $color = isset($config['theme_color']) ? $config['theme_color'] : '';
 
     return isset($colors[$color]) ? $color : (string) key($colors);
+}
+
+// 고른 강조색을 g5_config_extra 에 저장한다. DB업그레이드 전이라 저장할 수 없으면 false 를 돌려준다.
+function set_theme_color($color)
+{
+    if (get_config_extra() === false) return false;
+
+    set_config_extra(array('theme_color' => $color));
+
+    return true;
+}
+
+// 관리자가 고른 캡챠의 폴더 이름. 키가 비어 있으면 아무도 통과할 수 없으므로 기본 캡챠를 쓴다.
+function get_captcha_dir($config)
+{
+    $captcha = !empty($config['cf_captcha']) ? $config['cf_captcha'] : 'kcaptcha';
+    $key = $captcha === 'turnstile' ? 'turnstile' : (strpos($captcha, 'recaptcha') === 0 ? 'cf_recaptcha' : '');
+
+    if ($key && (empty($config[$key.'_site_key']) || empty($config[$key.'_secret_key']))) return 'kcaptcha';
+
+    return $captcha;
 }
 
 // 발신번호 유효성 체크

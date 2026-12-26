@@ -186,6 +186,11 @@ if (file_exists($dbconfig_file)) {
     if (!isset($g5['member_auto_login_table'])) {
         $g5['member_auto_login_table'] = G5_TABLE_PREFIX.'member_auto_login';
     }
+
+    // 새 설정을 한 줄씩 저장하는 테이블 - 기존 dbconfig.php에 정의되지 않은 경우 fallback
+    if (!isset($g5['config_extra_table'])) {
+        $g5['config_extra_table'] = G5_TABLE_PREFIX.'config_extra';
+    }
 } else {
 ?>
 
@@ -453,7 +458,7 @@ if( $g5_session_cookie_samesite === 'None' && ($config['cf_cert_use'] || (define
 define('G5_HTTP_BBS_URL',  https_url(G5_BBS_DIR, false));
 define('G5_HTTPS_BBS_URL', https_url(G5_BBS_DIR, true));
 
-define('G5_CAPTCHA_DIR',    !empty($config['cf_captcha']) ? $config['cf_captcha'] : 'kcaptcha');
+define('G5_CAPTCHA_DIR',    get_captcha_dir($config));
 define('G5_CAPTCHA_URL',    G5_PLUGIN_URL.'/'.G5_CAPTCHA_DIR);
 define('G5_CAPTCHA_PATH',   G5_PLUGIN_PATH.'/'.G5_CAPTCHA_DIR);
 

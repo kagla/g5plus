@@ -192,7 +192,6 @@ CREATE TABLE IF NOT EXISTS `g5_config` (
   `cf_id` int(11) NOT NULL auto_increment,
   `cf_title` varchar(255) NOT NULL DEFAULT '',
   `cf_theme` varchar(100) NOT NULL DEFAULT '',
-  `cf_theme_color` varchar(20) NOT NULL DEFAULT '',
   `cf_admin` varchar(100) NOT NULL DEFAULT '',
   `cf_admin_email` varchar(100) NOT NULL DEFAULT '',
   `cf_admin_email_name` varchar(100) NOT NULL DEFAULT '',
@@ -355,6 +354,19 @@ CREATE TABLE IF NOT EXISTS `g5_config` (
   `cf_9` varchar(255) NOT NULL DEFAULT '',
   `cf_10` varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY  (`cf_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `g5_config_extra`
+--
+
+DROP TABLE IF EXISTS `g5_config_extra`;
+CREATE TABLE IF NOT EXISTS `g5_config_extra` (
+  `ce_name` varchar(100) NOT NULL,
+  `ce_value` text NOT NULL,
+  PRIMARY KEY (`ce_name`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------

@@ -226,6 +226,29 @@ if ($check_captcha) {
     }
 }
 
+// Turnstile 키는 g5_config_extra 에 저장한다. DB업그레이드 전이라 테이블이 없으면 건너뛴다.
+$config_extra = get_config_extra();
+if ($config_extra !== false && isset($_POST['turnstile_site_key']) && isset($_POST['turnstile_secret_key'])) {
+    $turnstile = array(
+        'turnstile_site_key' => preg_replace('/[^a-z0-9_\-\.]/i', '', $_POST['turnstile_site_key']),
+        'turnstile_secret_key' => preg_replace('/[^a-z0-9_\-\.]/i', '', $_POST['turnstile_secret_key'])
+    );
+    $old_secret_key = isset($config_extra['turnstile_secret_key']) ? $config_extra['turnstile_secret_key'] : '';
+
+    // 쓸 수 없는 키로 바꾸면 가입과 글쓰기가 모두 막히므로 저장하기 전에 확인한다.
+    if ($_POST['cf_captcha'] === 'turnstile' && !in_array('', $turnstile, true)
+        && ($ori_config['cf_captcha'] !== 'turnstile' || $old_secret_key !== $turnstile['turnstile_secret_key'])) {
+        include_once(G5_PLUGIN_PATH . '/turnstile/turnstile.lib.php');
+        $turnstile_error = g5_turnstile_secret_error($turnstile['turnstile_secret_key']);
+
+        if ($turnstile_error) {
+            alert($turnstile_error);
+        }
+    }
+
+    set_config_extra($turnstile);
+}
+
 $sql = " update {$g5['config_table']}
             set cf_title = '{$cf_title}' {$password_lost_policy_sql},
                 cf_admin = '{$cf_admin}',

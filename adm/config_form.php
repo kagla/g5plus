@@ -11,6 +11,10 @@ if ($is_admin != 'super') {
 // https://github.com/gnuboard/gnuboard5/issues/296 이슈처리
 $sql = " select * from {$g5['config_table']} limit 1";
 $config = g5_remove_unsupported_cert_config(sql_fetch($sql));
+// 새 설정은 g5_config_extra 에 있다. DB업그레이드 전이라 테이블이 없으면 false 이다.
+$config_extra = get_config_extra();
+if ($config_extra) $config += $config_extra;
+$config += array('turnstile_site_key' => '', 'turnstile_secret_key' => '');
 require_once G5_LIB_PATH.'/abuse_rate.lib.php';
 $password_lost_policy = g5_password_lost_rate_policy();
 if ($password_lost_policy === false) $password_lost_policy = g5_password_lost_rate_defaults();
@@ -188,13 +192,15 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_captcha">캡챠 선택<strong class="sound_only">필수</strong></label></th>
                         <td colspan="3">
-                            <?php echo help('사용할 캡챠를 선택합니다.<br>1) Kcaptcha 는 그누보드5의 기본캡챠입니다. ( 문자입력 )<br>2) reCAPTCHA V2 는 구글에서 서비스하는 원클릭 형식의 간편한 캡챠입니다. ( 모바일 친화적 UI )<br>3) Invisible reCAPTCHA 는 구글에서 서비스하는 안보이는 형식의 캡챠입니다. ( 간혹 퀴즈를 풀어야 합니다. )<br>') ?>
+                            <?php echo help('사용할 캡챠를 선택합니다.<br>1) Kcaptcha 는 그누보드5의 기본캡챠입니다. ( 문자입력 )<br>2) reCAPTCHA V2 는 구글에서 서비스하는 원클릭 형식의 간편한 캡챠입니다. ( 모바일 친화적 UI )<br>3) Invisible reCAPTCHA 는 구글에서 서비스하는 안보이는 형식의 캡챠입니다. ( 간혹 퀴즈를 풀어야 합니다. )<br>4) Turnstile 은 Cloudflare에서 서비스하는 캡챠입니다. ( 대부분 저절로 확인되고, 간혹 한 번 눌러야 합니다. )<br>') ?>
                             <select name="cf_captcha" id="cf_captcha" required class="required">
                                 <option value="kcaptcha" <?php echo get_selected($config['cf_captcha'], 'kcaptcha'); ?>>Kcaptcha</option>
                                 <option value="recaptcha" <?php echo get_selected($config['cf_captcha'], 'recaptcha'); ?>>reCAPTCHA V2</option>
                                 <option value="recaptcha_inv" <?php echo get_selected($config['cf_captcha'], 'recaptcha_inv'); ?>>Invisible reCAPTCHA</option>
+                                <?php if ($config_extra !== false) { ?><option value="turnstile" <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option><?php } ?>
                             </select>
-                            <?php echo help('기본 Kcaptcha는 음성 정답이 자동 복원될 수 있습니다. reCAPTCHA V2 또는 Invisible reCAPTCHA 사용을 권장하며, 운영 도메인과 유형에 맞는 키를 설정한 뒤 PC·모바일에서 확인해 주세요.') ?>
+                            <?php if ($config['cf_captcha'] && G5_CAPTCHA_DIR !== $config['cf_captcha']) echo help('<strong>고른 캡챠의 키가 비어 있어 지금은 Kcaptcha가 나옵니다.</strong>'); ?>
+                            <?php echo help('기본 Kcaptcha는 음성 정답이 자동 복원될 수 있습니다. Turnstile, reCAPTCHA V2, Invisible reCAPTCHA 가운데 하나를 권장하며, 운영 도메인과 유형에 맞는 키를 설정한 뒤 PC·모바일에서 확인해 주세요.') ?>
                         </td>
                     </tr>
                     <tr class="kcaptcha_mp3">
@@ -202,7 +208,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <td colspan="3">
                             <select name="cf_captcha_mp3" id="cf_captcha_mp3" required class="required">
                                 <?php
-                                $arr = get_sub_dir_names('mp3', str_replace(array('recaptcha_inv', 'recaptcha'), 'kcaptcha', G5_CAPTCHA_PATH));
+                                $arr = get_sub_dir_names('mp3', G5_PLUGIN_PATH . '/kcaptcha');
                                 for ($i = 0; $i < count($arr); $i++) {
                                     if ($i == 0) {
                                         echo "<option value=\"\">선택</option>";
@@ -211,7 +217,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 }
                                 ?>
                             </select>
-                            <?php echo help('kcaptcha 사용시 ' . str_replace(array('recaptcha_inv', 'recaptcha'), 'kcaptcha', G5_CAPTCHA_URL) . '/mp3 밑의 음성 폴더를 선택합니다.') ?>
+                            <?php echo help('kcaptcha 사용시 ' . G5_PLUGIN_URL . '/kcaptcha/mp3 밑의 음성 폴더를 선택합니다.') ?>
                         </td>
                     </tr>
                     <tr>
@@ -227,6 +233,22 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <input type="text" name="cf_recaptcha_secret_key" value="<?php echo get_sanitize_input($config['cf_recaptcha_secret_key']); ?>" id="cf_recaptcha_secret_key" class="frm_input" size="52">
                         </td>
                     </tr>
+                    <?php if ($config_extra !== false) { ?>
+                    <tr>
+                        <th scope="row"><label for="turnstile_site_key">Cloudflare Turnstile Site key</label></th>
+                        <td colspan="3">
+                            <input type="text" name="turnstile_site_key" value="<?php echo get_sanitize_input($config['turnstile_site_key']); ?>" id="turnstile_site_key" class="frm_input" size="52" maxlength="100"> <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener" class="btn_frmline">Turnstile 등록하기</a>
+                            <?php if (preg_match('/^[1-3]x0/m', $config['turnstile_site_key'] . "\n" . $config['turnstile_secret_key'])) echo help('<strong>지금 키는 Cloudflare의 시험용 키라서 자동 등록을 막지 못합니다. 운영하기 전에 발급받은 키로 바꾸십시오.</strong>'); ?>
+                            <?php echo help('Cloudflare의 Turnstile 화면에서 위젯을 만들 때 이 사이트의 도메인을 넣고, 발급된 키를 적습니다. 구글 reCAPTCHA 키와는 다릅니다.') ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="turnstile_secret_key">Cloudflare Turnstile Secret key</label></th>
+                        <td colspan="3">
+                            <input type="text" name="turnstile_secret_key" value="<?php echo get_sanitize_input($config['turnstile_secret_key']); ?>" id="turnstile_secret_key" class="frm_input" size="52" maxlength="100">
+                        </td>
+                    </tr>
+                    <?php } ?>
                     <tr>
                         <th scope="row"><label for="cf_use_copy_log">복사, 이동시 로그</label></th>
                         <td colspan="3">
@@ -1153,7 +1175,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
         });
 
         $("#cf_captcha").on("change", function() {
-            if ($(this).val() == 'recaptcha' || $(this).val() == 'recaptcha_inv') {
+            if ($(this).val() != 'kcaptcha') {
                 $("[class^='kcaptcha_']").hide();
             } else {
                 $("[class^='kcaptcha_']").show();

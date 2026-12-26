@@ -22,13 +22,11 @@ if($post_type == 'reset') {
 if($post_type == 'color') {
     $color = isset($_POST['color']) ? (string) $_POST['color'] : '';
 
-    if(!isset($config['cf_theme_color']))
-        die('DB 업그레이드가 필요합니다.');
-
     if(!array_key_exists($color, get_theme_colors()))
         die('고를 수 없는 색입니다.');
 
-    sql_query(" update {$g5['config_table']} set cf_theme_color = '".sql_real_escape_string($color)."' ");
+    if(!set_theme_color($color))
+        die('강조색을 저장하지 못했습니다. 환경설정 > DB업그레이드를 먼저 실행해 주세요.');
     die('');
 }
 

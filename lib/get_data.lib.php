@@ -15,9 +15,41 @@ function get_config($is_cache=false){
     $sql = " select * from {$g5['config_table']} ";
     $row = g5_remove_unsupported_cert_config(sql_fetch($sql));
 
+    // 새 설정은 g5_config 에 필드를 늘리지 않고 g5_config_extra 에 한 줄씩 넣는다. 이름이 같으면 g5_config 의 값을 쓴다.
+    $extra = get_config_extra();
+    if (is_array($row) && $extra) $row += $extra;
+
     $cache = run_replace('get_config', $row);
 
     return $cache;
+}
+
+// g5_config_extra 에 저장한 설정을 이름 => 값 으로 읽는다. DB업그레이드 전이라 테이블이 없으면 false 를 돌려준다.
+function get_config_extra()
+{
+    global $g5;
+
+    $result = sql_query(" select ce_name, ce_value from {$g5['config_extra_table']} ", false);
+    if (!$result) return false;
+
+    $extra = array();
+    while ($row = sql_fetch_array($result)) {
+        $extra[$row['ce_name']] = $row['ce_value'];
+    }
+
+    return $extra;
+}
+
+// 설정을 g5_config_extra 에 저장한다. 없는 이름은 새로 넣고 있는 이름은 값을 바꾼다. 값은 addslashes 하지 않은 것이어야 한다.
+function set_config_extra($values)
+{
+    global $g5;
+
+    foreach ($values as $name => $value) {
+        $name = sql_real_escape_string($name);
+        $value = sql_real_escape_string($value);
+        sql_query(" insert into {$g5['config_extra_table']} set ce_name = '{$name}', ce_value = '{$value}' on duplicate key update ce_value = '{$value}' ");
+    }
 }
 
 // 제거한 KCB 본인확인 설정이 DB에 남아 있어도 화면에 KCB·아이핀 본인확인이 나오지 않게 한다.
