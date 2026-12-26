@@ -1,0 +1,149 @@
+@charset "utf-8";
+
+/* 베이직 테마의 모양에서 글만 테마만 다르게 하는 것. 다른 css 보다 나중에 불러온다.
+   색은 color.css 의 변수를 쓰고, 1024px 와 768px 에서 모양이 바뀐다. */
+
+/* 글꼴: Hahmlet 는 theme.config.php 의 주소에서 불러온다.
+   늦게 도착하면 맑은 고딕이 먼저 보이는데, 바뀔 때 글자 크기가 달라지지 않도록 폭과 높이를 맞춘다. (한글, 띄어쓰기, 숫자, 영문 순) */
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:93.0%;ascent-override:124.7%;descent-override:31.2%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:93.0%;ascent-override:124.7%;descent-override:31.2%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+20,U+A0;size-adjust:70.5%;ascent-override:164.4%;descent-override:41.1%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+20,U+A0;size-adjust:73.4%;ascent-override:158.1%;descent-override:39.5%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:115.0%;ascent-override:100.9%;descent-override:25.2%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:112.3%;ascent-override:103.3%;descent-override:25.8%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:114.4%;ascent-override:101.4%;descent-override:25.3%;line-gap-override:0%}
+@font-face {font-family:'Hahmlet Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:112.3%;ascent-override:103.3%;descent-override:25.8%;line-gap-override:0%}
+
+:root {
+    --font:'Hahmlet', 'Hahmlet Fallback', 'Nanum Myeongjo', 'Batang', 'AppleMyungjo', serif;
+    --wide:680px;
+    --card:0;
+    --btn:0;
+    --field:0;
+    --seen:#77409c;           /* 이미 읽은 글 */
+}
+html[data-color="dark"] {--seen:#c49be0}
+body {letter-spacing:-0.03em}
+
+/* 위쪽: 낱말만 */
+#hd {padding-top:34px}
+#pl_top {display:flex;align-items:center;gap:20px}
+#pl_top .t_logo {margin-right:auto;font-size:19px;font-weight:600}
+#pl_top .tools {display:flex;flex-wrap:wrap;gap:0 16px}
+#pl_top .hd_icon {display:flex;align-items:center;gap:4px;width:auto;height:32px;color:var(--text-2);font-size:15px;line-height:1.5}
+#pl_top .hd_icon:hover {color:var(--link);text-decoration:underline;text-underline-offset:4px}
+#pl_top .hd_icon .fa {display:none !important}
+#pl_top .hd_icon span {position:static;width:auto;height:auto;overflow:visible;clip:auto;margin:0;font-size:15px;line-height:1.5}
+#pl_top #btn_color_mode:after {content:"어둡게"}
+html[data-color="dark"] #pl_top #btn_color_mode:after {content:"밝게"}
+#pl_top .hd_cart .count {display:inline;min-width:0;padding:0;background:none;color:var(--link)}
+#pl_menu {margin-top:16px}
+#pl_menu ul {display:flex;flex-wrap:wrap;gap:0 9px}
+#pl_menu ul ul {display:none}
+#pl_menu li {line-height:34px}
+#pl_menu li:not(:last-child):after {color:var(--text-3);content:","}
+#pl_menu a {color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+#pl_menu a:hover {text-decoration-thickness:2px}
+#pl_menu [aria-current] {color:var(--text);text-decoration:none}
+#pl_menu .cates {font-size:15px}
+#hd #t_sch {height:36px;margin-top:10px;border-bottom:1px solid var(--line-strong);background:none}
+#hd #t_sch:focus-within {border-bottom-color:var(--primary);box-shadow:0 1px 0 var(--primary)}
+#hd #t_sch input {padding:0}
+#hd #t_sch button {width:auto;color:var(--text-2);font-family:var(--font);font-size:15px}
+#hd #t_sch button .fa {display:none}
+#hd #t_sch button span {position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:15px;line-height:1.5}
+.is_shop {--wide:680px}
+body:has(.shop-content:not(.is_index)) {--wide:900px}
+body:has(.shop-content:not(.is_index)) .is_shop {--wide:900px}
+
+/* 제목 목록 */
+#wrapper > #container {padding-top:44px}
+.pl_posts > li {position:relative;padding:0 0 26px;padding-left:calc(var(--depth, 0) * 28px)}
+.pl_posts .day {color:var(--text-3);font-size:15px;line-height:33px}
+.pl_posts .tit {font-size:21px;line-height:1.45;letter-spacing:-0.045em;word-break:keep-all;overflow-wrap:anywhere}
+.pl_posts .mid .tit {font-size:27px;line-height:1.4}
+.pl_posts .big .tit {font-size:35px;line-height:1.35}
+.pl_posts .tit > a:first-of-type:visited {color:var(--seen)}
+.pl_posts .tit > a:first-of-type:hover {color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.pl_posts .chk_box {margin-right:10px}
+.pl_posts .cnt_cmt, .pl_posts .new_icon {font-size:15px;letter-spacing:0}
+.pl_posts .sub {margin-top:3px;color:var(--text-3);font-size:15px}
+.pl_posts .sub a {color:var(--text-2)}
+.pl_posts .sub a:hover {color:var(--link)}
+.pl_posts .sub .profile_img {display:none}
+.pl_posts .sub .member, .pl_posts .sub .sv_member, .pl_posts .sub .guest, .pl_posts .sub .sv_guest {color:var(--text-3);font-weight:400}
+.pl_more {display:flex;gap:22px;margin-top:6px}
+.pl_more a, #bo_top .bo_btn, #bo_v_btn .bo_btn, #bo_v_btn a, .sp_more {color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.pl_more a:hover {text-decoration-thickness:2px}
+
+/* 점선으로 잇는 줄: 많이 읽은 글, 상품 */
+.pl_sec {margin-top:62px}
+.is_index > .pl_sec:first-of-type {margin-top:0}
+.pl_sec > h2 {margin-bottom:10px;font-size:19px;font-weight:600}
+.pl_dots a {position:relative;display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:18px;line-height:1.5}
+.pl_dots .t {order:1;word-break:keep-all;overflow-wrap:anywhere}
+.pl_dots .p {order:3;flex:none;color:var(--text-2);font-variant-numeric:tabular-nums}
+.pl_dots a:before {order:2;flex:1 0 24px;height:1px;border-bottom:2px dotted var(--line-strong);content:""}
+.pl_dots a:hover, .pl_dots a:hover .p {color:var(--link)}
+.pl_dots .pic {display:none}
+@media (min-width: 1240px) and (hover: hover) {
+    .pl_dots a:hover .pic, .pl_dots a:focus-visible .pic {position:absolute;top:50%;left:calc(100% + 32px);display:block;width:200px;transform:translateY(-50%)}
+}
+.pl_dots .pic img {display:block;width:100%;height:auto}
+#poll {margin:62px 0 0;padding:0;border:0}
+
+/* 게시판: 단추도 글자로 */
+#bo_top {align-items:baseline;margin-bottom:6px}
+#container_title {font-size:19px}
+#bo_top .bo_btn, #bo_v_btn .bo_btn, #bo_v_btn .bo_btn.line {height:auto;padding:6px 0;border:0;background:none;color:var(--link);font-weight:400}
+#bo_top .bo_btn:not(#btn_bo_sch) .fa, #bo_v_btn .bo_btn .fa {display:none}
+#bo_top .bo_btn:hover, #bo_v_btn .bo_btn:hover {background:none;text-decoration-thickness:2px}
+#btn_bo_sch {padding:6px 8px !important}
+#bo_v_btn, #bo_v_btn > * {gap:0 18px}
+#bo_sch {height:36px;border-width:0 0 1px;border-color:var(--line-strong)}
+#bo_cate ul {gap:0 16px;border-bottom:0}
+#bo_cate a, #bo_cate #bo_cate_on {padding:5px 0;border:0;background:none;color:var(--link);font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+#bo_cate #bo_cate_on {color:var(--text);text-decoration:none}
+#bo_notice {margin-top:12px}
+#bo_notice li {padding:3px 0;border-bottom:0;background:none}
+#bo_notice strong {padding:0;border:0;background:none;color:var(--text-3);font-weight:400}
+.is_parts .t_sort {justify-content:flex-start;padding:12px 0 22px;font-size:15px}
+#bo_found {border-bottom:0}
+#bo_v ~ #bo_list .pl_posts .tit {font-size:19px}
+#bo_v ~ #bo_list .pl_posts > li {padding-bottom:16px}
+.pg_page, .pg_current {min-width:0;border-color:transparent !important;background:none !important}
+.pg_current {color:var(--text) !important;text-decoration:underline;text-underline-offset:5px}
+
+/* 읽기 */
+#bo_v_where a {font-weight:400}
+#bo_v_title {font-size:35px;font-weight:400;line-height:1.35;letter-spacing:-0.05em}
+#bo_v_info {border-bottom:0}
+#bo_v_con {font-size:18px;line-height:1.95}
+#bo_vc article {border-bottom:0}
+#bo_vc article.cmt_reply {background:none}
+#bo_vc_empty {padding:20px 0;border-bottom:0;text-align:left}
+.bo_v_nb {border-top:0}
+.bo_v_nb li {border-bottom:0}
+
+/* 쇼핑몰 분류 화면은 사진을 보여 준다 */
+#sev {margin-top:62px}
+.sct .sct_img, .sct_img img {border-radius:0}
+
+#ft {border-top:0;background:none}
+#ft_link a {color:var(--text-2)}
+
+@media (max-width: 768px) {
+    :root {--gutter:20px}
+    #hd {padding-top:18px}
+    #pl_top {flex-wrap:wrap;gap:0 16px}
+    #pl_top .t_logo {font-size:20px}
+    #wrapper > #container {padding-top:30px}
+    .pl_posts > li {padding-bottom:22px;padding-left:calc(var(--depth, 0) * 14px)}
+    .pl_posts .tit {font-size:19px}
+    .pl_posts .mid .tit {font-size:23px}
+    .pl_posts .big .tit {font-size:28px}
+    .pl_dots a {font-size:17px}
+    .pl_sec, #poll, #sev {margin-top:48px}
+    #bo_v_title {font-size:27px}
+    #bo_v_con {font-size:17px}
+}
