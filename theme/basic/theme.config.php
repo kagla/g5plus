@@ -12,8 +12,8 @@ $theme_config = array();
 // false 설정이면 게시판 head, tail 은 쇼핑몰의 그것이 적용됨
 if(! defined('G5_COMMUNITY_USE')) define('G5_COMMUNITY_USE', true);
 
-// 글꼴을 불러오는 css 주소. 글꼴 이름은 css/default.css 의 --font 에 있다.
-if(! defined('G5_THEME_FONT_URL')) define('G5_THEME_FONT_URL', 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap');
+// 글꼴을 불러오는 css 주소. 글꼴 이름은 css/theme.css 의 --font 에 있다.
+if(! defined('G5_THEME_FONT_URL')) define('G5_THEME_FONT_URL', 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 
 // 관리자화면 > 환경설정 > 테마설정에서 고를 수 있는 강조색. 맨 위의 색이 기본값이다.
 // 실제 색은 css/color.css 의 html[data-accent="이름"] 에 있다. 색을 더하려면 두 곳에 같은 이름으로 추가한다.

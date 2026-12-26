@@ -1,0 +1,568 @@
+@charset "utf-8";
+
+/* 기본 테마의 모양: 옅은 회색 바탕에 흰 둥근 카드
+   default.css, default_shop.css, 각 화면의 style.css 는 다른 테마들도 함께 쓰므로 거기에는 뼈대만 두고, 기본 테마만의 모양은 이 파일에 둔다.
+   head.sub.php 가 맨 나중에 불러오며, 다른 테마를 쓰면 불러오지 않는다. */
+
+/* 글꼴: Pretendard 는 theme.config.php 의 주소에서 불러온다.
+   늦게 도착하면 맑은 고딕이 먼저 보이는데, 바뀔 때 글자가 움직이지 않도록 폭과 높이를 Pretendard 에 맞춘다. (한글, 띄어쓰기, 숫자, 영문 순) */
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:86.4%;ascent-override:109.9%;descent-override:27.8%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:86.4%;ascent-override:109.9%;descent-override:27.8%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+20,U+A0;size-adjust:71.4%;ascent-override:133.1%;descent-override:33.6%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+20,U+A0;size-adjust:65.7%;ascent-override:144.6%;descent-override:36.5%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:106.6%;ascent-override:89.1%;descent-override:22.5%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:106.0%;ascent-override:89.6%;descent-override:22.6%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:100.2%;ascent-override:94.8%;descent-override:24.0%;line-gap-override:0%}
+@font-face {font-family:'Pretendard Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:100.5%;ascent-override:94.5%;descent-override:23.9%;line-gap-override:0%}
+
+/* === 색과 모서리 ===
+   강조색(--primary, --link 등)은 color.css 의 것을 그대로 쓴다. color.css 는 관리자 화면도 함께 쓰므로, 바탕과 선의 회색은 여기에서만 바꾼다. */
+html:root {
+    --font:'Pretendard Variable', 'Pretendard Fallback', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+
+    --bg:#f2f4f7;             /* 화면 바탕 */
+    --surface:#ffffff;        /* 카드 */
+    --surface-2:#f4f6f8;      /* 카드 안의 옅은 칸, 입력칸 */
+    --surface-3:#e8ecf0;
+    --text:#191f28;
+    --text-2:#4a5462;
+    --text-3:#646f7d;
+    --line:#e9edf1;
+    --line-strong:#a9b3bf;
+    --box:#c3cbd4;            /* 체크 칸의 테두리 */
+    --ink:#191f28;            /* 고른 분류, 현재 쪽 번호 */
+    --shadow:rgba(23,35,60,.05);
+    --shadow-2:rgba(23,35,60,.14);   /* 떠 있는 상자의 그림자 */
+
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23838a95' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");   /* 고르는 칸의 화살표 */
+
+    --card:18px;              /* 카드의 모서리 */
+    --round:12px;             /* 사진, 카드 안의 상자 */
+    --round-s:10px;
+    --field:11px;             /* 단추와 입력칸 */
+}
+html[data-color="dark"]:root {
+    --bg:#111317;
+    --surface:#1b1e24;
+    --surface-2:#252931;
+    --surface-3:#303640;
+    --text:#eef0f3;
+    --text-2:#c3c9d1;
+    --text-3:#a0a8b3;
+    --line:#2b3038;
+    --line-strong:#5c6572;
+    --box:#4b5361;
+    --ink:#e3e6ea;
+    --shadow:transparent;
+    --shadow-2:rgba(0,0,0,.5);
+}
+body {letter-spacing:-0.015em}
+a, button {transition:color .15s, background-color .15s, border-color .15s}
+
+/* === 상단과 메뉴 === */
+#hd {background:var(--surface);box-shadow:0 1px 0 var(--line)}
+#hd_wrapper {min-height:80px}
+#logo a {color:var(--link);font-weight:800}
+#hd_sch form {border:1px solid transparent;border-radius:99px;background:var(--surface-2)}
+#hd_sch form:focus-within {border-color:var(--primary);background:var(--surface);box-shadow:none}
+#hd_sch #sch_stx {padding-left:20px}
+#hd_sch #sch_submit {color:var(--text-2)}
+#gnb {border:0}
+#gnb #gnb_1dul {gap:2px}
+#gnb .gnb_row {padding-bottom:10px}
+#gnb .gnb_1dli, #hd_qnb li {line-height:40px}
+#gnb .gnb_menu_btn {height:40px}
+.gnb_1da {padding:0 14px;border-radius:99px}
+.gnb_1dli .bg {top:16px;right:9px}
+.gnb_1dli.gnb_al_li_plus .gnb_1da {padding-right:26px}
+#gnb .gnb_1dli:hover > a {background:var(--surface-2);color:var(--text)}
+#gnb .gnb_here > .gnb_1da, #gnb .gnb_here:hover > .gnb_1da {background:var(--primary-soft);color:var(--link)}
+.gnb_2dul {top:40px;padding-top:6px}
+.gnb_2dul .gnb_2dul_box {padding:6px}
+.gnb_2da {padding:0 12px;border-radius:8px}
+a.gnb_2da:hover, a.gnb_2da:focus {background:var(--surface-2);color:var(--text)}
+#gnb_all h2, #category h2 {padding:18px 22px 6px;border-bottom:0}
+#gnb_all .gnb_al_li, #category .cate_li_1 {padding:14px 22px;box-shadow:none}
+
+/* === 떠 있는 상자: 아래 메뉴, 이름 메뉴, 팝업 === */
+.gnb_2dul .gnb_2dul_box, .side_cate_2, .sv_wrap .sv, #autosave_pop, .more_opt, #bo_v_ans .more_add,
+.shop_select_to_html .menulist, #sit_star_sns .sns_area, .review_tp_cnt .sps_opt_li, .couponzone_list ul li .coupon_info {border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px var(--shadow-2);overflow:hidden}
+#gnb_all, #category {border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px var(--shadow-2);overflow:hidden}
+.sv_wrap .sv {padding:5px}
+.sv_wrap .sv a {border-radius:7px}
+.sv_wrap .sv:before, .more_opt:before, .more_opt:after, #bo_v_ans .more_add:before, #bo_v_ans .more_add:after,
+#sit_star_sns .sns_area:before, #sit_star_sns .sns_area:after, .review_tp_cnt .sps_opt_li:before, .review_tp_cnt .sps_opt_li:after {display:none}
+.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #sod_bsk_list #mod_option_frm, #sod_list #cp_frm, #sod_frm_pay #sc_coupon_frm, #sod_frm_pay #od_coupon_frm,
+.sod_right .sod_info_option .sod_ifop_tit .od_coupon {border:0;border-radius:16px;box-shadow:0 16px 48px var(--shadow-2)}
+.bo_sch_bg, .review_detail_cnt, #sod_bsk_list .mod_option_bg, .sod_fin_bg {background:rgba(16,22,32,.4)}
+.hd_pops {border:0;border-radius:16px;box-shadow:0 16px 48px var(--shadow-2);overflow:hidden}
+.hd_pops_con {padding:2px}
+.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close {background:var(--surface);color:var(--text-2)}
+.hd_pops_footer {border-top:1px solid var(--line)}
+.hd_pops_footer button {color:var(--text-2);font-size:14px}
+#top_btn {border:1px solid var(--line);border-radius:50%;box-shadow:0 4px 16px var(--shadow-2)}
+
+/* === 단추 === */
+input[type="radio"], input[type="checkbox"] {accent-color:var(--primary)}
+.bo_btn, .btn_submit, .btn_close, .btn_cancel, a.btn_cancel, button.btn_cancel, a.btn_frmline, button.btn_frmline, a.btn01, button.btn01, a.btn02, button.btn02,
+a.btn_b02, .btn_b02, a.btn_b03, .btn_b03, a.btn_b04, .btn_b04, #ol_submit, #poll_btn .btn_poll, .reg_btn_submit, .bo_v_btn .add_qa, .reply_btn,
+#sit_ov_btn button, #sit_ov_btn a, .sit_btn_cart, .sit_btn_buy, .sit_btn_wish, #sit_btn_alm, .cp_btn, .cp_cancel, .btn_cart_del button, .btn_address,
+.sod_option_btn .mod_options, #sod_fin_cancel .sod_fin_c_btn, .s_ol_btn a {border-radius:var(--field) !important}
+.bo_btn {padding:0 18px;font-weight:600}
+.bo_btn.line {border-color:transparent;background:var(--surface-2);font-weight:600}
+.bo_btn.line:hover {border-color:transparent;background:var(--surface-3)}
+/* 취소와 닫기: 진한 회색 대신 옅은 칸 */
+.btn_close, a.btn_cancel, button.btn_cancel, .btn_cancel:hover, a.btn01, button.btn01, .cp_btn, .cp_cancel, .btn_cart_del button, .sod_option_btn .mod_options,
+.sit_btn_cart, .sit_btn_wish, #sod_fin_cancel .sod_fin_c_btn, a.btn_b03, .btn_b03, a.btn_b04, .btn_b04 {border-color:transparent;background:var(--surface-2);color:var(--text)}
+.btn_close:hover, a.btn_cancel:hover, button.btn_cancel:hover, a.btn01:hover, button.btn01:hover, .cp_btn:hover, .cp_cancel:hover, .btn_cart_del button:hover, .sod_option_btn .mod_options:hover,
+.sit_btn_cart:hover, .sit_btn_wish:hover, #sod_fin_cancel .sod_fin_c_btn:hover, a.btn_b03:hover, .btn_b03:hover, a.btn_b04:hover, .btn_b04:hover {background:var(--surface-3)}
+a.btn_frmline, button.btn_frmline {background:var(--primary-soft);color:var(--link);font-weight:600}
+a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:var(--on-primary)}
+.sit_btn_buy:hover, .btn02:hover {background:var(--primary-hover) !important}
+
+/* === 입력칸 === */
+.frm_input, .wr_content textarea, .tbl_frm01 textarea, .form_01 textarea, #ol_id, #ol_pw, #bo_sch, #fviewcomment, .option_wr select, #captcha #captcha_key,
+.tbl_frm01 select, .form_01 select, #sit_ov_wrap select, .sit_side_option select {border-color:var(--line);border-radius:var(--field)}
+.frm_input {height:44px;padding:5px 13px}
+.frm_input:focus, .form_01 textarea:focus, .tbl_frm01 textarea:focus, .wr_content textarea:focus {border-color:var(--primary);outline:0}
+.required, textarea.required {background-position:right 7px top 7px !important}   /* 둥근 모서리에 별표가 걸리지 않게 한다 */
+#ol_id, #ol_pw, #bo_sch, #fviewcomment {border-color:transparent;background:var(--surface-2)}
+#fviewcomment:focus-within {background:var(--surface)}
+.chk_box input[type="checkbox"] + label span, #container .chk_box input[type="checkbox"] + label span, .ol .chk_box input[type="checkbox"] + label span,
+.fregister_agree input[type="checkbox"] + label span {border-color:var(--box);border-radius:5px}
+.chk_box input[type="radio"] + label span, #container .chk_box input[type="radio"] + label span {top:3px;border-color:var(--box);border-radius:50%}
+.chk_box input:checked + label span, #container .chk_box input:checked + label span, .ol .chk_box input:checked + label span, .fregister_agree input:checked + label span {border-color:var(--primary)}
+
+/* === 카드 === */
+#container_wr, #container.is_index, .shop-content.is_index, #container.has_aside {gap:18px}
+#container, #aside {margin-top:20px}
+#container.has_aside > #aside {margin-top:0}
+.idx_side, .idx_main {display:flex;flex-direction:column;gap:16px;min-width:0}
+.idx_side > *, .idx_main > * {margin-bottom:0 !important}
+.idx_side > form > .bx, .idx_side > form {margin-bottom:0}
+.bx, .ol, #side_cate, .sct_wrap, #container_wr > #container:not(.is_index), .shop-content:not(.is_index) {padding:20px 22px;border-radius:var(--card);background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
+.bx, .ol, #side_cate, .sct_wrap {margin-bottom:16px}
+#container_wr > #container:not(.is_index) {padding:28px 30px 34px}
+.shop-content:not(.is_index) {padding:26px 28px}
+.shop-content.is_index .sct_wrap .sct {padding-top:8px}
+#container:not(.is_index) .bx, #container:not(.is_index) .sct_wrap .bx {box-shadow:none}
+.has_aside .shop-content.is_index .bx, .has_aside #aside .bx {box-shadow:0 1px 3px var(--shadow)}
+.bx_tit, .bo_h {border-bottom:0}
+.bx_tit {padding-bottom:8px;font-size:18px;letter-spacing:-0.03em}
+.bx_empty {border-bottom:0}
+#ft {border-top:0;background:var(--surface);box-shadow:0 -1px 0 var(--line)}
+
+/* 카드 안의 줄: 선 대신 마우스를 올린 줄만 옅게 칠한다 */
+.bx_rank a, .bx_list a, .bx_pic a, .side_cate_1 > a {margin:0 -10px;padding:8px 10px;border-bottom:0;border-radius:10px}
+.bx_rank a:hover, .bx_list a:hover, .bx_pic a:hover, .side_cate_1:hover > a {background:var(--surface-2)}
+.bx_rank a:hover .t, .bx_list a:hover .t, .bx_pic a:hover .t {color:var(--text);text-decoration:none}
+.side_cate_1 {border-bottom:0}
+.side_cate_2 {top:0}
+
+/* 로그인 상자와 설문 */
+#ol_id, #ol_pw {height:44px;margin-bottom:8px}
+#ol_submit {height:46px;font-weight:600}
+#poll_btn .btn_poll {height:42px;border-color:transparent;background:var(--primary-soft);color:var(--link);font-weight:600}
+#poll_btn .btn_poll:hover {border-color:transparent;background:var(--primary);color:var(--on-primary)}
+
+/* 첫 화면의 글 목록 */
+.idx_tabs {gap:6px;margin-bottom:8px;border-bottom:0}
+.idx_tabs button {margin:0;padding:8px 15px;border:0;border-radius:99px;font-size:15px;font-weight:600}
+.idx_tabs button:hover {background:var(--surface-2)}
+.idx_tabs [aria-selected="true"], .idx_tabs [aria-selected="true"]:hover {background:var(--ink);color:var(--on-ink);font-weight:600}
+.idx_posts td {padding:10px 6px;border-bottom-color:var(--line)}
+.idx_posts tr:last-child td {border-bottom:0}
+.idx_posts .td_bo {width:88px}
+.idx_more {margin-top:8px;padding:12px 0;border-radius:var(--field);background:var(--surface-2);font-weight:500}
+.idx_posts .td_tit a:hover, .bo_tbl .bo_tit:hover, #bo_notice a:hover, .sct_txt a:hover, .pic_lt li a:hover {color:var(--link);text-decoration:none}
+
+/* === 알약 모양의 분류와 탭 === */
+#bo_cate ul, #sch_res_board ul, .sct_ct ul, #ssch_cate ul, .new_win .win_ul {display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 14px;border-bottom:0}
+#bo_cate ul:after, #sch_res_board ul:after, .sct_ct ul:after, #ssch_cate ul:after, .new_win .win_ul:after {display:none}
+#bo_cate li, #sch_res_board li, .sct_ct li, #ssch_cate li, #sct_ct_1 li, #sct_ct_2 li, #sct_ct_3 li {float:none;width:auto;margin:0;padding:0}
+#bo_cate a, #sch_res_board a, .sct_ct a, #ssch_cate a, #sct_ct_1 li a, #sct_ct_2 a, .new_win .win_ul li a {display:block;width:auto;padding:7px 15px;border:0;border-radius:99px;background:var(--surface-2);color:var(--text-2);font-size:15px;font-weight:500;line-height:1.5}
+#bo_cate a:hover, #sch_res_board a:hover, #sch_res_board a:focus, .sct_ct a:hover, #ssch_cate a:hover, #sct_ct_1 li a:hover, .new_win .win_ul li a:hover {background:var(--surface-3);color:var(--text)}
+#bo_cate #bo_cate_on, #sch_res_board .sch_on, #sch_res_board .sch_on:hover, .new_win .win_ul .selected a {background:var(--ink);color:var(--on-ink);font-weight:600}
+#sch_res_board a:hover .cnt_cmt {color:var(--link)}
+
+/* === 게시판 === */
+#bo_cate {margin-top:0;margin-bottom:0}
+#sch_res_board {margin-bottom:10px}
+#bo_notice {margin-bottom:6px}
+#bo_notice li {margin-bottom:4px;border-bottom:0;border-radius:12px;background:var(--primary-soft)}
+.is_writer {padding:0 7px;border:0;border-radius:99px;background:var(--primary-soft);line-height:20px}
+.bo_tbl th {border-bottom-color:var(--line)}
+@media (min-width: 769px) {.bo_tbl td {height:48px}}
+.pic_lt .lt_img, .sct_img > a, #bo_gall .gall_img {border-radius:var(--round);overflow:hidden}
+#bo_gall .gall_img {border-bottom:0}
+#bo_v_title {font-size:27px}
+.bo_vc_w .btn_confirm {border-top:0}
+#bo_vc article {padding:14px 0}
+#bo_vc article.cmt_reply {background:none}
+#bo_vc article.cmt_reply .cmt_contents {position:relative}
+
+#bo_w .bo_w_cate label {border:0;border-radius:99px;background:var(--surface-2);line-height:38px}
+#bo_w .bo_w_cate label:hover {background:var(--surface-3)}
+#bo_w .bo_w_cate input:checked + label {box-shadow:none;background:var(--ink);color:var(--on-ink);font-weight:600}
+#bo_w_btn {margin-top:10px;padding-top:16px;border-top-color:var(--line)}
+.bo_w_pic {border-color:var(--box);background:var(--surface-2)}
+.has_file .bo_w_file_del {top:6px;right:6px;width:32px;height:32px;border-radius:50%}
+
+/* 쪽 번호: 화살표 그림 대신 글꼴 화살표 */
+.pg_page, .pg_current, #bo_list .pg_page, #bo_list .pg_current, #bo_gall .pg_page, #bo_gall .pg_current {min-width:36px;height:36px;border:0;border-radius:var(--field);font-size:15px;line-height:36px}
+.pg_page {background:transparent}
+.pg_page:hover {background:var(--surface-2);color:var(--text)}
+.pg_start, .pg_prev, .pg_end, .pg_next {position:relative;background:transparent !important;text-indent:0;font-size:0 !important}
+.pg_start:hover, .pg_prev:hover, .pg_end:hover, .pg_next:hover {background:var(--surface-2) !important}
+.pg_start:before, .pg_prev:before, .pg_end:before, .pg_next:before {color:var(--text-3);font:15px/36px FontAwesome}
+.pg_start:before {content:"\f100"}
+.pg_prev:before {content:"\f104"}
+.pg_next:before {content:"\f105"}
+.pg_end:before {content:"\f101"}
+
+/* === 검색 칸: 통합검색, 새글, FAQ, 상품검색, 후기와 문의 모음 === */
+#sch_res_detail, #new_sch, #faq_sch, #ssch_frm .ssch_scharea {margin:0 0 14px;padding:14px;border:0;border-radius:14px;background:var(--surface-2)}
+#sch_res_detail, #new_sch form, #faq_sch form, #sch_res_detail .sch_wr, #new_sch .sch_wr, #faq_sch .sch_wr {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#sch_res_detail .sch_wr, #new_sch .sch_wr, #faq_sch .sch_wr {flex:1;min-width:0}
+#sch_res_detail select, #new_sch select, #sps_sch select, #sqa_sch select {width:auto;min-width:120px;height:44px;margin:0;padding:0 30px 0 13px;border:0;border-radius:var(--field);background:var(--arrow) no-repeat right 12px center/12px var(--surface);color:var(--text);appearance:none}
+#sch_res_detail .frm_input, #new_sch .frm_input, #faq_sch .frm_input, #ssch_frm .ssch_scharea .ssch_input {flex:1;width:auto;min-width:0;height:44px;border:1px solid transparent;border-radius:var(--field);background:var(--surface)}
+#sch_res_detail .frm_input:focus, #new_sch .frm_input:focus, #faq_sch .frm_input:focus, #ssch_frm .ssch_scharea .ssch_input:focus {border-color:var(--primary)}
+#sch_res_detail .btn_submit, #new_sch .btn_submit, #faq_sch .btn_submit, #ssch_frm .ssch_scharea .btn_submit {width:auto;height:44px;margin:0;padding:0 18px;border:0;background:var(--primary);font-size:15px;font-weight:600}
+#sch_res_detail .btn_submit:hover, #new_sch .btn_submit:hover, #faq_sch .btn_submit:hover, #ssch_frm .ssch_scharea .btn_submit:hover {background:var(--primary-hover)}
+#new_sch p {flex:0 0 100%;padding:0 4px;color:var(--text-3);font-size:14px;letter-spacing:0;text-align:left}
+.switch_field {display:flex;padding:0}
+.switch_field label {width:auto;padding:0 14px;border:0 !important;background:var(--surface);box-shadow:none;line-height:44px}
+.switch_field label:first-of-type {border-radius:var(--field) 0 0 var(--field)}
+.switch_field label:last-of-type {border-radius:0 var(--field) var(--field) 0}
+.switch_field input:checked + label {background:var(--ink);color:var(--on-ink);font-weight:600}
+#sch_res_ov {height:auto;margin-bottom:14px;padding:0 4px;border:0;background:none;line-height:1.6}
+#sch_res_ov h2 {font-size:18px}
+#sch_res_ov ul {margin-top:7px;color:var(--text-3)}
+#sch_res_ov li {border-color:var(--line-strong)}
+.sch_res_list h2 {margin:0 0 8px;font-size:18px}
+.sch_res_list ul {border-top:0}
+.sch_res_list .sch_tit {padding:16px 0 6px}
+.sch_res_list .sch_res_title {font-size:17px}
+.sch_res_list .sch_info {padding:4px 0 16px;font-size:14px}
+.sch_more {padding:2px 0;font-size:14px}
+
+/* 자주하시는 질문 */
+#faq_wrap {margin:0 0 20px}
+#faq_wrap li, #faq_wrap li:first-child {margin-bottom:8px;border:0;border-radius:14px;background:var(--surface-2)}
+#faq_wrap li h3 {padding:13px 56px 13px 48px;font-size:16px;font-weight:600}
+#faq_wrap li h3 .tit_bg {top:13px;left:20px;color:var(--link);font-size:18px}
+#faq_wrap li h3 .tit_btn, #faq_con .con_inner .closer_btn {top:13px;background:none}
+#faq_con .con_inner {padding:0 56px 18px 48px;line-height:1.7}
+#faq_con .con_inner .closer_btn {display:none}
+
+/* 1:1문의: 목록, 쓰기, 읽기 */
+#bo_list .tbl_head01 .bo_tit {font-weight:500}
+.bo_cate_link {height:auto;padding:0 8px;border-radius:99px;font-size:13px;line-height:22px}
+#bo_list .txt_done, #bo_v_rel .txt_done, #bo_list .txt_rdy, #bo_v_rel .txt_rdy {height:26px;padding:0 9px;border-radius:99px;font-size:13px;font-weight:600;line-height:26px}
+#bo_v header {border:0}
+#bo_v_info, #bo_v_atc {border-right:0;border-left:0}
+#bo_v_atc {border-bottom:0}
+#bo_w .bo_w_select select, .bo_sch select, .bo_sch .sch_bar {height:44px;padding:0 13px;border-radius:var(--field);box-shadow:none}
+.bo_sch .sch_bar {padding:0 0 0 13px}
+#bo_w .bo_w_flie .file_wr, .form_01 .bo_w_flie .file_wr, #formmail .formmail_flie .file_wr {height:44px;padding:7px 10px 7px 0;border-radius:var(--field)}
+#bo_w .bo_w_flie .lb_icon, .form_01 .bo_w_flie .lb_icon, #formmail .lb_icon {top:3px;left:4px;background:none}
+#bo_v_title {padding:6px 0 8px}
+#bo_v_title .bo_v_cate {border-radius:99px;font-size:13px;line-height:24px}
+#bo_v_info {padding:0 0 14px}
+#bo_v_atc {padding:20px 0}
+#bo_w .bo_w_select select, .bo_sch select, .form_01 select {background:var(--arrow) no-repeat right 14px center/12px var(--surface);color:var(--text);appearance:none}
+#bo_w .btn_confirm .btn_submit:not(.bo_btn), #bo_w .btn_confirm .btn_cancel:not(.bo_btn) {height:46px;padding:0 20px;font-size:15px;font-weight:600;line-height:46px}
+input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:0;border-radius:8px;background:var(--surface-3);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+#bo_w .bo_w_flie .frm_file, .form_01 .bo_w_flie .frm_file, #formmail .frm_file {display:block;height:28px;margin:0;line-height:28px}
+#bo_v_ans {border:0;border-radius:14px;background:var(--surface-2);overflow:hidden}
+#bo_v_ans header, #bo_v_ans #ans_datetime {background:none}
+#ans_msg {border-radius:14px}
+
+/* === 표 === */
+.tbl_wrap table {border-top:0;border-bottom:0;background:transparent}
+.tbl_head01 thead th, .tbl_head02 thead th, .tbl_head03 thead th {padding:10px 6px;border-top:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text-3);font-size:14px;font-weight:500;letter-spacing:0}
+.tbl_head01 td, .tbl_head02 td {border-top:0;border-bottom:1px solid var(--line);background:transparent}
+.tbl_head03 td {padding:18px 10px;border-top:0;border-left:0;border-bottom:1px solid var(--line);background:transparent}
+.tbl_head03 tfoot th, .tbl_head03 tfoot td, .tbl_head01 tfoot th, .tbl_head01 tfoot td, .tbl_head02 tfoot th, .tbl_head02 tfoot td {border:0;background:var(--surface-2)}
+.tbl_frm01 th {border-right:0;background:transparent;color:var(--text-2);font-weight:600}
+
+/* === 회원 화면: 로그인, 가입, 확인 === */
+.mbskin .mbskin_box, #register_form {border:0}
+.mbskin .mbskin_box, #mb_confirm, #pw_confirm {padding:16px 24px 24px;border-radius:var(--card);background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
+.mbskin {max-width:400px}
+.mbskin .btn_submit, #login_fs .btn_submit {height:50px;font-size:16px;font-weight:600}
+.mbskin .frm_input {height:48px}
+.mb_log_cate {display:flex;gap:4px;margin:0 0 6px;padding:4px;border-radius:14px;background:var(--surface-2)}
+.mb_log_cate:after {display:none}
+.mb_log_cate h2, .mb_log_cate .join {float:none;flex:1;width:auto;padding:9px 0;border-radius:11px;background:none;font-size:15px;font-weight:600;line-height:1.5}
+.mb_log_cate h2 {background:var(--surface);box-shadow:0 1px 3px var(--shadow-2)}
+#login_fs {padding:18px 0 0}
+#login_info {line-height:24px}
+#login_info .login_if_auto label {position:relative;padding-left:25px}
+#login_info .login_if_auto label span {position:absolute;top:3px;left:0;float:none}
+#login_info a {color:var(--text-2)}
+#login_info a:hover {color:var(--link)}
+#login_password_lost {padding:0;border:0;color:var(--text-2);line-height:24px}
+#login_password_lost:hover {color:var(--link)}
+.register_form_inner {border:0;border-radius:var(--card);background:none}
+.register_form_inner ul {padding:8px 0}
+#reg_pw_show {right:14px}
+#register_form h2 {border-bottom:0}
+#fregister_chkall, .register section, .fregister_terms, #fregister_private {border-color:transparent;border-radius:14px}
+#reg_result, #reg_result #result_email {border:0;border-radius:14px}
+#guest_privacy, #mb_login_od_wr p {border:0;border-radius:var(--round)}
+#mb_login_notmb, #mb_login_od_wr {border:0;border-radius:var(--card);background:var(--surface-2)}
+#mb_confirm h1, #pw_confirm h1 {margin:18px 0 14px;font-size:22px}
+#mb_confirm p, #pw_confirm p {padding:0 0 18px;border-bottom:0;line-height:1.6;word-break:keep-all}
+#mb_confirm p strong, #pw_confirm p strong {font-size:16px}
+#mb_confirm fieldset, #pw_confirm fieldset {padding:0}
+#find_info .new_win_con {margin:8px 0 0;padding:22px;border-radius:14px}
+#find_info .find_btn .btn_submit {width:auto;min-width:150px;margin-top:14px}
+#captcha #captcha_img {border:0;border-radius:var(--field)}
+#captcha #captcha_mp3, #captcha #captcha_reload, #captcha.m_captcha #captcha_mp3, #captcha.m_captcha #captcha_reload {width:40px;height:40px;border-radius:var(--field);background:var(--surface-3);color:var(--text-2);font-size:0;text-indent:0}
+#captcha #captcha_mp3:before, #captcha #captcha_reload:before {font:17px/40px FontAwesome;content:"\f028"}
+#captcha #captcha_reload:before {content:"\f021"}
+#captcha #captcha_info {color:var(--text-3);font-size:13px;letter-spacing:0}
+.tooltip {border-radius:8px}
+
+/* === 새 창: 쪽지, 포인트, 스크랩, 자기소개, 설문 결과 === */
+.new_win {min-height:100vh;background:var(--surface)}
+.new_win #win_title {height:auto;padding:16px 20px;font-size:19px;box-shadow:none}
+.new_win .win_ul {margin:0;padding:4px 20px 14px}
+.new_win .win_ul li, .new_win .win_ul .selected {float:none;margin:0;padding:0;border:0;background:none}
+.new_win .win_desc, #member_cert_refresh p {border-radius:12px}
+.new_win .win_desc:after, #member_cert_refresh p:before {display:none}
+.new_win .win_total {padding:0 11px;border-radius:99px}
+.new_win .btn_submit, .new_win .btn_close {height:46px;font-size:15px;font-weight:600}
+.memo_list, .point_list li:first-child, #memo_write .form_01 {border-top:0}
+.memo_list li, .memo_list li.read, .point_list li, .point_list .point_use {border-bottom-color:var(--line);background:none}
+.memo_list li {padding:14px 20px}
+.memo_list li.read .memo_preview a {color:var(--text-3)}
+#point .point_all {border:0;border-radius:14px}
+#point .point_all li:last-child, #point .point_all .full_li {border-color:var(--primary-line)}
+#point .point_all li:only-child {border:0}
+.point_list li {padding:14px 20px}
+.point_list .point_num {right:20px;font-size:17px}
+#point .point_status {background:var(--surface-2);color:var(--text)}
+#profile section {padding:14px 16px;border:0;border-radius:14px;background:var(--surface-2)}
+#scrap_do .new_win_con {padding:0 20px}
+#scrap_do .scrap_tit {border-radius:12px;font-size:17px}
+#scrap_do textarea {padding:12px 13px;border:1px solid var(--line);border-radius:var(--field);background:var(--surface);color:var(--text)}
+.new_win .reply_btn {height:46px;line-height:46px}
+#poll_result .poll_all {top:16px;right:20px;border-radius:99px}
+#poll_result_list {border:0;border-radius:14px;background:var(--surface-2);overflow:hidden}
+#poll_result_list h2 {margin:0;padding:16px 20px 4px;border:0;background:none;color:var(--text);font-size:17px;text-align:left}
+#poll_result_list .poll_result_graph, #poll_result_list .poll_result_graph span {height:10px}
+#poll_result_list .poll_result_graph {width:85%;background:var(--surface-3);box-shadow:none}
+#poll_result_oth ul {border:0}
+#poll_result_oth ul li {border-top:0;border-bottom:1px solid var(--line)}
+#poll_result_oth a {padding:12px 2px}
+#poll_result_oth li span {right:2px;bottom:12px}
+#poll_result_wcmt, .poll_guest input {border-radius:var(--field);overflow:hidden}
+#scrap .scrap_cate {padding:1px 8px;border-radius:99px;background:var(--primary-soft);color:var(--link)}
+
+/* === 쇼핑몰: 상품 목록 === */
+#main_bn .main_image_area, #main_bn .owl-stage-outer {border-radius:var(--card)}
+#main_bn .owl_pager {display:none}
+.btn_wr {bottom:14px}
+.sct_li .sct_txt {font-size:15px}
+.shop_icon {margin:0 2px 2px 0;padding:0 6px;border:0;border-radius:6px;background:color-mix(in srgb, currentColor 10%, transparent);font-weight:500;line-height:20px}
+.sct_ct, #ssch_cate {margin-bottom:4px;padding:0;border:0}
+.sct_ct .sct_ct_here {background:var(--ink);color:var(--on-ink) !important}
+#sct_sortlst, #ssch_sort_all, #ssch_frm .ssch_option {border-bottom:0}
+#ssch_frm {border-top:0}
+#ssch_frm .ssch_option {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0 4px 12px}
+#ssch_frm .ssch_option label {margin-right:6px}
+#ssch_frm .ssch_option .ssch_input {width:100px;height:38px;margin:0;border-radius:10px;box-shadow:none}
+#sct_lst button {border-radius:10px;background:none}
+#sct_lst button:hover {background:var(--surface-2)}
+@media (min-width: 769px) {.shop-content #sct_location:not(.view_location) {top:32px;right:28px}}
+.sct_btn .sct_cart {border-radius:0 0 var(--round) var(--round)}
+
+/* === 쇼핑몰: 상품 화면 === */
+#sit_pvi_thumb img {border:0;border-radius:10px}
+#sit_pvi_thumb img:hover {border:0}
+#sit_pvi_big #popup_item_image {right:14px;bottom:14px;border:0;border-radius:50%;box-shadow:0 2px 10px var(--shadow-2);color:var(--text-2)}
+.sit_info, .sit_info .tr_price, #sit_siblings {border-color:var(--line)}
+#sit_opt_added li, .sit_sel_option li {margin:10px 0;padding:14px 16px;border:0;border-radius:14px;background:var(--surface-2)}
+#sit_opt_added .num_input, .sit_sel_option .num_input {width:46px;height:32px;border:0;border-radius:0;background:var(--surface)}
+#sit_opt_added button, .sit_sel_option button {width:32px;height:32px;border:0;background:var(--surface)}
+#sit_opt_added button:hover, .sit_sel_option button:hover {background:var(--surface-3)}
+#sit_opt_added .sit_qty_minus, .sit_sel_option .sit_qty_minus {border-radius:10px 0 0 10px}
+#sit_opt_added .sit_qty_plus, .sit_sel_option .sit_qty_plus {border-radius:0 10px 10px 0}
+#sit_opt_added .sit_opt_del, .sit_sel_option .sit_opt_del {top:8px;right:8px;border:0;border-radius:10px;background:none}
+#sit_tot_price strong, .sit_tot_price strong {font-size:22px}
+#sit_ov_btn {display:flex;gap:8px}
+#sit_ov_btn:after {display:none}
+#sit_ov_btn button, #sit_btn_alm {float:none;flex:1;width:auto;height:52px;margin:0 0 10px;font-size:16px;font-weight:600}
+.sit_btn_wish {flex:0 0 56px;height:52px;margin:0;border:0;line-height:52px}
+.sit_btn_cart, .sit_btn_buy {border:0}
+#sit_info:after {display:none}
+#sit_tab .tab_tit {gap:6px;padding-bottom:4px;border-bottom:0}
+#sit_tab .tab_tit li button {margin:0;padding:8px 16px;border:0;border-radius:99px;font-size:15px;font-weight:600}
+#sit_tab .tab_tit li button:hover {background:var(--surface-2)}
+#sit_tab .tab_tit li .selected, #sit_tab .tab_tit li .selected:hover {background:var(--ink);color:var(--on-ink);font-weight:600}
+#sit_tab .tab_tit li .selected span {color:inherit}
+#sit_inf_open {border-top:0}
+#sit_inf_open th {padding:12px 4px;background:none;color:var(--text-3);font-weight:500}
+#sit_inf_open td {padding:12px 4px;background:none}
+@media (min-width: 769px) {#sit_inf_open th {width:34%}}
+.sit_buy_inner {top:16px;padding:16px;border:1px solid var(--line);border-radius:16px}
+.sit_side_option {padding:0;border-bottom:0}
+.sit_buy_inner .sit_sel_option li {margin:0 0 10px}
+.sum_section {padding:4px 0 0}
+.sit_order_btn button {height:48px;padding:0;font-size:15px;font-weight:600}
+.sit_order_btn .sit_btn_cart {margin-bottom:8px}
+.sit_use_top {border:0;border-radius:14px;background:var(--surface-2)}
+#sit_use_ol, #sit_qa_ol {border-top:0}
+.sit_use_li_title, .sps_con_btn button.review_detail, .sqa_con_btn button {padding:6px 13px;border:0;border-radius:99px;background:var(--surface-2);font-size:13px}
+.sit_qaa_done, .sit_qaa_yet {height:24px;padding:0 9px;border-radius:99px;font-weight:600;line-height:24px}
+.sit_qa_p, .sqa_con {border-radius:12px;overflow:hidden}
+#sit_use_wbtn a, #sit_qa_wbtn a {line-height:42px;font-size:15px;font-weight:600}
+#sit_use_wbtn .btn02, #sit_qa_wbtn .btn02 {border:0;background:var(--primary);color:var(--on-primary)}
+.sit_thum img {border-radius:var(--round)}
+
+/* === 쇼핑몰: 후기 모음과 문의 모음 === */
+#sps_sch, #sqa_sch {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:14px;border-radius:14px;background:var(--surface-2)}
+#sps_sch:after, #sqa_sch:after {display:none}
+#sps li, #sqa li {padding-right:4px;padding-left:4px}
+.sps_img {left:4px}
+.sps_section .sps_pd_name {font-size:14px}
+.sps_img .prd_detail {right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;background:rgba(16,22,32,.55);opacity:1}
+#sps_sch .sch_wr, #sqa_sch .sch_wr {display:flex;flex:1;width:auto;border:0;border-radius:var(--field);overflow:hidden}
+#sps_sch .sch_input, #sqa_sch .sch_input {flex:1;width:auto;min-width:0;height:44px;padding:0 13px}
+#sps_sch .sch_btn, #sqa_sch .sch_btn {height:44px}
+#sps_sch a, #sqa_sch a {height:44px;padding:0 16px;border-radius:var(--field);background:var(--surface);color:var(--text);font-weight:600;line-height:44px}
+.review_summ {border:0;border-radius:12px;background:var(--surface-2)}
+
+/* === 쇼핑몰: 장바구니와 주문 === */
+.btn_cart_del {padding:14px 0;border-bottom:0}
+.btn_cart_del button {height:36px;padding:0 14px}
+.sod_option_btn .mod_options {height:32px;padding:0 11px;font-size:13px}
+.sod_opt li:before, #sod_fin_list .sod_name .sod_opt:before {padding:3px 6px;border-radius:6px}
+#sod_bsk #sod_bsk_tot {margin:16px 0 20px;padding:18px 0;border:0;border-radius:16px;background:var(--surface-2)}
+#sod_bsk #sod_bsk_tot ul {display:flex}
+#sod_bsk #sod_bsk_tot ul:after, #sod_bsk #sod_bsk_tot:after {display:none}
+#sod_bsk #sod_bsk_tot li {float:none;flex:1;width:auto;padding:2px 24px;border-left:1px solid var(--line-strong);background:none;color:var(--text)}
+#sod_bsk #sod_bsk_tot li span {color:var(--text-3)}
+#sod_bsk #sod_bsk_tot .sod_bsk_cnt {background:none}
+#sod_bsk #sod_bsk_tot .sod_bsk_cnt strong {color:var(--link);font-size:20px}
+
+/* 주문서: 왼쪽은 적는 칸, 오른쪽은 금액과 결제 */
+.shop-content:not(.is_index) {display:flow-root}
+#sod_frm section h2, .pesonal h2 {padding:14px 0 6px;border-bottom:0;font-size:18px}
+#sod_frm .tbl_frm01 table {border:0}
+@media (min-width: 769px) {#sod_frm .tbl_frm01 th {width:92px;padding-left:0;white-space:nowrap}}
+#sod_frm_taker .tbl_frm01 th label {margin:0;font-weight:600}
+#sod_frm .tbl_frm01 td .btn_address, #sod_frm .tbl_frm01 td .addr button, #sod_frm_taker .tbl_frm01 td .addr button {width:auto;height:44px;padding:0 18px;background:var(--primary-soft);color:var(--link);font-weight:600}
+#sod_frm .tbl_frm01 td .btn_address:hover {background:var(--primary);color:var(--on-primary)}
+#sod_frm_taker .order_choice_place, #sod_frm_taker .tbl_frm01 .choice_place {border:0;border-radius:var(--round)}
+#sod_frm_taker .tbl_frm01 .btn_frmline {border:0}
+#forderform .sod_right #sod_bsk_tot, .sod_right .pay_tbl, .sod_right #od_tot_price, #forderform .od_pay_buttons_el, #sod_frm_pay .sod_frm_point, #sod_point {border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sod_right .sod_info_bt li span {font-weight:500}
+.sod_right .sod_info_bt li strong, #sod_frm #sod_bsk_tot .sod_bsk_cnt strong {color:var(--text)}
+#sod_frm_pay .pay_tbl th {width:98px;padding-left:15px;font-weight:500}
+#sod_frm_pay .pay_tbl td {padding-right:15px}
+#sod_frm_pay .pay_tbl tr:last-child th, #sod_frm_pay .pay_tbl tr:last-child td {border-bottom:0}
+#sod_frm_pay .pay_tbl td .btn_frmline {width:auto;height:28px;margin-left:4px;padding:0 11px;border:0;background:var(--primary-soft);font-size:13px;line-height:28px}
+#sod_frm_pay .pay_tbl td .btn_frmline:hover {background:var(--primary);color:var(--on-primary)}
+.sod_right #od_tot_price {border:0;background:var(--primary-soft)}
+.sod_right #od_tot_price strong {color:var(--link)}
+#forderform .od_pay_buttons_el {padding:15px}
+#sod_frm_pt_alert {color:var(--text-3);font-size:14px}
+#od_pay_sl .lb_icon {width:calc(50% - 6px);margin:8px 6px 0 0;border-radius:var(--round)}
+#od_pay_sl input[type="radio"]:checked + .lb_icon {border:2px solid var(--primary);color:var(--link);font-weight:600}
+#settle_bank {border-top:1px solid var(--line);border-radius:14px;margin-top:10px}
+#display_pay_button {padding:14px 0 0;border:0;background:none}
+#display_pay_button .btn_submit, #display_pay_button .btn01, #display_pay_button .btn_cancel {border:0;font-size:16px;font-weight:600}
+#sod_addr .td_mng .mng_btn {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px}
+#sod_addr .td_mng .sel_address {background:var(--primary-soft);color:var(--link)}
+#sod_addr .default_lb {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px;text-align:center}
+#sod_addr .frm_input {height:36px;margin-top:6px}
+
+/* 주문 상세 */
+#sod_fin_no {border:0;border-radius:14px}
+#sod_fin .sod_left h3 {padding:14px 0 6px;border:0;font-size:18px}
+#sod_fin .sod_left .tbl_head01, #sod_fin_view {border:0}
+#sod_fin_orderer .tbl_wrap, #sod_fin_receiver .tbl_wrap, #sod_fin_dvr .tbl_wrap {padding:8px 18px;border-radius:14px;background:var(--surface-2) !important}
+#sod_fin .sod_left th, #sod_fin .sod_left td {background:none}
+#sod_fin .sod_right #sod_bsk_tot2, #sod_fin_pay, #sod_fin_legend {border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#sod_fin_pay h3 {border-bottom:0;padding-bottom:4px}
+#sod_bsk_tot2 li.sod_fin_tot {border-top:0}
+#sod_fin_tot ul {border-radius:14px;overflow:hidden}
+#sod_fin_tot li {border-bottom:0;background:var(--surface-2);color:var(--text)}
+#sod_fin_cancel p {border:0;border-radius:var(--round)}
+.option_wr select {border-color:var(--line)}
+.status_01, .status_02, .status_03, .status_04, .status_05, .status_06 {padding:0 9px;border-radius:99px;font-size:13px;font-weight:600;line-height:24px}
+
+/* === 쇼핑몰: 마이페이지 === */
+#smb_my_ov {border:0;border-radius:16px;background:var(--surface-2);overflow:hidden}
+#smb_my_ov .smb_me, #smb_private a {background:none}
+#smb_my_ov .smb_me a {padding:2px 10px;border:0;border-radius:99px;background:var(--surface);color:var(--text-2)}
+#smb_my_ov .op_area dd {border-bottom-style:solid}
+.smb_my_more a {height:auto;padding:0;background:none;color:var(--text-3);font-size:14px}
+.smb_my_more a:hover {color:var(--link)}
+#smb_my_wish h2 {padding-bottom:12px}
+#coupon .cou_target {padding:2px 9px;border-radius:99px}
+
+/* 위시리스트 */
+@media (min-width: 769px) {
+    #sod_ws ul {display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:24px 18px}
+    #sod_ws li {position:relative;width:auto;margin:0}
+    #sod_ws li.empty_table {grid-column:1 / -1}
+    #sod_ws li .sod_ws_img {width:auto}
+    #sod_ws li .sod_ws_img img {display:block;width:100%;height:auto}
+    #sod_ws li .wish_info {height:auto;padding:0 40px 0 28px;border-bottom:0}
+}
+#sod_ws li .wish_del {border-radius:10px;background:var(--surface-2)}
+#sod_ws li .wish_del:hover {background:var(--surface-3);color:var(--text)}
+
+/* 쿠폰존 */
+.couponzone_list h2 {font-size:18px}
+.couponzone_list p {right:0;margin-right:0;color:var(--text-3);font-size:14px}
+.couponzone_list h2, .couponzone_list > ul {padding-right:0;padding-left:0;border:0}
+.couponzone_list > ul {gap:18px;padding-top:8px}
+.couponzone_list ul li .cp_inner {border-radius:16px;box-shadow:none}
+.couponzone_list ul li img {border-radius:16px 16px 0 0}
+.couponzone_list ul li .coupon_btn .btn02 {border-radius:var(--field)}
+
+/* 좁은 칸에서 "20,100원" 이나 낱말이 중간에서 끊기지 않게 한다 */
+.sct_cost, .sct_txt {word-break:keep-all;overflow-wrap:anywhere}
+
+/* === 화면 폭에 따라 === */
+@media (min-width: 1025px) {
+    /* 카드의 안쪽 여백만큼 가운데가 좁아지므로 상품 네 개가 한 줄에 들어가게 한다 */
+    .is_index .smt_10, .is_index .smt_20 .sct_ul {grid-template-columns:repeat(auto-fill, minmax(115px, 1fr))}
+}
+@media (max-width: 1024px) {
+    #aside {gap:16px;margin-top:16px;margin-bottom:28px}
+    #aside > * {margin-bottom:0}
+}
+@media (max-width: 768px) {
+    #hd_wrapper {gap:6px 10px;min-height:0;padding-top:8px;padding-bottom:12px}
+    #gnb .gnb_menu_btn {height:38px;background:var(--surface)}
+    #gnb .gnb_1dli, #hd_qnb li {line-height:38px}
+    .gnb_1da, .gnb_1dli.gnb_al_li_plus .gnb_1da {padding:0 13px}
+    #container_wr, #wrapper > #container {padding-right:10px;padding-left:10px}
+    #container, #aside {margin-top:10px}
+    #container.is_index, .idx_side, .idx_main, #aside {gap:10px !important}
+    #container.is_index .idx_side {display:flex}
+    .bx, .ol, #side_cate, .sct_wrap {padding:18px 16px;border-radius:16px}
+    #container_wr > #container:not(.is_index), .shop-content:not(.is_index) {padding:18px 16px 24px;border-radius:16px}
+    .idx_tabs button {padding:7px 13px}
+    #bo_v_title {font-size:22px}
+    #sch_res_detail select, #new_sch select {flex:1 1 calc(50% - 4px);min-width:0}
+    #sch_res_detail .sch_wr, #new_sch .sch_wr {flex:1 0 100%}
+    #sch_res_ov {padding:0 4px}
+    #faq_con .con_inner {padding-right:20px}
+    #captcha #captcha_key {width:92px}
+    .sct_btn .sct_cart {border:0;border-radius:10px;background:var(--surface-2);font-weight:600}
+    #sit_tab .tab_tit li button {padding:8px 13px}
+    #sod_bsk #sod_bsk_tot {padding:8px 0}
+    #sod_bsk #sod_bsk_tot ul {display:block}
+    #sod_bsk #sod_bsk_tot li {padding:8px 18px;border-left:0}
+    .tbl_stack tr, #sod_ws li {border-radius:14px}
+    #sit_inf_open th {padding-bottom:0;border-bottom:0}
+    #sit_inf_open td {padding-top:2px}
+    #sps_sch .sch_wr, #sqa_sch .sch_wr {flex:1 0 100%}
+}

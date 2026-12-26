@@ -119,6 +119,10 @@ border-color:var(--primary) !important;
 #btn_color_mode .fa-sun-o,
 html[data-color="dark"] #btn_color_mode .fa-moon-o {display:none}
 html[data-color="dark"] #btn_color_mode .fa-sun-o {display:inline-block}
+/* 아이콘 글꼴의 해는 톱니바퀴처럼 보이므로 해와 달을 직접 그린다 */
+#btn_color_mode .fa-sun-o:before, #btn_color_mode .fa-moon-o:before {content:"";display:block;width:1.1em;height:1.1em;background:currentColor;-webkit-mask:var(--mode-icon) no-repeat 50% 50%/contain;mask:var(--mode-icon) no-repeat 50% 50%/contain}
+#btn_color_mode .fa-sun-o {--mode-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='%23000'/%3E%3Cpath d='M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.07 5.07l1.56 1.56M17.37 17.37l1.56 1.56M5.07 18.93l1.56-1.56M17.37 6.63l1.56-1.56'/%3E%3C/svg%3E")}
+#btn_color_mode .fa-moon-o {--mode-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z'/%3E%3C/svg%3E")}
 
 /* 메인메뉴 */
 #gnb {position:relative;border-top:1px solid var(--line);border-bottom:2px solid var(--ink)}
