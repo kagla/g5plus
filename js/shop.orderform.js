@@ -1,19 +1,19 @@
 /*
- * 주문서의 받는 분과 주문자
+ * 주문서의 배송지
  *
+ * 저장된 배송지가 있으면 카드로 보여주고, 변경을 누르면 배송지를 고르거나 적는 칸을 연다.
  * 주문자를 따로 묻지 않고 받는 분을 주문자(od_name, od_tel, od_hp, od_zip, od_addr...)로 함께 저장한다.
  * 본인을 알고 받는 분 이름이 본인과 다르면 본인을 주문자로 저장한다.
- * 누가 주문자로 저장되는지는 주문 확인에 한 줄로 보여주고, 바꾸기를 누를 때만 이름과 휴대폰을 받는다.
  * 결제 모듈과 orderformupdate.php 는 예전처럼 od_ 값을 그대로 쓴다.
  */
 var order_people = {
     // 회원정보나 기본배송지에서 알아낸 본인 정보. shop/orderform.php 의 $order_self
     self: {name: "", phone: "", zip: "", addr1: "", addr2: "", addr3: "", jibeon: ""},
-    // 주문자를 직접 바꿔 적는 중인지
-    changed: false,
     deposit_touched: false,
     default_touched: false,
     // 고른 배송지에 전화번호와 휴대폰이 따로 있으면 번호를 고치기 전까지 전화번호도 지킨다.
+    // 마지막으로 카드에 보여준 배송지. 적다 말고 닫으면 이 배송지로 돌아간다.
+    carded: null,
     picked: {name: "", phone: "", tel: "", saved: false, is_default: false},
 
     init: function(self) {
@@ -24,8 +24,12 @@ var order_people = {
         var $checked = $("input[name=ad_sel_addr]:checked");
         if ($checked.length && $checked.val() != "new")
             this.pick($checked.val().split(String.fromCharCode(30)), true);
-        else
+        else {
             this.fill_self();
+            if (this.complete())
+                this.carded = {addr: [f.od_b_name.value, "", f.od_b_hp.value, f.od_b_zip.value, "", f.od_b_addr1.value, f.od_b_addr2.value, f.od_b_addr3.value, f.od_b_addr_jibeon.value, ""], is_default: false, $radio: $checked};
+            this.card(this.complete());
+        }
 
         $("input[name=ad_sel_addr]").on("click", function() {
             if (this.value == "new")
@@ -34,24 +38,19 @@ var order_people = {
                 order_people.pick(this.value.split(String.fromCharCode(30)), $(this).data("default") == 1);
         });
 
-        $("#od_orderer_edit").on("click", function() {
-            order_people.change(!order_people.changed);
+        $("#od_addr_edit").on("click", function() {
+            order_people.toggle();
         });
 
         $("#ad_default").on("click", function() {
             order_people.default_touched = true;
         });
 
-        $("#od_b_hp, #od_orderer_hp").on("focus", function() {
+        $("#od_b_hp").on("focus", function() {
             $(this).data("last", this.value);
         }).on("input", function() {
             order_people.hyphen_input(this);
             $(this).data("last", this.value);
-        });
-
-        $("#od_email_edit").on("click", function() {
-            order_people.open_email();
-            f.od_email.focus();
         });
 
         $(f.od_deposit_name).on("input", function() {
@@ -160,6 +159,9 @@ var order_people = {
         // 배송지 이름과 기본배송지는 새 배송지를 적을 때만 묻는다.
         $("#od_addr_save").toggle(!saved);
         this.sync();
+        if (saved && this.complete())
+            this.carded = {addr: addr, is_default: is_default, $radio: $("input[name=ad_sel_addr]:checked")};
+        this.card(saved && this.complete());
     },
 
     // 기본배송지는 그대로 기본으로 두고, 첫 배송지도 기본으로 저장한다.
@@ -197,36 +199,47 @@ var order_people = {
             calculate_sendcost(code);
     },
 
-    // 주문자 칸을 열거나 닫는다. 닫으면 바꾸기 전으로 돌아간다.
-    change: function(on) {
+    // 배송지를 다 적었는지
+    complete: function() {
         var f = document.forderform;
-        this.changed = on;
-        $("#od_orderer").toggle(on);
-        $("#od_orderer_view").css("visibility", on ? "hidden" : "");
-        $("#od_orderer_edit").text(on ? "취소" : "바꾸기").attr("aria-expanded", on);
+        return $.trim(f.od_b_name.value) != "" && this.phone_ok(f.od_b_hp.value) && f.od_b_zip.value != "" && f.od_b_addr1.value != "";
+    },
 
+    // 배송지를 카드로 보여주거나(on) 고르고 적는 칸을 연다.
+    card: function(on) {
+        var f = document.forderform;
         if (on) {
-            f.od_orderer_name.value = this.self.name;
-            f.od_orderer_hp.value   = this.self.phone;
-            f.od_orderer_name.focus();
+            $("#od_addr_card b").text(f.od_b_name.value);
+            $("#od_addr_card em").toggle(!!f.ad_default && f.ad_default.checked);
+            $("#od_addr_card .od_card_tel").text(f.od_b_hp.value);
+            $("#od_addr_card .od_card_addr").text("(" + f.od_b_zip.value + ") " + f.od_b_addr1.value + (f.od_b_addr2.value ? ", " + f.od_b_addr2.value : "") + " " + $.trim(f.od_b_addr3.value));
         }
-        this.sync();
+        var focused = $.contains($("#od_addr_form")[0], document.activeElement);
+        $("#od_addr_card").toggle(on);
+        $("#od_addr_form").toggle(!on);
+        $("#od_addr_edit").toggle(on || this.carded != null).text(on ? "변경" : "닫기").attr("aria-expanded", !on);
+        if (on && focused)
+            $("#od_addr_edit").trigger("focus");
+    },
+
+    toggle: function() {
+        if ($("#od_addr_card").is(":visible"))
+            this.card(false);
+        else if (this.complete())
+            this.card(true);
+        else {
+            this.carded.$radio.prop("checked", true);
+            this.pick(this.carded.addr, this.carded.is_default);
+        }
     },
 
     // 받는 분과 다른 주문자. 받는 분과 같으면 null
     orderer: function() {
         var f = document.forderform, s = this.self, name = f.od_b_name.value;
-        if (this.changed)
-            return {name: f.od_orderer_name.value, phone: f.od_orderer_hp.value};
         // 받는 분을 주문자로 저장하면 주문 알림 문자가 받는 분께 가므로 본인을 주문자로 저장한다.
         if (s.name && s.phone && name && !this.same_name(name, s.name))
             return {name: s.name, phone: s.phone};
         return null;
-    },
-
-    open_email: function() {
-        $("#od_email_view").hide();
-        $("#od_email_input").show();
     },
 
     // 주문자 값을 맞춘다.
@@ -245,23 +258,18 @@ var order_people = {
         f.od_addr3.value       = other ? s.addr3  : f.od_b_addr3.value;
         f.od_addr_jibeon.value = other ? s.jibeon : f.od_b_addr_jibeon.value;
 
-        $("#od_orderer_view").text(o ? o.name + " " + o.phone : "받는 분과 같음");
         this.mark_default(other);
 
         if (f.od_deposit_name && !this.deposit_touched)
             f.od_deposit_name.value = f.od_name.value;
     },
 
-    check_phone: function(fld, who) {
-        check_field(fld, who + " 휴대폰 번호를 입력해 주세요.");
-        if (fld.value && !this.phone_ok(fld.value))
-            error_field(fld, who + " 휴대폰 번호의 자릿수가 맞지 않습니다.");
-    },
-
     // 필수 입력 확인. shop/orderform.sub.php 와 mobile/shop/orderform.sub.php 가 부른다.
     check: function(f) {
         check_field(f.od_b_name, "받는 분 이름을 입력해 주세요.");
-        this.check_phone(f.od_b_hp, "받는 분");
+        check_field(f.od_b_hp, "받는 분 휴대폰 번호를 입력해 주세요.");
+        if (f.od_b_hp.value && !this.phone_ok(f.od_b_hp.value))
+            error_field(f.od_b_hp, "받는 분 휴대폰 번호의 자릿수가 맞지 않습니다.");
         check_field(f.od_b_zip, "");
         check_field(f.od_b_addr1, "주소 검색으로 받는 분 주소를 입력해 주세요.");
 
@@ -271,16 +279,9 @@ var order_people = {
                 error_field(f.od_hope_date, "희망배송일을 선택해 주세요.");
         }
 
-        if (this.changed) {
-            check_field(f.od_orderer_name, "주문자 이름을 입력해 주세요.");
-            this.check_phone(f.od_orderer_hp, "주문자");
-        }
-
         clear_field(f.od_email);
-        if (f.od_email.value.search(/(\S+)@(\S+)\.(\S+)/) == -1) {
-            this.open_email();
+        if (f.od_email.value.search(/(\S+)@(\S+)\.(\S+)/) == -1)
             error_field(f.od_email, "이메일을 바르게 입력해 주세요.");
-        }
 
         if (typeof(f.od_pwd) != "undefined") {
             clear_field(f.od_pwd);

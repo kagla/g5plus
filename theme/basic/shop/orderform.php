@@ -85,56 +85,66 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         <!-- 받는 분 입력 시작 { -->
         <section id="sod_frm_taker" class="od_people">
             <div class="od_people_hd">
-                <h2>받는 분</h2>
+                <h2>배송지</h2>
+                <button type="button" id="od_addr_edit" aria-expanded="false" aria-controls="od_addr_form" style="display:none">변경</button>
             </div>
 
-            <?php if ($order_addresses) { ?>
-            <div class="od_addr_pick" role="group" aria-label="배송지 선택">
-                <?php foreach ($order_addresses as $i => $row) { ?>
-                <input type="radio" name="ad_sel_addr" value="<?php echo get_text($row['value']); ?>" id="ad_sel_addr_<?php echo $i; ?>" data-default="<?php echo $row['default']; ?>"<?php echo $row['default'] ? ' checked' : ''; ?>>
-                <label for="ad_sel_addr_<?php echo $i; ?>"><?php echo get_text($row['label']); ?></label>
+            <?php // 배송지를 다 알면 카드로 보여주고, 변경을 누르면 아래 칸을 연다. ?>
+            <div id="od_addr_card" style="display:none">
+                <b></b> <em>기본배송지</em>
+                <span class="od_card_tel"></span>
+                <span class="od_card_addr"></span>
+            </div>
+
+            <div id="od_addr_form">
+                <?php if ($order_addresses) { ?>
+                <div class="od_addr_pick" role="group" aria-label="배송지 선택">
+                    <?php foreach ($order_addresses as $i => $row) { ?>
+                    <input type="radio" name="ad_sel_addr" value="<?php echo get_text($row['value']); ?>" id="ad_sel_addr_<?php echo $i; ?>" data-default="<?php echo $row['default']; ?>"<?php echo $row['default'] ? ' checked' : ''; ?>>
+                    <label for="ad_sel_addr_<?php echo $i; ?>"><?php echo get_text($row['label']); ?></label>
+                    <?php } ?>
+                    <input type="radio" name="ad_sel_addr" value="new" id="ad_sel_addr_new"<?php echo $order_addresses[0]['default'] ? '' : ' checked'; ?>>
+                    <label for="ad_sel_addr_new">새 배송지</label>
+                    <a href="<?php echo G5_SHOP_URL; ?>/orderaddress.php" id="order_address">배송지 목록</a>
+                </div>
                 <?php } ?>
-                <input type="radio" name="ad_sel_addr" value="new" id="ad_sel_addr_new"<?php echo $order_addresses[0]['default'] ? '' : ' checked'; ?>>
-                <label for="ad_sel_addr_new">새 배송지</label>
-                <a href="<?php echo G5_SHOP_URL; ?>/orderaddress.php" id="order_address">배송지 목록</a>
-            </div>
-            <?php } ?>
 
-            <div class="od_pair">
-                <div class="od_field">
-                    <label for="od_b_name">받는 분 이름<strong class="sound_only"> 필수</strong></label>
-                    <input type="text" name="od_b_name" id="od_b_name" required class="frm_input required" maxlength="20">
+                <div class="od_pair">
+                    <div class="od_field">
+                        <label for="od_b_name">받는 분 이름<strong class="sound_only"> 필수</strong></label>
+                        <input type="text" name="od_b_name" id="od_b_name" required class="frm_input required" maxlength="20">
+                    </div>
+                    <div class="od_field">
+                        <label for="od_b_hp">휴대폰<strong class="sound_only"> 필수</strong></label>
+                        <input type="tel" name="od_b_hp" id="od_b_hp" required class="frm_input required" maxlength="20">
+                        <input type="hidden" name="od_b_tel" value="">
+                    </div>
                 </div>
-                <div class="od_field">
-                    <label for="od_b_hp">휴대폰<strong class="sound_only"> 필수</strong></label>
-                    <input type="tel" name="od_b_hp" id="od_b_hp" required class="frm_input required" maxlength="20">
-                    <input type="hidden" name="od_b_tel" value="">
-                </div>
-            </div>
 
-            <div class="od_field" id="sod_frm_addr">
-                <label for="od_b_zip">주소<strong class="sound_only"> 우편번호 필수</strong></label>
-                <div class="od_zip">
-                    <input type="text" name="od_b_zip" id="od_b_zip" required class="frm_input required" maxlength="6" inputmode="numeric" placeholder="우편번호">
-                    <button type="button" class="btn_address" onclick="win_zip('forderform', 'od_b_zip', 'od_b_addr1', 'od_b_addr2', 'od_b_addr3', 'od_b_addr_jibeon');">주소 검색</button>
+                <div class="od_field" id="sod_frm_addr">
+                    <label for="od_b_zip">주소<strong class="sound_only"> 우편번호 필수</strong></label>
+                    <div class="od_zip">
+                        <input type="text" name="od_b_zip" id="od_b_zip" required class="frm_input required" maxlength="6" inputmode="numeric" placeholder="우편번호">
+                        <button type="button" class="btn_address" onclick="win_zip('forderform', 'od_b_zip', 'od_b_addr1', 'od_b_addr2', 'od_b_addr3', 'od_b_addr_jibeon');">주소 검색</button>
+                    </div>
+                    <label for="od_b_addr1" class="sound_only">기본주소<strong> 필수</strong></label>
+                    <input type="text" name="od_b_addr1" id="od_b_addr1" required class="frm_input required" placeholder="기본주소">
+                    <label for="od_b_addr2" class="sound_only">상세주소</label>
+                    <input type="text" name="od_b_addr2" id="od_b_addr2" class="frm_input" placeholder="상세주소">
+                    <input type="hidden" name="od_b_addr3" value="">
+                    <input type="hidden" name="od_b_addr_jibeon" value="">
                 </div>
-                <label for="od_b_addr1" class="sound_only">기본주소<strong> 필수</strong></label>
-                <input type="text" name="od_b_addr1" id="od_b_addr1" required class="frm_input required" placeholder="기본주소">
-                <label for="od_b_addr2" class="sound_only">상세주소</label>
-                <input type="text" name="od_b_addr2" id="od_b_addr2" class="frm_input" placeholder="상세주소">
-                <input type="hidden" name="od_b_addr3" value="">
-                <input type="hidden" name="od_b_addr_jibeon" value="">
-            </div>
 
-            <?php if ($is_member) { ?>
-            <div id="od_addr_save">
-                <div class="od_field">
-                    <label for="ad_subject">배송지 이름 <span>(선택)</span></label>
-                    <input type="text" name="ad_subject" id="ad_subject" class="frm_input" maxlength="20" placeholder="예: 집, 회사">
+                <?php if ($is_member) { ?>
+                <div id="od_addr_save">
+                    <div class="od_field">
+                        <label for="ad_subject">배송지 이름 <span>(선택)</span></label>
+                        <input type="text" name="ad_subject" id="ad_subject" class="frm_input" maxlength="20" placeholder="예: 집, 회사">
+                    </div>
+                    <label class="od_chk"><input type="checkbox" name="ad_default" id="ad_default" value="1"> 기본배송지로 저장</label>
                 </div>
-                <label class="od_chk"><input type="checkbox" name="ad_default" id="ad_default" value="1"> 기본배송지로 저장</label>
+                <?php } ?>
             </div>
-            <?php } ?>
 
             <?php if ($default['de_hope_date_use']) { // 배송희망일 사용 ?>
             <div class="od_field">
@@ -151,43 +161,18 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         <!-- } 받는 분 입력 끝 -->
 
         <!-- 주문 확인 시작 { -->
-        <?php $has_email = $is_member && preg_match('/^\S+@\S+\.\S+$/', $member['mb_email']); ?>
+        <?php if ($is_member && preg_match('/^\S+@\S+\.\S+$/', $member['mb_email'])) { ?>
+        <input type="hidden" name="od_email" value="<?php echo get_text($member['mb_email']); ?>">
+        <?php } else { // 비회원이거나 회원정보에 이메일이 없을 때만 묻는다. ?>
         <section id="sod_frm_orderer" class="od_people">
             <div class="od_people_hd"><h2>주문 확인</h2></div>
             <?php if (!$is_member) { ?>
             <p>비회원 주문은 주문번호와 비밀번호로 다시 찾아볼 수 있습니다.</p>
             <?php } ?>
-
-            <div class="od_line">
-                <span>주문자</span>
-                <b id="od_orderer_view">받는 분과 같음</b>
-                <button type="button" id="od_orderer_edit" aria-expanded="false" aria-controls="od_orderer">바꾸기</button>
-            </div>
-            <div id="od_orderer" style="display:none">
-                <div class="od_pair">
-                    <div class="od_field">
-                        <label for="od_orderer_name">주문자 이름<strong class="sound_only"> 필수</strong></label>
-                        <input type="text" name="od_orderer_name" id="od_orderer_name" class="frm_input required" maxlength="20">
-                    </div>
-                    <div class="od_field">
-                        <label for="od_orderer_hp">주문자 휴대폰<strong class="sound_only"> 필수</strong></label>
-                        <input type="tel" name="od_orderer_hp" id="od_orderer_hp" class="frm_input required" maxlength="20">
-                    </div>
-                </div>
-                <p>주문 알림을 이 번호로 보냅니다.</p>
-            </div>
-
-            <?php if ($has_email) { ?>
-            <div class="od_line" id="od_email_view">
-                <span>이메일</span>
-                <b><?php echo get_text($member['mb_email']); ?></b>
-                <button type="button" id="od_email_edit">바꾸기</button>
-            </div>
-            <?php } ?>
             <div class="od_pair">
-                <div class="od_field" id="od_email_input"<?php echo $has_email ? ' style="display:none"' : ''; ?>>
+                <div class="od_field">
                     <label for="od_email">이메일<strong class="sound_only"> 필수</strong></label>
-                    <input type="email" name="od_email" value="<?php echo get_text($member['mb_email']); ?>" id="od_email" required class="frm_input required" maxlength="100">
+                    <input type="email" name="od_email" value="" id="od_email" required class="frm_input required" maxlength="100">
                 </div>
                 <?php if (!$is_member) { ?>
                 <div class="od_field">
@@ -197,6 +182,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                 <?php } ?>
             </div>
         </section>
+        <?php } ?>
         <!-- } 주문 확인 끝 -->
     </div>
 

@@ -479,9 +479,10 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .od_field textarea:focus {border-color:var(--primary);outline:0}
 .od_zip .btn_address {border-radius:var(--field);background:var(--primary-soft);color:var(--link);font-weight:600}
 .od_zip .btn_address:hover {background:var(--primary);color:var(--on-primary)}
-#od_orderer {border-radius:var(--round)}
+#od_addr_card {border-radius:14px}
 .od_addr_pick label {border:0;background:var(--surface-2);font-weight:500}
-.od_line button {border-radius:var(--field);font-weight:600}
+#od_addr_edit {border:0;background:var(--surface-2);font-weight:600}
+#od_addr_edit:hover {background:var(--surface-3)}
 #forderform .sod_right #sod_bsk_tot, .sod_right .pay_tbl, .sod_right #od_tot_price, #forderform .od_pay_buttons_el, #sod_frm_pay .sod_frm_point, #sod_point {border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .sod_right .sod_info_bt li span {font-weight:500}
 .sod_right .sod_info_bt li strong, #sod_frm #sod_bsk_tot .sod_bsk_cnt strong {color:var(--text)}
