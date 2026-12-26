@@ -2,11 +2,13 @@
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 include_once(G5_LIB_PATH.'/thumbnail.lib.php');
 
+$can_read = $member['mb_level'] >= $board['bo_read_level']; // 읽을 수 없는 회원에게는 본문을 보이지 않는다
+
 ?>
 
 <!-- 게시판 목록 시작 { -->
 <div id="bo_gall" style="max-width:<?php echo $width; ?>">
-    <?php include($board_theme_path.'/list_head.php'); ?>
+    <?php include(get_theme_path('board/list_head.php')); ?>
 
     <form name="fboardlist"  id="fboardlist" action="<?php echo G5_BBS_URL; ?>/board_list_update.php" onsubmit="return fboardlist_submit(this);" method="post">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table ?>">
@@ -22,6 +24,7 @@ include_once(G5_LIB_PATH.'/thumbnail.lib.php');
         <?php for ($i=0; $i<count($list); $i++) {
 
             $classes = array();
+            $is_secret = strpos($list[$i]['wr_option'], 'secret') !== false;
             
             $classes[] = 'gall_li';
 
@@ -58,7 +61,7 @@ include_once(G5_LIB_PATH.'/thumbnail.lib.php');
                         if ($list[$i]['is_notice']) { // 공지사항  ?>
                             <span class="is_notice" style="<?php echo $line_height_style; ?>">공지</span>
                         <?php } else {
-                            $thumb = get_list_thumbnail($board['bo_table'], $list[$i]['wr_id'], $board['bo_gallery_width'], $board['bo_gallery_height'], false, true);
+                            $thumb = $is_secret ? array('src'=>'', 'alt'=>'') : get_list_thumbnail($board['bo_table'], $list[$i]['wr_id'], $board['bo_gallery_width'], $board['bo_gallery_height'], false, true);
 
                             if($thumb['src']) {
                                 $img_content = '<img src="'.$thumb['src'].'" alt="'.$thumb['alt'].'" width="'.$board['bo_gallery_width'].'" height="'.$board['bo_gallery_height'].'"'.get_img_loading_attr($i < $board['bo_gallery_cols'] ? 'eager' : 'lazy').'>';
@@ -91,7 +94,8 @@ include_once(G5_LIB_PATH.'/thumbnail.lib.php');
                             ?>
                             <?php if ($list[$i]['comment_cnt']) { ?><span class="cnt_cmt"><span class="sound_only">댓글 </span>(<?php echo number_format($list[$i]['wr_comment']) ?>)</span><?php } ?>
                          </a>
-                         <span class="bo_cnt"><?php echo utf8_strcut(strip_tags($list[$i]['wr_content']), 68, '..'); ?></span>
+                         <?php if ($can_read && !$is_secret && function_exists('get_site_list_fields') && $s_line = get_site_list_fields($list[$i])) { ?><p class="s_lf"><?php echo $s_line; ?></p><?php } ?>
+                         <?php if ($can_read && !$is_secret) { ?><span class="bo_cnt"><?php echo utf8_strcut(strip_tags($list[$i]['wr_content']), 68, '..'); ?></span><?php } ?>
                     </div>
 
                     <div class="gall_info">
@@ -110,7 +114,7 @@ include_once(G5_LIB_PATH.'/thumbnail.lib.php');
         <?php if (count($list) == 0) { echo "<li class=\"empty_list\">게시물이 없습니다.</li>"; } ?>
     </ul>
 
-    <?php include($board_theme_path.'/list_tail.php'); ?>
+    <?php include(get_theme_path('board/list_tail.php')); ?>
     </form>
 </div>
 <!-- } 게시판 목록 끝 -->

@@ -146,6 +146,6 @@ if ($board['bo_use_signature'] && $view['mb_id']) {
     $signature = conv_content($signature, 1);
 }
 
-include_once($board_theme_path.'/view.php');
+include_once(get_theme_path('board/view.php'));
 
 @include_once($board_theme_path.'/view.tail.php');

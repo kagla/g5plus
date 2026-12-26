@@ -122,7 +122,7 @@ else
 $comment_action_url = https_url(G5_BBS_DIR)."/write_comment_update.php";
 $comment_common_url = short_url_clean(G5_BBS_URL.'/board.php?'.clean_query_string($_SERVER['QUERY_STRING']));
 
-include_once($board_theme_path.'/view_comment.php');
+include_once(get_theme_path('board/view_comment.php'));
 
 if (!$member['mb_id']) // 비회원일 경우에만
     echo '<script src="'.G5_JS_URL.'/md5.js"></script>'."\n";

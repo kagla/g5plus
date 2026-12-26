@@ -387,7 +387,7 @@ include_once('./board_head.php');
 
 $action_url = https_url(G5_BBS_DIR)."/write_update.php";
 
-include_once ($board_theme_path.'/write.php');
+include_once (get_theme_path('board/write.php'));
 
 include_once('./board_tail.php');
 @include_once ($board_theme_path.'/write.tail.php');

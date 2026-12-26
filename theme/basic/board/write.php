@@ -2,7 +2,7 @@
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
 // add_stylesheet('css 구문', 출력순서); 숫자가 작을 수록 먼저 출력됨
-add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 0);
+add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').'">', 0);
 ?>
 
 <section id="bo_w">
@@ -53,6 +53,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
     <?php if ($is_category) {
         // 관리자는 공지 분류도 고를 수 있다. (get_category_option 과 같다)
         $categories = array_filter(array_map('trim', explode('|', $board['bo_category_list'].($is_admin ? '|공지' : ''))), 'strlen');
+        if ($w === '' && !$ca_name) $ca_name = $sca; // 분류를 고른 목록에서 글쓰기를 누르면 그 분류로 시작한다
     ?>
     <fieldset class="bo_w_cate write_div">
         <legend class="sound_only">분류</legend>
@@ -109,6 +110,8 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
             <input type="text" name="wr_subject" value="<?php echo $subject ?>" id="wr_subject" required class="frm_input full_input required" maxlength="255">
         </div>
     </div>
+
+    <?php if (function_exists('print_site_write_fields')) print_site_write_fields(); // 업종 테마: 매물의 가격, 시공의 평수처럼 게시판마다 더 받는 칸 ?>
 
     <div class="write_div">
         <label for="wr_content" class="bo_w_lb">내용<strong class="sound_only"> 필수</strong></label>

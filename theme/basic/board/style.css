@@ -284,6 +284,7 @@
 #bo_gall .bo_tit .fa-link {margin-left:4px;color:var(--text-3);font-size:13px}
 #bo_gall .bo_tit .new_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
 #bo_gall .bo_tit .hot_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
+#bo_gall .bo_tit .fa-heart {margin-left:4px;color:var(--link);font-size:13px}
 #bo_gall .bo_tit .fa-lock {display:inline-block;line-height:16px;color:var(--text-3);text-align:center;vertical-align:middle}
 #bo_gall .gall_info {line-height:1.5em;line-height:20px}
 #bo_gall .gall_info i, #bo_gall .gall_cnt i {font-size:12px}

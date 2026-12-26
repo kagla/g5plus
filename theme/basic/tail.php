@@ -95,4 +95,4 @@ $(function() {
 </script>
 
 <?php
-include_once(G5_THEME_PATH."/tail.sub.php");
+include_once(get_theme_path('tail.sub.php'));

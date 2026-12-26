@@ -15,7 +15,7 @@ $colspan = 4 + ($is_checkbox ? 1 : 0) + ($is_good ? 1 : 0);
 
 <!-- 게시판 목록 시작 { -->
 <div id="bo_list" style="max-width:<?php echo $width; ?>">
-    <?php include($board_theme_path.'/list_head.php'); ?>
+    <?php include(get_theme_path('board/list_head.php')); ?>
 
     <form name="fboardlist" id="fboardlist" action="<?php echo G5_BBS_URL; ?>/board_list_update.php" onsubmit="return fboardlist_submit(this);" method="post">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table ?>">
@@ -98,7 +98,7 @@ $colspan = 4 + ($is_checkbox ? 1 : 0) + ($is_good ? 1 : 0);
     </table>
     <?php } ?>
 
-    <?php include($board_theme_path.'/list_tail.php'); ?>
+    <?php include(get_theme_path('board/list_tail.php')); ?>
     </form>
 </div>
 <!-- } 게시판 목록 끝 -->

@@ -474,7 +474,7 @@ a.btn_admin,.btn_admin {display:inline-block;color:var(--link);text-decoration:n
 .td_group {width:80px;text-align:center}
 .td_mb_id {width:100px;text-align:center}
 .td_mng {width:80px;text-align:center}
-.td_name {width:100px;text-align:left}
+.td_name {width:124px;text-align:left;white-space:nowrap}
 .td_nick {width:100px;text-align:center}
 .td_num {width:50px;text-align:center}
 .td_numbig {width:80px;text-align:center}
@@ -523,13 +523,10 @@ box-shadow:0 1px 10px rgba(0,0,0,.1)}
 
 /* 사이드뷰 */
 .sv_wrap {position:relative;font-weight:normal}
-.sv_wrap .sv {z-index:1000;display:none;margin:5px 0 0;font-size:0.92em;background:var(--btn-dark);
--webkit-box-shadow:2px 2px 3px 0px rgba(0,0,0,0.2);
--moz-box-shadow:2px 2px 3px 0px rgba(0,0,0,0.2);
-box-shadow:2px 2px 3px 0px rgba(0,0,0,0.2)}
+.sv_wrap .sv {z-index:1000;display:none;margin:5px 0 0;border:1px solid var(--line);border-radius:4px;font-size:0.92em;background:var(--surface);box-shadow:0 2px 8px var(--shadow)}
 .sv_wrap .sv:before {content:"";position:absolute;top:-6px;left:15px;width:0;height:0;border-style:solid;border-width:0 6px 6px 6px;border-color:transparent transparent var(--line-strong) transparent}
-.sv_wrap .sv a {display:inline-block;margin:0;padding:0 10px;line-height:30px;width:100px;font-weight:normal;color:var(--text-3)}
-.sv_wrap .sv a:hover {background:#000;color:var(--on-primary)}
+.sv_wrap .sv a {display:block;margin:0;padding:0 10px;line-height:32px;width:110px;font-weight:normal;color:var(--text-2)}
+.sv_wrap .sv a:hover {background:var(--surface-2);color:var(--link)}
 .sv_member {color:var(--text)}
 .sv_on {display:block !important;position:absolute;top:23px;left:0px;width:auto;height:auto}
 .sv_nojs .sv {display:block}
