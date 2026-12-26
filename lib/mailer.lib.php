@@ -44,7 +44,7 @@ function mailer($fname, $fmail, $to, $subject, $content, $type=0, $file="", $cc=
         $mail->FromName = $fname;
         $mail->Subject = $subject;
         $mail->AltBody = ""; // optional, comment out and test
-        $mail->msgHTML($content);
+        $mail->msgHTML(g5_clean_url_html($content));
         $mail->addAddress($to);
         if ($cc)
             $mail->addCC($cc);

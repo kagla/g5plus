@@ -52,7 +52,8 @@ function g5_is_clean_url_path($path)
 }
 
 // 같은 사이트의 페이지 주소에서 .php 를 뺀다. 다른 주소는 그대로 돌려준다.
-function g5_clean_url($url)
+// $base_dir 는 상대 주소의 기준이 되는 폴더(예: bbs/)이며, 넘기지 않으면 지금 페이지의 폴더이다.
+function g5_clean_url($url, $base_dir = null)
 {
     static $site = null;
 
@@ -76,57 +77,68 @@ function g5_clean_url($url)
     }
 
     list(, $host, $path, $rest) = $m;
+    $dir = $base_dir === null ? $site['dir'] : $base_dir;
 
     if ($host && strcasecmp(preg_replace('~^(?:https?:)?//~i', '', $host), $site['host']) !== 0) {
         return $url;
     }
 
-    if (preg_match('/^(.*?)([^\/]+)\.php$/i', $path, $m)) {
-        $file = null;
+    $file = null;
 
-        if ($path[0] === '/') {
-            if (strpos($path, $site['base']) === 0) {
-                $file = substr($path, strlen($site['base']));
+    if ($path !== '' && $path[0] === '/') {
+        if (strpos($path, $site['base']) === 0) {
+            $file = substr($path, strlen($site['base']));
+        }
+    } else if (!$host && $dir !== null) {
+        $file = $dir.$path;
+    }
+
+    if ($file !== null) {
+        // ./ 와 ../ 를 정리한다.
+        $segments = array();
+        foreach (explode('/', $file) as $segment) {
+            if ($segment === '..') {
+                array_pop($segments);
+            } else if ($segment !== '.' && $segment !== '') {
+                $segments[] = $segment;
             }
-        } else if (!$host && $site['dir'] !== null) {
-            $file = $site['dir'].$path;
         }
 
-        if ($file !== null) {
-            // ./ 와 ../ 를 정리한다.
-            $segments = array();
-            foreach (explode('/', $file) as $segment) {
-                if ($segment === '..') {
-                    array_pop($segments);
-                } else if ($segment !== '.' && $segment !== '') {
-                    $segments[] = $segment;
-                }
-            }
+        if (preg_match('/^(.*?)([^\/]+)\.php$/i', $path, $m) && g5_is_clean_url_path(implode('/', $segments))) {
+            $path = $m[2] === 'index' ? ($m[1] === '' ? './' : $m[1]) : $m[1].$m[2];
+        }
 
-            if (g5_is_clean_url_path(implode('/', $segments))) {
-                $path = $m[2] === 'index' ? ($m[1] === '' ? './' : $m[1]) : $m[1].$m[2];
+        // 주소 안에 담은 상대 주소는 그 주소를 여는 페이지의 폴더가 기준이다.
+        if ($path !== '') {
+            if (substr($file, -1) !== '/') {
+                array_pop($segments);
             }
+            $dir = $segments ? implode('/', $segments).'/' : '';
         }
     }
 
     // 로그인 후 돌아갈 주소처럼 주소 안에 담은 주소
     if (stripos($rest, '.php') !== false) {
-        $rest = preg_replace_callback('/([?&;](?:url|return_url)=)([^&#]*)/i', 'g5_clean_url_query', $rest);
+        $parts = preg_split('/([?&;](?:url|return_url)=)([^&#]*)/i', $rest, -1, PREG_SPLIT_DELIM_CAPTURE);
+        for ($i = 2, $count = count($parts); $i < $count; $i += 3) {
+            $parts[$i] = g5_clean_url_query($parts[$i], $dir);
+        }
+        $rest = implode('', $parts);
     }
 
     return $host.$path.$rest;
 }
 
-function g5_clean_url_query($m)
+function g5_clean_url_query($value, $dir)
 {
-    $url = urldecode($m[2]);
-    $clean = g5_clean_url($url);
+    $url = urldecode($value);
+    $clean = g5_clean_url($url, $dir);
 
     if ($clean === $url) {
-        return $m[0];
+        return $value;
     }
 
-    return $m[1].(strpos($m[2], '%') === false ? $clean : urlencode($clean));
+    return strpos($value, '%') === false ? $clean : urlencode($clean);
 }
 
 // 출력할 HTML에서 링크, 폼, 스크립트에 있는 주소의 .php 를 뺀다. 본문 글자와 입력값은 바꾸지 않는다.
@@ -176,7 +188,7 @@ function g5_clean_url_script($script)
         return $script;
     }
 
-    $clean = preg_replace_callback('~(?:\b(\w+)\s*\+\s*)?(["\'])((?:[^"\'\s<>\\\\]|\\\\/)*?\.php)(?=["\'?\#])~i', 'g5_clean_url_script_part', $script);
+    $clean = preg_replace_callback('~(?:\b(\w+)\s*\+\s*)?(["\'])((?:[^"\'\s<>\\\\]|\\\\/)*?\.php(?:\?(?:[\w\-]+=[\w\-]*&(?:amp;)?)*(?:url|return_url)=[\w\-./:%]*\.php)?)(?=["\'?&\#])~i', 'g5_clean_url_script_part', $script);
 
     return $clean === null ? $script : $clean;
 }
