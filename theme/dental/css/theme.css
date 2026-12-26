@@ -1,0 +1,121 @@
+@charset "utf-8";
+
+/* 베이직 테마의 모양에서 치과 테마만 다르게 하는 것. 다른 css 보다 나중에 불러온다.
+   색은 color.css 의 변수를 쓰고, 1024px 와 768px 에서 모양이 바뀐다. */
+
+/* 글꼴: SUIT 는 theme.config.php 의 주소에서 불러온다.
+   늦게 도착하면 맑은 고딕이 먼저 보이는데, 바뀔 때 글자 크기가 달라지지 않도록 폭과 높이를 맞춘다. (한글, 띄어쓰기, 숫자, 영문 순) */
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:87.4%;ascent-override:113.3%;descent-override:29.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;size-adjust:87.4%;ascent-override:113.3%;descent-override:29.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+20,U+A0;size-adjust:65.4%;ascent-override:151.3%;descent-override:39.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+20,U+A0;size-adjust:65.4%;ascent-override:151.3%;descent-override:39.7%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:104.8%;ascent-override:94.5%;descent-override:24.8%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+2C,U+2E,U+30-3A;size-adjust:101.6%;ascent-override:97.5%;descent-override:25.6%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic');font-weight:400 500;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:100.5%;ascent-override:98.5%;descent-override:25.9%;line-gap-override:0%}
+@font-face {font-family:'SUIT Fallback';src:local('Malgun Gothic Bold');font-weight:600 700;unicode-range:U+21-2B,U+2D,U+2F,U+3B-7E;size-adjust:99.1%;ascent-override:99.9%;descent-override:26.2%;line-gap-override:0%}
+
+:root {
+    --font:'SUIT Variable', 'SUIT Fallback', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    --card:20px;
+    --btn:25px;
+    --photo:20px;
+    --field:12px;
+}
+
+/* 위쪽 */
+#hd {position:sticky;top:0;z-index:80;background:var(--bg);transition:box-shadow 0.2s}
+#hd.is_stuck {box-shadow:0 1px 0 var(--line)}
+#hd > .t_wide {display:flex;align-items:center;gap:8px;height:82px}
+#hd .t_logo {color:var(--link);font-size:23px;font-weight:700}
+#hd nav {flex:1}
+#hd .s_gnb {display:flex;justify-content:center;gap:4px}
+#hd .s_gnb > li > a {padding:28px 17px;font-size:17px;font-weight:500}
+#hd .s_gnb > li > a:hover, #hd .s_gnb > li > [aria-current] {color:var(--link)}
+#hd .tel {margin-right:8px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#hd .tools {display:flex}
+#hd .tools .hd_me {display:none}
+
+/* 첫 화면 */
+.dt_hero {display:grid;grid-template-columns:minmax(0, 1.15fr) minmax(0, 0.95fr) minmax(0, 0.62fr);align-items:end;gap:28px;padding-top:34px;padding-bottom:70px}
+.dt_hero .txt {align-self:center}
+.dt_hero h2 {font-size:54px;font-weight:600;line-height:1.24;letter-spacing:-0.055em}
+.dt_hero .sub {max-width:400px;margin:20px 0 30px;color:var(--text-2);font-size:18px}
+.dt_hero img {display:block;width:100%;height:auto;object-fit:cover}
+.dt_hero .arch {overflow:hidden;border-radius:300px 300px 24px 24px;background:var(--primary-soft)}
+.dt_hero .arch img {aspect-ratio:4 / 5.4;object-position:62% 50%}
+.dt_hero .side img {aspect-ratio:3 / 4;border-radius:24px}
+.dt_hero .side p {margin-top:12px;color:var(--text-3);font-size:14px}
+
+/* 증상으로 찾기 */
+.dt_sign .cols {display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr);gap:28px}
+.dt_sign .list button {display:flex;align-items:center;justify-content:space-between;width:100%;padding:17px 22px;border:0;border-radius:16px;background:none;font-size:18px;text-align:left}
+.dt_sign .list .s_ico {opacity:0;color:var(--link)}
+.dt_sign .list button:hover {background:var(--surface-3)}
+.dt_sign .list [aria-pressed=true] {background:var(--surface);color:var(--link);font-weight:600}
+.dt_sign .list [aria-pressed=true] .s_ico {opacity:1}
+.dt_sign .card {padding:38px 40px;border-radius:24px;background:var(--surface)}
+.dt_sign .card[hidden] {display:none}
+.dt_sign .card > p {min-height:88px;font-size:19px;line-height:1.7}
+.dt_sign dl {margin:22px 0 28px;border-top:1px solid var(--line)}
+.dt_sign dl div {display:flex;padding:14px 0;border-bottom:1px solid var(--line)}
+.dt_sign dt {flex:0 0 120px;color:var(--text-3)}
+.dt_sign dd {font-weight:600}
+
+/* 진료 과목 */
+.dt_care ul {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:1px;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--line)}
+.dt_care a {display:block;height:100%;padding:30px 26px 32px;background:var(--surface)}
+.dt_care a:hover {background:var(--primary-soft)}
+.dt_care .s_ico {width:32px;height:32px;color:var(--link)}
+.dt_care h3 {margin-top:18px;font-size:19px;font-weight:600}
+.dt_care p {margin-top:4px;color:var(--text-3);font-size:15px;line-height:1.55}
+
+/* 둘러보기 */
+.dt_tour .s_in {display:grid;grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr);align-items:center;gap:40px}
+.dt_tour img {display:block;width:100%;height:auto;aspect-ratio:4 / 3;border-radius:24px;object-fit:cover}
+.dt_tour img:last-child {align-self:end;aspect-ratio:1 / 1}
+.dt_tour h2 {font-size:30px;font-weight:600;letter-spacing:-0.04em}
+.dt_tour p {margin-top:12px;color:var(--text-2)}
+
+.dt_news .s_in {display:grid;grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr);gap:64px}
+.s_step .no {border-radius:50%}
+#ft {background:var(--primary-soft);border-top:0}
+
+@media (max-width: 1240px) {
+    #hd .tel {display:none}
+}
+@media (max-width: 1024px) {
+    #hd > .t_wide {height:68px}
+    .dt_hero {grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr);padding-bottom:40px}
+    .dt_hero h2 {font-size:42px}
+    .dt_hero .side {display:none}
+    .dt_care ul {grid-template-columns:repeat(2, minmax(0, 1fr))}
+    .dt_tour .s_in {grid-template-columns:1fr 1fr}
+    .dt_tour img:last-child {display:none}
+    .dt_news .s_in {gap:36px}
+}
+@media (max-width: 768px) {
+    #hd > .t_wide {height:60px}
+    #hd .t_logo {font-size:21px}
+    #hd .t_btn {display:none}
+    #hd .tools {margin-right:-10px}
+    .dt_hero {grid-template-columns:1fr;gap:26px;padding-top:18px;padding-bottom:20px}
+    .dt_hero h2 {font-size:37px}
+    .dt_hero .sub {margin:14px 0 20px;font-size:17px}
+    .dt_hero .arch {border-radius:200px 200px 20px 20px}
+    .dt_hero .arch img {aspect-ratio:1 / 1.05}
+    .dt_sign .cols {grid-template-columns:1fr;gap:14px}
+    .dt_sign .list {display:flex;flex-wrap:wrap;gap:8px}
+    .dt_sign .list button {width:auto;padding:9px 15px;border-radius:20px;background:var(--surface);font-size:15px}
+    .dt_sign .list [aria-pressed=true] {background:var(--primary);color:var(--on-primary)}
+    .dt_sign .list .s_ico {display:none}
+    .dt_sign .card {padding:24px 22px;border-radius:20px}
+    .dt_sign .card > p {min-height:0;font-size:17px}
+    .dt_sign dt {flex-basis:92px}
+    .dt_sign .t_btn {width:100%}
+    .dt_care a {padding:20px 18px}
+    .dt_care h3 {margin-top:12px;font-size:17px}
+    .dt_care p {font-size:14px}
+    .dt_tour .s_in {grid-template-columns:1fr;gap:20px}
+    .dt_tour h2 {font-size:25px}
+    .dt_news .s_in {grid-template-columns:1fr;gap:44px}
+}
