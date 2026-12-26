@@ -579,7 +579,6 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
 .tbl_head03 thead th {padding-left:8px;padding-right:8px;font-size:1em;white-space:nowrap}
 .pesonal .tbl_frm01 th, .pesonal .tbl_frm01 td {border:0;background:transparent}
 .tbl_frm01 .frm_address {width:100%;margin-top:5px}
-#display_pay_button .btn01, #display_pay_button .btn_cancel {display:block;box-sizing:border-box;width:-moz-fit-content;width:fit-content;height:38px;margin:10px auto 0;padding:0 16px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);color:var(--text-2);font-size:14px;font-weight:normal;line-height:36px;text-align:center}
 #sod_fin .sod_left .tbl_wrap table {border:0}
 #sod_fin .sod_left .tbl_wrap td {height:auto}
 #sod_addr .mng_btn {text-align:center}

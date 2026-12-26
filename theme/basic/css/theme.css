@@ -491,7 +491,6 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 #sod_frm_sum {border-radius:14px}
 #sod_frm #sod_frm_sum h2, #sod_frm_sum h2 {font-size:18px}
 #display_pay_button .btn_submit {border:0;font-size:16px;font-weight:600}
-#display_pay_button .btn01, #display_pay_button .btn_cancel {border:0;color:var(--text-2);line-height:38px}
 #sod_fin_cancel .sod_fin_c_btn {color:var(--text-2)}
 #sod_addr .td_mng .mng_btn {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px}
 #sod_addr .td_mng .sel_address {background:var(--primary-soft);color:var(--link)}

@@ -989,9 +989,6 @@ if ($coupon_duplicate) {
 }
 
 
-include_once(G5_SHOP_PATH.'/ordermail1.inc.php');
-include_once(G5_SHOP_PATH.'/ordermail2.inc.php');
-
 // SMS BEGIN --------------------------------------------------------
 // 주문고객과 쇼핑몰관리자에게 SMS 전송
 if($config['cf_sms_use'] && ($default['de_sms_use2'] || $default['de_sms_use3'])) {
@@ -1172,9 +1169,17 @@ if($is_member) {
 
 $is_noti_pay = isset($is_noti_pay) ? $is_noti_pay : false;
 
+$order_view_url = G5_SHOP_URL.'/orderinquiryview.php?od_id='.$od_id.'&amp;uid='.$uid;
+$order_redirected = $is_noti_pay ? false : shop_order_redirect_first($order_view_url);
+
+include_once(G5_SHOP_PATH.'/ordermail1.inc.php');
+include_once(G5_SHOP_PATH.'/ordermail2.inc.php');
+
 if( $is_noti_pay ){
     $order_id = $od_id;
     return;
 }
 
-goto_url(G5_SHOP_URL.'/orderinquiryview.php?od_id='.$od_id.'&amp;uid='.$uid);
+if ($order_redirected) exit;
+
+goto_url($order_view_url);

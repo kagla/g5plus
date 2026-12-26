@@ -104,6 +104,36 @@ function shop_order_access_password($order_id)
     return $state['password_hash'];
 }
 
+// 주문 완료 화면으로 먼저 보내고 남은 일(메일)은 이어서 한다. 메일 서버가 느리거나 꺼져 있어도 주문자가 기다리지 않는다.
+// 이미 내보낸 내용이 있으면 먼저 보낼 수 없으므로 false를 돌려준다. 그때는 일을 마친 뒤 goto_url()을 쓴다.
+function shop_order_redirect_first($url)
+{
+    if (headers_sent()) return false;
+
+    run_event('goto_url', $url);
+    header('Location: '.g5_clean_url(str_replace('&amp;', '&', $url)));
+
+    // 다음 화면이 이 요청의 세션과 주문 잠금을 기다리지 않게 먼저 푼다.
+    session_write_close();
+    shop_order_state_unlock_all();
+    ignore_user_abort(true);
+
+    while (ob_get_level() && @ob_end_clean());
+
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } else {
+        header('Content-Length: 0');
+        header('Connection: close');
+        flush();
+    }
+
+    // 응답은 끝났으므로 뒤에서 나오는 출력은 버린다.
+    ob_start(function () { return ''; });
+
+    return true;
+}
+
 function shop_order_access_forget($order_id)
 {
     shop_order_state_complete($order_id);
