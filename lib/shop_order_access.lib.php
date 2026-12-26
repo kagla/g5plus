@@ -9,6 +9,8 @@ function shop_order_access_fail()
 {
     header('Cache-Control: no-store, private');
     header('Referrer-Policy: no-referrer');
+    // 주문서가 뒤에서 부른 요청이면 답이 그대로 알림에 뜨므로 글만 보낸다.
+    if (defined('G5_ORDER_DATA_AJAX')) die('결제 요청을 확인할 수 없습니다. 결제 내역을 확인한 후 다시 시도해 주십시오.');
     alert('결제 요청을 확인할 수 없습니다. 결제 내역을 확인한 후 다시 시도해 주십시오.', G5_SHOP_URL);
     exit;
 }

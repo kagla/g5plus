@@ -55,8 +55,8 @@ $post_settle_method = isset($_POST['settle_method']) ? $_POST['settle_method'] :
 
 // 테스트 결제 때 PAYCO site_cd, site_key 재설정
 if($default['de_card_test'] && (($post_settle_method == '간편결제' || $post_settle_method == '간편결제') && (isset($_POST['payco_direct']) && $_POST['payco_direct'] === 'Y') )) {
-    $g_conf_site_cd = 'S6729';
-    $g_conf_site_key = '';
+    $g_conf_site_cd = 'T0000';
+    $g_conf_site_key = '3grptw1.zW0GSo4PQdaGvsF__';
 }
 
 if(!(preg_match("/^T000/", $g_conf_site_cd) || $default['de_card_test'])) {

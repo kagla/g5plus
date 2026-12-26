@@ -32,14 +32,14 @@ ob_start();
 // 결제대행사별 코드 include (주문버튼)
 require_once(G5_SHOP_PATH.'/'.$default['de_pg_service'].'/orderform.3.php');
 
+$order_pay['buttons'] = ob_get_clean();
+
+ob_start();
+
 if ($default['de_escrow_use']) {
     // 결제대행사별 코드 include (에스크로 안내)
     require_once(G5_SHOP_PATH.'/'.$default['de_pg_service'].'/orderform.4.php');
 }
-
-$order_pay['buttons'] = ob_get_clean();
-
-ob_start();
 ?>
 <script>
 function forderform_check(f)
@@ -58,7 +58,8 @@ function forderform_check(f)
     }
     if (!settle_check)
     {
-        alert("결제방식을 선택하십시오.");
+        alert("결제수단을 선택해 주세요.");
+        $("#sod_frm_paysel input").first().trigger("focus");
         return false;
     }
 

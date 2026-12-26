@@ -46,9 +46,10 @@ $g_conf_site_cd  = $default['de_kcp_mid'];
 $g_conf_site_key = $default['de_kcp_site_key'];
 
 // 테스트 결제 때 PAYCO site_cd, site_key 재설정
-if($default['de_card_test'] && isset($_POST['od_settle_case']) && $_POST['od_settle_case'] == '간편결제') {
-    $g_conf_site_cd = 'S6729';
-    $g_conf_site_key = '';
+// 결제창을 연 코드와 승인받는 코드가 같아야 하므로 PAYCO 일 때만 바꾼다. (shop/orderform.sub.php)
+if($default['de_card_test'] && isset($_POST['od_settle_case']) && $_POST['od_settle_case'] == '간편결제' && isset($_POST['payco_direct']) && $_POST['payco_direct'] === 'Y') {
+    $g_conf_site_cd = 'T0000';
+    $g_conf_site_key = '3grptw1.zW0GSo4PQdaGvsF__';
 }
 
 if (preg_match("/^T000/", $g_conf_site_cd) || $default['de_card_test']) {

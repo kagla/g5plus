@@ -6,6 +6,10 @@
         include(G5_MSHOP_PATH.'/kcp/rest_register.php');
         exit;
     }
+    // SOAP 모듈이 없으면 아래 라이브러리에서 멈춰 빈 알림만 뜨므로 까닭을 알려준다. (답은 쉼표로 나눈다)
+    if (!class_exists('SoapClient')) {
+        exit('95XX,,,결제를 시작하지 못했습니다. 서버에 PHP SOAP 모듈이 필요합니다.');
+    }
     require_once(G5_MSHOP_PATH.'/kcp/KCPComLibrary.php');              // library [수정불가]
 
 ?>

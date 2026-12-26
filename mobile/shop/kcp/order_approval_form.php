@@ -36,7 +36,8 @@ $data = shop_order_access_load($access_order_id, 'kcp');
 
     /* kcp와 통신후 kcp 서버에서 전송되는 결제 요청 정보*/
     $req_tx          = isset($_POST["req_tx"]) ? $_POST["req_tx"] : ''; // 요청 종류
-    $res_cd          = isset($_POST["res_cd"]) ? $_POST["res_cd"] : ''; // 응답 코드
+    $res_cd          = isset($_POST["res_cd"]) && is_string($_POST["res_cd"]) ? $_POST["res_cd"] : ''; // 응답 코드
+    $res_msg         = isset($_POST["res_msg"]) && is_string($_POST["res_msg"]) ? $_POST["res_msg"] : ''; // 응답 메시지
     $tran_cd         = isset($_POST["tran_cd"]) ? $_POST["tran_cd"] : ''; // 트랜잭션 코드
     $ordr_idxx       = isset($_POST["ordr_idxx"]) ? $_POST["ordr_idxx"] : ''; // 쇼핑몰 주문번호
     $good_name       = isset($_POST["good_name"]) ? $_POST["good_name"] : ''; // 상품명
@@ -89,6 +90,9 @@ $data = shop_order_access_load($access_order_id, 'kcp');
         $rcvr_name = iconv('euc-kr', 'utf-8', $rcvr_name);
         $rcvr_add1 = iconv('euc-kr', 'utf-8', $rcvr_add1);
         $rcvr_add2 = iconv('euc-kr', 'utf-8', $rcvr_add2);
+        // 간편결제 거절 메시지는 KCP 에서 이미 깨진 채로 오기도 한다.
+        if (!mb_check_encoding($res_msg, 'UTF-8')) $res_msg = iconv('euc-kr', 'utf-8//IGNORE', $res_msg);
+        if ($res_msg == '' || strpos($res_msg, "\xEF\xBF\xBD") !== false) $res_msg = '다른 결제수단을 선택해 주세요.';
     }
     
     // 에스크로 변수 ( 간편결제의 경우 N 으로 변경 )
@@ -216,6 +220,15 @@ $data = shop_order_access_load($access_order_id, 'kcp');
             document.location.href = "<?php echo $js_return_url; ?>";
             return false;
         }
+
+        <?php if ($res_cd != '' && $res_cd !== '0000' && $enc_data == '') { // KCP 가 결제를 거절하고 돌려보낸 때. 다시 등록하면 다른 오류로 바뀌어 까닭을 알 수 없다. ?>
+        else
+        {
+            alert(<?php echo json_encode('결제하지 못했습니다. ['.$res_cd.'] '.$res_msg, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
+            document.location.href = "<?php echo $js_return_url; ?>";
+            return false;
+        }
+        <?php } ?>
 
         if (sm_form.enc_data.value != "" && sm_form.enc_info.value != "" && sm_form.tran_cd.value !="" )
         {

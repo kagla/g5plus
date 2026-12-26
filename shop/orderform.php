@@ -355,25 +355,25 @@ if($is_mobile_order) {
 $escrow_title = $default['de_escrow_use'] ? '에스크로<br>' : '';
 $settle_cases = array();
 
-// 무통장입금 사용
-if ($default['de_bank_use'])
-    $settle_cases['bank'] = array('value' => '무통장', 'label' => '무통장입금');
-
-// 가상계좌 사용
-if ($default['de_vbank_use'])
-    $settle_cases['vbank'] = array('value' => '가상계좌', 'label' => $escrow_title.'가상계좌');
+// 신용카드 사용
+if ($default['de_card_use'])
+    $settle_cases['card'] = array('value' => '신용카드', 'label' => '신용카드');
 
 // 계좌이체 사용 (토스페이먼츠 v2 - 퀵계좌이체 명칭 사용)
 if ($default['de_iche_use'])
     $settle_cases['iche'] = array('value' => '계좌이체', 'label' => $escrow_title.($default['de_pg_service'] == 'toss' ? '퀵계좌이체' : '계좌이체'));
 
+// 가상계좌 사용
+if ($default['de_vbank_use'])
+    $settle_cases['vbank'] = array('value' => '가상계좌', 'label' => $escrow_title.'가상계좌');
+
 // 휴대폰 사용
 if ($default['de_hp_use'])
     $settle_cases['hp'] = array('value' => '휴대폰', 'label' => '휴대폰');
 
-// 신용카드 사용
-if ($default['de_card_use'])
-    $settle_cases['card'] = array('value' => '신용카드', 'label' => '신용카드');
+// 무통장입금 사용
+if ($default['de_bank_use'])
+    $settle_cases['bank'] = array('value' => '무통장', 'label' => '무통장입금');
 
 // 간편결제 사용
 $easypay_buttons = '';

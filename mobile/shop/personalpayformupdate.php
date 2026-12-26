@@ -223,8 +223,12 @@ $pp_lg_mid = ($pp_pg === 'lg' && isset($LGD_MID))
     ? sql_escape_string($LGD_MID) : '';
 
 // 결제정보 입력
+$pp_email = isset($pp_email) ? get_email_address($pp_email) : '';
+$pp_hp = isset($pp_hp) ? $pp_hp : '';
 $sql = " update {$g5['g5_shop_personalpay_table']}
-            set pp_pg               = '$pp_pg',
+            set pp_email            = '$pp_email',
+                pp_hp               = '$pp_hp',
+                pp_pg               = '$pp_pg',
                 pp_kcp_site_cd    = '$pp_kcp_site_cd',
                 pp_lg_mid         = '$pp_lg_mid',
                 pp_tno              = '".sql_real_escape_string($pp_tno)."',

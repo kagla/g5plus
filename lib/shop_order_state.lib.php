@@ -150,14 +150,22 @@ function shop_order_checkout_restore()
     }
 }
 
+// 개인결제는 주문번호가 늘 같아서, 결제창을 열었다 그만두면 다른 기기나 새 접속에서는 번호표(token)가 없어 계속 거절된다.
+// 승인 전이고 서버 세션이 이 개인결제를 열어 둔 상태면 나중에 연 쪽이 이어받는다. 먼저 연 쪽은 승인 전에 거절된다.
+function shop_order_state_can_take($id, $row)
+{
+    return $row['status'] === 'pending' && isset($_POST['pp_id']) && is_string($_POST['pp_id']) &&
+        $_POST['pp_id'] === (string)$id && (string)get_session('ss_personalpay_id') === (string)$id;
+}
+
 function shop_order_state_save($id, $state)
 {
     shop_order_state_lock('order', $id);
     $previous = shop_order_state_meta($id);
     if ($previous) {
         $token = shop_order_state_token($id);
-        if (!$token || !shop_order_equals($previous['token_hash'], hash('sha256', $token)) ||
-            $previous['status'] !== 'pending') shop_order_access_fail();
+        if ((!$token || !shop_order_equals($previous['token_hash'], hash('sha256', $token)) ||
+            $previous['status'] !== 'pending') && !shop_order_state_can_take($id, $previous)) shop_order_access_fail();
     }
     $token = $id.'.'.shop_order_random_hex(32);
     $state['version'] = 2;
@@ -184,7 +192,8 @@ function shop_order_state_can_save($id)
     $old = shop_order_state_meta($id);
     if (!$old) return;
     $token = shop_order_state_token($id);
-    if ($old['status'] !== 'pending' || !$token || !shop_order_equals($old['token_hash'], hash('sha256', $token))) shop_order_access_fail();
+    if (($old['status'] !== 'pending' || !$token || !shop_order_equals($old['token_hash'], hash('sha256', $token))) &&
+        !shop_order_state_can_take($id, $old)) shop_order_access_fail();
 }
 
 function shop_order_state_load($id, $pg)

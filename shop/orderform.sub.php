@@ -49,14 +49,14 @@ ob_start();
 // 결제대행사별 코드 include (주문버튼)
 require_once(G5_SHOP_PATH.'/'.$default['de_pg_service'].'/orderform.3.php');
 
+$order_pay['buttons'] = ob_get_clean();
+
+ob_start();
+
 if ($default['de_escrow_use']) {
     // 결제대행사별 코드 include (에스크로 안내)
     require_once(G5_SHOP_PATH.'/'.$default['de_pg_service'].'/orderform.4.php');
 }
-
-$order_pay['buttons'] = ob_get_clean();
-
-ob_start();
 
 if( empty($inicis_pro_use) && ($default['de_inicis_lpay_use'] || $default['de_inicis_kakaopay_use']) ){   //이니시스 L.pay 또는 이니시스 카카오페이 사용시
     require_once(G5_SHOP_PATH.'/inicis/lpay_order.script.php');
@@ -117,7 +117,8 @@ function forderform_check(f)
     }
     if (!settle_check)
     {
-        alert("결제방식을 선택하십시오.");
+        alert("결제수단을 선택해 주세요.");
+        $("#sod_frm_paysel input").first().trigger("focus");
         return false;
     }
 
@@ -263,7 +264,7 @@ function forderform_check(f)
                 } else {
                     if(typeof f.payco_direct !== "undefined") f.payco_direct.value = "Y";
                     <?php if($default['de_card_test'] && !(kcp_rest_enabled())) { ?>
-                    f.site_cd.value      = "S6729";
+                    f.site_cd.value      = "T0000"; // 에스크로 시험 코드(T0007)로는 PAYCO 를 열 수 없다.
                     <?php } ?>
                 }
 

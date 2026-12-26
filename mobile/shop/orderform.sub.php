@@ -543,7 +543,8 @@ function orderfield_check(f)
     }
     if (!settle_check)
     {
-        alert("결제방식을 선택하십시오.");
+        alert("결제수단을 선택해 주세요.");
+        $("#sod_frm_paysel input").first().trigger("focus");
         return false;
     }
 

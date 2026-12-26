@@ -98,15 +98,15 @@ a.gnb_2da:hover, a.gnb_2da:focus {background:var(--surface-2);color:var(--text)}
 .sv_wrap .sv a {border-radius:7px}
 .sv_wrap .sv:before, .more_opt:before, .more_opt:after, #bo_v_ans .more_add:before, #bo_v_ans .more_add:after,
 #sit_star_sns .sns_area:before, #sit_star_sns .sns_area:after, .review_tp_cnt .sps_opt_li:before, .review_tp_cnt .sps_opt_li:after {display:none}
-.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #sod_bsk_list #mod_option_frm, #sod_list #cp_frm, #sod_frm_pay #sc_coupon_frm, #sod_frm_pay #od_coupon_frm,
-.sod_right .sod_info_option .sod_ifop_tit .od_coupon, .hd_pops {border:1px solid var(--pop-line);border-radius:16px;box-shadow:var(--pop-shadow)}
+.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #sod_bsk_list #mod_option_frm, #sod_list #cp_frm, #sod_frm_dc #sc_coupon_frm, #sod_frm_dc #od_coupon_frm, .hd_pops {border:1px solid var(--pop-line);border-radius:16px;box-shadow:var(--pop-shadow)}
 .hd_pops {overflow:hidden}
 .bo_sch_bg, .review_detail_cnt, #sod_bsk_list .mod_option_bg, .sod_fin_bg, #gnb_all_bg, #category_all_bg {background:var(--dim)}
 /* 쿠폰 창은 뒤를 덮는 상자가 따로 없어 그림자를 화면 밖까지 넓혀 덮는다 */
-#sod_list #cp_frm, #sod_frm_pay #sc_coupon_frm, #sod_frm_pay #od_coupon_frm {box-shadow:var(--pop-shadow), 0 0 0 200vmax var(--dim)}
+#sod_list #cp_frm, #sod_frm_dc #sc_coupon_frm, #sod_frm_dc #od_coupon_frm {box-shadow:var(--pop-shadow), 0 0 0 200vmax var(--dim)}
 #sod_fin_cancelfrm .btn_frmline {height:44px;padding:0;border-radius:var(--field);background:var(--primary);color:var(--on-primary);font-weight:600}
 .od_coupon .btn_close {border-left:0}
 :is(#cp_frm, #sc_coupon_frm, #od_coupon_frm) .tbl_head02 :is(th, td) {text-align:center}
+.od_coupon .cp_apply {height:34px;border:0;border-radius:10px;background:var(--surface-2);font-weight:600;line-height:34px}
 /* 다크모드에서는 그림자가 잘 보이지 않으므로 떠 있는 창의 바탕을 카드보다 한 단계 밝게 한다 */
 html[data-color="dark"] :is(.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #mod_option_frm, #cp_frm, #sc_coupon_frm, #od_coupon_frm, .od_coupon, .hd_pops, #gnb_all, #category,
     .gnb_2dul_box, .side_cate_2, .sv, #autosave_pop, .more_opt, .more_add, .menulist, .sns_area, .sps_opt_li, .coupon_info) {
@@ -469,11 +469,11 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 #sod_bsk #sod_bsk_tot .sod_bsk_cnt {background:none}
 #sod_bsk #sod_bsk_tot .sod_bsk_cnt strong {color:var(--link);font-size:20px}
 
-/* 주문서: 왼쪽은 적는 칸, 오른쪽은 금액과 결제 */
+/* 주문서: 왼쪽은 적는 칸, 오른쪽은 결제 금액과 주문하기 */
 .shop-content:not(.is_index) {display:flow-root}
 #sod_frm section h2, .pesonal h2 {padding:14px 0 6px;border-bottom:0;font-size:18px}
 .od_people_hd {margin-bottom:12px;padding:10px 0 0;border-bottom:0}
-#sod_frm .od_people_hd h2 {padding:0;font-size:19px}
+#sod_frm .od_people_hd h2, .od_people_hd h2 {padding:0;font-size:19px}
 .od_people .od_chk {font-weight:500}
 .od_field textarea {border-radius:var(--field)}
 .od_field textarea:focus {border-color:var(--primary);outline:0}
@@ -484,22 +484,14 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .od_addr_pick label {border:0;background:var(--surface-2);font-weight:500}
 #od_addr_edit {border:0;background:var(--surface-2);font-weight:600}
 #od_addr_edit:hover {background:var(--surface-3)}
-#forderform .sod_right #sod_bsk_tot, .sod_right .pay_tbl, .sod_right #od_tot_price, #forderform .od_pay_buttons_el, #sod_frm_pay .sod_frm_point, #sod_point {border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.sod_right .sod_info_bt li span {font-weight:500}
-.sod_right .sod_info_bt li strong, #sod_frm #sod_bsk_tot .sod_bsk_cnt strong {color:var(--text)}
-#sod_frm_pay .pay_tbl th {width:98px;padding-left:15px;font-weight:500}
-#sod_frm_pay .pay_tbl td {padding-right:15px}
-#sod_frm_pay .pay_tbl tr:last-child th, #sod_frm_pay .pay_tbl tr:last-child td {border-bottom:0}
-#sod_frm_pay .pay_tbl td .btn_frmline {width:auto;height:28px;margin-left:4px;padding:0 11px;border:0;background:var(--primary-soft);font-size:13px;line-height:28px}
-#sod_frm_pay .pay_tbl td .btn_frmline:hover {background:var(--primary);color:var(--on-primary)}
-.sod_right #od_tot_price {border:0;background:var(--primary-soft)}
-.sod_right #od_tot_price strong {color:var(--link)}
-#forderform .od_pay_buttons_el {padding:15px}
-#sod_frm_pt_alert {color:var(--text-3);font-size:14px}
-#od_pay_sl .lb_icon {width:calc(50% - 6px);margin:8px 6px 0 0;border-radius:var(--round)}
-#od_pay_sl input[type="radio"]:checked + .lb_icon {border:2px solid var(--primary);color:var(--link);font-weight:600}
-#settle_bank {border-top:1px solid var(--line);border-radius:14px;margin-top:10px}
-#display_pay_button {padding:14px 0 0;border:0;background:none}
+.od_dc .btn_frmline, .od_dc .cp_cancel, .od_point button {border:0;border-radius:var(--field);background:var(--surface-2);font-weight:600}
+.od_dc .btn_frmline, .od_dc .cp_cancel {border-radius:9px;line-height:34px}
+.od_point button {height:auto}
+.od_dc .btn_frmline:hover, .od_dc .cp_cancel:hover, .od_point button:hover {background:var(--surface-3)}
+#sod_frm_paysel .lb_icon {border-radius:12px}
+#settle_bank {border-radius:14px}
+#sod_frm_sum {border-radius:14px}
+#sod_frm #sod_frm_sum h2, #sod_frm_sum h2 {font-size:18px}
 #display_pay_button .btn_submit {border:0;font-size:16px;font-weight:600}
 #display_pay_button .btn01, #display_pay_button .btn_cancel {border:0;color:var(--text-2);line-height:38px}
 #sod_fin_cancel .sod_fin_c_btn {color:var(--text-2)}

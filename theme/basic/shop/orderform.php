@@ -192,133 +192,104 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         </section>
         <?php } ?>
         <!-- } 주문 확인 끝 -->
-    </div>
 
-    <div class="sod_right">
-        <!-- 주문상품 합계 시작 { -->
-        <div id="sod_bsk_tot">
-            <ul>
-                <li class="sod_bsk_sell">
-                    <span>주문</span>
-                    <strong><?php echo number_format($tot_sell_price); ?></strong>원
-                </li>
-                <li class="sod_bsk_coupon">
-                    <span>쿠폰할인</span>
-                    <strong id="ct_tot_coupon">0</strong>원
-                </li>
-                <li class="sod_bsk_dvr">
-                    <span>배송비</span>
-                    <strong><?php echo number_format($send_cost); ?></strong>원
-                </li>
-                <li class="sod_bsk_point">
-                    <span>포인트</span>
-                    <strong><?php echo number_format($tot_point); ?></strong>점
-                </li>
-               <li class="sod_bsk_cnt">
-                    <span>총계</span>
-                    <strong id="ct_tot_price"><?php echo number_format($tot_price); ?></strong>원
-                </li>
-
-            </ul>
-        </div>
-        <!-- } 주문상품 합계 끝 -->
-
-        <!-- 결제정보 입력 시작 { -->
-        <section id="sod_frm_pay">
-            <h2>결제정보</h2>
-
-            <div class="pay_tbl">
-                <table>
-                <tbody>
-                <?php if($oc_cnt > 0) { ?>
-                <tr>
-                    <th scope="row">주문할인</th>
-                    <td>
-                        <strong id="od_cp_price">0</strong>원
-                        <input type="hidden" name="od_cp_id" value="">
-                        <button type="button" id="od_coupon_btn" class="btn_frmline">쿠폰적용</button>
-                    </td>
-                </tr>
-                <?php } ?>
-                <?php if($sc_cnt > 0) { ?>
-                <tr>
-                    <th scope="row">배송비할인</th>
-                    <td>
-                        <strong id="sc_cp_price">0</strong>원
-                        <input type="hidden" name="sc_cp_id" value="">
-                        <button type="button" id="sc_coupon_btn" class="btn_frmline">쿠폰적용</button>
-                    </td>
-                </tr>
-                <?php } ?>
-
-                <tr>
-                    <th>추가배송비</th>
-                    <td><strong id="od_send_cost2">0</strong>원<br>(지역에 따라 추가되는 도선료 등의 배송비입니다.)</td>
-                </tr>
-                </tbody>
-                </table>
+        <!-- 할인 시작 { -->
+        <?php if ($oc_cnt > 0 || $sc_cnt > 0 || $use_point) { ?>
+        <section id="sod_frm_dc" class="od_people">
+            <div class="od_people_hd"><h2>할인</h2></div>
+            <?php if ($oc_cnt > 0) { ?>
+            <div class="od_dc">
+                <span class="od_dc_tit">주문 쿠폰</span>
+                <strong id="od_cp_price">0</strong>원
+                <input type="hidden" name="od_cp_id" value="">
+                <button type="button" id="od_coupon_btn" class="btn_frmline">쿠폰적용</button>
             </div>
-            <div id="od_tot_price">
-                <span>총 주문금액</span>
-                <strong class="print_price"><?php echo number_format($tot_price); ?></strong>원
+            <?php } ?>
+            <?php if ($sc_cnt > 0) { ?>
+            <div class="od_dc">
+                <span class="od_dc_tit">배송비 쿠폰</span>
+                <strong id="sc_cp_price">0</strong>원
+                <input type="hidden" name="sc_cp_id" value="">
+                <button type="button" id="sc_coupon_btn" class="btn_frmline">쿠폰적용</button>
             </div>
-
-            <div id="od_pay_sl">
-                <div class="od_pay_buttons_el">
-                    <h3>결제수단</h3>
-                    <?php if (!$default['de_card_point']) { ?>
-                    <p id="sod_frm_pt_alert"><strong>무통장입금</strong> 이외의 결제 수단으로 결제하시는 경우 포인트를 적립해드리지 않습니다.</p>
-                    <?php } ?>
-
-                    <?php if ($settle_cases || $easypay_buttons) { ?>
-                    <fieldset id="sod_frm_paysel">
-                        <legend>결제방법 선택</legend>
-                        <?php foreach ($settle_cases as $key => $row) { ?>
-                        <input type="radio" id="od_settle_<?php echo $key; ?>" name="od_settle_case" value="<?php echo $row['value']; ?>"> <label for="od_settle_<?php echo $key; ?>" class="lb_icon <?php echo $key; ?>_icon"><?php echo $row['label']; ?></label>
-                        <?php } ?>
-                        <?php echo $easypay_buttons; ?>
-                    </fieldset>
-                    <?php } ?>
+            <?php } ?>
+            <?php if ($use_point) { // 회원이면서 포인트사용이면 ?>
+            <div class="od_field">
+                <label for="od_temp_point">포인트 <span>보유 <?php echo display_point($member['mb_point']); ?>, 최대 <em id="use_max_point"><?php echo display_point($temp_point); ?></em> 사용</span></label>
+                <div class="od_point">
+                    <input type="hidden" name="max_temp_point" value="<?php echo $temp_point; ?>">
+                    <input type="text" name="od_temp_point" value="0" id="od_temp_point" class="frm_input" inputmode="numeric" maxlength="9">
+                    <button type="button" id="od_point_all">모두 사용</button>
                 </div>
+            </div>
+            <?php } ?>
+        </section>
+        <?php } ?>
+        <!-- } 할인 끝 -->
 
-                <?php if ($default['de_bank_use']) { ?>
-                <div id="settle_bank" style="display:none">
+        <!-- 결제수단 시작 { -->
+        <section id="sod_frm_pay" class="od_people">
+            <div class="od_people_hd"><h2>결제수단</h2></div>
+
+            <?php if ($settle_cases || $easypay_buttons) { ?>
+            <fieldset id="sod_frm_paysel">
+                <legend class="sound_only">결제수단 선택</legend>
+                <?php foreach ($settle_cases as $key => $row) { ?>
+                <input type="radio" id="od_settle_<?php echo $key; ?>" name="od_settle_case" value="<?php echo $row['value']; ?>"> <label for="od_settle_<?php echo $key; ?>" class="lb_icon <?php echo $key; ?>_icon"><?php echo $row['label']; ?></label>
+                <?php } ?>
+                <?php echo $easypay_buttons; ?>
+            </fieldset>
+            <?php } else { ?>
+            <p>결제할 방법이 없습니다. 운영자에게 알려 주세요.</p>
+            <?php } ?>
+
+            <?php if ($default['de_bank_use']) { ?>
+            <div id="settle_bank" style="display:none">
+                <div class="od_field">
                     <?php if (count($bank_accounts) <= 1) { ?>
+                    <b>입금 계좌</b>
                     <input type="hidden" name="od_bank_account" value="<?php echo $bank_accounts[0]; ?>"><?php echo $bank_accounts[0]; ?>
                     <?php } else { ?>
-                    <label for="od_bank_account">입금할 계좌</label>
-                    <select name="od_bank_account" id="od_bank_account">
-                        <option value="">선택하십시오.</option>
+                    <label for="od_bank_account">입금 계좌</label>
+                    <select name="od_bank_account" id="od_bank_account" class="frm_input">
+                        <option value="">계좌를 골라 주세요</option>
                         <?php foreach ($bank_accounts as $account) { ?>
                         <option value="<?php echo $account; ?>"><?php echo $account; ?></option>
                         <?php } ?>
                     </select>
                     <?php } ?>
-                    <br><label for="od_deposit_name">입금자명</label>
-                    <input type="text" name="od_deposit_name" id="od_deposit_name" size="10" maxlength="20">
                 </div>
-                <?php } ?>
-
-                <?php if ($use_point) { // 회원이면서 포인트사용이면 ?>
-                <div class="sod_frm_point">
-                    <div>
-                        <label for="od_temp_point">사용 포인트(<?php echo $point_unit; ?>점 단위)</label>
-                        <input type="hidden" name="max_temp_point" value="<?php echo $temp_point; ?>">
-                        <input type="text" name="od_temp_point" value="0" id="od_temp_point" size="7"> 점
-                    </div>
-                    <div id="sod_frm_pt">
-                        <span><strong>보유포인트</strong><?php echo display_point($member['mb_point']); ?></span>
-                        <span class="max_point_box"><strong>최대 사용 가능 포인트</strong><em id="use_max_point"><?php echo display_point($temp_point); ?></em></span>
-                    </div>
+                <div class="od_field">
+                    <label for="od_deposit_name">입금자명</label>
+                    <input type="text" name="od_deposit_name" id="od_deposit_name" class="frm_input" maxlength="20">
                 </div>
-                <?php } ?>
-
-                <?php if (!$settle_cases && !$easypay_buttons && !$use_point) { ?>
-                <p>결제할 방법이 없습니다.<br>운영자에게 알려주시면 감사하겠습니다.</p>
-                <?php } ?>
             </div>
+            <?php } ?>
+
+            <?php if ($is_member && $tot_point > 0 && !$default['de_card_point']) { ?>
+            <p id="sod_frm_pt_alert">무통장입금으로 결제할 때만 포인트가 적립됩니다.</p>
+            <?php } ?>
         </section>
-        <!-- } 결제 정보 입력 끝 -->
+        <!-- } 결제수단 끝 -->
+    </div>
+
+    <div class="sod_right">
+        <!-- 결제 금액 시작 { -->
+        <section id="sod_frm_sum">
+            <h2>결제 금액</h2>
+            <dl>
+                <div><dt>상품 금액</dt><dd><?php echo number_format($tot_sell_price); ?>원</dd></div>
+                <div id="od_sum_coupon" style="display:none"><dt>쿠폰 할인</dt><dd>-<span>0</span>원</dd></div>
+                <div id="od_sum_point" style="display:none"><dt>포인트 사용</dt><dd>-<span>0</span>원</dd></div>
+                <div><dt>배송비</dt><dd><?php echo number_format($send_cost); ?>원</dd></div>
+                <div id="od_sum_cost2" style="display:none"><dt>지역 추가 배송비</dt><dd><span>0</span>원</dd></div>
+                <div id="od_tot_price"><dt>총 결제 금액</dt><dd><strong class="print_price"><?php echo number_format($tot_price); ?></strong>원</dd></div>
+                <?php if ($is_member && $tot_point > 0) { ?>
+                <div class="od_sum_save"><dt>적립 예정 포인트</dt><dd><?php echo number_format($tot_point); ?>점</dd></div>
+                <?php } ?>
+            </dl>
+        </section>
+        <!-- } 결제 금액 끝 -->
 
         <?php echo $order_pay['buttons']; ?>
     </div>
@@ -593,6 +564,21 @@ $(function() {
         calculate_sendcost(code);
     });
 
+    // 포인트: 쓸 수 있는 만큼, 정해진 단위로 맞춘다.
+    $("#od_temp_point").on("focus", function() {
+        if(this.value == "0") this.value = "";
+    }).on("input", function() {
+        this.value = this.value.replace(/[^0-9]/g, "");
+        calculate_order_sum();
+    }).on("blur", function() {
+        this.value = order_point();
+        calculate_order_sum();
+    });
+    $("#od_point_all").on("click", function() {
+        $("#od_temp_point").val($("input[name=max_temp_point]").val());
+        calculate_order_sum();
+    });
+
     $("#od_settle_bank").on("click", function() {
         $("#settle_bank").show();
         // 모바일 결제 모듈은 결제등록과 주문하기 단추가 나뉘어 있다.
@@ -605,6 +591,10 @@ $(function() {
         $("#show_req_btn").show();
         $("#show_pay_btn").hide();
     });
+
+    // 결제수단이 하나뿐이면 골라 둔다.
+    var $settle = $("#sod_frm_paysel input");
+    if($settle.length == 1) $settle.trigger("click");
 
     // 받는 분과 주문자
     order_people.init(<?php echo json_encode($order_self, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
@@ -646,9 +636,6 @@ function calculate_total_price()
 
     tot_sell_price = sell_price - tot_cp_price + send_cost;
 
-    $("#ct_tot_coupon").text(number_format(String(tot_cp_price)));
-    $("#ct_tot_price").text(number_format(String(tot_sell_price)));
-
     $("input[name=good_mny]").val(tot_sell_price);
     $("input[name=od_price]").val(sell_price - tot_cp_price);
     $("input[name=item_coupon]").val(tot_cp_price);
@@ -689,10 +676,34 @@ function calculate_order_price()
     var tot_price = sell_price + send_cost + send_cost2 - send_coupon;
 
     $("form[name=sm_form] input[name=good_mny], form[name=forderform] input[name=good_mny]").val(tot_price);
-    $("#od_tot_price .print_price").text(number_format(String(tot_price)));
     <?php if($temp_point > 0 && $is_member) { ?>
     calculate_temp_point();
     <?php } ?>
+    calculate_order_sum();
+}
+
+// 실제로 쓰게 될 포인트
+function order_point()
+{
+    var $point = $("input[name=od_temp_point]");
+    if(!$point.length) return 0;
+
+    var unit = <?php echo max(1, $point_unit); ?>;
+    var point = Math.min(parseInt($point.val()) || 0, parseInt($("input[name=max_temp_point]").val()) || 0);
+    return Math.floor(point / unit) * unit;
+}
+
+// 오른쪽 결제 금액
+function calculate_order_sum()
+{
+    var won = function(name) { return parseInt($("form[name=forderform] input[name="+name+"]").val()) || 0; };
+    var show = function(id, price) { $(id).toggle(price > 0).find("dd span").text(number_format(String(price))); };
+    var point = order_point();
+
+    show("#od_sum_coupon", won("item_coupon") + won("od_coupon") + won("od_send_coupon"));
+    show("#od_sum_cost2", won("od_send_cost2"));
+    show("#od_sum_point", point);
+    $("#od_tot_price .print_price").text(number_format(String(won("od_price") + won("od_send_cost") + won("od_send_cost2") - won("od_send_coupon") - point)));
 }
 
 function calculate_temp_point()
@@ -713,6 +724,7 @@ function calculate_temp_point()
 
     $("#use_max_point").text(number_format(String(temp_point))+"점");
     $("input[name=max_temp_point]").val(temp_point);
+    $("input[name=od_temp_point]").val(order_point());
 }
 
 function calculate_sendcost(code)
@@ -722,8 +734,6 @@ function calculate_sendcost(code)
         { zipcode: code },
         function(data) {
             $("input[name=od_send_cost2]").val(data);
-            $("#od_send_cost2").text(number_format(String(data)));
-
             zipcode = code;
 
             calculate_order_price();

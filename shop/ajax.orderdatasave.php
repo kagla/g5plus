@@ -1,4 +1,5 @@
 <?php
+define('G5_ORDER_DATA_AJAX', true);
 include_once('./_common.php');
 
 // 요청 출처 검증

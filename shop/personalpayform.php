@@ -66,14 +66,14 @@ if($is_mobile_pay) {
 // 결제수단
 $escrow_title = $default['de_escrow_use'] ? '에스크로 ' : '';
 $settle_cases = array();
-if ($default['de_vbank_use'])
-    $settle_cases['vbank'] = array('value' => '가상계좌', 'label' => $escrow_title.'가상계좌');
-if ($default['de_iche_use'])
-    $settle_cases['iche'] = array('value' => '계좌이체', 'label' => $escrow_title.($default['de_pg_service'] == 'toss' ? '퀵계좌이체' : '계좌이체'));
-if ($default['de_hp_use'])
-    $settle_cases['hp'] = array('value' => '휴대폰', 'label' => '휴대폰');
 if ($default['de_card_use'])
     $settle_cases['card'] = array('value' => '신용카드', 'label' => '신용카드');
+if ($default['de_iche_use'])
+    $settle_cases['iche'] = array('value' => '계좌이체', 'label' => $escrow_title.($default['de_pg_service'] == 'toss' ? '퀵계좌이체' : '계좌이체'));
+if ($default['de_vbank_use'])
+    $settle_cases['vbank'] = array('value' => '가상계좌', 'label' => $escrow_title.'가상계좌');
+if ($default['de_hp_use'])
+    $settle_cases['hp'] = array('value' => '휴대폰', 'label' => '휴대폰');
 
 include_once(get_theme_path('shop/personalpayform.php'));
 
