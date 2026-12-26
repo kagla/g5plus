@@ -75,7 +75,7 @@ input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus
 #ft_visit {color:var(--text-3)}
 #top_btn {width:40px;height:40px;border-color:var(--line);border-radius:10px;font-size:14px}
 #container_title, #wrapper_title {font-size:22px;font-weight:600;letter-spacing:-0.025em}
-#hd_pop {margin-left:var(--side)}
+#hd_pop {width:auto;margin-left:var(--side)}
 
 /* 상자: 제목은 작게, 줄 구분은 옅은 선으로 */
 .bx {margin-bottom:30px}

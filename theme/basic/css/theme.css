@@ -27,12 +27,15 @@ html:root {
     --text:#191f28;
     --text-2:#4a5462;
     --text-3:#646f7d;
-    --line:#e9edf1;
+    --line:#d3dae2;
     --line-strong:#a9b3bf;
     --box:#c3cbd4;            /* 체크 칸의 테두리 */
     --ink:#191f28;            /* 고른 분류, 현재 쪽 번호 */
     --shadow:rgba(23,35,60,.05);
-    --shadow-2:rgba(23,35,60,.14);   /* 떠 있는 상자의 그림자 */
+    --shadow-2:rgba(23,35,60,.18);   /* 떠 있는 상자의 그림자 */
+    --dim:rgba(16,22,32,.55);        /* 창을 띄울 때 뒤 화면을 덮는 색 */
+    --pop-line:#aab4c0;              /* 창의 테두리 */
+    --pop-shadow:0 24px 64px rgba(16,22,32,.3), 0 4px 14px rgba(16,22,32,.14);
 
     --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23838a95' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");   /* 고르는 칸의 화살표 */
 
@@ -49,12 +52,15 @@ html[data-color="dark"]:root {
     --text:#eef0f3;
     --text-2:#c3c9d1;
     --text-3:#a0a8b3;
-    --line:#2b3038;
+    --line:#414954;
     --line-strong:#5c6572;
     --box:#4b5361;
     --ink:#e3e6ea;
     --shadow:transparent;
     --shadow-2:rgba(0,0,0,.5);
+    --dim:rgba(0,0,0,.68);
+    --pop-line:#667080;
+    --pop-shadow:0 24px 64px rgba(0,0,0,.75), 0 4px 14px rgba(0,0,0,.5);
 }
 body {letter-spacing:-0.015em}
 a, button {transition:color .15s, background-color .15s, border-color .15s}
@@ -87,18 +93,31 @@ a.gnb_2da:hover, a.gnb_2da:focus {background:var(--surface-2);color:var(--text)}
 /* === 떠 있는 상자: 아래 메뉴, 이름 메뉴, 팝업 === */
 .gnb_2dul .gnb_2dul_box, .side_cate_2, .sv_wrap .sv, #autosave_pop, .more_opt, #bo_v_ans .more_add,
 .shop_select_to_html .menulist, #sit_star_sns .sns_area, .review_tp_cnt .sps_opt_li, .couponzone_list ul li .coupon_info {border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px var(--shadow-2);overflow:hidden}
-#gnb_all, #category {border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px var(--shadow-2);overflow:hidden}
+#gnb_all, #category {border:1px solid var(--pop-line);border-radius:16px;box-shadow:var(--pop-shadow);overflow:hidden}
 .sv_wrap .sv {padding:5px}
 .sv_wrap .sv a {border-radius:7px}
 .sv_wrap .sv:before, .more_opt:before, .more_opt:after, #bo_v_ans .more_add:before, #bo_v_ans .more_add:after,
 #sit_star_sns .sns_area:before, #sit_star_sns .sns_area:after, .review_tp_cnt .sps_opt_li:before, .review_tp_cnt .sps_opt_li:after {display:none}
 .bo_sch, .review_detail_in, #sod_fin_cancelfrm, #sod_bsk_list #mod_option_frm, #sod_list #cp_frm, #sod_frm_pay #sc_coupon_frm, #sod_frm_pay #od_coupon_frm,
-.sod_right .sod_info_option .sod_ifop_tit .od_coupon {border:0;border-radius:16px;box-shadow:0 16px 48px var(--shadow-2)}
-.bo_sch_bg, .review_detail_cnt, #sod_bsk_list .mod_option_bg, .sod_fin_bg {background:rgba(16,22,32,.4)}
-.hd_pops {border:0;border-radius:16px;box-shadow:0 16px 48px var(--shadow-2);overflow:hidden}
+.sod_right .sod_info_option .sod_ifop_tit .od_coupon, .hd_pops {border:1px solid var(--pop-line);border-radius:16px;box-shadow:var(--pop-shadow)}
+.hd_pops {overflow:hidden}
+.bo_sch_bg, .review_detail_cnt, #sod_bsk_list .mod_option_bg, .sod_fin_bg, #gnb_all_bg, #category_all_bg {background:var(--dim)}
+/* 쿠폰 창은 뒤를 덮는 상자가 따로 없어 그림자를 화면 밖까지 넓혀 덮는다 */
+#sod_list #cp_frm, #sod_frm_pay #sc_coupon_frm, #sod_frm_pay #od_coupon_frm {box-shadow:var(--pop-shadow), 0 0 0 200vmax var(--dim)}
+#sod_fin_cancelfrm .btn_frmline {height:44px;padding:0;border-radius:var(--field);background:var(--primary);color:var(--on-primary);font-weight:600}
+.od_coupon .btn_close {border-left:0}
+:is(#cp_frm, #sc_coupon_frm, #od_coupon_frm) .tbl_head02 :is(th, td) {text-align:center}
+/* 다크모드에서는 그림자가 잘 보이지 않으므로 떠 있는 창의 바탕을 카드보다 한 단계 밝게 한다 */
+html[data-color="dark"] :is(.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #mod_option_frm, #cp_frm, #sc_coupon_frm, #od_coupon_frm, .od_coupon, .hd_pops, #gnb_all, #category,
+    .gnb_2dul_box, .side_cate_2, .sv, #autosave_pop, .more_opt, .more_add, .menulist, .sns_area, .sps_opt_li, .coupon_info) {
+    --surface:#292e37;
+    --surface-2:#353b46;
+    --surface-3:#404754;
+    --line:#4d5664;
+}
 /* 사진은 상자에 꽉 차게, 글만 있으면 안쪽 여백을 준다 */
 .hd_pops_con:not(:has(img)) {box-sizing:border-box;padding:18px 20px}
-.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close, .hd_pops_footer .hd_pops_all {background:var(--surface);color:var(--text-2)}
+.hd_pops_footer, .hd_pops_footer .hd_pops_reject, .hd_pops_footer .hd_pops_close, .hd_pops_footer .hd_pops_all {background:var(--surface-2);color:var(--text-2)}
 .hd_pops_footer {border-top:1px solid var(--line)}
 .hd_pops_footer button {color:var(--text-2);font-size:14px}
 #top_btn {border:1px solid var(--line);border-radius:50%;box-shadow:0 4px 16px var(--shadow-2)}
@@ -264,7 +283,8 @@ a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:v
 #bo_v_info, #bo_v_atc {border-right:0;border-left:0}
 #bo_v_atc {border-bottom:0}
 #bo_w .bo_w_select select, .bo_sch select, .bo_sch .sch_bar {height:44px;padding:0 13px;border-radius:var(--field);box-shadow:none}
-.bo_sch .sch_bar {padding:0 0 0 13px}
+.bo_sch .sch_bar {display:flex;align-items:center;padding:0 0 0 13px}
+.bo_sch .sch_bar .sch_input {flex:1;width:auto;min-width:0}
 #bo_w .bo_w_flie .file_wr, .form_01 .bo_w_flie .file_wr, #formmail .formmail_flie .file_wr {height:44px;padding:7px 10px 7px 0;border-radius:var(--field)}
 #bo_w .bo_w_flie .lb_icon, .form_01 .bo_w_flie .lb_icon, #formmail .lb_icon {top:3px;left:4px;background:none}
 #bo_v_title {padding:6px 0 8px}

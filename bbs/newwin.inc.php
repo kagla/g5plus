@@ -58,6 +58,9 @@ if ($i == 0) echo '<span class="sound_only">팝업레이어 알림이 없습니�
             el.style.top = (parseInt(el.style.top, 10) || 0) + 28 + "px";
             el.style.left = (parseInt(el.style.left, 10) || 0) + 28 + "px";
         }
+        // 화면 오른쪽 밖으로 나가면 닫기 단추를 누를 수 없으므로 안으로 당긴다.
+        var over = el.getBoundingClientRect().right - (document.documentElement.clientWidth - 10);
+        if (over > 0) el.style.left = (parseInt(el.style.left, 10) || 0) - over + "px";
         placed.push(el);
     });
 })();
