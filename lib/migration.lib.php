@@ -31,6 +31,7 @@ function g5_migration_replace_placeholders($sql)
     $shop_prefix = defined('G5_SHOP_TABLE_PREFIX') ? G5_SHOP_TABLE_PREFIX : G5_TABLE_PREFIX . 'shop_';
     $fallbacks = array(
         'abuse_rate_table' => G5_TABLE_PREFIX . 'abuse_rate',
+        'config_extra_table' => G5_TABLE_PREFIX . 'config_extra',
         'member_auto_login_table' => G5_TABLE_PREFIX . 'member_auto_login',
         'member_cert_history_table' => G5_TABLE_PREFIX . 'member_cert_history',
         'new_win_table' => G5_TABLE_PREFIX . 'new_win',

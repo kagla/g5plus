@@ -359,6 +359,19 @@ CREATE TABLE IF NOT EXISTS `g5_config` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `g5_config_extra`
+--
+
+DROP TABLE IF EXISTS `g5_config_extra`;
+CREATE TABLE IF NOT EXISTS `g5_config_extra` (
+  `ce_name` varchar(100) NOT NULL,
+  `ce_value` text NOT NULL,
+  PRIMARY KEY (`ce_name`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `g5_cert_history`
 --
 
