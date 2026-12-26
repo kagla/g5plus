@@ -1,5 +1,8 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
+
+if ($is_comment_write)
+    add_javascript('<script src="'.G5_JS_URL.'/write_draft.js"></script>', 0);
 ?>
 
 <script>
@@ -87,7 +90,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 <!-- 댓글 쓰기 시작 { -->
 <aside id="bo_vc_w" class="bo_vc_w">
     <h2 class="sound_only">댓글쓰기</h2>
-    <form name="fviewcomment" id="fviewcomment" action="<?php echo $comment_action_url; ?>" onsubmit="return fviewcomment_submit(this);" method="post" autocomplete="off">
+    <form name="fviewcomment" id="fviewcomment" action="<?php echo $comment_action_url; ?>" onsubmit="return fviewcomment_submit(this);" method="post" autocomplete="off" data-draft="<?php echo get_draft_key($bo_table, 'c', $wr_id) ?>">
     <input type="hidden" name="w" value="<?php echo $w ?>" id="w">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table ?>">
     <input type="hidden" name="wr_id" value="<?php echo $wr_id ?>">
@@ -238,7 +241,8 @@ function fviewcomment_submit(f)
 
     <?php if($is_guest) echo chk_captcha_js();  ?>
 
-    set_comment_token(f);
+    if (!set_comment_token(f))
+        return false;
 
     document.getElementById("btn_submit").disabled = "disabled";
 
@@ -303,6 +307,7 @@ function comment_delete()
 }
 
 comment_box('', 'c'); // 댓글 입력폼이 보이도록 처리하기위해서 추가 (root님)
+write_draft.watch_comment(document.getElementById('fviewcomment'));
 
 <?php if($board['bo_use_sns'] && ($config['cf_facebook_appid'] || $config['cf_twitter_key'])) { ?>
 

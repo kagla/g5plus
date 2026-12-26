@@ -13,4 +13,4 @@ set_session('ss_write_'.$bo_table.'_token', '');
 
 $token = get_write_token($bo_table);
 
-die(json_encode(array('error'=>'', 'token'=>$token, 'url'=>'')));
+die(json_encode(array('error'=>'', 'token'=>$token, 'url'=>'', 'is_member'=>(bool) $is_member)));

@@ -4,6 +4,7 @@ include_once('./_common.php');
 include_once(G5_LIB_PATH . '/migration.lib.php');
 include_once(G5_LIB_PATH . '/shop_install.lib.php');
 include_once(G5_LIB_PATH . '/abuse_rate.lib.php');
+include_once(G5_LIB_PATH . '/db_charset.lib.php');
 
 auth_check_menu($auth, $sub_menu, 'r');
 
@@ -19,6 +20,7 @@ if ($config['cf_bbs_rewrite'] && check_need_rewrite_rules()) {
 $is_execute = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST';
 $migration_result = array('success' => true, 'applied' => 0, 'skipped' => 0, 'errors' => array());
 $shop_install_result = null;
+$charset_result = null;
 $action = '';
 
 if ($is_execute) {
@@ -29,6 +31,8 @@ if ($is_execute) {
         $shop_install_result = g5_shop_install_run();
     } elseif ($action === 'record_existing') {
         $migration_result = g5_migration_run('', true);
+    } elseif ($action === 'convert_charset') {
+        $charset_result = g5_db_charset_convert();
     } else {
         $migration_id = isset($_POST['migration_id']) ? trim($_POST['migration_id']) : '';
         $migration_result = g5_migration_run($migration_id);
@@ -51,7 +55,7 @@ if ($shop_install_result !== null && $shop_install_result['success']) {
     alert('쇼핑몰 설치가 완료되었습니다.', G5_ADMIN_URL . '/dbupgrade.php');
 } elseif ($shop_install_result !== null) {
     $db_upgrade_msg = '쇼핑몰 설치에 실패했습니다. 오류 내용을 확인해 주십시오.';
-} elseif (!$is_execute) {
+} elseif (!$is_execute || $charset_result !== null) {
     $db_upgrade_msg = $pending_count ? '확인·실행이 필요한 DB 마이그레이션이 있습니다. 아래 내용을 확인해 주십시오.' : ($unrecorded_count ? '현재 실행할 변경은 없지만 기존 상태 확인 이력이 등록되지 않았습니다.' : '현재 사용 중인 기능의 DB 마이그레이션이 모두 적용되어 있습니다.');
 } elseif (!$migration_result['success']) {
     $db_upgrade_msg = 'DB 마이그레이션에 실패했습니다. 오류 내용을 확인해 주십시오.';
@@ -67,6 +71,9 @@ if ($shop_install_result !== null && $shop_install_result['success']) {
 $abuse_rate_diagnosis = g5_abuse_rate_storage_diagnose();
 $abuse_rate_messages = g5_abuse_rate_storage_messages($abuse_rate_diagnosis);
 $abuse_rate_innodb_labels = array('YES' => '사용 가능', 'DEFAULT' => '사용 가능(기본 엔진)', 'NO' => '지원하지 않음', 'DISABLED' => '비활성화됨');
+
+// 이모지를 저장하지 못하는 예전 테이블이 남아 있는지 확인한다.
+$charset_old_tables = G5_DB_CHARSET === 'utf8mb4' ? g5_db_charset_old_tables() : array();
 
 $g5['title'] = 'DB 업그레이드';
 include_once('./admin.head.php');
@@ -163,6 +170,34 @@ $dbupgrade_token = get_admin_token();
     </table>
 </div>
 </form>
+
+<?php if (G5_DB_CHARSET === 'utf8mb4') { ?>
+<section id="db_charset" class="dbupgrade_storage">
+    <h2 class="h2_frm">이모지 저장 점검</h2>
+    <div class="local_desc01 local_desc"<?php echo $charset_old_tables === array() ? '' : ' style="color:#d00"'; ?>>
+        <?php if ($charset_old_tables === false) { ?>
+        <p><strong>확인할 수 없음:</strong> 테이블 목록을 읽지 못했습니다. DB 계정 권한을 확인해 주세요.</p>
+        <?php } elseif ($charset_old_tables) { ?>
+        <p><strong>바꿀 테이블 <?php echo count($charset_old_tables); ?>개:</strong> 이 테이블에 쓴 이모지는 ???? 로 저장되고 되살릴 수 없습니다. DB를 백업한 뒤 바꿔 주세요. 바꾸는 동안에는 글쓰기와 주문이 잠시 멈출 수 있습니다.</p>
+        <?php } else { ?>
+        <p><strong>정상:</strong> 모든 테이블이 이모지를 저장할 수 있습니다.</p>
+        <?php } ?>
+        <?php if ($charset_result !== null) { ?>
+        <p>방금 <?php echo (int) $charset_result['converted']; ?>개를 바꿨습니다.</p>
+        <?php foreach ($charset_result['errors'] as $charset_error) { ?>
+        <p>바꾸지 못함 - <?php echo htmlspecialchars($charset_error, ENT_QUOTES, 'UTF-8'); ?></p>
+        <?php } ?>
+        <?php } ?>
+    </div>
+    <?php if ($charset_old_tables) { ?>
+    <form class="dbupgrade_all_actions" method="post" action="<?php echo G5_ADMIN_URL; ?>/dbupgrade.php" onsubmit="return confirm('테이블 <?php echo count($charset_old_tables); ?>개를 이모지를 저장할 수 있게 바꾸시겠습니까? 실행 전 데이터베이스 백업을 권장합니다.');">
+        <input type="hidden" name="token" value="<?php echo $dbupgrade_token; ?>">
+        <input type="hidden" name="action" value="convert_charset">
+        <button type="submit" class="btn_submit">이모지를 저장할 수 있게 바꾸기</button>
+    </form>
+    <?php } ?>
+</section>
+<?php } ?>
 
 <section id="abuse_rate_storage" class="dbupgrade_storage">
     <h2 class="h2_frm">비밀번호 찾기 요청 제한 저장소 점검</h2>

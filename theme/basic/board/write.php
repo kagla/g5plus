@@ -3,13 +3,18 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
 // add_stylesheet('css 구문', 출력순서); 숫자가 작을 수록 먼저 출력됨
 add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 0);
+add_javascript('<script src="'.G5_JS_URL.'/write_draft.js"></script>', 0);
+add_javascript('<script src="'.G5_JS_URL.'/photo_shrink.js"></script>', 0);
+
+// 관리자는 게시판에 정한 크기보다 큰 파일도 올릴 수 있다.
+$file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size']);
 ?>
 
 <section id="bo_w">
     <h2 class="sound_only"><?php echo $g5['title'] ?></h2>
 
     <!-- 게시물 작성/수정 시작 { -->
-    <form name="fwrite" id="fwrite" action="<?php echo $action_url ?>" onsubmit="return fwrite_submit(this);" method="post" enctype="multipart/form-data" autocomplete="off" style="max-width:<?php echo $width; ?>">
+    <form name="fwrite" id="fwrite" action="<?php echo $action_url ?>" onsubmit="return fwrite_submit(this);" method="post" enctype="multipart/form-data" autocomplete="off" style="max-width:<?php echo $width; ?>" data-draft="<?php echo get_draft_key($bo_table, $w, $wr_id) ?>" data-max-size="<?php echo $file_max_bytes ?>" data-image-ext="<?php echo $config['cf_image_extension'] ?>">
     <input type="hidden" name="uid" value="<?php echo get_uniqid(); ?>">
     <input type="hidden" name="w" value="<?php echo $w ?>">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table ?>">
@@ -127,7 +132,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
 
     <?php if ($is_file && $file_count > 0) { ?>
     <div class="write_div">
-        <span class="bo_w_lb">사진과 파일 <em>한 개에 <?php echo get_filesize($board['bo_upload_size']) ?>까지</em></span>
+        <span class="bo_w_lb">사진과 파일 <em>한 개에 <?php echo get_filesize($file_max_bytes) ?>까지, 큰 사진은 자동으로 줄입니다</em></span>
         <ul id="bo_w_file">
             <?php for ($i=0; $i<$file_count; $i++) {
                 $old_file = ($w == 'u' && $file[$i]['file']) ? $file[$i] : null;
@@ -184,6 +189,8 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
     </form>
 
     <script>
+    write_draft.watch(document.getElementById("fwrite"));
+
     <?php if($write_min || $write_max) { ?>
     // 글자수 제한
     var char_min = parseInt(<?php echo $write_min; ?>); // 최소
@@ -249,7 +256,8 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_theme_url.'/style.css">', 
 
         show_file_slots();
 
-        // 관련 링크: 누를 때마다 입력칸을 하나씩 연다.
+        // 관련 링크: 누를 때마다 입력칸을 하나씩 연다. 되살린 글에 링크가 있으면 그 칸도 연다.
+        $("#bo_w_link input").filter(function() { return this.value; }).parent().prop("hidden", false);
         $("#btn_add_link").on("click", function() {
             var $hidden = $("#bo_w_link > div[hidden]");
 

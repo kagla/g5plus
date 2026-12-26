@@ -373,6 +373,12 @@ button.btn02 {display:inline-block;margin:0;padding:7px;border:1px solid var(--l
 
 .btn_confirm {text-align:right} /* 서식단계 진행 */
 
+/* 글쓰기: 쓰던 글을 되살렸을 때와 로그인이 풀렸을 때의 안내 */
+.write_notice {margin:0 0 14px;padding:12px 14px;border-radius:4px;background:var(--surface-2);color:var(--text);font-size:15px;line-height:1.6}
+.write_notice a, .write_notice button {margin-left:4px;padding:0;border:0;background:none;color:var(--link);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.photo_state {display:block;margin-top:4px;color:var(--text-2);font-size:13px;line-height:1.5}
+.photo_state:empty {display:none}
+
 .btn_submit {border:0;background:var(--primary);color:var(--on-primary);cursor:pointer;border-radius:3px}
 .btn_submit:hover {background:var(--primary-hover)}
 .btn_close {border:1px solid var(--line);cursor:pointer;border-radius:3px;background:var(--surface)}

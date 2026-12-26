@@ -7,7 +7,7 @@
 ## 요구사항
 
 - PHP 7.0 이상 (PHP 8.3 이상 권장)
-- MySQL 5.0 이상 또는 이와 호환되는 MariaDB
+- MySQL 5.5 이상 또는 이와 호환되는 MariaDB
 - Linux 호환 운영체제
 
 ### PHP 확장

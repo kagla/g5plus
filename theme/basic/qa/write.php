@@ -3,12 +3,18 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
 // add_stylesheet('css 구문', 출력순서); 숫자가 작을 수록 먼저 출력됨
 add_stylesheet('<link rel="stylesheet" href="'.$qa_theme_url.'/style.css">', 0);
+add_javascript('<script src="'.G5_JS_URL.'/write_draft.js"></script>', 0);
+add_javascript('<script src="'.G5_JS_URL.'/photo_shrink.js"></script>', 0);
+
+// 최고관리자는 1:1문의 설정에 정한 크기보다 큰 파일도 올릴 수 있다.
+$file_max_bytes = get_upload_max_bytes($is_admin === 'super' ? 0 : $qaconfig['qa_upload_size']);
 ?>
 
 <section id="bo_w">
     <h2>1:1문의 작성</h2>
     <!-- 게시물 작성/수정 시작 { -->
-    <form name="fwrite" id="fwrite" action="<?php echo $action_url ?>" onsubmit="return fwrite_submit(this);" method="post" enctype="multipart/form-data" autocomplete="off">
+    <form name="fwrite" id="fwrite" action="<?php echo $action_url ?>" onsubmit="return fwrite_submit(this);" method="post" enctype="multipart/form-data" autocomplete="off" data-draft="<?php echo get_draft_key('1:1', $w, $qa_id) ?>" data-max-size="<?php echo $file_max_bytes ?>" data-image-ext="<?php echo $config['cf_image_extension'] ?>">
+    <input type="hidden" name="uid" value="<?php echo get_uniqid(); ?>">
     <input type="hidden" name="w" value="<?php echo $w ?>">
     <input type="hidden" name="qa_id" value="<?php echo $qa_id ?>">
     <input type="hidden" name="sca" value="<?php echo $sca ?>">
@@ -109,6 +115,8 @@ add_stylesheet('<link rel="stylesheet" href="'.$qa_theme_url.'/style.css">', 0);
     </form>
 
     <script>
+    write_draft.watch(document.getElementById("fwrite"));
+
     function html_auto_br(obj)
     {
         if (obj.checked) {
@@ -167,6 +175,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$qa_theme_url.'/style.css">', 0);
         }
         <?php } ?>
 
+        var is_expired = false;
         $.ajax({
             type: "POST",
             url: g5_bbs_url+"/ajax.write.token.php",
@@ -175,6 +184,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$qa_theme_url.'/style.css">', 0);
             async: false,
             dataType: "json",
             success: function(data) {
+                is_expired = check_login_expired(f, data);
                 if (typeof data.token !== "undefined") {
                     token = data.token;
 
@@ -185,6 +195,9 @@ add_stylesheet('<link rel="stylesheet" href="'.$qa_theme_url.'/style.css">', 0);
                 }
             }
         });
+
+        if (is_expired)
+            return false;
 
         document.getElementById("btn_submit").disabled = "disabled";
 

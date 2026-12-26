@@ -666,8 +666,32 @@ function font_resize(id, rmv_class, add_class, othis)
 /**
  * 댓글 수정 토큰
 **/
+// 글을 쓰는 사이에 로그인이 풀렸으면 등록하지 않고 알린다. 그대로 등록하면 쓴 글이 사라진다.
+// data: 서버가 돌려준 값. is_member 가 false 면 로그인이 풀린 것이다.
+function check_login_expired(f, data)
+{
+    var $notice = $(f).find(".login_expired"), has_file;
+
+    if (!g5_is_member || data.is_member !== false) {
+        $notice.remove();
+        return false;
+    }
+
+    if (!$notice.length) {
+        has_file = $(f).find("input[type=file]").filter(function() { return this.value; }).length > 0;
+        $notice = $('<p class="write_notice login_expired" role="alert">로그인이 풀려서 아직 등록하지 않았습니다. 쓴 글은 그대로 있습니다.'+(has_file ? ' 고른 사진과 파일은 로그인한 뒤 다시 골라 주세요.' : '')+' <a>로그인하고 이어서 쓰기</a></p>');
+        $notice.find("a").attr("href", g5_bbs_url+"/login?url="+encodeURIComponent(document.location.href.replace(/#.*$/, "")+(f.id == "fviewcomment" ? "#bo_vc_w" : "")));
+        $(f).find(":submit").last().parent().before($notice);
+    }
+
+    return true;
+}
+
+// 로그인이 풀렸으면 false 를 돌려준다.
 function set_comment_token(f)
 {
+    var is_expired = false;
+
     if(typeof f.token === "undefined")
         $(f).prepend('<input type="hidden" name="token" value="">');
 
@@ -679,8 +703,11 @@ function set_comment_token(f)
         cache: false,
         success: function(data, textStatus) {
             f.token.value = data.token;
+            is_expired = check_login_expired(f, data);
         }
     });
+
+    return !is_expired;
 }
 
 $(function(){
@@ -813,7 +840,8 @@ $(function(){
     });
 });
 
-function get_write_token(bo_table)
+// f 를 넘기면 로그인이 풀렸을 때 그 폼에 알리고 false 를 돌려준다.
+function get_write_token(bo_table, f)
 {
     var token = "";
 
@@ -833,7 +861,7 @@ function get_write_token(bo_table)
                 return false;
             }
 
-            token = data.token;
+            token = f && check_login_expired(f, data) ? false : data.token;
         }
     });
 
@@ -873,7 +901,10 @@ $(function() {
         }
 
         var bo_table = f.bo_table.value;
-        var token = get_write_token(bo_table);
+        var token = get_write_token(bo_table, f);
+
+        if(token === false)
+            return false;
 
         if(!token) {
             alert("토큰 정보가 올바르지 않습니다.");

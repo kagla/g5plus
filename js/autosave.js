@@ -30,7 +30,10 @@ function autosave() {
                 },
                 type: "POST",
                 success: function(data){
-                    if (data) {
+                    // 로그인이 풀리면 0 을 돌려준다. 이때는 임시 저장되지 않았다.
+                    if ($.trim(data) === "0") {
+                        check_login_expired(document.getElementById("fwrite"), { is_member: false });
+                    } else if (data) {
                         $("#autosave_count").html(data);
                         $("#autosave_time").text(new Date().toTimeString().substr(0, 5) + "에 임시 저장했습니다");
                     }

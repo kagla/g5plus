@@ -2310,6 +2310,81 @@ function sql_insert_id($link=null)
 }
 
 
+// 여러 사람이 같은 순간에 저장하면 InnoDB 가 교착 상태(1213)를 풀려고 한쪽의 저장을 취소한다. 취소된 SQL 은 잠시 뒤 다시 실행한다.
+// 끝내 저장하지 못하면 false 를 돌려주므로, 부르는 쪽에서 사용자에게 알려야 한다.
+function sql_query_retry($sql, $max_try=5)
+{
+    global $g5;
+
+    for ($i=1; $i<=$max_try; $i++) {
+        $result = sql_query($sql, false);
+        if ($result)
+            return $result;
+
+        $errno = mysqli_errno($g5['connect_db']);
+        if ($errno != 1213)
+            break;
+
+        usleep(mt_rand(10, 40) * 1000 * $i);
+    }
+
+    @error_log('[g5 sql_query_retry] '.$errno.': '.mysqli_error($g5['connect_db']).' | file: '.(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : ''));
+
+    return false;
+}
+
+
+// 저장한 글의 uid 를 브라우저에 알려 js/write_draft.js 가 보관해 둔 쓰던 글을 지우게 한다.
+function set_saved_uid($uid)
+{
+    @setcookie('g5_saved_uid', preg_replace('/[^0-9]/', '', (string) $uid), 0, '/', G5_COOKIE_DOMAIN);
+}
+
+
+// 글쓰기 화면에서 쓰던 글을 보관할 이름. 같은 탭에서 다른 회원이 로그인하면 보이지 않게 회원마다 다르다.
+function get_draft_key($table, $w, $id)
+{
+    global $member;
+
+    return md5($table.'|'.$w.'|'.$id.'|'.$member['mb_id']);
+}
+
+
+// 파일 하나의 최대 크기(바이트). 서버 설정(upload_max_filesize)과 $limit 가운데 작은 값이다.
+function get_upload_max_bytes($limit=0)
+{
+    $size = trim((string) ini_get('upload_max_filesize'));
+    $bytes = (float) $size;
+
+    switch (strtolower(substr($size, -1))) {
+        case 'g': $bytes *= 1024;
+        case 'm': $bytes *= 1024;
+        case 'k': $bytes *= 1024;
+    }
+
+    if ($limit > 0 && ($bytes <= 0 || $limit < $bytes))
+        $bytes = $limit;
+
+    return (int) $bytes;
+}
+
+
+// 게시판 글을 저장하고 wr_id 를 돌려준다. 저장하지 못하면 0 을 돌려준다.
+// 글 번호(wr_num)를 정하면서 저장하는 동안 다른 글이 끼어들지 않게 게시판마다 한 번에 하나씩 저장한다.
+function insert_write($write_table, $sql)
+{
+    $lock_name = 'g5wr_'.md5(G5_MYSQL_DB.'.'.$write_table);
+    $lock = sql_fetch(" select get_lock('$lock_name', 5) as got_lock ");
+
+    $wr_id = sql_query_retry($sql) ? (int) sql_insert_id() : 0;
+
+    if (!empty($lock['got_lock']))
+        sql_query(" select release_lock('$lock_name') ");
+
+    return $wr_id;
+}
+
+
 function sql_num_rows($result)
 {
     if ($result instanceof G5_sql_rows) return $result->count();

@@ -195,7 +195,10 @@ if ($w == 'c') // 댓글 입력
                      wr_8 = '$wr_8',
                      wr_9 = '$wr_9',
                      wr_10 = '$wr_10' ";
-    sql_query($sql);
+    if (!sql_query_retry($sql)) {
+        set_session('ss_datetime', '');
+        alert('댓글을 저장하지 못했습니다. 잠시 후 다시 등록해 주십시오.');
+    }
 
     $comment_id = sql_insert_id();
 

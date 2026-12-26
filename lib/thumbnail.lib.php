@@ -292,14 +292,17 @@ function thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_h
     }
 
     // 원본파일의 GD 이미지 생성
+    // 전송이 끊긴 사진처럼 읽을 수 없는 파일은 썸네일을 만들지 않는다. PHP 8 은 false 를 GD 함수에 넘기면 화면 전체가 멈춘다.
     $src = null;
     $degree = 0;
 
     if ($file_ext === 'gif') {
         $src = @imagecreatefromgif($source_file);
+        if (!$src) return;
         $src_transparency = @imagecolortransparent($src);
     } else if ($file_ext === 'jpg') {
         $src = @imagecreatefromjpeg($source_file);
+        if (!$src) return;
 
         if(function_exists('exif_read_data')) {
             // exif 정보를 기준으로 회전각도 구함
@@ -332,9 +335,11 @@ function thumbnail($filename, $source_path, $target_path, $thumb_width, $thumb_h
         }
     } else if ($file_ext === 'png') {
         $src = @imagecreatefrompng($source_file);
+        if (!$src) return;
         @imagealphablending($src, true);
     } else if ($file_ext === 'webp') {
         $src = @imagecreatefromwebp($source_file);
+        if (!$src) return;
         @imagealphablending($src, true);
     } else {
         return;

@@ -346,9 +346,12 @@ if ($w == '' || $w == 'r') {
                      wr_8 = '$wr_8',
                      wr_9 = '$wr_9',
                      wr_10 = '$wr_10' ";
-    sql_query($sql);
+    $wr_id = insert_write($write_table, $sql);
 
-    $wr_id = sql_insert_id();
+    if (!$wr_id) {
+        set_session('ss_datetime', '');
+        alert('글을 저장하지 못했습니다. 잠시 후 다시 등록해 주십시오.');
+    }
 
     // 부모 아이디에 UPDATE
     sql_query(" update $write_table set wr_parent = '$wr_id' where wr_id = '$wr_id' ");
@@ -436,7 +439,8 @@ if ($w == '' || $w == 'r') {
                      {$sql_ip}
                      {$sql_password}
               where wr_id = '{$wr['wr_id']}' ";
-    sql_query($sql);
+    if (!sql_query_retry($sql))
+        alert('수정한 글을 저장하지 못했습니다. 잠시 후 다시 등록해 주십시오.');
 
     set_session(g5_write_edit_auth_key($bo_table, $wr_id), '');
 
@@ -697,6 +701,8 @@ for ($i=(int)$row['max_bf_no']; $i>=0; $i--)
 // 파일의 개수를 게시물에 업데이트 한다.
 $row = sql_fetch(" select count(*) as cnt from {$g5['board_file_table']} where bo_table = '{$bo_table}' and wr_id = '{$wr_id}' ");
 sql_query(" update {$write_table} set wr_file = '{$row['cnt']}' where wr_id = '{$wr_id}' ");
+
+set_saved_uid($uid);
 
 // 자동저장된 레코드를 삭제한다.
 sql_query(" delete from {$g5['autosave_table']} where as_uid = '{$uid}' ");

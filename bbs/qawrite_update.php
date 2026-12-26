@@ -476,6 +476,8 @@ if(($w == '' || $w == 'r') && trim($qaconfig['qa_admin_email'])) {
     mailer($config['cf_admin_email_name'], $qa_email, $qaconfig['qa_admin_email'], $subject, $content, 1);
 }
 
+set_saved_uid(isset($_POST['uid']) ? $_POST['uid'] : '');
+
 if($w == 'a')
     $result_url = G5_BBS_URL.'/qaview.php?qa_id='.$qa_id.$qstr;
 else if($w == 'u' && $write['qa_type'])

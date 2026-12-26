@@ -136,10 +136,12 @@ while ($row = sql_fetch_array($result))
                              wr_8 = '".addslashes($row2['wr_8'])."',
                              wr_9 = '".addslashes($row2['wr_9'])."',
                              wr_10 = '".addslashes($row2['wr_10'])."' ";
-            sql_query($sql);
+            $insert_id = insert_write($move_write_table, $sql);
 
-            $insert_id = sql_insert_id();
-            
+            // 옮기지 못한 글이 있으면 원본을 지우기 전에 멈춘다.
+            if (!$insert_id)
+                alert('글을 저장하지 못해 멈췄습니다. 원본 글은 그대로 있습니다. 대상 게시판을 확인한 뒤 다시 시도해 주십시오.');
+
             if ($next_wr_num === 0) {
                 $tmp = sql_fetch("select wr_num from $move_write_table where wr_id = '$insert_id'");
                 $next_wr_num = $tmp['wr_num'];
