@@ -228,7 +228,7 @@ if($od['od_pg'] == 'lg') {
                     <th scope="row">핸드폰</th>
                     <td><?php echo get_text($od['od_hp']); ?></td>
                 </tr>
-                <?php if ($od['od_addr1']) { // 다른 분께 보낸 주문은 보내는 분 주소가 없을 수 있다 ?>
+                <?php if ($od['od_addr1']) { // 선물 주문은 보내는 분 주소가 없을 수 있다 ?>
                 <tr>
                     <th scope="row">주 소</th>
                     <td><?php echo get_text(sprintf("(%s%s)", $od['od_zip1'], $od['od_zip2']).' '.print_address($od['od_addr1'], $od['od_addr2'], $od['od_addr3'], $od['od_addr_jibeon'])); ?></td>

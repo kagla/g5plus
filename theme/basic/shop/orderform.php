@@ -86,7 +86,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
         <section id="sod_frm_taker" class="od_people">
             <div class="od_people_hd">
                 <h2>받는 분</h2>
-                <label class="od_chk"><input type="checkbox" id="od_gift"> 다른 분께 보내요</label>
+                <label class="od_chk"><input type="checkbox" id="od_gift"> 선물로 보내기</label>
             </div>
 
             <div id="od_sender" style="display:none">
@@ -100,7 +100,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                         <input type="tel" name="od_sender_hp" id="od_sender_hp" class="frm_input required" maxlength="20">
                     </div>
                 </div>
-                <p>주문 알림은 받는 분이 아니라 보내는 분께 갑니다.</p>
+                <p>주문 알림은 선물 받는 분께 가지 않고 보내는 분께만 갑니다.</p>
             </div>
 
             <?php if ($order_addresses) { ?>

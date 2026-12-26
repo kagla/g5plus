@@ -2,14 +2,13 @@
  * 주문서의 받는 분과 보내는 분
  *
  * 주문자를 따로 묻지 않고 받는 분을 주문자(od_name, od_tel, od_hp, od_zip, od_addr...)로 함께 저장한다.
- * "다른 분께 보내요"를 고를 때만 보내는 분의 이름과 휴대폰을 더 받아 주문자로 저장한다.
+ * 보내는 분 칸은 "선물로 보내기"를 고를 때만 연다. 적는 도중에 저절로 열지 않는다.
+ * 고르지 않았어도 본인을 알고 받는 분 이름이 본인과 다르면 본인을 주문자로 저장한다.
  * 결제 모듈과 orderformupdate.php 는 예전처럼 od_ 값을 그대로 쓴다.
  */
 var order_people = {
     // 회원정보나 기본배송지에서 알아낸 본인 정보. shop/orderform.php 의 $order_self
     self: {name: "", phone: "", zip: "", addr1: "", addr2: "", addr3: "", jibeon: ""},
-    // 보내는 분 칸을 손으로 열거나 닫았으면 이름을 보고 저절로 바꾸지 않는다.
-    gift_touched: false,
     deposit_touched: false,
     // 고른 배송지에 전화번호와 휴대폰이 따로 있으면 번호를 고치기 전까지 전화번호도 지킨다.
     picked: {phone: "", tel: "", saved: false, is_default: false},
@@ -17,6 +16,7 @@ var order_people = {
     init: function(self) {
         var f = document.forderform;
         this.self = $.extend(this.self, self);
+        this.self.phone = this.hyphen(this.self.phone);
 
         var $checked = $("input[name=ad_sel_addr]:checked");
         if ($checked.length && $checked.val() != "new")
@@ -34,12 +34,11 @@ var order_people = {
         });
 
         $("#od_gift").on("click", function() {
-            order_people.gift_touched = true;
             order_people.gift(this.checked);
         });
 
-        $(f.od_b_name).on("change", function() {
-            order_people.guess_gift();
+        $("#od_b_hp, #od_sender_hp").on("input", function() {
+            order_people.hyphen_input(this);
         });
 
         $("#od_email_edit").on("click", function() {
@@ -62,6 +61,38 @@ var order_people = {
         return a.replace(/\s/g, "") == b.replace(/\s/g, "");
     },
 
+    // 전화번호에 -를 넣는다. 적는 도중의 번호도 앞에서부터 나눈다.
+    // 숫자가 아닌 글자가 있거나 국내 번호가 아니면 적은 그대로 둔다.
+    hyphen: function(tel) {
+        var n = tel.replace(/[-\s.()]/g, ""), m;
+        if (/^1[5-8]\d{0,6}$/.test(n))             // 1588-0000
+            m = n.match(/^(\d{4})(\d+)$/);
+        else if (/^02\d{0,8}$/.test(n))            // 02-000-0000, 02-0000-0000
+            m = n.match(n.length > 9 ? /^(\d{2})(\d{4})(\d+)$/ : /^(\d{2})(\d{1,3})(\d*)$/);
+        else if (/^050\d{0,9}$/.test(n))           // 0507-0000-0000
+            m = n.match(n.length > 11 ? /^(\d{4})(\d{4})(\d+)$/ : /^(\d{4})(\d{1,3})(\d*)$/);
+        else if (/^010\d{0,8}$/.test(n))           // 010-0000-0000
+            m = n.match(/^(\d{3})(\d{1,4})(\d*)$/);
+        else if (/^0[1-9]\d{0,9}$/.test(n))        // 031-000-0000, 031-0000-0000
+            m = n.match(n.length > 10 ? /^(\d{3})(\d{4})(\d+)$/ : /^(\d{3})(\d{1,3})(\d*)$/);
+        else
+            return tel;
+        return m ? $.grep(m.slice(1), function(v) { return v; }).join("-") : n;
+    },
+
+    // 적는 칸의 번호를 고치고 커서를 같은 숫자 뒤에 둔다.
+    hyphen_input: function(fld) {
+        var value = this.hyphen(fld.value);
+        if (value == fld.value)
+            return;
+        var left = fld.value.slice(0, fld.selectionStart).replace(/[^0-9]/g, "").length, at = 0;
+        for (; at < value.length && left > 0; at++)
+            if (value.charAt(at) != "-") left--;
+        fld.value = value;
+        if (document.activeElement == fld)
+            fld.setSelectionRange(at, at);
+    },
+
     // 배송지를 받는 분 칸에 넣는다. 값의 순서는 배송지 목록(orderaddress.php)과 같다.
     // 이름, 전화번호, 휴대폰, 우편번호 앞, 뒤, 기본주소, 상세주소, 참고항목, 지번구분, 배송지 이름
     pick: function(addr, is_default) {
@@ -69,6 +100,8 @@ var order_people = {
         for (var i=0; i<10; i++)
             addr[i] = addr[i] || "";
 
+        addr[1] = this.hyphen(addr[1]);
+        addr[2] = this.hyphen(addr[2]);
         this.picked = {phone: addr[2] || addr[1], tel: addr[1] || addr[2], saved: saved, is_default: is_default};
         f.od_b_name.value        = addr[0];
         f.od_b_hp.value          = this.picked.phone;
@@ -83,7 +116,6 @@ var order_people = {
         }
 
         this.sendcost();
-        this.guess_gift();
         this.mark_default();
         this.sync();
     },
@@ -128,7 +160,6 @@ var order_people = {
     // 보내는 분 칸을 열거나 닫는다.
     gift: function(on) {
         var f = document.forderform, s = this.self;
-        $("#od_gift").prop("checked", on);
         $("#od_sender").toggle(on);
 
         if (on) {
@@ -136,11 +167,11 @@ var order_people = {
             if (!f.od_sender_hp.value)   f.od_sender_hp.value   = s.phone;
 
             // 받는 분에 본인이 들어 있으면 다른 분을 적을 수 있게 비운다.
-            if (this.gift_touched && s.name && this.same_name(f.od_b_name.value, s.name)) {
+            if (s.name && this.same_name(f.od_b_name.value, s.name)) {
                 $("input[name=ad_sel_addr][value=new]").prop("checked", true);
                 this.pick([], false);
             }
-        } else if (this.gift_touched && !f.od_b_name.value && !f.od_b_addr1.value) {
+        } else if (!f.od_b_name.value && !f.od_b_addr1.value) {
             // 비워 둔 채로 되돌리면 본인 배송지를 다시 넣는다.
             var $default = $("input[name=ad_sel_addr][data-default=1]");
             if ($default.length)
@@ -155,13 +186,11 @@ var order_people = {
         this.sync();
     },
 
-    // 본인 이름과 휴대폰을 아는데 받는 분 이름이 다르면 보내는 분 칸을 열어 둔다.
-    // 그대로 두면 주문 알림 문자가 받는 분께 간다.
-    guess_gift: function() {
-        if (this.gift_touched || !this.self.name || !this.self.phone)
-            return;
-        var name = document.forderform.od_b_name.value;
-        this.gift(name != "" && !this.same_name(name, this.self.name));
+    // "선물로 보내기"를 고르지 않았지만 받는 분이 본인이 아닌지.
+    // 받는 분을 주문자로 저장하면 주문 알림 문자가 받는 분께 가므로 본인을 주문자로 저장한다.
+    is_other: function() {
+        var s = this.self, name = document.forderform.od_b_name.value;
+        return s.name != "" && s.phone != "" && name != "" && !this.same_name(name, s.name);
     },
 
     open_email: function() {
@@ -171,18 +200,19 @@ var order_people = {
 
     // 주문자 값을 맞춘다.
     sync: function() {
-        var f = document.forderform, s = this.self, gift = $("#od_gift").is(":checked");
+        var f = document.forderform, s = this.self;
+        var gift = $("#od_gift").is(":checked"), mine = gift || this.is_other();
 
         f.od_b_tel.value = f.od_b_hp.value == this.picked.phone ? this.picked.tel : f.od_b_hp.value;
 
-        f.od_name.value        = gift ? f.od_sender_name.value : f.od_b_name.value;
-        f.od_tel.value         = gift ? f.od_sender_hp.value   : f.od_b_tel.value;
-        f.od_hp.value          = gift ? f.od_sender_hp.value   : f.od_b_hp.value;
-        f.od_zip.value         = gift ? s.zip    : f.od_b_zip.value;
-        f.od_addr1.value       = gift ? s.addr1  : f.od_b_addr1.value;
-        f.od_addr2.value       = gift ? s.addr2  : f.od_b_addr2.value;
-        f.od_addr3.value       = gift ? s.addr3  : f.od_b_addr3.value;
-        f.od_addr_jibeon.value = gift ? s.jibeon : f.od_b_addr_jibeon.value;
+        f.od_name.value        = gift ? f.od_sender_name.value : (mine ? s.name  : f.od_b_name.value);
+        f.od_tel.value         = gift ? f.od_sender_hp.value   : (mine ? s.phone : f.od_b_tel.value);
+        f.od_hp.value          = gift ? f.od_sender_hp.value   : (mine ? s.phone : f.od_b_hp.value);
+        f.od_zip.value         = mine ? s.zip    : f.od_b_zip.value;
+        f.od_addr1.value       = mine ? s.addr1  : f.od_b_addr1.value;
+        f.od_addr2.value       = mine ? s.addr2  : f.od_b_addr2.value;
+        f.od_addr3.value       = mine ? s.addr3  : f.od_b_addr3.value;
+        f.od_addr_jibeon.value = mine ? s.jibeon : f.od_b_addr_jibeon.value;
 
         if (f.od_deposit_name && !this.deposit_touched)
             f.od_deposit_name.value = f.od_name.value;

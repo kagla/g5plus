@@ -1121,8 +1121,8 @@ if($is_member) {
     $sql = " select * from {$g5['g5_shop_order_address_table']}
                 where mb_id = '{$member['mb_id']}'
                   and ad_name = '$od_b_name'
-                  and ad_tel = '$od_b_tel'
-                  and ad_hp in ('$od_b_hp', '')
+                  and replace(ad_tel, '-', '') = replace('$od_b_tel', '-', '')
+                  and replace(ad_hp, '-', '') in (replace('$od_b_hp', '-', ''), '')
                   and ad_zip1 = '$od_b_zip1'
                   and ad_zip2 = '$od_b_zip2'
                   and ad_addr1 = '$od_b_addr1'
@@ -1146,6 +1146,7 @@ if($is_member) {
         $sql = " update {$g5['g5_shop_order_address_table']}
                       set ad_default = '$ad_default',
                           ad_subject = '$ad_subject',
+                          ad_tel     = '$od_b_tel',
                           ad_hp      = '$od_b_hp',
                           ad_jibeon  = '$od_b_addr_jibeon'
                     where mb_id = '{$member['mb_id']}'

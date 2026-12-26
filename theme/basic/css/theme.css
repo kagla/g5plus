@@ -498,7 +498,9 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 #od_pay_sl input[type="radio"]:checked + .lb_icon {border:2px solid var(--primary);color:var(--link);font-weight:600}
 #settle_bank {border-top:1px solid var(--line);border-radius:14px;margin-top:10px}
 #display_pay_button {padding:14px 0 0;border:0;background:none}
-#display_pay_button .btn_submit, #display_pay_button .btn01, #display_pay_button .btn_cancel {border:0;font-size:16px;font-weight:600}
+#display_pay_button .btn_submit {border:0;font-size:16px;font-weight:600}
+#display_pay_button .btn01, #display_pay_button .btn_cancel {border:0;color:var(--text-2);line-height:38px}
+#sod_fin_cancel .sod_fin_c_btn {color:var(--text-2)}
 #sod_addr .td_mng .mng_btn {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px}
 #sod_addr .td_mng .sel_address {background:var(--primary-soft);color:var(--link)}
 #sod_addr .default_lb {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px;text-align:center}

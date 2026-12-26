@@ -241,9 +241,10 @@ if($default['de_tax_flag_use']) {
 // 저장된 배송지. 화면에서 고르면 js/shop.orderform.js 가 받는 분 칸에 넣는다.
 $order_addresses = array();
 // 본인 정보. 받는 분과 보내는 분 칸을 미리 채울 때 쓴다. 회원정보에 없으면 기본배송지에서 가져온다.
+// 회원정보의 이름이 별명과 같으면 실제 이름이 아닐 수 있어 기본배송지의 이름을 먼저 쓴다.
 $order_self = array('name'=>'', 'phone'=>'', 'zip'=>'', 'addr1'=>'', 'addr2'=>'', 'addr3'=>'', 'jibeon'=>'');
 if($is_member) {
-    $order_self['name'] = $member['mb_name'];
+    $order_self['name'] = $member['mb_name'] !== $member['mb_nick'] ? $member['mb_name'] : '';
     $order_self['phone'] = $member['mb_hp'] ? $member['mb_hp'] : $member['mb_tel'];
     if($member['mb_addr1']) {
         $order_self['zip'] = $member['mb_zip1'].$member['mb_zip2'];
@@ -283,6 +284,8 @@ if($is_member) {
             }
         }
     }
+
+    if(!$order_self['name']) $order_self['name'] = $member['mb_name'];
 }
 
 $oc_cnt = $sc_cnt = 0;
