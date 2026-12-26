@@ -154,8 +154,16 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
             <?php } ?>
 
             <div class="od_field">
-                <label for="od_memo">배송 요청사항 <span>(선택)</span></label>
-                <textarea name="od_memo" id="od_memo" placeholder="예: 문 앞에 놓아 주세요"></textarea>
+                <label for="od_memo_pick">배송 요청사항</label>
+                <?php // 고른 문장을 js/shop.orderform.js 가 od_memo 에 넣는다. 기타를 고를 때만 직접 적는다. ?>
+                <select id="od_memo_pick" class="frm_input">
+                    <option value="">요청사항 없음</option>
+                    <?php foreach (array('문 앞에 놓아 주세요', '직접 받을게요. 부재 시 문 앞에 놓아 주세요', '경비실에 맡겨 주세요', '택배함에 넣어 주세요', '배송 전에 연락해 주세요') as $memo) { ?>
+                    <option value="<?php echo $memo; ?>"><?php echo $memo; ?></option>
+                    <?php } ?>
+                    <option value="etc">기타 (직접 입력)</option>
+                </select>
+                <textarea name="od_memo" id="od_memo" style="display:none" aria-label="배송 요청사항 직접 입력" placeholder="요청사항을 적어 주세요"></textarea>
             </div>
         </section>
         <!-- } 받는 분 입력 끝 -->

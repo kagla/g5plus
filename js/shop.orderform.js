@@ -12,6 +12,8 @@ var order_people = {
     deposit_touched: false,
     default_touched: false,
     // 고른 배송지에 전화번호와 휴대폰이 따로 있으면 번호를 고치기 전까지 전화번호도 지킨다.
+    // 기타에 적어 둔 요청사항. 다른 것을 골랐다가 돌아와도 남아 있게 한다.
+    memo_etc: "",
     // 마지막으로 카드에 보여준 배송지. 적다 말고 닫으면 이 배송지로 돌아간다.
     carded: null,
     picked: {name: "", phone: "", tel: "", saved: false, is_default: false},
@@ -52,6 +54,15 @@ var order_people = {
             order_people.hyphen_input(this);
             $(this).data("last", this.value);
         });
+
+        $("#od_memo_pick").on("change", function() {
+            order_people.memo();
+            if (this.value == "etc")
+                f.od_memo.focus();
+        });
+        if ($("#od_memo_pick").val() == "etc") // 뒤로 와서 브라우저가 되살린 글
+            this.memo_etc = f.od_memo.value;
+        this.memo();
 
         $(f.od_deposit_name).on("input", function() {
             order_people.deposit_touched = true;
@@ -231,6 +242,18 @@ var order_people = {
             this.carded.$radio.prop("checked", true);
             this.pick(this.carded.addr, this.carded.is_default);
         }
+    },
+
+    // 고른 배송 요청사항을 od_memo 에 넣고, 기타일 때만 적는 칸을 보여준다.
+    memo: function() {
+        var pick = $("#od_memo_pick").val(), $memo = $("#od_memo"), was_etc = $memo.is(":visible");
+        if (was_etc)
+            this.memo_etc = $memo.val();
+        $memo.toggle(pick == "etc");
+        if (pick != "etc")
+            $memo.val(pick);
+        else if (!was_etc)
+            $memo.val(this.memo_etc);
     },
 
     // 받는 분과 다른 주문자. 받는 분과 같으면 null

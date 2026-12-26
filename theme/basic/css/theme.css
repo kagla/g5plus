@@ -480,6 +480,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .od_zip .btn_address {border-radius:var(--field);background:var(--primary-soft);color:var(--link);font-weight:600}
 .od_zip .btn_address:hover {background:var(--primary);color:var(--on-primary)}
 #od_addr_card {border-radius:14px}
+.od_field select.frm_input {background:var(--arrow) no-repeat right 14px center/12px var(--surface);appearance:none}
 .od_addr_pick label {border:0;background:var(--surface-2);font-weight:500}
 #od_addr_edit {border:0;background:var(--surface-2);font-weight:600}
 #od_addr_edit:hover {background:var(--surface-3)}
