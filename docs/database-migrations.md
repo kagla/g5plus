@@ -134,7 +134,7 @@ WHERE c.ct_id IN (123)
 - 저장: `set_config_extra(array('이름' => $값))`. 값은 `addslashes`하지 않은 것을 넣는다.
 - DB업그레이드 전이라 테이블이 없으면 `get_config_extra()`가 `false`를 돌려준다.
 
-지금 쓰는 이름은 `turnstile_site_key`, `turnstile_secret_key`(캡챠 키), `theme_color`(테마 강조색)이다.
+지금 쓰는 이름은 `turnstile_site_key`, `turnstile_secret_key`(캡챠 키), `theme_color`(테마 강조색), `smtp_host`, `smtp_port`, `smtp_secure`, `smtp_user`, `smtp_password`(메일 서버)이다.
 
 ## 비밀번호 찾기 요청 제한 저장소
 

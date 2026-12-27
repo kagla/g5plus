@@ -70,9 +70,10 @@ $print_version = ($is_admin == 'super') ? 'Version ' . G5_GNUBOARD_VER : '';
     $(function() {
 
         // 위에 붙어 있는 막대와 항목 탭에 가리지 않는 자리까지 옮긴다.
+        // 항목 탭은 주소에 #이 남도록 브라우저가 옮기게 둔다. 멈추는 자리는 admin.css 의 scroll-padding-top 이다.
         var admin_head_height = $("#hd_top").outerHeight() + ($(".anchor").outerHeight() || 0) + 12;
 
-        $("a[href^='#']").anchorScroll({
+        $("a[href^='#']").not(".anchor a").anchorScroll({
             scrollSpeed: 0, // scroll speed
             offsetTop: admin_head_height, // offset for fixed top bars (defaults to 0)
             onScroll: function() {

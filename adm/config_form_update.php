@@ -249,6 +249,45 @@ if ($config_extra !== false && isset($_POST['turnstile_site_key']) && isset($_PO
     set_config_extra($turnstile);
 }
 
+// SMTP 서버. 비밀번호는 화면에 다시 보여주지 않으므로 빈 값으로 오면 저장된 것을 그대로 둔다.
+if ($config_extra !== false && isset($_POST['smtp_host'])) {
+    $smtp = array();
+    foreach (array('smtp_host', 'smtp_port', 'smtp_secure', 'smtp_user', 'smtp_password') as $key) {
+        $value = isset($_POST[$key]) && is_string($_POST[$key]) ? stripslashes($_POST[$key]) : '';
+        $smtp[$key] = trim(preg_replace('/[\x00-\x1f\x7f]/', '', $value));
+    }
+
+    if ($smtp['smtp_host'] === '') {
+        // 서버를 지우면 계정도 함께 지운다.
+        $smtp = array_fill_keys(array_keys($smtp), '');
+        $smtp['smtp_secure'] = 'ssl';
+    } else {
+        $old_smtp = $config_extra + array('smtp_host' => '', 'smtp_user' => '', 'smtp_password' => '');
+
+        if (!preg_match('/\A[a-z0-9]([a-z0-9.\-]*[a-z0-9])?\z/i', $smtp['smtp_host'])) {
+            alert('SMTP 서버는 smtp.naver.com 처럼 주소만 적어 주십시오.');
+        }
+        if (!in_array($smtp['smtp_secure'], array('ssl', 'tls', ''), true)) {
+            alert('SMTP 보안 연결을 다시 골라 주십시오.');
+        }
+        if (!ctype_digit($smtp['smtp_port']) || $smtp['smtp_port'] < 1 || $smtp['smtp_port'] > 65535) {
+            alert('SMTP 포트는 1부터 65535 사이의 숫자로 적어 주십시오.');
+        }
+
+        if ($smtp['smtp_user'] === '') {
+            $smtp['smtp_password'] = '';
+        } elseif ($smtp['smtp_password'] === '') {
+            // 저장된 비밀번호가 다른 서버나 다른 계정으로 보내지지 않게 한다.
+            if ($old_smtp['smtp_password'] === '' || strcasecmp($old_smtp['smtp_host'], $smtp['smtp_host']) !== 0 || $old_smtp['smtp_user'] !== $smtp['smtp_user']) {
+                alert('SMTP 비밀번호를 입력해 주십시오.');
+            }
+            unset($smtp['smtp_password']);
+        }
+    }
+
+    set_config_extra($smtp);
+}
+
 $sql = " update {$g5['config_table']}
             set cf_title = '{$cf_title}' {$password_lost_policy_sql},
                 cf_admin = '{$cf_admin}',

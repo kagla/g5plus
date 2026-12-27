@@ -14,6 +14,53 @@ $token = get_token();
 $g5['title'] = '메일 테스트';
 include_once('./admin.head.php');
 
+// 실패한 까닭을 보여주려고 메일 서버가 한 대답을 모은다. 서버로 보낸 쪽에는 비밀번호가 있으므로 모으지 않는다.
+$smtp_replies = array();
+$smtp_target = '';
+
+function sendmail_test_options($mail)
+{
+    global $smtp_target;
+
+    if ($mail->Mailer === 'smtp') {
+        $smtp_target = $mail->Host.':'.$mail->Port;
+        $mail->SMTPDebug = 2;
+        $mail->Debugoutput = 'sendmail_test_reply';
+    }
+
+    return $mail;
+}
+
+function sendmail_test_reply($str, $level)
+{
+    global $smtp_replies;
+
+    if (strpos($str, 'SERVER -> CLIENT:') === 0) $smtp_replies[] = trim(substr($str, 17));
+}
+
+// 실패를 알리는 대답(4xx, 5xx)만 남긴다. 연결도 되지 않았으면 대답이 없다.
+function sendmail_test_reason()
+{
+    global $smtp_replies, $smtp_target;
+
+    if ($smtp_target === '') return '';
+
+    $error = '';
+    foreach ($smtp_replies as $reply) {
+        if (preg_match('/\A[45][0-9][0-9]/', $reply)) $error = $reply;
+    }
+
+    if ($error === '') {
+        return '메일 서버('.get_text($smtp_target).')에 연결하지 못했습니다. 서버 주소, 포트, 보안 연결을 확인하십시오.';
+    }
+
+    $reason = preg_match('/\A(454|53[0-9])/', $error) ? '아이디나 비밀번호가 맞지 않습니다. 2단계 인증을 쓰는 계정은 앱 비밀번호가 필요합니다.' : '메일 서버가 메일을 받지 않았습니다.';
+
+    return $reason.'<br>서버의 대답: '.get_text($error);
+}
+
+add_replace('mail_options', 'sendmail_test_options', 100, 1);
+
 if (isset($_POST['email'])) {
     check_admin_token();
 
@@ -73,9 +120,14 @@ if (isset($_POST['email'])) {
             }
             echo '</ul>';
             echo '<div class="local_desc02 local_desc"><p>';
-            echo '발송 실패는 받는 사람의 문제가 아니라 <strong>보내는 서버(메일 발송) 설정 문제</strong>일 가능성이 높습니다.<br>';
-            echo 'SMTP 정보(주소/포트/인증)가 올바른지, 서버에서 메일 발송(sendmail/mail 함수)이 허용되어 있는지 확인하시고, 웹 서버 관리자(호스팅 업체)에게 문의해 주십시오.<br>';
-            echo '자세한 오류 내용은 서버의 PHP error_log 에 기록됩니다.<br>';
+            if ($reason = sendmail_test_reason()) {
+                echo '<strong>'.$reason.'</strong><br>';
+                echo '<a href="./config_form.php#anc_cf_mail" style="text-decoration:underline">환경설정의 기본메일환경</a>에서 SMTP 정보를 고칠 수 있습니다.';
+            } else {
+                echo '발송 실패는 받는 사람의 문제가 아니라 <strong>보내는 서버(메일 발송) 설정 문제</strong>일 가능성이 높습니다.<br>';
+                echo 'SMTP 정보(주소/포트/인증)가 올바른지, 서버에서 메일 발송(sendmail/mail 함수)이 허용되어 있는지 확인하시고, 웹 서버 관리자(호스팅 업체)에게 문의해 주십시오.<br>';
+                echo '자세한 오류 내용은 서버의 PHP error_log 에 기록됩니다.<br>';
+            }
             echo '</p></div>';
         }
 
@@ -90,8 +142,8 @@ if (isset($_POST['email'])) {
         <p>
             사이트에서 메일 서버로 메일을 전달할 수 있는지 확인합니다. 이 테스트는 받은편지함 도착을 보장하지 않습니다.<br>
             아래 입력칸에 테스트 메일을 발송하실 메일 주소를 입력하시면, [메일검사] 라는 제목으로 테스트 메일을 발송합니다.<br>
-            보내는 메일주소 : <?php echo get_sanitize_input($config['cf_admin_email']); ?><br>
-            <?php if (function_exists('domain_mail_host') && $config['cf_admin_email'] && stripos($config['cf_admin_email'], domain_mail_host()) === false) { ?>
+            보내는 메일주소 : <?php $smtp = g5_smtp_setting(); echo get_sanitize_input($smtp && filter_var($smtp['user'], FILTER_VALIDATE_EMAIL) ? $smtp['user'] : $config['cf_admin_email']); ?><br>
+            <?php if (!$smtp && function_exists('domain_mail_host') && $config['cf_admin_email'] && stripos($config['cf_admin_email'], domain_mail_host()) === false) { ?>
             <?php echo '외부메일설정이나 기타 설정을 하지 않았다면, 도메인과 다른 헤더로 여겨 스팸이나 차단될 가능성이 있습니다.<br>외부메일설정이나 기타 설정을 하지 않았다면, 기본환경설정에서 관리자 메일 주소를 name'.domain_mail_host().' 과 같은 도메인 형식으로 설정할것을 권장합니다.'; ?>
             <?php } ?>
         </p>

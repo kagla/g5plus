@@ -190,6 +190,7 @@ input:disabled, select:disabled, textarea:disabled, input[readonly], textarea[re
 /* 항목이 많은 화면의 탭. 누르면 그 항목으로 옮기고, 보고 있는 항목을 표시한다. */
 .anchor {position:sticky;top:var(--hd);z-index:20;display:flex;margin:0 0 4px;background:var(--bg);border-bottom:1px solid var(--ink);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .anchor::-webkit-scrollbar {display:none}
+html:has(.anchor a[href^="#"]) {scroll-padding-top:calc(var(--hd) + 53px)}
 .anchor li {flex:none}
 .anchor a {display:block;height:40px;padding:0 14px;border:1px solid transparent;border-bottom:0;color:var(--text-3);line-height:39px}
 .anchor a:hover {color:var(--text);text-decoration:none}
@@ -263,6 +264,7 @@ tfoot th, tfoot td {background:var(--surface-2);font-weight:600}
 .tbl_frm01 > table {border-top:1px solid var(--ink)}
 .tbl_frm01 th {width:190px;padding:15px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-weight:400;text-align:left;vertical-align:top}
 .tbl_frm01 td {padding:8px 14px;border-bottom:1px solid var(--line);text-align:left}
+.td_smtp .frm_input, .td_smtp select {margin:2px 0}
 .tbl_frm01 td :is(.frm_input, input[type="file"], select, img, iframe) {max-width:100%}
 .tbl_frm01 textarea {max-width:min(100%, 760px);height:110px}
 .tbl_frm01 th label .sound_only {display:inline !important;position:static;width:auto !important;height:auto !important;margin:0 0 0 6px !important;clip:auto;color:var(--link);font-size:12px;font-weight:400;line-height:inherit}

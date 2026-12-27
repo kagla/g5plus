@@ -14,7 +14,7 @@ $config = g5_remove_unsupported_cert_config(sql_fetch($sql));
 // 새 설정은 g5_config_extra 에 있다. DB업그레이드 전이라 테이블이 없으면 false 이다.
 $config_extra = get_config_extra();
 if ($config_extra) $config += $config_extra;
-$config += array('turnstile_site_key' => '', 'turnstile_secret_key' => '');
+$config += array('turnstile_site_key' => '', 'turnstile_secret_key' => '', 'smtp_host' => '', 'smtp_port' => '', 'smtp_secure' => 'ssl', 'smtp_user' => '', 'smtp_password' => '');
 require_once G5_LIB_PATH.'/abuse_rate.lib.php';
 $password_lost_policy = g5_password_lost_rate_policy();
 if ($password_lost_policy === false) $password_lost_policy = g5_password_lost_rate_defaults();
@@ -683,6 +683,38 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('체크하지 않으면 메일발송을 아예 사용하지 않습니다. 메일 테스트도 불가합니다.') ?>
                         </td>
                     </tr>
+                    <?php if ($config_extra !== false) { ?>
+                    <tr>
+                        <th scope="row"><label for="smtp_host">SMTP 서버</label></th>
+                        <td class="td_smtp">
+                            <?php echo help('네이버, 지메일 같은 메일 서비스로 보낼 때 적습니다. 비워 두면 config.php 에 정한 서버' . (defined('G5_SMTP') && G5_SMTP ? '(' . get_text(G5_SMTP) . ')' : '') . '로 보냅니다.') ?>
+                            <input type="text" name="smtp_host" value="<?php echo get_sanitize_input($config['smtp_host']); ?>" id="smtp_host" class="frm_input" size="30" maxlength="255" placeholder="예) smtp.naver.com" autocomplete="off">
+                            <label for="smtp_secure">보안 연결</label>
+                            <select name="smtp_secure" id="smtp_secure">
+                                <?php foreach (array('ssl' => 'SSL', 'tls' => 'TLS', '' => '사용 안 함') as $value => $text) { ?>
+                                <option value="<?php echo $value; ?>" <?php echo get_selected($config['smtp_secure'], $value); ?>><?php echo $text; ?></option>
+                                <?php } ?>
+                            </select>
+                            <label for="smtp_port">포트</label>
+                            <input type="number" name="smtp_port" value="<?php echo $config['smtp_port'] ? (int) $config['smtp_port'] : 465; ?>" id="smtp_port" class="frm_input" min="1" max="65535">
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="smtp_user">SMTP 아이디</label></th>
+                        <td>
+                            <input type="text" name="smtp_user" value="<?php echo get_sanitize_input($config['smtp_user']); ?>" id="smtp_user" class="frm_input" size="30" maxlength="255" placeholder="예) shop@naver.com" autocomplete="off">
+                            <?php echo help('메일 주소 전체를 적습니다. 사이트의 메일은 이 주소로 나가고, 답장은 원래 보낸 사람에게 갑니다.') ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="smtp_password">SMTP 비밀번호</label></th>
+                        <td>
+                            <input type="password" name="smtp_password" value="" id="smtp_password" class="frm_input" size="30" maxlength="255" placeholder="<?php echo $config['smtp_password'] !== '' ? '저장되어 있음 (바꿀 때만 입력)' : ''; ?>" autocomplete="new-password">
+                            <a href="./sendmail_test.php" class="btn_frmline">메일 테스트</a>
+                            <?php echo help('2단계 인증을 쓰는 계정은 메일 서비스에서 만든 앱 비밀번호를 적습니다. 저장한 뒤 메일 테스트로 확인하십시오.') ?>
+                        </td>
+                    </tr>
+                    <?php } ?>
                     <tr>
                         <th scope="row">비밀번호 찾기 요청 제한</th>
                         <td>
@@ -1174,6 +1206,10 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             }
         });
 
+        $("#smtp_secure").on("change", function() {
+            $("#smtp_port").val({ssl: 465, tls: 587}[this.value] || 25);
+        });
+
         $("#cf_captcha").on("change", function() {
             if ($(this).val() != 'kcaptcha') {
                 $("[class^='kcaptcha_']").hide();
@@ -1258,7 +1294,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             }
         }
 
-        f.action = "./config_form_update.php";
+        // 저장하고 돌아오면 보던 항목으로 온다. 돌아온 주소에 #이 없으면 브라우저가 여기에 붙인 #을 이어서 쓴다.
+        f.action = "./config_form_update.php" + ($(".anchor .on a").attr("href") || "");
         return true;
     }
     
