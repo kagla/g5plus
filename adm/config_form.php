@@ -710,8 +710,9 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <th scope="row"><label for="smtp_password">SMTP 비밀번호</label></th>
                         <td>
                             <input type="password" name="smtp_password" value="" id="smtp_password" class="frm_input" size="30" maxlength="255" placeholder="<?php echo $config['smtp_password'] !== '' ? '저장되어 있음 (바꿀 때만 입력)' : ''; ?>" autocomplete="new-password">
-                            <a href="./sendmail_test.php" class="btn_frmline">메일 테스트</a>
-                            <?php echo help('2단계 인증을 쓰는 계정은 메일 서비스에서 만든 앱 비밀번호를 적습니다. 저장한 뒤 메일 테스트로 확인하십시오.') ?>
+                            <input type="hidden" name="smtp_test" value="" id="smtp_test">
+                            <button type="button" class="btn_frmline" id="btn_smtp_test">저장하고 메일 테스트</button>
+                            <?php echo help('2단계 인증을 쓰는 계정은 메일 서비스에서 만든 앱 비밀번호를 적습니다.') ?>
                         </td>
                     </tr>
                     <?php } ?>
@@ -1210,6 +1211,13 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             $("#smtp_port").val({ssl: 465, tls: 587}[this.value] || 25);
         });
 
+        // 적은 값으로 시험하도록 확인을 누른 것과 같이 저장하고, 저장한 뒤에 메일 테스트로 간다.
+        $("#btn_smtp_test").on("click", function() {
+            $("#smtp_test").val("1");
+            $(".btn_save .btn_submit")[0].click();
+            $("#smtp_test").val("");
+        });
+
         $("#cf_captcha").on("change", function() {
             if ($(this).val() != 'kcaptcha') {
                 $("[class^='kcaptcha_']").hide();
@@ -1295,7 +1303,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
         }
 
         // 저장하고 돌아오면 보던 항목으로 온다. 돌아온 주소에 #이 없으면 브라우저가 여기에 붙인 #을 이어서 쓴다.
-        f.action = "./config_form_update.php" + ($(".anchor .on a").attr("href") || "");
+        f.action = "./config_form_update.php" + ($("#smtp_test").val() ? "" : $(".anchor .on a").attr("href") || "");
         return true;
     }
     

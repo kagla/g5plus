@@ -444,4 +444,4 @@ run_event('admin_config_form_update');
 
 update_rewrite_rules();
 
-goto_url('./config_form.php', false);
+goto_url(empty($_POST['smtp_test']) ? './config_form.php' : './sendmail_test.php', false);
