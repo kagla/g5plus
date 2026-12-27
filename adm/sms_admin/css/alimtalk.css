@@ -1,0 +1,48 @@
+@charset "utf-8";
+/* 알림톡 설정 */
+.alimtalk_vars code {display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px}
+.local_desc code {font-family:inherit}
+.alimtalk_layout .frm_info {overflow-wrap:anywhere}
+button.alimtalk_var {margin:0 4px 4px 0;padding:2px 7px;border:1px solid var(--btn-line);border-radius:3px;background:var(--surface-2);color:var(--text);font-size:13px;cursor:pointer}
+button.alimtalk_var:hover {background:var(--btn-hover)}
+.alimtalk_ok {color:#16794a}
+html[data-color="dark"] .alimtalk_ok {color:#5cc492}
+.alimtalk_warn {color:var(--danger)}
+.alimtalk_none {color:var(--text-3)}
+.alimtalk_status {min-width:112px}
+.alimtalk_events select {min-width:190px !important}
+.alimtalk_preview_row, .alimtalk_preview_row:hover {background:none !important}
+.alimtalk_layout {display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.alimtalk_layout .tbl_frm01 {flex:1 1 560px;min-width:0}
+.alimtalk_side {flex:0 0 300px}
+.alimtalk_side h3 {margin:0 0 8px;font-size:1em}
+.at_preview {padding:16px;text-align:left;border-radius:6px;background:#b2c7d9}
+.at_bubble {max-width:280px;border-radius:8px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12);font-size:13px;line-height:1.55;color:#222}
+.at_bubble_head {padding:8px 12px;background:#fae100;font-weight:bold;color:#3c1e1e}
+.at_bubble_body {padding:12px}
+.at_bubble_title {display:block;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #eee;font-size:16px}
+.at_bubble_msg {white-space:pre-wrap;word-break:break-all}
+.at_bubble_btns {padding:0 12px 12px}
+.at_bubble_btn {margin-top:6px;padding:7px;border-radius:4px;background:#f1f1f1;text-align:center}
+.at_bubble_url {display:block;margin-top:2px;color:#777;font-size:11px;word-break:break-all}
+.at_missing {background:#ffe1de;color:#c0392b;font-weight:bold}
+.at_error {color:#c0392b}
+.alimtalk_profiles {margin:8px 0 0;padding:0;list-style:none}
+.alimtalk_profiles li {margin:4px 0}
+.alimtalk_profiles .btn {margin-right:6px}
+/* 휴대폰: 알림 하나를 한 묶음으로 세로로 보인다. */
+@media (max-width:640px) {
+    .alimtalk_events.tbl_wrap > table, .alimtalk_events tbody {display:block;width:100%}
+    .alimtalk_events thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .alimtalk_events .alimtalk_event_row {display:grid;grid-template-columns:1fr auto;grid-template-areas:"name status" "to to" "vars vars" "tpl tpl" "btn btn";gap:6px 10px;padding:14px 0;border-bottom:1px solid var(--line)}
+    .alimtalk_events .alimtalk_event_row > td {width:auto;min-width:0;padding:0;border:0;white-space:normal}
+    .alimtalk_events .alimtalk_event_row > td:nth-child(1) {grid-area:name;font-weight:600}
+    .alimtalk_events .alimtalk_event_row > td:nth-child(2) {grid-area:to;color:var(--text-3);font-size:13px}
+    .alimtalk_events .alimtalk_event_row > td:nth-child(3) {grid-area:vars}
+    .alimtalk_events .alimtalk_event_row > td:nth-child(4) {grid-area:tpl}
+    .alimtalk_events .alimtalk_event_row > td:nth-child(5) {grid-area:status;text-align:right !important}
+    .alimtalk_events .alimtalk_event_row > td:nth-child(6) {grid-area:btn;text-align:left}
+    .alimtalk_events .alimtalk_event_row select {height:42px;font-size:16px}
+    .alimtalk_events .alimtalk_preview_row, .alimtalk_events .alimtalk_preview_row > td {display:block;padding:0;white-space:normal}
+    .alimtalk_side {flex:1 1 100%}
+}

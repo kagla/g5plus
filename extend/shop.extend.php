@@ -70,10 +70,6 @@ define('G5_SOLDOUT_CHECK', true);
 // 0 이면 재고 차감에 계속 포함됨
 define('G5_CART_STOCK_LIMIT', 3);
 
-// 아이코드 코인 최소금액 설정
-// 코인 잔액이 설정 금액보다 작을 때는 주문시 SMS 발송 안함
-define('G5_ICODE_COIN', 100);
-
 include_once(G5_LIB_PATH.'/shop.uri.lib.php');
 
 add_replace('get_pretty_url', 'add_pretty_shop_url', 10, 5);

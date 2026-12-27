@@ -643,11 +643,15 @@ a.kcp_btn, a.lg_btn, a.kg_btn, a.nicepay_btn {display:inline-block;margin:5px 0 
 [data-pg="toss"], [data-value="toss"] {--pg:#2272eb;--pg-soft:#e4effe}
 [data-pg="inicis"], [data-value="inicis"] {--pg:#7c4bd0;--pg-soft:#f0e9fc}
 [data-pg="nicepay"], [data-value="nicepay"] {--pg:#c96f00;--pg-soft:#fff0d9}
+[data-pg="aligo"] {--pg:#0a7cb0;--pg-soft:#dff2fa}
+[data-pg="bizppurio"] {--pg:#c9482b;--pg-soft:#fdeae4}
 html[data-color="dark"] :is([data-pg="kcp"], [data-value="kcp"]) {--pg:#2fb5aa;--pg-soft:#15332f}
 html[data-color="dark"] :is([data-pg="lg"], [data-value="lg"]) {--pg:#ee6aa5;--pg-soft:#3b1f2c}
 html[data-color="dark"] :is([data-pg="toss"], [data-value="toss"]) {--pg:#5a9bff;--pg-soft:#1a2b45}
 html[data-color="dark"] :is([data-pg="inicis"], [data-value="inicis"]) {--pg:#a883ee;--pg-soft:#2c2340}
 html[data-color="dark"] :is([data-pg="nicepay"], [data-value="nicepay"]) {--pg:#eda03c;--pg-soft:#3a2a13}
+html[data-color="dark"] [data-pg="aligo"] {--pg:#4db4df;--pg-soft:#142f3b}
+html[data-color="dark"] [data-pg="bizppurio"] {--pg:#f0866b;--pg-soft:#3d211a}
 ul.de_pg_tab {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 ul.de_pg_tab li a {display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--btn-line);border-radius:4px;color:var(--text)}
 ul.de_pg_tab li a:before {width:10px;height:10px;border-radius:50%;background:var(--pg);content:""}

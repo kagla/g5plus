@@ -611,6 +611,33 @@ $(function() {
     });
 });
 
+/** data-when="칸 다른칸=값,값": 모두 체크했거나 그 값을 골랐으면 null, 아니면 맞지 않는 첫 칸을 돌려준다. */
+function when_unmet(el) {
+    var rules = el.getAttribute("data-when").split(" ");
+
+    for (var i = 0; i < rules.length; i++) {
+        var rule = rules[i].split("="), field = document.getElementById(rule[0]);
+        if (!(rule[1] ? $.inArray(field.value, rule[1].split(",")) > -1 : field.checked)) return field;
+    }
+    return null;
+}
+
+/** data-when 에 적은 칸을 고르거나 체크했을 때만 보인다. 감춘 칸의 값도 함께 저장되므로 지워지지 않는다. */
+$(function() {
+    var $when = $("[data-when]");
+
+    function show_when() {
+        $when.each(function() {
+            this.hidden = !!when_unmet(this);
+        });
+    }
+
+    if ($when.length) {
+        $(document).on("change", "select, input", show_when);
+        show_when();
+    }
+});
+
 /** 환경설정: 설정 이름 찾기, 바뀐 항목 보이기 */
 $(function() {
     var $find = $(".cf_find"),
@@ -635,7 +662,7 @@ $(function() {
             var $th = $(".tbl_frm01 th:visible").filter(match);
 
             // 감춰 둔 칸이면 그 칸을 보이게 하는 설정으로 옮긴다.
-            if (!$th.length && window.when_unmet) {
+            if (!$th.length) {
                 var row = $("tr[data-when] th").filter(match).closest("tr")[0], field = row && when_unmet(row);
                 if (field) $th = $(field).closest("tr").children("th").first();
             }

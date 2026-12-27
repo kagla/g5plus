@@ -39,6 +39,10 @@ if (isset($ori_config['cf_password_lost_policy']) && (isset($_POST['password_los
     $password_lost_policy_sql = ", cf_password_lost_policy = '".sql_real_escape_string(json_encode($normalized_policy))."'";
 }
 
+// 문자 업체(알리고·비즈뿌리오) 계정. 아래에서 g5_config_extra 에 저장한다.
+include_once(G5_LIB_PATH.'/sms.lib.php');
+$sms_config = g5_sms_admin_config_values();
+
 $cf_social_servicelist = !empty($_POST['cf_social_servicelist']) ? implode(',', $_POST['cf_social_servicelist']) : '';
 
 $check_keys = array('cf_cert_kcp_cd', 'cf_cert_kcp_enckey', 'cf_editor', 'cf_recaptcha_site_key', 'cf_recaptcha_secret_key', 'cf_naver_clientid', 'cf_naver_secret', 'cf_facebook_appid', 'cf_facebook_secret', 'cf_twitter_key', 'cf_twitter_secret', 'cf_google_clientid', 'cf_google_secret', 'cf_kakao_rest_key', 'cf_kakao_client_secret', 'cf_kakao_js_apikey', 'cf_payco_clientid', 'cf_payco_secret', 'cf_cert_kg_cd', 'cf_cert_kg_mid');
@@ -48,8 +52,6 @@ foreach ($check_keys as $key) {
         $_POST[$key] = preg_replace('/[^a-z0-9_\-\.]/i', '', $_POST[$key]);
     }
 }
-
-$_POST['cf_icode_server_port'] = isset($_POST['cf_icode_server_port']) ? preg_replace('/[^0-9]/', '', $_POST['cf_icode_server_port']) : '7295';
 
 if (isset($_POST['cf_intercept_ip']) && $_POST['cf_intercept_ip']) {
     $pattern = explode("\n", trim($_POST['cf_intercept_ip']));
@@ -155,9 +157,6 @@ $check_keys = array(
     'cf_cert_limit' => 'int',
     'cf_sms_use' => 'char',
     'cf_sms_type' => 'char',
-    'cf_icode_id' => 'char',
-    'cf_icode_pw' => 'char',
-    'cf_icode_server_ip' => 'char',
     'cf_captcha' => 'char'
 );
 
@@ -218,6 +217,8 @@ if ($check_captcha) {
         alert('자동등록방지 숫자가 틀렸습니다.');
     }
 }
+
+set_config_extra($sms_config);
 
 // Turnstile 키는 g5_config_extra 에 저장한다. DB업그레이드 전이라 테이블이 없으면 건너뛴다.
 $config_extra = get_config_extra();
@@ -382,11 +383,6 @@ $sql = " update {$g5['config_table']}
                 cf_cert_req = '{$_POST['cf_cert_req']}',
                 cf_sms_use = '{$_POST['cf_sms_use']}',
                 cf_sms_type = '{$_POST['cf_sms_type']}',
-                cf_icode_id = '{$_POST['cf_icode_id']}',
-                cf_icode_pw = '{$_POST['cf_icode_pw']}',
-                cf_icode_token_key = '{$_POST['cf_icode_token_key']}',
-                cf_icode_server_ip = '{$_POST['cf_icode_server_ip']}',
-                cf_icode_server_port = '{$_POST['cf_icode_server_port']}',
                 cf_kakao_js_apikey = '{$_POST['cf_kakao_js_apikey']}',
                 cf_facebook_appid = '{$_POST['cf_facebook_appid']}',
                 cf_facebook_secret = '{$_POST['cf_facebook_secret']}',
