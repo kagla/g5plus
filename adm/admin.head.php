@@ -91,6 +91,8 @@ function admin_icon($name, $size = 20)
         'down'  => '<path d="M6 9l6 6 6-6"/>',
         'top'   => '<path d="M12 19.5V5M5.5 11.5L12 5l6.5 6.5"/>',
         'find'  => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+        'eye'     => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+        'eye_off' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',
         'color' => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
     );
     $name = isset($path[$name]) ? $name : 'etc';

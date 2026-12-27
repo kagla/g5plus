@@ -394,6 +394,27 @@ function help($help = "")
     return $str;
 }
 
+// 환경설정에서 고르는 메일 서비스. 모두 SSL, 포트 465 로 보낸다.
+function get_smtp_services()
+{
+    return array(
+        'naver'  => array('name' => '네이버 메일', 'host' => 'smtp.naver.com', 'id' => 'shop@naver.com',
+            'help' => "네이버 메일 환경설정에서 POP3/SMTP를 '사용함'으로 바꾸고, 2단계 인증에서 만든 애플리케이션 비밀번호를 적습니다."),
+        'gmail'  => array('name' => '지메일', 'host' => 'smtp.gmail.com', 'id' => 'shop@gmail.com',
+            'help' => '구글 계정에서 2단계 인증을 켜고 만든 앱 비밀번호를 적습니다.'),
+        'daum'   => array('name' => '다음 메일 (한메일)', 'host' => 'smtp.daum.net', 'id' => 'shop@daum.net',
+            'help' => "다음 메일 환경설정에서 IMAP/SMTP를 '사용함'으로 바꾸고, 계정 보안에서 만든 앱 비밀번호를 적습니다."),
+        'kakao'  => array('name' => '카카오메일', 'host' => 'smtp.kakao.com', 'id' => 'shop@kakao.com',
+            'help' => "카카오메일 설정에서 IMAP/SMTP를 '사용함'으로 바꾸고, 카카오계정에서 만든 앱 비밀번호를 적습니다."),
+        'nate'   => array('name' => '네이트 메일', 'host' => 'smtp.mail.nate.com', 'id' => 'shop@nate.com',
+            'help' => '네이트 메일 환경설정에서 외부 메일 프로그램 사용을 켜고, 네이트 비밀번호를 적습니다.'),
+        'works'  => array('name' => '네이버웍스', 'host' => 'smtp.worksmobile.com', 'id' => 'shop@회사도메인',
+            'help' => '네이버웍스 환경설정의 보안에서 만든 외부 앱 비밀번호를 적습니다.'),
+        'hiworks' => array('name' => '하이웍스', 'host' => 'smtps.hiworks.com', 'id' => 'shop@회사도메인',
+            'help' => '하이웍스 메일의 비밀번호를 적습니다.'),
+    );
+}
+
 // 출력순서
 function order_select($fld, $sel = '')
 {

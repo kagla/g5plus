@@ -249,24 +249,36 @@ if ($config_extra !== false && isset($_POST['turnstile_site_key']) && isset($_PO
     set_config_extra($turnstile);
 }
 
-// SMTP 서버. 비밀번호는 화면에 다시 보여주지 않으므로 빈 값으로 오면 저장된 것을 그대로 둔다.
-if ($config_extra !== false && isset($_POST['smtp_host'])) {
+// SMTP 서버. 메일 서비스를 고르면 서버와 포트는 정해진 값을 쓰고, 기타이면 적은 값을 쓴다.
+if ($config_extra !== false && isset($_POST['smtp_service'])) {
     $smtp = array();
     foreach (array('smtp_host', 'smtp_port', 'smtp_secure', 'smtp_user', 'smtp_password') as $key) {
         $value = isset($_POST[$key]) && is_string($_POST[$key]) ? stripslashes($_POST[$key]) : '';
         $smtp[$key] = trim(preg_replace('/[\x00-\x1f\x7f]/', '', $value));
     }
+    $smtp_services = get_smtp_services();
 
-    if ($smtp['smtp_host'] === '') {
-        // 서버를 지우면 계정도 함께 지운다.
+    if ($_POST['smtp_service'] === '') {
+        // config.php 에 정한 서버로 보낸다. 계정도 함께 지운다.
         $smtp = array_fill_keys(array_keys($smtp), '');
-        $smtp['smtp_secure'] = 'ssl';
     } else {
-        $old_smtp = $config_extra + array('smtp_host' => '', 'smtp_user' => '', 'smtp_password' => '');
+        if (is_string($_POST['smtp_service']) && isset($smtp_services[$_POST['smtp_service']])) {
+            $service = $smtp_services[$_POST['smtp_service']];
+            $smtp['smtp_host'] = $service['host'];
+            $smtp['smtp_port'] = '465';
+            $smtp['smtp_secure'] = 'ssl';
 
-        if (!preg_match('/\A[a-z0-9]([a-z0-9.\-]*[a-z0-9])?\z/i', $smtp['smtp_host'])) {
-            alert('SMTP 서버는 smtp.naver.com 처럼 주소만 적어 주십시오.');
+            if (!filter_var($smtp['smtp_user'], FILTER_VALIDATE_EMAIL)) {
+                alert('SMTP 아이디는 '.$service['id'].' 처럼 메일 주소 전체를 적어 주십시오.');
+            }
+            // 구글은 앱 비밀번호를 네 글자씩 띄어 보여준다. 붙여 넣을 때 따라온 빈칸을 뺀다.
+            if ($_POST['smtp_service'] === 'gmail') {
+                $smtp['smtp_password'] = preg_replace('/(\s|\xc2\xa0)+/', '', $smtp['smtp_password']);
+            }
+        } elseif (!preg_match('/\A[a-z0-9]([a-z0-9.\-]*[a-z0-9])?\z/i', $smtp['smtp_host'])) {
+            alert('SMTP 서버는 smtp.example.com 처럼 주소만 적어 주십시오.');
         }
+
         if (!in_array($smtp['smtp_secure'], array('ssl', 'tls', ''), true)) {
             alert('SMTP 보안 연결을 다시 골라 주십시오.');
         }
@@ -277,11 +289,7 @@ if ($config_extra !== false && isset($_POST['smtp_host'])) {
         if ($smtp['smtp_user'] === '') {
             $smtp['smtp_password'] = '';
         } elseif ($smtp['smtp_password'] === '') {
-            // 저장된 비밀번호가 다른 서버나 다른 계정으로 보내지지 않게 한다.
-            if ($old_smtp['smtp_password'] === '' || strcasecmp($old_smtp['smtp_host'], $smtp['smtp_host']) !== 0 || $old_smtp['smtp_user'] !== $smtp['smtp_user']) {
-                alert('SMTP 비밀번호를 입력해 주십시오.');
-            }
-            unset($smtp['smtp_password']);
+            alert('SMTP 비밀번호를 입력해 주십시오.');
         }
     }
 

@@ -683,36 +683,55 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('체크하지 않으면 메일발송을 아예 사용하지 않습니다. 메일 테스트도 불가합니다.') ?>
                         </td>
                     </tr>
-                    <?php if ($config_extra !== false) { ?>
+                    <?php if ($config_extra !== false) {
+                        $smtp_services = get_smtp_services();
+                        $smtp_service = $config['smtp_host'] === '' ? '' : 'etc';
+                        foreach ($smtp_services as $key => $row) {
+                            if ($config['smtp_host'] === $row['host'] && $config['smtp_secure'] === 'ssl' && (int) $config['smtp_port'] === 465) $smtp_service = $key;
+                        }
+                        $smtp_is_etc = $smtp_service === 'etc';
+                    ?>
                     <tr>
-                        <th scope="row"><label for="smtp_host">SMTP 서버</label></th>
+                        <th scope="row"><label for="smtp_service">SMTP 서버</label></th>
                         <td class="td_smtp">
-                            <?php echo help('네이버, 지메일 같은 메일 서비스로 보낼 때 적습니다. 비워 두면 config.php 에 정한 서버' . (defined('G5_SMTP') && G5_SMTP ? '(' . get_text(G5_SMTP) . ')' : '') . '로 보냅니다.') ?>
-                            <input type="text" name="smtp_host" value="<?php echo get_sanitize_input($config['smtp_host']); ?>" id="smtp_host" class="frm_input" size="30" maxlength="255" placeholder="예) smtp.naver.com" autocomplete="off">
-                            <label for="smtp_secure">보안 연결</label>
-                            <select name="smtp_secure" id="smtp_secure">
-                                <?php foreach (array('ssl' => 'SSL', 'tls' => 'TLS', '' => '사용 안 함') as $value => $text) { ?>
-                                <option value="<?php echo $value; ?>" <?php echo get_selected($config['smtp_secure'], $value); ?>><?php echo $text; ?></option>
+                            <select name="smtp_service" id="smtp_service">
+                                <option value="">config.php 에 정한 서버<?php echo defined('G5_SMTP') && G5_SMTP ? ' (' . get_text(G5_SMTP) . ')' : ''; ?></option>
+                                <?php foreach ($smtp_services as $key => $row) { ?>
+                                <option value="<?php echo $key; ?>" <?php echo get_selected($smtp_service, $key); ?>><?php echo $row['name']; ?></option>
                                 <?php } ?>
+                                <option value="etc" <?php echo get_selected($smtp_service, 'etc'); ?>>기타 (직접 입력)</option>
                             </select>
-                            <label for="smtp_port">포트</label>
-                            <input type="number" name="smtp_port" value="<?php echo $config['smtp_port'] ? (int) $config['smtp_port'] : 465; ?>" id="smtp_port" class="frm_input" min="1" max="65535">
+                            <span id="smtp_etc"<?php echo $smtp_is_etc ? '' : ' hidden'; ?>>
+                                <label for="smtp_host" class="sound_only">SMTP 서버 주소</label>
+                                <input type="text" name="smtp_host" value="<?php echo $smtp_is_etc ? get_sanitize_input($config['smtp_host']) : ''; ?>" id="smtp_host" class="frm_input" size="26" maxlength="255" placeholder="예) smtp.example.com" autocomplete="off">
+                                <span class="nowrap"><label for="smtp_secure">보안 연결</label>
+                                <select name="smtp_secure" id="smtp_secure">
+                                    <?php foreach (array('ssl' => 'SSL', 'tls' => 'TLS', '' => '사용 안 함') as $value => $text) { ?>
+                                    <option value="<?php echo $value; ?>" <?php echo get_selected($smtp_is_etc ? $config['smtp_secure'] : 'ssl', $value); ?>><?php echo $text; ?></option>
+                                    <?php } ?>
+                                </select></span>
+                                <span class="nowrap"><label for="smtp_port">포트</label>
+                                <input type="number" name="smtp_port" value="<?php echo $smtp_is_etc ? (int) $config['smtp_port'] : 465; ?>" id="smtp_port" class="frm_input" min="1" max="65535"></span>
+                            </span>
                         </td>
                     </tr>
-                    <tr>
+                    <tr class="smtp_account"<?php echo $smtp_service === '' ? ' hidden' : ''; ?>>
                         <th scope="row"><label for="smtp_user">SMTP 아이디</label></th>
                         <td>
-                            <input type="text" name="smtp_user" value="<?php echo get_sanitize_input($config['smtp_user']); ?>" id="smtp_user" class="frm_input" size="30" maxlength="255" placeholder="예) shop@naver.com" autocomplete="off">
+                            <input type="text" name="smtp_user" value="<?php echo get_sanitize_input($config['smtp_user']); ?>" id="smtp_user" class="frm_input" size="30" maxlength="255" autocomplete="off">
                             <?php echo help('메일 주소 전체를 적습니다. 사이트의 메일은 이 주소로 나가고, 답장은 원래 보낸 사람에게 갑니다.') ?>
                         </td>
                     </tr>
-                    <tr>
+                    <tr class="smtp_account"<?php echo $smtp_service === '' ? ' hidden' : ''; ?>>
                         <th scope="row"><label for="smtp_password">SMTP 비밀번호</label></th>
                         <td>
-                            <input type="password" name="smtp_password" value="" id="smtp_password" class="frm_input" size="30" maxlength="255" placeholder="<?php echo $config['smtp_password'] !== '' ? '저장되어 있음 (바꿀 때만 입력)' : ''; ?>" autocomplete="new-password">
+                            <span class="pw_box">
+                                <input type="password" name="smtp_password" value="<?php echo get_sanitize_input($config['smtp_password']); ?>" id="smtp_password" class="frm_input" size="30" maxlength="255" autocomplete="new-password">
+                                <button type="button" class="btn_eye" aria-label="비밀번호 보기" aria-pressed="false"><?php echo admin_icon('eye') . admin_icon('eye_off'); ?></button>
+                            </span>
                             <input type="hidden" name="smtp_test" value="" id="smtp_test">
                             <button type="button" class="btn_frmline" id="btn_smtp_test">저장하고 메일 테스트</button>
-                            <?php echo help('2단계 인증을 쓰는 계정은 메일 서비스에서 만든 앱 비밀번호를 적습니다.') ?>
+                            <span class="frm_info" id="smtp_help"></span>
                         </td>
                     </tr>
                     <?php } ?>
@@ -1207,9 +1226,31 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             }
         });
 
-        $("#smtp_secure").on("change", function() {
-            $("#smtp_port").val({ssl: 465, tls: 587}[this.value] || 25);
+        <?php if ($config_extra !== false) { ?>
+        // 메일 서비스를 고르면 서버와 포트는 저장할 때 채우고, 기타일 때만 적는다.
+        var smtp_services = <?php echo json_encode($smtp_services); ?>;
+
+        function smtp_service_change() {
+            var key = $("#smtp_service").val(),
+                service = smtp_services[key] || {id: "shop@example.com", help: "메일 서비스에서 앱 비밀번호를 따로 만들게 되어 있으면 그것을 적습니다."};
+
+            $("#smtp_etc").prop("hidden", key !== "etc");
+            $(".smtp_account").prop("hidden", key === "");
+            $("#smtp_user").attr("placeholder", "예) " + service.id);
+            $("#smtp_help").text(service.help);
+        }
+
+        // 되돌리기는 화면만 맞추면 되므로, 사람이 고른 때에만 커서를 옮기고 포트를 채운다.
+        $("#smtp_service").on("change", function(e) {
+            smtp_service_change();
+            if (e.originalEvent && this.value === "etc") $("#smtp_host").focus();
         });
+        smtp_service_change();
+
+        $("#smtp_secure").on("change", function(e) {
+            if (e.originalEvent) $("#smtp_port").val({ssl: 465, tls: 587}[this.value] || 25);
+        });
+        <?php } ?>
 
         // 적은 값으로 시험하도록 확인을 누른 것과 같이 저장하고, 저장한 뒤에 메일 테스트로 간다.
         $("#btn_smtp_test").on("click", function() {

@@ -544,6 +544,21 @@ $(function() {
     mark();
 });
 
+/** 비밀번호 칸의 눈 단추: 누르면 적은 글자가 보이고, 다시 누르거나 저장하면 가려진다. */
+$(function() {
+    function show(btn, on) {
+        $(btn).attr({"aria-pressed": on, "aria-label": on ? "비밀번호 가리기" : "비밀번호 보기"}).siblings("input").attr("type", on ? "text" : "password");
+    }
+
+    $(document).on("click", ".btn_eye", function() {
+        show(this, this.getAttribute("aria-pressed") !== "true");
+    }).on("submit", "form", function() {
+        $(this).find(".btn_eye").each(function() {
+            show(this, false);
+        });
+    });
+});
+
 /** 환경설정: 설정 이름 찾기, 바뀐 항목 보이기 */
 $(function() {
     var $find = $(".cf_find"),
