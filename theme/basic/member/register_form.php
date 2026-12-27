@@ -205,13 +205,12 @@ $show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'
 	                <label for="reg_mb_icon">
 	                	회원아이콘
 	                	<button type="button" class="tooltip_icon"><i class="fa fa-question-circle-o" aria-hidden="true"></i><span class="sound_only">설명보기</span></button>
-	                	<span class="tooltip">이미지 크기는 가로 <?php echo $config['cf_member_icon_width'] ?>픽셀, 세로 <?php echo $config['cf_member_icon_height'] ?>픽셀 이하로 해주세요.<br>
-gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_member_icon_size']) ?>바이트 이하만 등록됩니다.</span>
+	                	<span class="tooltip">가로 <?php echo $config['cf_member_icon_width'] ?>픽셀, 세로 <?php echo $config['cf_member_icon_height'] ?>픽셀로 등록됩니다.<br>큰 사진은 자동으로 줄입니다.</span>
 	                </label>
 	                <?php $has_icon = $w == 'u' && file_exists($mb_icon_path); ?>
 	                <div class="reg_photo_row">
 	                    <img src="<?php echo $has_icon ? $mb_icon_url : 'data:,' ?>" alt="회원아이콘" width="<?php echo (int) $config['cf_member_icon_width'] ?>" height="<?php echo (int) $config['cf_member_icon_height'] ?>"<?php echo $has_icon ? '' : ' hidden' ?>>
-	                    <input type="file" name="mb_icon" id="reg_mb_icon" accept=".gif,.jpg,.jpeg,.png">
+	                    <input type="file" name="mb_icon" id="reg_mb_icon" accept="image/*" data-width="<?php echo (int) $config['cf_member_icon_width'] ?>" data-height="<?php echo (int) $config['cf_member_icon_height'] ?>" data-size="<?php echo (int) $config['cf_member_icon_size'] ?>">
 	                    <?php if ($has_icon) {  ?>
 	                    <span class="reg_photo_del"><input type="checkbox" name="del_mb_icon" value="1" id="del_mb_icon"> <label for="del_mb_icon">삭제</label></span>
 	                    <?php }  ?>
@@ -224,12 +223,11 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 	                <label for="reg_mb_img">
 	                	회원이미지
 	                	<button type="button" class="tooltip_icon"><i class="fa fa-question-circle-o" aria-hidden="true"></i><span class="sound_only">설명보기</span></button>
-	                	<span class="tooltip">이미지 크기는 가로 <?php echo $config['cf_member_img_width'] ?>픽셀, 세로 <?php echo $config['cf_member_img_height'] ?>픽셀 이하로 해주세요.<br>
-	                    gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_member_img_size']) ?>바이트 이하만 등록됩니다.</span>
+	                	<span class="tooltip">가로 <?php echo $config['cf_member_img_width'] ?>픽셀, 세로 <?php echo $config['cf_member_img_height'] ?>픽셀로 등록됩니다.<br>큰 사진은 자동으로 줄입니다.</span>
 	                </label>
 	                <div class="reg_photo_row reg_photo_img">
 	                    <?php echo get_member_profile_img($w == 'u' ? $member['mb_id'] : '', (int) $config['cf_member_img_width'], (int) $config['cf_member_img_height'], '회원이미지') ?>
-	                    <input type="file" name="mb_img" id="reg_mb_img" accept=".gif,.jpg,.jpeg,.png">
+	                    <input type="file" name="mb_img" id="reg_mb_img" accept="image/*" data-width="<?php echo (int) $config['cf_member_img_width'] ?>" data-height="<?php echo (int) $config['cf_member_img_height'] ?>" data-size="<?php echo (int) $config['cf_member_img_size'] ?>">
 	                    <?php if ($w == 'u' && file_exists($mb_img_path)) {  ?>
 	                    <span class="reg_photo_del"><input type="checkbox" name="del_mb_img" value="1" id="del_mb_img"> <label for="del_mb_img">삭제</label></span>
 	                    <?php }  ?>
@@ -406,18 +404,90 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 <?php include_once(dirname(__FILE__) . '/consent_modal.inc.php'); ?>
 
 <script>
+// 사진을 max.width x max.height 안에 들어가게 줄이고 max.size 바이트를 넘지 않게 한다. 그대로 올려도 되는 사진은 바꾸지 않는다.
+function reg_photo_resize(file, max) {
+    return new Promise(function(resolve, reject) {
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function() {
+            var w = Math.min(img.naturalWidth, max.width), h = Math.min(img.naturalHeight, max.height);
+
+            if (w === img.naturalWidth && h === img.naturalHeight && file.size <= max.size && /\.(gif|jpe?g|png)$/i.test(file.name)) {
+                URL.revokeObjectURL(img.src);
+                return resolve(file);
+            }
+
+            // 한 번에 줄이면 거칠어지므로 8배 크기부터 절반씩 줄인다.
+            var ratio = Math.min(img.naturalWidth / w, img.naturalHeight / h), sw = w * ratio, sh = h * ratio;
+            var from = img, x = (img.naturalWidth - sw) / 2, y = (img.naturalHeight - sh) / 2, canvas, context;
+            for (var step = 8; step >= 1; step /= 2) {
+                if (step > 1 && step >= ratio) continue;
+                canvas = document.createElement("canvas");
+                canvas.width = w * step;
+                canvas.height = h * step;
+                context = canvas.getContext("2d");
+                context.imageSmoothingQuality = "high";
+                context.drawImage(from, x, y, sw, sh, 0, 0, canvas.width, canvas.height);
+                from = canvas; x = y = 0; sw = canvas.width; sh = canvas.height;
+            }
+
+            URL.revokeObjectURL(img.src);
+
+            // 투명한 부분이 남는 png 를 먼저 쓰고, 용량이 넘으면 jpg 로 바꿔 화질을 낮춘다.
+            var types = [["png"], ["jpeg", .92], ["jpeg", .8], ["jpeg", .6], ["jpeg", .4]];
+            (function save(i) {
+                if (i === 1) {
+                    context.globalCompositeOperation = "destination-over";
+                    context.fillStyle = "#fff";
+                    context.fillRect(0, 0, w, h);
+                }
+                canvas.toBlob(function(blob) {
+                    if (!blob) return reject();
+                    if (blob.size > max.size && types[i + 1]) return save(i + 1);
+                    resolve(new File([blob], file.name.replace(/\.[^.]*$/, "") + (i ? ".jpg" : ".png"), {type: blob.type}));
+                }, "image/" + types[i][0], types[i][1]);
+            })(0);
+        };
+        img.src = URL.createObjectURL(file);
+    });
+}
+
 $(function() {
     $("#reg_zip_find").css("display", "inline-block");
 
     // 고른 사진을 바로 보여 준다. 고르기를 취소하면 원래 사진으로 돌아간다.
+    // 설정보다 큰 사진은 가운데를 잘라 줄인 것으로 바꿔 올린다.
     $(".reg_photo input[type=file]").on("change", function() {
-        var img = $(this).closest(".reg_photo").find("img")[0], file = this.files && this.files[0];
+        var input = this, img = $(input).closest(".reg_photo").find("img")[0], file = input.files && input.files[0];
 
         if (!img.oldImage) img.oldImage = {src: img.src, hidden: img.hidden};
-        if (img.newImage) URL.revokeObjectURL(img.newImage);
-        img.newImage = file ? URL.createObjectURL(file) : "";
-        img.src = img.newImage || img.oldImage.src;
-        img.hidden = file ? false : img.oldImage.hidden;
+
+        function show(file) {
+            if (img.newImage) URL.revokeObjectURL(img.newImage);
+            img.newImage = file ? URL.createObjectURL(file) : "";
+            img.src = img.newImage || img.oldImage.src;
+            img.hidden = file ? false : img.oldImage.hidden;
+        }
+
+        if (!file) return show(null);
+
+        $("#btn_submit").prop("disabled", true);
+        reg_photo_resize(file, $(input).data()).then(function(photo) {
+            if (input.files[0] !== file) return;
+            if (photo !== file) {
+                var list = new DataTransfer();
+                list.items.add(photo);
+                input.files = list.files;
+            }
+            show(photo);
+        }).catch(function() {
+            if (input.files[0] !== file) return;
+            alert("이 파일은 사진으로 열 수 없습니다. 다른 사진을 골라 주십시오.");
+            input.value = "";
+            show(null);
+        }).then(function() {
+            $("#btn_submit").prop("disabled", false);
+        });
     });
 
     var pageTypeParam = "pageType=register";

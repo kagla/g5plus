@@ -83,7 +83,7 @@ if (!g5_password_lost_compare_update($mb['mb_no'], $previous_certify, $pending_c
 }
 
 // 인증 링크 생성
-$href = $security_mail_url.'/'.G5_BBS_DIR.'/password_lost_certify.php?mb_no='.$mb['mb_no'].'&amp;mb_nonce='.$mb_nonce;
+$href = g5_clean_url($security_mail_url.'/'.G5_BBS_DIR.'/password_lost_certify.php?mb_no='.$mb['mb_no'].'&amp;mb_nonce='.$mb_nonce);
 
 $subject = "[".$config['cf_title']."] 요청하신 회원정보 찾기 안내 메일입니다.";
 

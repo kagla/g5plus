@@ -17,7 +17,9 @@ switch ($action) {
             sql_query($sql);
         }
 
+        ob_start('g5_clean_url_html');
         include_once(get_theme_path('shop/boxcart.php')); // 장바구니
+        ob_end_flush();
         break;
 
     case 'refresh_wish' :

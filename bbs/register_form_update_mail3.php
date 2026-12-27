@@ -35,7 +35,7 @@ $mail_site_url = g5_security_mail_base_url();
             회원님의 성원에 보답하고자 더욱 더 열심히 하겠습니다.<br>
             감사합니다.
         </p>
-        <a href="<?php echo G5_BBS_URL ?>/login.php" target="_blank" style="display:block;padding:30px 0;background:#484848;color:#fff;text-decoration:none;text-align:center"><?php echo $config['cf_title'] ?> 로그인</a>
+        <a href="<?php echo g5_clean_url(G5_BBS_URL.'/login.php') ?>" target="_blank" style="display:block;padding:30px 0;background:#484848;color:#fff;text-decoration:none;text-align:center"><?php echo $config['cf_title'] ?> 로그인</a>
     </div>
 </div>
 

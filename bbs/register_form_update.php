@@ -370,7 +370,7 @@ if ($w == '') {
         if ($config['cf_use_email_certify']) {
             $mb_md5 = get_email_certify_token();
             sql_query(" update {$g5['member_table']} set mb_email_certify2 = '$mb_md5' where mb_id = '$mb_id' ");
-            $certify_href = $security_mail_url.'/'.G5_BBS_DIR.'/email_certify.php?mb_id='.$mb_id.'&amp;mb_md5='.$mb_md5;
+            $certify_href = g5_clean_url($security_mail_url.'/'.G5_BBS_DIR.'/email_certify.php?mb_id='.$mb_id.'&amp;mb_md5='.$mb_md5);
         }
 
         ob_start();
@@ -628,7 +628,7 @@ if( $config['cf_member_img_size'] && $config['cf_member_img_width'] && $config['
     $mb_img = '';
     if (isset($_FILES['mb_img']) && is_uploaded_file($_FILES['mb_img']['tmp_name'])) {
 
-        $msg = $msg ? $msg."\\r\\n" : '';
+        $msg = $msg ? $msg."\n" : '';
 
         if (preg_match($image_regex, $_FILES['mb_img']['name'])) {
             // 아이콘 용량이 설정값보다 이하만 업로드 가능
@@ -660,7 +660,7 @@ if( $config['cf_member_img_size'] && $config['cf_member_img_width'] && $config['
                     //=================================================================\
                 }
             } else {
-                $msg .= '회원이미지을 '.number_format($config['cf_member_img_size']).'바이트 이하로 업로드 해주십시오.';
+                $msg .= '회원이미지를 '.number_format($config['cf_member_img_size']).'바이트 이하로 업로드 해주십시오.';
             }
 
         } else {
@@ -681,7 +681,7 @@ if ($config['cf_use_email_certify'] && $old_email != $mb_email) {
 
     sql_query(" update {$g5['member_table']} set mb_email_certify2 = '$mb_md5' where mb_id = '$mb_id' ");
 
-    $certify_href = $security_mail_url.'/'.G5_BBS_DIR.'/email_certify.php?mb_id='.$mb_id.'&amp;mb_md5='.$mb_md5;
+    $certify_href = g5_clean_url($security_mail_url.'/'.G5_BBS_DIR.'/email_certify.php?mb_id='.$mb_id.'&amp;mb_md5='.$mb_md5);
 
     ob_start();
     include_once ('./register_form_update_mail3.php');
@@ -777,7 +777,7 @@ if ($w == '') {
         <meta charset="utf-8">
         <title>회원정보수정</title>
         <body>
-        <form name="fregisterupdate" method="post" action="'.G5_HTTP_BBS_URL.'/register_form.php">
+        <form name="fregisterupdate" method="post" action="'.g5_clean_url(G5_HTTP_BBS_URL.'/register_form.php').'">
         <input type="hidden" name="w" value="u">
         <input type="hidden" name="mb_id" value="'.$mb_id.'">
         <input type="hidden" name="mb_password" value="'.$tmp_password.'">

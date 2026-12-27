@@ -52,7 +52,7 @@ $mb_md5 = get_email_certify_token();
 
 sql_query(" update {$g5['member_table']} set mb_email_certify2 = '$mb_md5' where mb_id = '{$esc_mb_id}' ");
 
-$certify_href = $security_mail_url.'/'.G5_BBS_DIR.'/email_certify.php?mb_id='.$mb_id.'&amp;mb_md5='.$mb_md5;
+$certify_href = g5_clean_url($security_mail_url.'/'.G5_BBS_DIR.'/email_certify.php?mb_id='.$mb_id.'&amp;mb_md5='.$mb_md5);
 
 ob_start();
 include_once ('./register_form_update_mail3.php');

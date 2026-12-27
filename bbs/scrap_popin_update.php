@@ -11,6 +11,7 @@ if (!$is_member)
     $js_replace = array('\\' => '\\\\', '"' => '\\"', "'" => '\\u0027', '/' => '\\/', "\r" => '\\r', "\n" => '\\n', "\t" => '\\t', '<' => '\\u003C', '>' => '\\u003E', '&' => '\\u0026', "\xE2\x80\xA8" => '\\u2028', "\xE2\x80\xA9" => '\\u2029');
     $js_href = function_exists('get_js_safe_string') ? get_js_safe_string($href) : '"'.strtr((string)$href, $js_replace).'"';
     echo '<script> alert(\'회원만 접근 가능합니다.\'); top.location.href = '.$js_href.'; </script>';
+    include_once(G5_PATH.'/tail.sub.php');
     exit;
 }
 
@@ -59,6 +60,7 @@ if (isset($row['cnt']) && $row['cnt'])
     <a href="./scrap.php">스크랩 확인하기</a>
     <a href="'.get_pretty_url($bo_table, $wr_id).'">돌아가기</a>
     </noscript>';
+    include_once(G5_PATH.'/tail.sub.php');
     exit;
 }
 

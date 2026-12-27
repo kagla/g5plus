@@ -21,7 +21,7 @@ jQuery(function($) {
         $btn.addClass("is_busy");
         $.post(g5_shop_url + "/ajax.action.php", data, null, "json").done(function(result) {
             if (result.error) return showToast($("<span>").text(result.error));
-            showToast($("<span>").text("장바구니에 담았습니다. ").append($("<a>").attr("href", g5_shop_url + "/cart.php").text("장바구니 보기")));
+            showToast($("<span>").text("장바구니에 담았습니다. ").append($("<a>").attr("href", g5_shop_url + "/cart" + g5_php).text("장바구니 보기")));
             $.get(g5_shop_url + "/ajax.action.php", {action: "refresh_cart"}, function(html) {
                 var count = $("<div>").html(html).find(".cart-count").first().text(), $cart = $(".hd_cart");
                 if (!count) return;

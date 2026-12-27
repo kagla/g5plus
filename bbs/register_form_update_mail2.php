@@ -30,7 +30,7 @@ $mail_site_url = g5_security_mail_base_url();
             회원 닉네임 : <?php echo $mb_nick ?><br>
             추천인아이디 : <?php echo $mb_recommend ?>
         </p>
-        <a href="<?php echo G5_ADMIN_URL ?>/member_form.php?w=u&amp;mb_id=<?php echo $mb_id ?>" style="display:block;padding:30px 0;background:#484848;color:#fff;text-decoration:none;text-align:center">관리자에서 회원정보 확인하기</a>
+        <a href="<?php echo g5_clean_url(G5_ADMIN_URL.'/member_form.php?w=u&amp;mb_id='.$mb_id) ?>" style="display:block;padding:30px 0;background:#484848;color:#fff;text-decoration:none;text-align:center">관리자에서 회원정보 확인하기</a>
     </div>
 </div>
 

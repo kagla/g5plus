@@ -197,14 +197,14 @@ $pg_anchor .= '</ul>';
             <th scope="row"><label for="ca_img_width">출력이미지 폭</label></th>
             <td>
                 <input type="text" name="ca_img_width" value="<?php echo $ca['ca_img_width']; ?>" id="ca_img_width" required class="required frm_input" size="5" > 픽셀
-                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 넓이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 폭입니다."); ?>
+                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 넓이가 기본값으로 설정됩니다.\n쇼핑몰 상품목록에 나오는 이미지의 폭입니다."); ?>
             </td>
         </tr>
         <tr>
             <th scope="row"><label for="ca_img_height">출력이미지 높이</label></th>
             <td>
                 <input type="text" name="ca_img_height"  value="<?php echo $ca['ca_img_height']; ?>" id="ca_img_height" required class="required frm_input" size="5" > 픽셀
-                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 높이가 기본값으로 설정됩니다.\n".G5_SHOP_URL."/list.php에서 출력되는 이미지의 높이입니다."); ?>
+                <?php echo help("쇼핑몰환경설정 &gt; 이미지(소) 높이가 기본값으로 설정됩니다.\n쇼핑몰 상품목록에 나오는 이미지의 높이입니다."); ?>
             </td>
         </tr>
         <tr>

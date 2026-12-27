@@ -176,7 +176,7 @@ jQuery(function($) {
         }).catch(failed).then(function() { button.classList.remove("is_busy"); });
     }
     function keep(slide) {
-        var button = slide.querySelector(".keep"), query = "?bo_table=" + data.board + "&wr_id=" + slide.dataset.id, done = ' <a href="' + g5_bbs_url + '/scrap.php">저장한 글 보기</a>';
+        var button = slide.querySelector(".keep"), query = "?bo_table=" + data.board + "&wr_id=" + slide.dataset.id, done = ' <a href="' + g5_bbs_url + '/scrap' + g5_php + '">저장한 글 보기</a>';
         if (button.classList.contains("is_busy") || login(slide, "로그인하면 저장할 수 있습니다.")) return;
         if (button.getAttribute("aria-pressed") === "true") return toast("이미 저장한 글입니다." + done);
         button.classList.add("is_busy");

@@ -18,6 +18,7 @@ if ($is_guest) {
     <a href="$href">로그인하기</a>
     </noscript>
 HEREDOC;
+    include_once(G5_PATH.'/tail.sub.php');
     exit;
 }
 
@@ -55,6 +56,7 @@ if ($row['cnt']) {
     <a href="{$back_url}">돌아가기</a>
     </noscript>
 HEREDOC;
+    include_once(G5_PATH.'/tail.sub.php');
     exit;
 }
 
