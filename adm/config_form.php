@@ -687,9 +687,8 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         $smtp_services = get_smtp_services();
                         $smtp_service = $config['smtp_host'] === '' ? '' : 'etc';
                         foreach ($smtp_services as $key => $row) {
-                            if ($config['smtp_host'] === $row['host'] && $config['smtp_secure'] === 'ssl' && (int) $config['smtp_port'] === 465) $smtp_service = $key;
+                            if ($config['smtp_host'] === $row['host']) $smtp_service = $key;
                         }
-                        $smtp_is_etc = $smtp_service === 'etc';
                     ?>
                     <tr>
                         <th scope="row"><label for="smtp_service">SMTP 서버</label></th>
@@ -701,17 +700,20 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                                 <?php } ?>
                                 <option value="etc" <?php echo get_selected($smtp_service, 'etc'); ?>>기타 (직접 입력)</option>
                             </select>
-                            <span id="smtp_etc"<?php echo $smtp_is_etc ? '' : ' hidden'; ?>>
-                                <label for="smtp_host" class="sound_only">SMTP 서버 주소</label>
-                                <input type="text" name="smtp_host" value="<?php echo $smtp_is_etc ? get_sanitize_input($config['smtp_host']) : ''; ?>" id="smtp_host" class="frm_input" size="26" maxlength="255" placeholder="예) smtp.example.com" autocomplete="off">
+                            <span id="smtp_server"<?php echo $smtp_service === '' ? ' hidden' : ''; ?>>
+                                <strong id="smtp_host_name"></strong>
+                                <span id="smtp_etc"<?php echo $smtp_service === 'etc' ? '' : ' hidden'; ?>>
+                                    <label for="smtp_host" class="sound_only">SMTP 서버 주소</label>
+                                    <input type="text" name="smtp_host" value="<?php echo $smtp_service === 'etc' ? get_sanitize_input($config['smtp_host']) : ''; ?>" id="smtp_host" class="frm_input" maxlength="255" placeholder="예) smtp.example.com" autocomplete="off">
+                                </span>
                                 <span class="nowrap"><label for="smtp_secure">보안 연결</label>
                                 <select name="smtp_secure" id="smtp_secure">
                                     <?php foreach (array('ssl' => 'SSL', 'tls' => 'TLS', '' => '사용 안 함') as $value => $text) { ?>
-                                    <option value="<?php echo $value; ?>" <?php echo get_selected($smtp_is_etc ? $config['smtp_secure'] : 'ssl', $value); ?>><?php echo $text; ?></option>
+                                    <option value="<?php echo $value; ?>" <?php echo get_selected($smtp_service === '' ? 'ssl' : $config['smtp_secure'], $value); ?>><?php echo $text; ?></option>
                                     <?php } ?>
                                 </select></span>
                                 <span class="nowrap"><label for="smtp_port">포트</label>
-                                <input type="number" name="smtp_port" value="<?php echo $smtp_is_etc ? (int) $config['smtp_port'] : 465; ?>" id="smtp_port" class="frm_input" min="1" max="65535"></span>
+                                <input type="number" name="smtp_port" value="<?php echo $smtp_service === '' ? 465 : (int) $config['smtp_port']; ?>" id="smtp_port" class="frm_input" min="1" max="65535"></span>
                             </span>
                         </td>
                     </tr>
@@ -1227,23 +1229,27 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
         });
 
         <?php if ($config_extra !== false) { ?>
-        // 메일 서비스를 고르면 서버와 포트는 저장할 때 채우고, 기타일 때만 적는다.
+        // 메일 서비스를 고르면 서버 주소를 옆에 보여주고, 기타이면 적는다. 보안 연결과 포트는 어느 쪽이든 바꿀 수 있다.
         var smtp_services = <?php echo json_encode($smtp_services); ?>;
 
         function smtp_service_change() {
             var key = $("#smtp_service").val(),
-                service = smtp_services[key] || {id: "shop@example.com", help: "메일 서비스에서 앱 비밀번호를 따로 만들게 되어 있으면 그것을 적습니다."};
+                service = smtp_services[key] || {host: "", id: "shop@example.com", help: "메일 서비스에서 앱 비밀번호를 따로 만들게 되어 있으면 그것을 적습니다."};
 
+            $("#smtp_host_name").text(service.host);
             $("#smtp_etc").prop("hidden", key !== "etc");
-            $(".smtp_account").prop("hidden", key === "");
+            $("#smtp_server, .smtp_account").prop("hidden", key === "");
             $("#smtp_user").attr("placeholder", "예) " + service.id);
             $("#smtp_help").text(service.help);
         }
 
-        // 되돌리기는 화면만 맞추면 되므로, 사람이 고른 때에만 커서를 옮기고 포트를 채운다.
+        // 되돌리기는 화면만 맞추면 되므로, 사람이 고른 때에만 값을 채운다.
         $("#smtp_service").on("change", function(e) {
             smtp_service_change();
-            if (e.originalEvent && this.value === "etc") $("#smtp_host").focus();
+            if (!e.originalEvent) return;
+            $("#smtp_secure").val("ssl");
+            $("#smtp_port").val(465);
+            if (this.value === "etc") $("#smtp_host").focus();
         });
         smtp_service_change();
 

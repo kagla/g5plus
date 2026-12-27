@@ -266,7 +266,10 @@ tfoot th, tfoot td {background:var(--surface-2);font-weight:600}
 .tbl_frm01 td {padding:8px 14px;border-bottom:1px solid var(--line);text-align:left}
 .td_smtp .frm_input, .td_smtp select {margin:2px 0}
 .td_smtp .nowrap {white-space:nowrap}
-#smtp_service, #smtp_host, .smtp_account .frm_input {width:300px}
+#smtp_host_name {margin:0 10px 0 6px;font-weight:500}
+#smtp_host_name:empty {display:none}
+#smtp_service, .smtp_account .frm_input {width:300px}
+#smtp_host {width:220px}
 .pw_box {display:inline-block;position:relative;max-width:100%;vertical-align:middle}
 .pw_box .frm_input {padding-right:42px}
 .pw_box input::-ms-reveal {display:none}
@@ -827,6 +830,8 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
     .btn_fixed_top, .cf_find {position:static}
     .btn_fixed_top {flex-wrap:wrap;margin:0 0 14px}
     .cf_find {width:100%;margin:0 0 10px;font-size:16px}
+    #smtp_host {width:300px}
+    #smtp_host_name:not(:empty) {display:block;margin:6px 0}
     .local_sch01 > .sch_last, .local_sch01 > form:has(.frm_input) {width:100%}
     .local_sch01 .frm_input:has(+ .btn_submit) {flex:1;width:0;min-width:140px;padding-right:46px}
     .local_sch01 .btn_submit, .local_sch .btn_sch2 {width:44px;height:44px}

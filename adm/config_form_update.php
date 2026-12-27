@@ -249,7 +249,7 @@ if ($config_extra !== false && isset($_POST['turnstile_site_key']) && isset($_PO
     set_config_extra($turnstile);
 }
 
-// SMTP 서버. 메일 서비스를 고르면 서버와 포트는 정해진 값을 쓰고, 기타이면 적은 값을 쓴다.
+// SMTP 서버. 메일 서비스를 고르면 서버 주소는 정해진 값을 쓰고, 기타이면 적은 값을 쓴다.
 if ($config_extra !== false && isset($_POST['smtp_service'])) {
     $smtp = array();
     foreach (array('smtp_host', 'smtp_port', 'smtp_secure', 'smtp_user', 'smtp_password') as $key) {
@@ -265,8 +265,6 @@ if ($config_extra !== false && isset($_POST['smtp_service'])) {
         if (is_string($_POST['smtp_service']) && isset($smtp_services[$_POST['smtp_service']])) {
             $service = $smtp_services[$_POST['smtp_service']];
             $smtp['smtp_host'] = $service['host'];
-            $smtp['smtp_port'] = '465';
-            $smtp['smtp_secure'] = 'ssl';
 
             if (!filter_var($smtp['smtp_user'], FILTER_VALIDATE_EMAIL)) {
                 alert('SMTP 아이디는 '.$service['id'].' 처럼 메일 주소 전체를 적어 주십시오.');

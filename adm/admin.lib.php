@@ -394,7 +394,7 @@ function help($help = "")
     return $str;
 }
 
-// 환경설정에서 고르는 메일 서비스. 모두 SSL, 포트 465 로 보낸다.
+// 환경설정에서 고르는 메일 서비스. 모두 SSL, 포트 465 를 받는다. 다음과 카카오가 아니면 TLS, 포트 587 도 받는다.
 function get_smtp_services()
 {
     return array(
