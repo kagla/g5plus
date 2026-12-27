@@ -19,7 +19,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
             </li>
             <li>
                 <label for="ss_hp" class="sound_only">휴대폰번호<strong> 필수</strong></label>
-                <input type="text" name="ss_hp" value="<?php echo $member['mb_hp']; ?>" id="ss_hp" required class="required frm_input full_input" placeholder="휴대폰번호">
+                <input type="tel" name="ss_hp" value="<?php echo $member['mb_hp']; ?>" id="ss_hp" required class="required frm_input full_input" placeholder="휴대폰번호">
             </li>
             <li>
                 <strong>개인정보처리방침안내</strong>

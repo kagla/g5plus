@@ -28,7 +28,7 @@
 }
 
 body {font-size:15px;letter-spacing:-0.01em}
-input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus {box-shadow:0 0 0 3px var(--focus)}
+input[type=text]:focus, input[type=tel]:focus, input[type=password]:focus, textarea:focus, select:focus {box-shadow:0 0 0 3px var(--focus)}
 
 /* 상단: 왼쪽 단추, 가운데 이름, 오른쪽 회원 */
 #jn_mast {display:grid;grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);gap:20px;align-items:center;max-width:1200px;margin:0 auto;padding:26px 24px 22px}

@@ -84,6 +84,7 @@ add_javascript('<script src="'.G5_JS_URL.'/jquery-migrate-1.4.1.min.js"></script
 add_javascript('<script src="'.G5_JS_URL.'/jquery.menu.js"></script>', 0);
 add_javascript('<script src="'.get_theme_url('js/color_mode.js').'"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/common.js"></script>', 0);
+add_javascript('<script src="'.get_versioned_asset_url(G5_JS_URL.'/phone.js').'"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/wrest.js"></script>', 0);
 add_javascript('<script src="'.G5_JS_URL.'/placeholders.min.js"></script>', 0);
 add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/font-awesome/css/font-awesome.min.css">', 0);

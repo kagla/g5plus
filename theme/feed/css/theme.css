@@ -20,7 +20,7 @@
 }
 
 body {font-size:15px;letter-spacing:-0.01em}
-input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus {box-shadow:0 0 0 3px var(--focus)}
+input[type=text]:focus, input[type=tel]:focus, input[type=password]:focus, textarea:focus, select:focus {box-shadow:0 0 0 3px var(--focus)}
 
 /* 위쪽 줄 */
 #hd {position:sticky;top:0;z-index:90;background:var(--surface);box-shadow:0 1px 0 var(--line)}

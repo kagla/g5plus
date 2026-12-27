@@ -91,7 +91,7 @@ include_once(G5_ADMIN_PATH."/admin.head.php");
     <tr>
         <th scope="row"><label for="bk_hp">휴대폰번호<strong class="sound_only"> 필수</strong></label></th>
         <td>
-            <input type="text" name="bk_hp" id="bk_hp" value="<?php echo $write['bk_hp']?>" required class="frm_input required">
+            <input type="tel" name="bk_hp" id="bk_hp" value="<?php echo $write['bk_hp']?>" required class="frm_input required">
             <?php if( count($exist_hplist) ) { // 중복되는 목록이 있다면 ?>
             <div id="hp_check_el">
                 <ul>

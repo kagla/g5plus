@@ -29,7 +29,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                 </div>
                 <div class="form_right">
                     <label for="iq_hp" class="sound_only">휴대폰</label>
-                    <input type="text" name="iq_hp" id="iq_hp" value="<?php echo get_text($qa['iq_hp']); ?>" class="frm_input full_input" size="20" placeholder="휴대폰"><br>
+                    <input type="tel" name="iq_hp" id="iq_hp" value="<?php echo get_text($qa['iq_hp']); ?>" class="frm_input full_input" size="20" placeholder="휴대폰"><br>
                     <span class="frm_info">휴대폰번호를 입력하시면 답변 등록 시 답변등록 알림이 SMS로 전송됩니다.</span>
                 </div>
             </li>

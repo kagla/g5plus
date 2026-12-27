@@ -74,11 +74,11 @@ if( function_exists('pg_setting_check') ){
         <tr>
             <th scope="row"><label for="de_admin_company_tel">대표전화번호</label></th>
             <td>
-                <input type="text" name="de_admin_company_tel" value="<?php echo get_sanitize_input($default['de_admin_company_tel']); ?>" id="de_admin_company_tel" class="frm_input" size="30">
+                <input type="tel" name="de_admin_company_tel" value="<?php echo get_sanitize_input($default['de_admin_company_tel']); ?>" id="de_admin_company_tel" class="frm_input" size="30">
             </td>
             <th scope="row"><label for="de_admin_company_fax">팩스번호</label></th>
             <td>
-                <input type="text" name="de_admin_company_fax" value="<?php echo get_sanitize_input($default['de_admin_company_fax']); ?>" id="de_admin_company_fax" class="frm_input" size="30">
+                <input type="tel" name="de_admin_company_fax" value="<?php echo get_sanitize_input($default['de_admin_company_fax']); ?>" id="de_admin_company_fax" class="frm_input" size="30">
             </td>
         </tr>
         <tr>
@@ -1125,7 +1125,7 @@ function byte_check(el_cont, el_byte)
         <tr>
             <th scope="row"><label for="de_sms_hp">관리자 휴대폰번호</label></th>
             <td>
-                <input type="text" name="de_sms_hp" value="<?php echo get_sanitize_input($default['de_sms_hp']); ?>" id="de_sms_hp" class="frm_input" size="20">
+                <input type="tel" name="de_sms_hp" value="<?php echo get_sanitize_input($default['de_sms_hp']); ?>" id="de_sms_hp" class="frm_input" size="20">
                 <?php echo help("주문서작성시 쇼핑몰관리자가 문자메세지를 받아볼 번호를 숫자만으로 입력하세요. 예) 0101234567"); ?>
             </td>
         </tr>

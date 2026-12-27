@@ -5,6 +5,7 @@
  * 주문자를 따로 묻지 않고 받는 분을 주문자(od_name, od_tel, od_hp, od_zip, od_addr...)로 함께 저장한다.
  * 본인을 알고 받는 분 이름이 본인과 다르면 본인을 주문자로 저장한다.
  * 결제 모듈과 orderformupdate.php 는 예전처럼 od_ 값을 그대로 쓴다.
+ * 번호의 자릿수와 -는 js/phone.js 가 맡는다.
  */
 var order_people = {
     // 회원정보나 기본배송지에서 알아낸 본인 정보. shop/orderform.php 의 $order_self
@@ -21,7 +22,7 @@ var order_people = {
     init: function(self) {
         var f = document.forderform;
         this.self = $.extend(this.self, self);
-        this.self.phone = this.phone_ok(this.self.phone) ? this.hyphen(this.self.phone) : "";
+        this.self.phone = g5_phone.ok(this.self.phone) ? g5_phone.hyphen(this.self.phone) : "";
 
         var $checked = $("input[name=ad_sel_addr]:checked");
         if ($checked.length && $checked.val() != "new")
@@ -48,13 +49,6 @@ var order_people = {
             order_people.default_touched = true;
         });
 
-        $("#od_b_hp").on("focus", function() {
-            $(this).data("last", this.value);
-        }).on("input", function() {
-            order_people.hyphen_input(this);
-            $(this).data("last", this.value);
-        });
-
         $("#od_memo_pick").on("change", function() {
             order_people.memo();
             if (this.value == "etc")
@@ -79,70 +73,6 @@ var order_people = {
         return a.replace(/\s/g, "") == b.replace(/\s/g, "");
     },
 
-    digits: function(tel) {
-        return tel.replace(/[-\s.()]/g, "");
-    },
-
-    // 국내 번호의 가장 긴 자릿수. 국내 번호가 아니면 0
-    phone_max: function(n) {
-        if (!/^\d+$/.test(n)) return 0;
-        if (/^1[5-8]/.test(n)) return 8;
-        if (/^02/.test(n))     return 10;
-        if (/^050/.test(n))    return 12;
-        return n.charAt(0) == "0" ? 11 : 0;
-    },
-
-    // 자릿수가 맞는 번호인지. 해외 번호는 +로 시작해야 한다.
-    phone_ok: function(tel) {
-        var n = this.digits(tel), max = this.phone_max(n);
-        if (!max)
-            return /^\+\d{7,15}$/.test(n);
-        return n.length <= max && n.length >= (max == 8 || /^010/.test(n) ? max : max - 1);
-    },
-
-    // 전화번호에 -를 넣는다. 적는 도중의 번호도 앞에서부터 나눈다.
-    // 숫자가 아닌 글자가 있거나 국내 번호가 아니면 적은 그대로 둔다.
-    hyphen: function(tel) {
-        var n = this.digits(tel), m;
-        if (/^1[5-8]\d{0,6}$/.test(n))             // 1588-0000
-            m = n.match(/^(\d{4})(\d+)$/);
-        else if (/^02\d{0,8}$/.test(n))            // 02-000-0000, 02-0000-0000
-            m = n.match(n.length > 9 ? /^(\d{2})(\d{4})(\d+)$/ : /^(\d{2})(\d{1,3})(\d*)$/);
-        else if (/^050\d{0,9}$/.test(n))           // 0507-0000-0000
-            m = n.match(n.length > 11 ? /^(\d{4})(\d{4})(\d+)$/ : /^(\d{4})(\d{1,3})(\d*)$/);
-        else if (/^010\d{0,8}$/.test(n))           // 010-0000-0000
-            m = n.match(/^(\d{3})(\d{1,4})(\d*)$/);
-        else if (/^0[1-9]\d{0,9}$/.test(n))        // 031-000-0000, 031-0000-0000
-            m = n.match(n.length > 10 ? /^(\d{3})(\d{4})(\d+)$/ : /^(\d{3})(\d{1,3})(\d*)$/);
-        else
-            return tel;
-        return m ? $.grep(m.slice(1), function(v) { return v; }).join("-") : n;
-    },
-
-    // 적는 칸의 번호를 고치고 커서를 같은 숫자 뒤에 둔다. 자릿수가 차면 더 적히지 않는다.
-    hyphen_input: function(fld) {
-        var n = this.digits(fld.value), max = this.phone_max(n), last = $(fld).data("last") || "", at = 0;
-        if (max && n.length > max) {
-            if (this.digits(last).length == max) {
-                at = Math.max(0, fld.selectionStart - (fld.value.length - last.length));
-                fld.value = last;
-                fld.setSelectionRange(at, at);
-                return;
-            }
-            fld.value = n.slice(0, max);
-        }
-
-        var value = this.hyphen(fld.value);
-        if (value == fld.value)
-            return;
-        var left = fld.value.slice(0, fld.selectionStart).replace(/[^0-9]/g, "").length;
-        for (; at < value.length && left > 0; at++)
-            if (value.charAt(at) != "-") left--;
-        fld.value = value;
-        if (document.activeElement == fld)
-            fld.setSelectionRange(at, at);
-    },
-
     // 배송지를 받는 분 칸에 넣는다. 값의 순서는 배송지 목록(orderaddress.php)과 같다.
     // 이름, 전화번호, 휴대폰, 우편번호 앞, 뒤, 기본주소, 상세주소, 참고항목, 지번구분, 배송지 이름
     pick: function(addr, is_default) {
@@ -150,8 +80,8 @@ var order_people = {
         for (var i=0; i<10; i++)
             addr[i] = addr[i] || "";
 
-        addr[1] = this.hyphen(addr[1]);
-        addr[2] = this.hyphen(addr[2]);
+        addr[1] = g5_phone.hyphen(addr[1]);
+        addr[2] = g5_phone.hyphen(addr[2]);
         this.default_touched = false;
         this.picked = {name: addr[0], phone: addr[2] || addr[1], tel: addr[1] || addr[2], saved: saved, is_default: is_default};
         f.od_b_name.value        = addr[0];
@@ -213,7 +143,7 @@ var order_people = {
     // 배송지를 다 적었는지
     complete: function() {
         var f = document.forderform;
-        return $.trim(f.od_b_name.value) != "" && this.phone_ok(f.od_b_hp.value) && f.od_b_zip.value != "" && f.od_b_addr1.value != "";
+        return $.trim(f.od_b_name.value) != "" && g5_phone.ok(f.od_b_hp.value) && f.od_b_zip.value != "" && f.od_b_addr1.value != "";
     },
 
     // 배송지를 카드로 보여주거나(on) 고르고 적는 칸을 연다.
@@ -291,7 +221,7 @@ var order_people = {
     check: function(f) {
         check_field(f.od_b_name, "받는 분 이름을 입력해 주세요.");
         check_field(f.od_b_hp, "받는 분 휴대폰 번호를 입력해 주세요.");
-        if (f.od_b_hp.value && !this.phone_ok(f.od_b_hp.value))
+        if (f.od_b_hp.value && !g5_phone.ok(f.od_b_hp.value))
             error_field(f.od_b_hp, "받는 분 휴대폰 번호의 자릿수가 맞지 않습니다.");
         check_field(f.od_b_zip, "");
         check_field(f.od_b_addr1, "주소 검색으로 받는 분 주소를 입력해 주세요.");

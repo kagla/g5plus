@@ -7,7 +7,7 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
 // 주문상품 재고체크 js 파일
 add_javascript('<script src="'.G5_JS_URL.'/shop.order.js"></script>', 0);
 // 받는 분과 보내는 분 js 파일
-add_javascript('<script src="'.G5_JS_URL.'/shop.orderform.js"></script>', 0);
+add_javascript('<script src="'.get_versioned_asset_url(G5_JS_URL.'/shop.orderform.js').'"></script>', 0);
 
 $sw_direct = isset($_REQUEST['sw_direct']) ? preg_replace('/[^a-z0-9_]/i', '', $_REQUEST['sw_direct']) : '';
 

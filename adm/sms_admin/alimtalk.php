@@ -201,7 +201,7 @@ function alimtalk_admin_var_list($names)
             <th scope="row"><label for="test_hp">테스트 수신번호</label></th>
             <td>
                 <?php echo help("알림마다 있는 [테스트 발송] 버튼을 누르면 설정을 저장한 뒤 이 번호로 예시 값을 채운 알림톡을 1건 보냅니다. 실제 요금이 듭니다.<br>발신번호(대체 문자용)는 SMS 기본설정의 회신번호를 씁니다."); ?>
-                <input type="text" name="test_hp" value="<?php echo alimtalk_admin_value(get_session('ss_alimtalk_test_hp')); ?>" id="test_hp" class="frm_input" size="15" maxlength="20" placeholder="010-0000-0000">
+                <input type="tel" name="test_hp" value="<?php echo alimtalk_admin_value(get_session('ss_alimtalk_test_hp')); ?>" id="test_hp" class="frm_input" size="15" maxlength="20" placeholder="010-0000-0000">
             </td>
         </tr>
         </tbody>

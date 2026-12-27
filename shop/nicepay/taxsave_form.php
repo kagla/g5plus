@@ -165,7 +165,7 @@ $cash_token = shop_cash_form_token('nicepay', $cash_type, (string)$od_id);
             </tr>
             <tr>
                 <th scope="row"><label for="buyertel">휴대폰</label></th>
-                <td><input type="text" name="buyertel" id="buyertel" value="" required class="required frm_input" size="20"></td>
+                <td><input type="tel" name="buyertel" id="buyertel" value="" required class="required frm_input" size="20"></td>
             </tr>
             <tr>
                 <th scope="row">거래금액 총합</th>

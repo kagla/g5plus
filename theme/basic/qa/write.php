@@ -59,7 +59,7 @@ $file_max_bytes = get_upload_max_bytes($is_admin === 'super' ? 0 : $qaconfig['qa
             <?php if ($is_hp) { ?>
             <li class="bo_w_hp chk_box">
                 <label for="qa_hp" class="sound_only">휴대폰</label>
-                <input type="text" name="qa_hp" value="<?php echo get_text($write['qa_hp']); ?>" id="qa_hp" <?php echo $req_hp; ?> class="<?php echo $req_hp.' '; ?>frm_input full_input" size="30" placeholder="휴대폰">
+                <input type="tel" name="qa_hp" value="<?php echo get_text($write['qa_hp']); ?>" id="qa_hp" <?php echo $req_hp; ?> class="<?php echo $req_hp.' '; ?>frm_input full_input" size="30" placeholder="휴대폰">
                 <?php if($qaconfig['qa_use_sms']) { ?>
                 <input type="checkbox" name="qa_sms_recv" id="qa_sms_recv" value="1" <?php if($write['qa_sms_recv']) echo 'checked="checked"'; ?>  class="selec_chk">
                 <label for="qa_sms_recv" class="frm_info"><span></span>답변등록 SMS알림 수신</label>

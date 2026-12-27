@@ -275,9 +275,9 @@ function wrestSubmit()
     for (var i=0; i<this.elements.length; i++) {
         var el = this.elements[i];
 
-        // Input tag 의 type 이 text, file, password 일때만
+        // Input tag 의 type 이 text, tel, file, password 일때만
         // 셀렉트 박스일때도 필수 선택 검사합니다. select-one
-        if (el.type=="text" || el.type=="hidden" || el.type=="file" || el.type=="password" || el.type=="select-one" || el.type=="textarea") {
+        if (el.type=="text" || el.type=="tel" || el.type=="hidden" || el.type=="file" || el.type=="password" || el.type=="select-one" || el.type=="textarea") {
             if (el.getAttribute("required") != null) {
                 wrestRequired(el);
             }
