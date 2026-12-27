@@ -6,7 +6,7 @@ if (!defined('_GNUBOARD_')) exit;
     <th scope="row"><label for="cf_bizppurio_account">비즈뿌리오 계정</label></th>
     <td>
         <?php echo help("비즈뿌리오 아이디입니다. 발신번호는 비즈뿌리오에 미리 등록한 번호여야 합니다."); ?>
-        <input type="text" name="cf_bizppurio_account" value="<?php echo isset($config['cf_bizppurio_account']) ? get_sanitize_input($config['cf_bizppurio_account']) : ''; ?>" id="cf_bizppurio_account" class="frm_input" size="20" maxlength="20" autocomplete="off">
+        <input type="text" name="cf_bizppurio_account" value="<?php echo isset($config['cf_bizppurio_account']) ? get_sanitize_input($config['cf_bizppurio_account']) : ''; ?>" id="cf_bizppurio_account" class="frm_input" size="20" maxlength="20" autocomplete="off"> <a href="https://www.bizppurio.com/" target="_blank" rel="noopener" class="btn_frmline">비즈뿌리오 사이트</a> <a href="https://www.bizppurio.com/sendnumber/sms/list" target="_blank" rel="noopener" class="btn_frmline">발신번호 등록</a>
     </td>
 </tr>
 <tr <?php echo $sms_provider_row['bizppurio']; ?>>

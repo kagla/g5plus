@@ -12,14 +12,14 @@ if (isset($config['cf_sms_use']) && $config['cf_sms_use'] === 'aligo' && aligo_i
     <th scope="row"><label for="cf_aligo_user_id">알리고 아이디</label></th>
     <td>
         <?php echo help("알리고 사이트의 로그인 아이디입니다. 발신번호는 알리고에 미리 등록한 번호여야 합니다."); ?>
-        <input type="text" name="cf_aligo_user_id" value="<?php echo isset($config['cf_aligo_user_id']) ? get_sanitize_input($config['cf_aligo_user_id']) : ''; ?>" id="cf_aligo_user_id" class="frm_input" size="20" maxlength="50" autocomplete="off">
+        <input type="text" name="cf_aligo_user_id" value="<?php echo isset($config['cf_aligo_user_id']) ? get_sanitize_input($config['cf_aligo_user_id']) : ''; ?>" id="cf_aligo_user_id" class="frm_input" size="20" maxlength="50" autocomplete="off"> <a href="https://smartsms.aligo.in/" target="_blank" rel="noopener" class="btn_frmline">알리고 사이트</a> <a href="https://smartsms.aligo.in/cert_step2.html" target="_blank" rel="noopener" class="btn_frmline">발신번호 등록</a>
     </td>
 </tr>
 <tr <?php echo $sms_provider_row['aligo']; ?>>
     <th scope="row"><label for="cf_aligo_api_key">알리고 API Key</label></th>
     <td>
         <?php echo help("알리고 [문자 API] &gt; [신청/인증]에서 받은 API Key입니다. 같은 화면에 이 서버의 IP를 발송 서버 IP로 등록해야 보낼 수 있습니다."); ?>
-        <?php echo admin_secret_input('cf_aligo_api_key', '알리고 API Key', isset($config['cf_aligo_api_key']) ? $config['cf_aligo_api_key'] : '', 'size="40"'); ?>
+        <?php echo admin_secret_input('cf_aligo_api_key', '알리고 API Key', isset($config['cf_aligo_api_key']) ? $config['cf_aligo_api_key'] : '', 'size="40"'); ?> <a href="https://smartsms.aligo.in/admin/api/auth.html" target="_blank" rel="noopener" class="btn_frmline">API Key 받기</a>
     </td>
 </tr>
 <?php if ($aligo_remain !== null) { ?>
