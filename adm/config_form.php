@@ -245,7 +245,10 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="turnstile_secret_key">Cloudflare Turnstile Secret key</label></th>
                         <td colspan="3">
-                            <input type="text" name="turnstile_secret_key" value="<?php echo get_sanitize_input($config['turnstile_secret_key']); ?>" id="turnstile_secret_key" class="frm_input" size="52" maxlength="100">
+                            <span class="pw_box">
+                                <input type="password" name="turnstile_secret_key" value="<?php echo get_sanitize_input($config['turnstile_secret_key']); ?>" id="turnstile_secret_key" class="frm_input" size="48" maxlength="100" autocomplete="new-password">
+                                <button type="button" class="btn_eye" aria-label="Secret key 보기" aria-pressed="false"><?php echo admin_icon('eye') . admin_icon('eye_off'); ?></button>
+                            </span>
                         </td>
                     </tr>
                     <?php } ?>

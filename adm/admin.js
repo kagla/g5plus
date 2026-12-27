@@ -544,10 +544,11 @@ $(function() {
     mark();
 });
 
-/** 비밀번호 칸의 눈 단추: 누르면 적은 글자가 보이고, 다시 누르거나 저장하면 가려진다. */
+/** 비밀번호와 비밀 키 칸의 눈 단추: 누르면 적은 글자가 보이고, 다시 누르거나 저장하면 가려진다. */
 $(function() {
     function show(btn, on) {
-        $(btn).attr({"aria-pressed": on, "aria-label": on ? "비밀번호 가리기" : "비밀번호 보기"}).siblings("input").attr("type", on ? "text" : "password");
+        var label = btn.getAttribute("aria-label").replace(/(보기|가리기)$/, on ? "가리기" : "보기");
+        $(btn).attr({"aria-pressed": on, "aria-label": label}).siblings("input").attr("type", on ? "text" : "password");
     }
 
     $(document).on("click", ".btn_eye", function() {
