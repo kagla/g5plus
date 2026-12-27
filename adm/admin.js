@@ -514,18 +514,39 @@ $(function() {
 
     if (!$links.length) return;
 
-    var bar = $links.closest(".anchor")[0], now = null, wait = false;
+    var bar = $links.closest(".anchor")[0], now = null, wait = false, picked = null, stop;
 
-    function mark() {
-        var line = bar.getBoundingClientRect().bottom + 40,
-            end = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2,
-            on = $links[0];
+    // 지금 위치에 있는 항목의 탭. 아래쪽의 짧은 항목은 화면 맨 위까지 올라올 수 없어서, 남은 거리를 나누어 차례로 고른다.
+    function here() {
+        var y = window.pageYOffset,
+            max = document.documentElement.scrollHeight - window.innerHeight,
+            line = bar.getBoundingClientRect().bottom + 40,
+            tops = [], from = 0, rest = 0, on = $links[0], i;
 
         $links.each(function() {
-            var el = $(this.hash)[0];
-            if (el.offsetParent !== null && el.getBoundingClientRect().top <= line) on = this;
+            var el = $(this.hash)[0], top;
+
+            if (el.offsetParent === null) return;
+            top = el.getBoundingClientRect().top - line + y;
+            if (top > max) rest++;
+            else from = Math.max(top, 0);
+            tops.push({link: this, top: top});
         });
-        if (end && window.pageYOffset > 0) on = $links.last()[0];
+        if (y <= 0) return on;
+
+        for (i = tops.length - 1; i >= 0; i--) {
+            if (i >= tops.length - rest) tops[i].top = from + (max - from) * (i - tops.length + rest + 1) / rest - 2;
+            if (tops[i + 1]) tops[i].top = Math.min(tops[i].top, tops[i + 1].top - 80); // 휠 한 칸에 건너뛰지 않게
+        }
+        $.each(tops, function() {
+            if (this.top <= y) on = this.link;
+        });
+
+        return on;
+    }
+
+    function mark() {
+        var on = picked || here();
 
         wait = false;
         if (on === now) return;
@@ -540,8 +561,38 @@ $(function() {
             wait = true;
             requestAnimationFrame(mark);
         }
+        if (picked) {
+            clearTimeout(stop);
+            stop = setTimeout(check, 150);
+        }
     }, {passive: true});
-    mark();
+
+    // 누른 탭은 직접 화면을 움직이기 전까지 그대로 둔다. 화면이 멈췄을 때 그 항목이 보이지 않으면 지금 위치의 탭으로 바꾼다.
+    function check() {
+        var box = picked && $(picked.hash)[0].getBoundingClientRect();
+
+        if (box && (box.top >= window.innerHeight || box.bottom <= bar.getBoundingClientRect().bottom)) picked = null;
+        mark();
+    }
+
+    function pick() {
+        picked = $links.filter(function() {
+            return this.hash === window.location.hash;
+        })[0] || null;
+        mark();
+    }
+
+    $links.on("click", function() {
+        picked = this;
+        mark();
+    });
+    $(window).on("hashchange", pick);
+    $.each(["wheel", "touchmove", "mousedown", "keydown"], function() {
+        window.addEventListener(this, function() {
+            picked = null;
+        }, {passive: true});
+    });
+    pick();
 });
 
 /** 비밀번호와 비밀 키 칸의 눈 단추: 누르면 적은 글자가 보이고, 다시 누르거나 저장하면 가려진다. */

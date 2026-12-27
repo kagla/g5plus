@@ -37,7 +37,7 @@ $pg_anchor = '<ul class="anchor">
     <li><a href="#anc_cf_join_mail">가입메일</a></li>
     <li><a href="#anc_cf_vote_mail">투표메일</a></li>
     <li><a href="#anc_cf_sns">SNS</a></li>
-    <li><a href="#anc_cf_lay">레이아웃 추가설정</a></li>
+    <li><a href="#anc_cf_lay">레이아웃</a></li>
     <li><a href="#anc_cf_sms">SMS</a></li>
 </ul>';
 
@@ -339,7 +339,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <th scope="row"><label for="cf_image_extension">이미지 업로드 확장자</label></th>
                         <td colspan="3">
                             <input type="text" name="cf_image_extension" value="<?php echo get_sanitize_input($config['cf_image_extension']); ?>" id="cf_image_extension" class="frm_input" size="70">
-                            <?php echo help('게시판 글작성시 이미지 파일 업로드 가능 확장자. | 로 구분') ?>
+                            <?php echo help('글에서 사진으로 보여 줄 파일의 확장자를 | 로 구분해 적습니다. 진짜 이미지인지 확인한 뒤에 올립니다.<br>여기에 없는 확장자의 파일도 첨부할 수 있습니다.') ?>
                         </td>
                     </tr>
                     <tr>
