@@ -15,7 +15,7 @@ $g5['title'] = "휴대폰번호 관리";
 
 if ($page < 1) $page = 1;
 
-if (is_numeric($bg_no))
+if ($bg_no) // 0은 전체
     $sql_group = " and bg_no='$bg_no' ";
 else
     $sql_group = "";
@@ -144,7 +144,7 @@ while ($res = sql_fetch_array($qry)) array_push($group, $res);
     <option value=""<?php echo get_selected('', $bg_no); ?>> 전체 </option>
     <option value="1"<?php echo get_selected(1, $bg_no); ?>> <?php echo $no_group['bg_name']?> (<?php echo number_format($no_group['bg_receipt'])?> 명) </option>
     <?php for($i=0; $i<count($group); $i++) {?>
-    <option value="<?php echo $group[$i]['bg_no']?>" <?php echo get_selected($bg_no, $group[$i]['bg_no']); ?>> <?php echo $group[$i]['bg_name']?> (<?php echo number_format($group[$i]['bg_receipt'])?> 명) </option>
+    <option value="<?php echo $group[$i]['bg_no']?>" <?php echo get_selected($group[$i]['bg_no'], $bg_no); ?>> <?php echo $group[$i]['bg_name']?> (<?php echo number_format($group[$i]['bg_receipt'])?> 명) </option>
     <?php } ?>
 </select>
 
