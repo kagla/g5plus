@@ -28,6 +28,8 @@ if ($w == "" || $w == "u") {
 
     if (!$is_subject) alert("제목을 입력하여 주십시오.");
     if (!$is_content) alert("내용을 입력하여 주십시오.");
+
+    check_filter_word($is_subject, $is_content, true);
 }
 
 $url = shop_item_url($it_id, "_=".get_token()."#sit_use");

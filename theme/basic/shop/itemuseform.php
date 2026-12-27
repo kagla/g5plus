@@ -69,7 +69,7 @@ function fitemuse_submit(f)
 {
     <?php echo $editor_js; ?>
 
-    return true;
+    return check_filter_word(f.is_subject, f.is_content);
 }
 </script>
 <!-- } 사용후기 쓰기 끝 -->

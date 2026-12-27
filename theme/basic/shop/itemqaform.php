@@ -56,7 +56,7 @@ function fitemqa_submit(f)
 {
     <?php echo $editor_js; ?>
 
-    return true;
+    return check_filter_word(f.iq_subject, f.iq_question);
 }
 </script>
 <!-- } 상품문의 쓰기 끝 -->

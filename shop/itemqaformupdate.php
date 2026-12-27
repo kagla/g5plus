@@ -27,6 +27,8 @@ if ($w == "" || $w == "u") {
 
     if (!$iq_subject) alert("제목을 입력하여 주십시오.");
     if (!$iq_question) alert("질문을 입력하여 주십시오.");
+
+    check_filter_word($iq_subject, $iq_question, true);
 }
 
 $url = shop_item_url($it_id, "_=".get_token()."#sit_qa");

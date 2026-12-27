@@ -842,6 +842,38 @@ $(function(){
     });
 });
 
+// 제목 칸과 내용 칸에 금지 단어가 있으면 알려 주고 false 를 돌려준다. 저장할 때 서버에서도 다시 검사한다.
+function check_filter_word(subject, content)
+{
+    var found = {};
+
+    $.ajax({
+        url: g5_bbs_url+"/ajax.filter.php",
+        type: "POST",
+        data: { subject: subject.value, content: content.value },
+        dataType: "json",
+        async: false,
+        cache: false,
+        success: function(data) {
+            found = data;
+        }
+    });
+
+    if (found.subject) {
+        alert("제목에 금지단어('"+found.subject+"')가 포함되어있습니다");
+        subject.focus();
+        return false;
+    }
+
+    if (found.content) {
+        alert("내용에 금지단어('"+found.content+"')가 포함되어있습니다");
+        content.focus();
+        return false;
+    }
+
+    return true;
+}
+
 // f 를 넘기면 로그인이 풀렸을 때 그 폼에 알리고 false 를 돌려준다.
 function get_write_token(bo_table, f)
 {
