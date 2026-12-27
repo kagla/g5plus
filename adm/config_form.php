@@ -1243,18 +1243,22 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             $("#smtp_help").text(service.help);
         }
 
+        function smtp_port_fill() {
+            $("#smtp_port").val({ssl: 465, tls: 587}[$("#smtp_secure").val()] || 25);
+        }
+
         // 되돌리기는 화면만 맞추면 되므로, 사람이 고른 때에만 값을 채운다.
         $("#smtp_service").on("change", function(e) {
             smtp_service_change();
             if (!e.originalEvent) return;
-            $("#smtp_secure").val("ssl");
-            $("#smtp_port").val(465);
+            $("#smtp_secure").val((smtp_services[this.value] || {secure: "ssl"}).secure);
+            smtp_port_fill();
             if (this.value === "etc") $("#smtp_host").focus();
         });
         smtp_service_change();
 
         $("#smtp_secure").on("change", function(e) {
-            if (e.originalEvent) $("#smtp_port").val({ssl: 465, tls: 587}[this.value] || 25);
+            if (e.originalEvent) smtp_port_fill();
         });
         <?php } ?>
 
