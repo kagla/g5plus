@@ -278,6 +278,7 @@ tfoot th, tfoot td {background:var(--surface-2);font-weight:600}
 .btn_eye:hover {color:var(--text)}
 .btn_eye .ico {display:block;margin:0 auto}
 .btn_eye[aria-pressed="false"] .ico_eye_off, .btn_eye[aria-pressed="true"] .ico_eye {display:none}
+html:not([data-color="dark"]) #btn_color_mode .ico_sun, html[data-color="dark"] #btn_color_mode .ico_moon {display:none}
 .tbl_frm01 td :is(.frm_input, input[type="file"], select, img, iframe) {max-width:100%}
 .tbl_frm01 textarea {max-width:min(100%, 760px);height:110px}
 .tbl_frm01 th label .sound_only {display:inline !important;position:static;width:auto !important;height:auto !important;margin:0 0 0 6px !important;clip:auto;color:var(--link);font-size:12px;font-weight:400;line-height:inherit}

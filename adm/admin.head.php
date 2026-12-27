@@ -93,7 +93,8 @@ function admin_icon($name, $size = 20)
         'find'  => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
         'eye'     => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
         'eye_off' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',
-        'color' => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+        'sun'   => '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.07 5.07l1.56 1.56M17.37 17.37l1.56 1.56M5.07 18.93l1.56-1.56M17.37 6.63l1.56-1.56"/>',
+        'moon'  => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
     );
     $name = isset($path[$name]) ? $name : 'etc';
 
@@ -187,7 +188,7 @@ $gnb_name_text = $gnb_small ? '메뉴명 보이기' : '메뉴명 숨기기';
             <li><a href="<?php echo G5_ADMIN_URL ?>/member_form.php?w=u&amp;mb_id=<?php echo $member['mb_id'] ?>">관리자정보</a></li>
             <li id="tnb_logout"><a href="<?php echo G5_BBS_URL ?>/logout.php">로그아웃</a></li>
         </ul>
-        <button type="button" id="btn_color_mode" title="화면 색상 바꾸기" aria-label="화면 색상 바꾸기"><?php echo admin_icon('color'); ?></button>
+        <button type="button" id="btn_color_mode" title="화면 색상 바꾸기" aria-label="화면 색상 바꾸기"><?php echo admin_icon('moon') . admin_icon('sun'); ?></button>
     </div>
 
     <nav id="gnb" class="<?php echo $gnb_small ? 'gnb_small' : ''; ?>" aria-label="관리자 주메뉴">
