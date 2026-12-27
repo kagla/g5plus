@@ -123,7 +123,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
             <label for="wr_name" class="sound_only">이름<strong> 필수</strong></label>
             <input type="text" name="wr_name" value="<?php echo get_cookie("ck_sns_name"); ?>" id="wr_name" required class="frm_input required" size="25" placeholder="이름">
             <label for="wr_password" class="sound_only">비밀번호<strong> 필수</strong></label>
-            <input type="password" name="wr_password" id="wr_password" required class="frm_input required" size="25" placeholder="비밀번호">
+            <input type="password" name="wr_password" id="wr_password" autocomplete="new-password" required class="frm_input required" size="25" placeholder="비밀번호">
             <?php
             }
             ?>

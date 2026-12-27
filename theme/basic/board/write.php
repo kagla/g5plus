@@ -81,7 +81,7 @@ $file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size'])
         <?php if ($is_password) { ?>
         <div>
             <label for="wr_password" class="bo_w_lb">비밀번호<?php if ($password_required) { ?><strong class="sound_only"> 필수</strong><?php } ?></label>
-            <input type="password" name="wr_password" id="wr_password" <?php echo $password_required ?> class="frm_input full_input <?php echo $password_required ?>">
+            <input type="password" name="wr_password" id="wr_password" autocomplete="new-password" <?php echo $password_required ?> class="frm_input full_input <?php echo $password_required ?>">
         </div>
         <?php } ?>
         <?php if ($is_email) { ?>
