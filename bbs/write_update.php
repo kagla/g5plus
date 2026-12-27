@@ -156,6 +156,8 @@ if (isset($_POST['html']) && $_POST['html']) {
         $html = $matches[0];
 }
 
+check_filter_word($wr_subject, $wr_content, $html !== '');
+
 $mail = '';
 if (isset($_POST['mail']) && $_POST['mail']) {
     if(preg_match('#mail#', strtolower($_POST['mail']), $matches))

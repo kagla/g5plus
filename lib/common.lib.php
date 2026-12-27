@@ -2775,6 +2775,49 @@ function _token()
 }
 
 
+// 단어 필터링: 글에 들어 있는 금지 단어를 돌려준다. 없으면 빈 문자열.
+// 화면에 보이는 글자로 비교하므로 HTML 글은 태그를 빼고, 일반 글은 적은 그대로도 본다.
+function find_filter_word($text, $is_html = false)
+{
+    global $config;
+
+    if (!is_string($text) || $text === '') {
+        return '';
+    }
+
+    // 문단이 바뀌는 자리는 줄바꿈으로 두어 앞뒤 글자가 한 단어로 붙지 않게 한다.
+    $plain = preg_replace('#</?(?:p|div|br|li|ul|ol|tr|td|th|h[1-6]|blockquote|pre|hr)\b[^>]*>#i', "\n", $text);
+    $plain = preg_replace('#<!--.*?-->|</?[a-z][^>]*>#is', '', (string) $plain);
+    if (!is_string($plain) || $plain === '') {
+        $plain = strip_tags($text);
+    }
+
+    // &#48156; 처럼 코드로 적거나 보이지 않는 글자를 끼워 넣은 단어도 찾는다.
+    $text = html_entity_decode($is_html ? $plain : $plain . "\n" . $text, ENT_QUOTES, 'UTF-8');
+    $text = str_replace(array("\xC2\xAD", "\xE2\x80\x8B", "\xE2\x80\x8C", "\xE2\x80\x8D", "\xE2\x81\xA0", "\xEF\xBB\xBF"), '', $text);
+
+    foreach (explode(',', $config['cf_filter']) as $word) {
+        $word = trim($word);
+        if ($word !== '' && stripos($text, $word) !== false) {
+            return $word;
+        }
+    }
+
+    return '';
+}
+
+// 글을 저장하기 전에 제목과 내용의 금지 단어를 막는다. 값은 POST 로 받은 그대로(addslashes 된 것) 넘긴다.
+function check_filter_word($subject, $content, $is_html = false)
+{
+    if (($word = find_filter_word(stripslashes((string) $subject))) !== '') {
+        alert("제목에 금지단어('" . $word . "')가 포함되어있습니다");
+    }
+
+    if (($word = find_filter_word(stripslashes((string) $content), $is_html)) !== '') {
+        alert("내용에 금지단어('" . $word . "')가 포함되어있습니다");
+    }
+}
+
 // 불법접근을 막도록 토큰을 생성하면서 토큰값을 리턴
 // HMAC 기반 — 세션 내부 비밀값 사용, 타임스탬프 포함, 다중 탭 호환
 // 토큰 형식: 타임스탬프.HMAC

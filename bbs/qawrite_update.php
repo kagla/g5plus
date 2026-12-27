@@ -91,6 +91,8 @@ $qa_status = 0;
 $qa_html = (isset($_POST['qa_html']) && $_POST['qa_html']) ? (int) $_POST['qa_html'] : 0;
 $answer_id = null;
 
+check_filter_word($qa_subject, $qa_content, $qa_html > 0);
+
 for ($i=1; $i<=5; $i++) {
     $var = "qa_$i";
     $$var = "";

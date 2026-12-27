@@ -18,6 +18,8 @@ if (substr_count($wr_content, "&#") > 50) {
     exit;
 }
 
+check_filter_word('', $wr_content);
+
 $w = isset($_POST['w']) ? clean_xss_tags($_POST['w']) : '';
 $wr_name  = isset($_POST['wr_name']) ? addslashes(clean_xss_tags(stripslashes(trim($_POST['wr_name'])))) : '';
 $wr_name  = preg_replace("#[\\\]+$#", "", $wr_name);
