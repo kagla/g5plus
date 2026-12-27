@@ -457,7 +457,7 @@ td.td_grpset {width:200px;text-align:center;white-space:nowrap}
 #anc_bo_extra label {display:inline-block;width:100px}
 #anc_bo_extra input {margin-right:10px}
 #anc_bo_extra input.extra-value-input {width:calc(100% - 370px)}
-.cf_cert_hide, .cf_tr_hide {display:none}
+.cf_cert_hide, .cf_tr_hide {display:none !important}
 .cf_find {position:absolute;top:18px;right:var(--pad);width:260px;height:36px;padding:0 40px 0 12px;border:1px solid var(--field);border-radius:4px;background:var(--surface) var(--ico-find) no-repeat right 10px center;-webkit-appearance:none;appearance:none}
 .is_found > th, th.is_found {background:var(--primary-soft) !important}
 #config_captcha_wrap {margin-right:auto;text-align:left}
@@ -854,8 +854,9 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
     .tbl_frm01 > table > tbody > tr > td {padding:6px 0 12px}
     .tbl_frm01 > table > tbody > tr > td.td_grpset {text-align:left}
     .tbl_frm01 label {display:inline-block;padding:4px 0}
-    .tbl_frm01 > table > tbody > tr:is(.pg_info_fld, .pg_vbank_url) {padding-left:12px;border-left:4px solid var(--pg)}
-    .tbl_frm01 :is(.pg_info_fld, .pg_vbank_url) > th {box-shadow:none}
+    .tbl_frm01 > table > tbody > tr:is(.pg_info_fld, .pg_vbank_url) {border-left:4px solid var(--pg)}
+    .tbl_frm01 > table > tbody > tr:is(.pg_info_fld, .pg_vbank_url) > th {padding:6px 12px;box-shadow:none}
+    .tbl_frm01 > table > tbody > tr:is(.pg_info_fld, .pg_vbank_url) > td {padding-left:12px}
     #top_btn {right:14px}
     .is_found > th, th.is_found {background:none !important;color:var(--link) !important}
     .btn_save {margin:16px calc(var(--pad) * -1);padding:10px var(--pad)}

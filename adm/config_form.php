@@ -531,16 +531,16 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php } ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_find">회원정보찾기</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service">
+                        <th scope="row"><label for="cf_cert_find">회원정보찾기</label></th>
+                        <td>
                             <input type="checkbox" name="cf_cert_find" id="cf_cert_find" value="1" <?php if (isset($config['cf_cert_find']) && $config['cf_cert_find'] == 1) { echo "checked"; } ?>><label for="cf_cert_find"> 아이디/비밀번호 찾기에 사용하기</label>
                             <?php echo help('휴대폰 본인확인을 이용하시다가 간편인증을 이용하시는 경우, 기존 회원은 아이디/비밀번호 찾기에 사용할 수 없을 수 있습니다.') ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_simple">통합인증(간편인증)</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service pg_info_fld" data-pg="inicis">
+                        <th scope="row"><label for="cf_cert_simple">통합인증(간편인증)</label></th>
+                        <td>
                             <select name="cf_cert_simple" id="cf_cert_simple">
                                 <?php echo option_selected("", $config['cf_cert_simple'], "사용안함"); ?>
                                 <?php echo option_selected("inicis", $config['cf_cert_simple'], "KG이니시스 통합인증(간편인증)"); ?>
@@ -548,9 +548,9 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('KG이니시스의 통합인증(간편인증+전자서명) 서비스에서 전자서명을 제외한 간편인증 서비스 입니다. <a href="https://www.inicis.com/all-auth-service" target="_blank"><u>KG이니시스 통합인증 안내</u></a>') ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_use_seed">통합인증 암호화 적용</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service pg_info_fld" data-pg="inicis">
+                        <th scope="row"><label for="cf_cert_use_seed">통합인증 암호화 적용</label></th>
+                        <td>
                             <select name="cf_cert_use_seed" id="cf_cert_use_seed">
                                 <?php echo option_selected("0", $config['cf_cert_use_seed'], "사용안함"); ?>
                                 <?php echo option_selected("1", $config['cf_cert_use_seed'], "사용함"); ?>
@@ -558,9 +558,23 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('KG이니시스 통합인증서비스에 암호화를 적용합니다. 만일 글자가 깨지는 문제가 발생하면 사용안함으로 적용해 주세요.') ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_hp">휴대폰 본인확인</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service pg_info_fld" data-pg="inicis">
+                        <th scope="row"><label for="cf_cert_kg_mid">KG이니시스 간편인증 MID</label></th>
+                        <td>
+                            <span class="sitecode">SRA</span>
+                            <input type="text" name="cf_cert_kg_mid" value="<?php echo get_sanitize_input($config['cf_cert_kg_mid']); ?>" id="cf_cert_kg_mid" class="frm_input" size="10" minlength="7" maxlength="7">
+                            <a href="http://sir.kr/main/service/inicis_cert_form.php" target="_blank" class="btn_frmline">KG이니시스 통합인증(간편인증) 신청페이지</a>
+                        </td>
+                    </tr>
+                    <tr class="cf_cert_service pg_info_fld" data-pg="inicis">
+                        <th scope="row"><label for="cf_cert_kg_cd">KG이니시스 간편인증 API KEY</label></th>
+                        <td>
+                            <?php echo admin_secret_input('cf_cert_kg_cd', 'KG이니시스 간편인증 API KEY', $config['cf_cert_kg_cd'], 'size="40" minlength="32" maxlength="32"'); ?>
+                        </td>
+                    </tr>
+                    <tr class="cf_cert_service pg_info_fld" data-pg="kcp">
+                        <th scope="row"><label for="cf_cert_hp">휴대폰 본인확인</label></th>
+                        <td>
                             <select name="cf_cert_hp" id="cf_cert_hp">
                                 <?php echo option_selected("", $config['cf_cert_hp'], "사용안함"); ?>
                                 <?php echo option_selected("kcp", $config['cf_cert_hp'], "NHN KCP 휴대폰 본인확인"); ?>
@@ -590,23 +604,9 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             </script>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_kg_mid">KG이니시스 간편인증 MID</label></th>
-                        <td class="cf_cert_service">
-                            <span class="sitecode">SRA</span>
-                            <input type="text" name="cf_cert_kg_mid" value="<?php echo get_sanitize_input($config['cf_cert_kg_mid']); ?>" id="cf_cert_kg_mid" class="frm_input" size="10" minlength="7" maxlength="7">
-                            <a href="http://sir.kr/main/service/inicis_cert_form.php" target="_blank" class="btn_frmline">KG이니시스 통합인증(간편인증) 신청페이지</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_kg_cd">KG이니시스 간편인증 API KEY</label></th>
-                        <td class="cf_cert_service">
-                            <?php echo admin_secret_input('cf_cert_kg_cd', 'KG이니시스 간편인증 API KEY', $config['cf_cert_kg_cd'], 'size="40" minlength="32" maxlength="32"'); ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_kcp_cd">NHN KCP 사이트코드</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service pg_info_fld" data-pg="kcp">
+                        <th scope="row"><label for="cf_cert_kcp_cd">NHN KCP 사이트코드</label></th>
+                        <td>
                             <?php
                             $cf_cert_kcp_cd = get_sanitize_input($config['cf_cert_kcp_cd']);
                             if (preg_match('/^SM([A-Z0-9]{3})$/i', $cf_cert_kcp_cd, $matches)) {
@@ -618,23 +618,23 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <input type="text" name="cf_cert_kcp_cd" value="<?php echo $cf_cert_kcp_cd; ?>" id="cf_cert_kcp_cd" class="frm_input" size="3" maxlength="3"> <a href="http://sir.kr/main/service/p_cert.php" target="_blank" class="btn_frmline">NHN KCP 휴대폰 본인확인 서비스 신청페이지</a>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_kcp_enckey">NHN KCP 가맹점 인증키</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service pg_info_fld" data-pg="kcp">
+                        <th scope="row"><label for="cf_cert_kcp_enckey">NHN KCP 가맹점 인증키</label></th>
+                        <td>
                             <?php echo admin_secret_input('cf_cert_kcp_enckey', 'NHN KCP 가맹점 인증키', $config['cf_cert_kcp_enckey'], 'size="66" maxlength="100"'); ?> <a href="https://partner.kcp.co.kr" target="_blank" class="btn_frmline">NHN KCP 상점관리자</a>
                             <?php echo help('NHN KCP 상점관리자 > 기술관리센터 > 인증센터 > 가맹점 인증키관리 에서 인증키를 발급받아 입력해 주십시오.<br>NHN KCP 휴대폰 본인확인(api_v2)도 이 인증키 값을 사용합니다.') ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_limit">본인확인 이용제한</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service">
+                        <th scope="row"><label for="cf_cert_limit">본인확인 이용제한</label></th>
+                        <td>
                             <input type="text" name="cf_cert_limit" value="<?php echo (int) $config['cf_cert_limit']; ?>" id="cf_cert_limit" class="frm_input" size="3"> 회
                             <?php echo help('1일 단위 본인인증을 시도할 수 있는 최대횟수를 지정합니다. (0으로 설정 시 무한으로 인증시도 가능)<br>휴대폰/간편인증에서 개별 적용됩니다.)'); ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_req">본인확인 필수</label></th>
-                        <td class="cf_cert_service">
+                    <tr class="cf_cert_service">
+                        <th scope="row"><label for="cf_cert_req">본인확인 필수</label></th>
+                        <td>
                             <input type="checkbox" name="cf_cert_req" value="1" id="cf_cert_req" <?php echo get_checked($config['cf_cert_req'], 1); ?>> 예
                             <?php echo help('회원가입 때 본인확인을 필수로 할지 설정합니다. 필수로 설정하시면 본인확인을 하지 않은 경우 회원가입이 안됩니다.'); ?>
                         </td>
