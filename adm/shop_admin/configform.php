@@ -463,7 +463,7 @@ if( function_exists('pg_setting_check') ){
         <tr class="pg_info_fld kcp_info_fld">
             <th scope="row"><label for="de_kcp_site_key">NHN KCP SITE KEY</label></th>
             <td>
-                <input type="text" name="de_kcp_site_key" value="<?php echo get_sanitize_input($default['de_kcp_site_key']); ?>" id="de_kcp_site_key" class="frm_input" size="36" maxlength="25">
+                <?php echo admin_secret_input('de_kcp_site_key', 'NHN KCP SITE KEY', $default['de_kcp_site_key'], 'size="36" maxlength="25"'); ?>
                 <?php echo help("25자리 영대소문자와 숫자 - 그리고 _ 로 이루어 집니다. SITE KEY 발급 NHN KCP 전화: 1544-8660\n예) 1Q9YRV83gz6TukH8PjH0xFf__"); ?>
             </td>
         </tr>
@@ -514,7 +514,7 @@ if( function_exists('pg_setting_check') ){
         <tr class="pg_info_fld lg_info_fld">
             <th scope="row"><label for="cf_lg_mert_key">토스페이먼츠(구버전) MERT KEY</label></th>
             <td>
-                <input type="text" name="cf_lg_mert_key" value="<?php echo get_sanitize_input($config['cf_lg_mert_key']); ?>" id="cf_lg_mert_key" class="frm_input " size="36" maxlength="50">
+                <?php echo admin_secret_input('cf_lg_mert_key', '토스페이먼츠 MERT KEY', $config['cf_lg_mert_key'], 'size="36" maxlength="50"'); ?>
                 <?php echo help("토스페이먼츠(구버전) 상점 MertKey는 상점관리자 -> 개발자센터 -> API키 -> 머트 키에서 확인하실 수 있습니다. 예) 95160cce09854ef44d2edb2bfb05f9f3\n실결제용 [라이브] 키와 테스트용 [테스트] 키는 서로 다르므로, <b>테스트로 결제시에는 [테스트] 키</b>로 변경하여 사용해주시기 바랍니다."); ?>
             </td>
         </tr>
@@ -528,7 +528,7 @@ if( function_exists('pg_setting_check') ){
         <tr class="pg_info_fld lg_info_fld_v2 toss_info_fld">
             <th scope="row"><label for="cf_toss_secret_key">토스페이먼츠 API Secret Key</label></th>
             <td>
-                <input type="text" name="cf_toss_secret_key" value="<?php echo get_sanitize_input($config['cf_toss_secret_key']); ?>" id="cf_toss_secret_key" class="frm_input " size="40" maxlength="50">
+                <?php echo admin_secret_input('cf_toss_secret_key', '토스페이먼츠 API Secret Key', $config['cf_toss_secret_key'], 'size="40" maxlength="50"'); ?>
                 <?php echo help("토스페이먼츠 API 시크릿 키는 상점관리자 -> 개발자센터 -> API키 -> 시크릿 키에서 확인하실 수 있습니다. 예) live_sk_tosspayment\n실결제용 [라이브] 키와 테스트용 [테스트] 키는 서로 다르므로, <b>테스트로 결제시에는 [테스트] 키</b>로 변경하여 사용해주시기 바랍니다. 예) 테스트 키: test_sk_tosspayment"); ?>
             </td>
         </tr>
@@ -565,28 +565,28 @@ if( function_exists('pg_setting_check') ){
         <tr class="pg_info_fld inicis_info_fld inicis_legacy_fld">
             <th scope="row"><label for="de_inicis_sign_key">KG이니시스 웹결제 사인키</label></th>
             <td>
-                <input type="text" name="de_inicis_sign_key" value="<?php echo get_sanitize_input($default['de_inicis_sign_key']); ?>" id="de_inicis_sign_key" class="frm_input" size="40" maxlength="50">
+                <?php echo admin_secret_input('de_inicis_sign_key', 'KG이니시스 웹결제 사인키', $default['de_inicis_sign_key'], 'size="40" maxlength="50"'); ?>
                 <?php echo help("KG이니시스에서 발급받은 웹결제 사인키를 입력합니다.\n<a href='https://iniweb.inicis.com/' target='_blank'>KG이니시스 가맹점관리자</a> > 상점정보 > 계약정보 > KEY 정보의 웹결제 signkey생성 조회 버튼 클릭, 팝업창에서 생성 버튼 클릭 후 해당 값을 입력합니다."); ?>
             </td>
         </tr>
         <tr class="pg_info_fld inicis_info_fld">
             <th scope="row"><label for="de_inicis_hash_key">KG이니시스 모바일 금액위변조 Hash Key</label></th>
             <td>
-                <input type="text" name="de_inicis_hash_key" value="<?php echo isset($default['de_inicis_hash_key']) ? get_sanitize_input($default['de_inicis_hash_key']) : ''; ?>" id="de_inicis_hash_key" class="frm_input" size="40" maxlength="255" autocomplete="off">
+                <?php echo admin_secret_input('de_inicis_hash_key', 'KG이니시스 Hash Key', isset($default['de_inicis_hash_key']) ? $default['de_inicis_hash_key'] : '', 'size="40" maxlength="255"'); ?>
                 <?php echo help("<a href='https://iniweb.inicis.com/' target='_blank'>KG이니시스 가맹점관리자</a> > 상점정보 > 계약정보 > KEY 정보의 모바일 금액위변조 HashKey를 입력합니다. INIpay PRO와 구버전 모바일 결제(간편결제 포함)에 필수이며, 미설정 시 결제를 요청할 수 없습니다."); ?>
             </td>
         </tr>
         <tr class="pg_info_fld inicis_info_fld">
             <th scope="row"><label for="de_inicis_iniapi_key">KG이니시스 INIAPI KEY</label></th>
             <td>
-                <input type="text" name="de_inicis_iniapi_key" value="<?php echo get_sanitize_input($default['de_inicis_iniapi_key']); ?>" id="de_inicis_iniapi_key" class="frm_input" size="30" maxlength="30">
+                <?php echo admin_secret_input('de_inicis_iniapi_key', 'KG이니시스 INIAPI KEY', $default['de_inicis_iniapi_key'], 'size="30" maxlength="30"'); ?>
                 <?php echo help("<a href='https://iniweb.inicis.com/' target='_blank'>KG이니시스 가맹점관리자</a> > 상점정보 > 계약정보 > KEY 정보 > INIAPI key 생성 조회 하여 KEY를 여기에 입력합니다.\n이 항목은 영카트 주문에서 kg이니시스 PG 결제 취소, 부분취소, 에스크로 배송등록, 현금영수증 발급에 필요합니다."); ?>
             </td>
         </tr>
         <tr class="pg_info_fld inicis_info_fld">
             <th scope="row"><label for="de_inicis_iniapi_iv">KG이니시스 INIAPI IV</label></th>
             <td>
-                <input type="text" name="de_inicis_iniapi_iv" value="<?php echo get_sanitize_input($default['de_inicis_iniapi_iv']); ?>" id="de_inicis_iniapi_iv" class="frm_input" size="30" maxlength="30">
+                <?php echo admin_secret_input('de_inicis_iniapi_iv', 'KG이니시스 INIAPI IV', $default['de_inicis_iniapi_iv'], 'size="30" maxlength="30"'); ?>
                 <?php echo help("<a href='https://iniweb.inicis.com/' target='_blank'>KG이니시스 가맹점관리자</a> > 상점정보 > 계약정보 > KEY 정보 > INIAPI IV 생성 조회 하여 KEY를 여기에 입력합니다.\n이 항목은 영카트 주문에서 kg이니시스 현금영수증 발급에 필요합니다."); ?>
             </td>
         </tr>
@@ -647,7 +647,7 @@ if( function_exists('pg_setting_check') ){
         <tr class="pg_info_fld nicepay_info_fld">
             <th scope="row"><label for="de_nicepay_key">NICEPAY KEY</label></th>
             <td>
-                <input type="text" name="de_nicepay_key" value="<?php echo get_sanitize_input($default['de_nicepay_key']); ?>" id="de_nicepay_key" class="frm_input" size="100" maxlength="100">
+                <?php echo admin_secret_input('de_nicepay_key', 'NICEPAY KEY', $default['de_nicepay_key'], 'size="96" maxlength="100"'); ?>
             </td>
         </tr>
 

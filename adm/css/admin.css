@@ -491,7 +491,7 @@ td.td_grpset {width:200px;text-align:center;white-space:nowrap}
 .session_del li {list-style:disc}
 .session_del strong {color:var(--link)}
 .session_del p, .od_test_caution {margin:10px 0;padding:10px 15px;background:var(--danger-soft);line-height:1.7}
-.od_test_caution {margin-bottom:20px;color:var(--danger);font-weight:600}
+.od_test_caution {margin-bottom:20px;color:var(--danger);font-weight:600;overflow-wrap:anywhere}
 
 /* 소셜 로그인 */
 .social_config_explain p {padding-bottom:10px}

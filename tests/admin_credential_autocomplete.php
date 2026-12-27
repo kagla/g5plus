@@ -73,7 +73,7 @@ $tag = input_tag(file_get_contents($root.'/adm/admin.head.php'), '\' . $name . \
 check(strpos($tag, 'type="password"') !== false && strpos($tag, 'htmlspecialchars((string) $value, ENT_QUOTES') !== false, 'admin_secret_input() 값 가림과 이스케이프');
 $secret_fields = array(
     'adm/config_form.php' => array('cf_recaptcha_secret_key', 'turnstile_secret_key', 'cf_cert_kg_cd', 'cf_cert_kcp_enckey', 'smtp_password', 'cf_naver_secret', 'cf_facebook_secret', 'cf_twitter_secret', 'cf_google_secret', 'cf_kakao_client_secret', 'cf_payco_secret', 'cf_icode_pw', 'cf_icode_token_key'),
-    'adm/shop_admin/configform.php' => array('cf_icode_pw', 'cf_icode_token_key'),
+    'adm/shop_admin/configform.php' => array('de_kcp_site_key', 'cf_lg_mert_key', 'cf_toss_secret_key', 'de_inicis_sign_key', 'de_inicis_hash_key', 'de_inicis_iniapi_key', 'de_inicis_iniapi_iv', 'de_nicepay_key', 'cf_icode_pw', 'cf_icode_token_key'),
     'adm/sms_admin/config.php' => array('cf_icode_pw', 'cf_icode_token_key'),
 );
 foreach ($secret_fields as $path => $names) {
