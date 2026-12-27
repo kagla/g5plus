@@ -27,9 +27,9 @@
 
 #write_wrap {z-index:9}
 #wr_message_lbl {position:absolute;top:50px;left:50px;color:#6b6222;font-size:0.95em;letter-spacing:-0.1em}
-.write_scemo_btn {position:absolute;right:10px !important;right:50px;margin:0;padding:0;width:28px;height:28px;border:0;background:transparent;color:#6b6222;font-size:0.95em}
-#write_sc_btn {top:15px}
-#write_emo_btn {top:50px}
+.write_scemo_btn {position:absolute;right:10px !important;right:50px;margin:0;padding:0;width:28px;height:36px;border:0;background:transparent;color:#6b6222;font-size:0.95em;line-height:1.25}
+#write_sc_btn {top:12px}
+#write_emo_btn {top:58px}
 .write_scemo {display:none;z-index:10;position:absolute;left:150px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text)}
 .scemo_ico {position:absolute;top:10px;left:-7px;width:7px;height:13px;background:url('../img/scemo_ico.gif') no-repeat}
 .write_scemo .scemo_list {z-index:11;margin:0;padding:0;width:190px;height:150px;background:var(--surface);overflow-y:scroll}
@@ -42,53 +42,88 @@
 .write_scemo .scemo_cls {text-align:right}
 .write_scemo .scemo_cls button {margin:5px;padding:0;border:0;background:transparent;color:var(--text-2);font-size:0.95em}
 
-/* 문자보내기 */
-#sms5_send {position:relative;margin:-10px 0 0 0;padding:0 0 0 490px;height:600px}
-#sms5_send h2 {font-size:1em}
-#sms5_send ul {margin:0;padding:0;list-style:none;zoom:1}
-#sms5_send ul:after {display:block;visibility:hidden;clear:both;content:''}
-#sms5_send #send_emo {position:absolute;top:0;left:0;padding:20px 0 0;width:280px}
-#sms5_send #send_emo h2 {padding:0 0 10px}
-#sms5_send #send_write {position:absolute;top:0;left:290px;padding:0 20px 0 !important;padding:20px 0 0 20px;width:200px;height:600px;border-left:1px solid var(--line)}
-#sms5_send #send_write h2 {padding:0 0 10px}
-#sms5_send #send_book {position:relative;margin:0 0 0 -1px;padding:10px 0 20px 20px;width:100%;height:600px;border-left:1px solid var(--line)}
-#sms5_send #send_book h2 {padding-bottom:10px}
+/* 문자보내기: 이모티콘 목록, 보낼내용, 휴대폰번호 목록. 높이는 내용이 긴 칸에 맞춘다. */
+#sms5_send {display:flex}
+#sms5_send > div {position:relative;min-width:0}
+#sms5_send #send_emo {flex:0 0 280px;padding:0 20px 0 0}
+#sms5_send #send_write {z-index:3;flex:0 0 240px;padding:0 20px;border-left:1px solid var(--line)}
+#sms5_send #send_book {z-index:2;flex:1;padding:0 0 0 20px;border-left:1px solid var(--line)}
+#sms5_send h2 {margin:0;padding:0 0 10px;font-size:1em;line-height:36px}
+#sms5_send ul {margin:0;padding:0;list-style:none}
+#sms5_send ul:after {display:block;clear:both;content:''}
+#sms5_send .tmp_loading {display:block;padding:60px 0;text-align:center}
 
-#sms5_send .tmp_loading {display:block;padding:180px 0 0;text-align:center}
-#sms5_send #send_emo #emo_sel {position:absolute;top:20px;right:10px;margin:0}
-#sms5_send #send_emo li {float:left;margin:0 10px 10px 0 !important;margin:0 5px 10px 0;width:110px}
+#sms5_send #send_emo #emo_sel {position:absolute;top:0;right:20px;margin:0}
+#sms5_send #send_emo li {float:left;margin:0 10px 10px 0;width:120px}
 #sms5_send #send_emo .sms5_box {background:var(--surface-2);color:var(--text)}
 #sms5_send #send_emo .box_ico {display:none}
-#sms5_send #send_emo .box_txt {cursor:pointer}
-#sms5_send #send_emo .emo_tit {display:block;height:20px;line-height:2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sms5_send #send_emo .btn_submit {padding:0 5px;height:24px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-size:0.95em;vertical-align:middle;cursor:pointer}
+#sms5_send #send_emo .box_txt {width:100%;padding:0;font-size:13px;line-height:1.6;cursor:pointer}
+#sms5_send #send_emo .emo_tit {display:block;height:20px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sms5_send #emo_sch {display:flex;flex-wrap:wrap;gap:6px}
+#sms5_send #emo_sch select {width:100%}
+#sms5_send #emo_sch .frm_input {flex:1;width:0;min-width:0}
 
-#sms5_send #send_write {z-index:3}
-#sms5_send .write_inner {position:relative;left:-20px;padding:15px 20px;width:200px;border-top:1px solid var(--line)}
-#sms5_send .write_inner h2 {margin:0;padding:0 0 10px !important}
-#sms5_send .write_floater {position:absolute;top:15px;right:20px;text-align:right}
-#sms5_send .write_floater_btn {margin:0;padding:0;border:0;background:transparent;color:var(--text-3);font-size:0.95em;letter-spacing:-0.1em}
-#sms5_send .write_inner label, #sms5_send .write_inner input {margin:0 0 3px;height:25px}
-#sms5_send .write_inner label {display:inline-block}
+#sms5_send .write_inner {position:relative;margin:0 -20px;padding:15px 20px;border-top:1px solid var(--line)}
+#sms5_send .write_inner h2 {line-height:24px}
+#sms5_send .write_floater {position:absolute;top:15px;right:20px;line-height:24px}
+#sms5_send .write_floater_btn {margin:0;padding:0;border:0;background:transparent;color:var(--text-3);font-size:0.95em}
+#sms5_send .write_floater input {vertical-align:middle}
 #sms5_send #send_write .sms5_box {margin:0 0 5px}
-#sms5_send #sms_byte {position:absolute;top:-37px;right:0;color:var(--text-3)}
-#sms5_send #write_preset {margin:10px 0;color:var(--text-3);font-size:0.95em;letter-spacing:-0.1em}
+#sms5_send #send_write .box_square {width:calc(100% - 38px)}
+#sms5_send #send_write .write_scemo {left:auto;right:44px}
+#sms5_send #send_write .scemo_ico {display:none}
+#sms5_send #sms_byte {position:absolute;top:-46px;right:0;color:var(--text-3);line-height:36px}
+#sms5_send #write_preset {margin:10px 0;color:var(--text-3);font-size:0.95em}
 #sms5_send #write_reply {margin:0 0 15px}
-#sms5_send #hp_list {width:100%;margin:0 0 5px;height:50px}
-#sms5_send #recv_add {position:relative}
-#sms5_send #recv_add button {position:absolute;top:0;right:0 !important;right:20px;margin:0;padding:0;width:45px;height:53px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text)}
-#sms5_send #recv_add .frm_input{width:110px}
-#sms5_send #write_rsv {line-height:1.8em}
-#sms5_send #write_rsv  select{height:25px;}
+#sms5_send #write_reply .frm_input {width:100%}
+#sms5_send #hp_list {width:100%;margin:0 0 6px;height:76px}
+#sms5_send #recv_add {position:relative;padding-right:56px}
+#sms5_send #recv_add br {display:none}
+#sms5_send #recv_add .frm_input {display:block;width:100%}
+#sms5_send #recv_add #hp_number {margin-top:6px}
+#sms5_send #recv_add button {position:absolute;top:0;right:0;bottom:0;margin:0;padding:0;width:50px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);color:var(--text)}
+#sms5_send #write_rsv select, #sms5_send #write_rsv > label {display:inline-block;margin:0 0 6px;vertical-align:middle}
+#sms5_send #write_rsv select {height:32px}
+#sms5_send #send_write .btn_confirm {margin:0 0 20px}
+#sms5_send #send_write .btn_submit {width:100%}
 
-#sms5_send #send_book {z-index:2}
-#sms5_send #num_book {margin:0 0 10px;width:auto !important;width:95%;height:500px;overflow-y:auto !important;overflow-y:scroll}
-#sms5_send #book_tab {margin:0 0 10px;text-align:right}
-#sms5_send #book_tab a {display:inline-block;text-align:center}
-#sms5_send #sms_person_form {margin:0 20px}
-#sms5_send #send_book .btn_submit {padding:0 5px;height:24px}
-#sms5_send #book_desc {margin:0 20px;color:var(--text-3);font-size:0.95em;letter-spacing:-0.1em}
-#sms5_send .td_mngsmall button.btn_frmline,#sms5_send .td_mng button.btn_frmline {padding:0 7px;height:25px;}
+#sms5_send #num_book {margin:0 0 10px;max-height:760px;overflow-y:auto}
+#sms5_send #book_tab {position:absolute;top:0;right:0}
+#sms5_send #sms_person_form {display:flex;flex-wrap:wrap;gap:6px}
+#sms5_send #sms_person_form .frm_input {flex:1 1 90px;width:0;min-width:0}
+#sms5_send #emo_sch .btn_submit, #sms5_send #sms_person_form .btn_submit {border-color:var(--btn-line);background:var(--btn);color:var(--text)}
+#sms5_send #book_desc {color:var(--text-3);font-size:0.95em}
+
+/* 이모티콘 목록을 아래로 내린다. */
+@media (max-width:1100px) {
+    #sms5_send {flex-wrap:wrap}
+    #sms5_send #send_write {padding-left:0;border-left:0}
+    #sms5_send #send_write .box_ico {display:none}
+    #sms5_send .write_inner {margin-left:0;padding-left:0}
+    #sms5_send #send_emo {order:1;flex-basis:100%;margin:20px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
+    #sms5_send #send_emo #emo_sel {top:20px;right:0}
+    #sms5_send #emo_sch select {width:auto}
+    #sms5_send #emo_sch .frm_input {max-width:240px}
+}
+
+/* 휴대폰: 보낼내용, 휴대폰번호 목록, 이모티콘 목록 순서로 쌓는다. */
+@media (max-width:640px) {
+    #sms5_send {flex-wrap:nowrap;flex-direction:column}
+    #sms5_send #send_write, #sms5_send #send_emo, #sms5_send #send_book {flex:none}
+    #sms5_send #send_write {padding:0}
+    #sms5_send #send_emo, #sms5_send #send_book {margin:10px 0 0;padding:20px 0 0;border-width:1px 0 0}
+    #sms5_send #send_book {border-top:1px solid var(--line)}
+    #sms5_send #book_tab {top:20px}
+    #sms5_send .write_inner {margin-right:0;padding-right:0}
+    #sms5_send .write_floater {right:0}
+    #sms5_send #write_rsv select {height:44px}
+    #sms5_send #num_book {max-height:none}
+    #sms5_send #num_book .tbl_head01 > table {width:100%}
+    #sms5_send #num_book :is(th, td) {width:auto;min-width:0;padding-left:3px;padding-right:3px}
+    #sms5_send #num_book .td_mngsmall button {padding:0 8px}
+    #sms5_send #send_emo li {margin:0 0 10px;width:calc(50% - 5px)}
+    #sms5_send #send_emo li:nth-child(odd) {margin-right:10px}
+}
 
 /* 문자전송상세내역 */
 #sms5_sent {}

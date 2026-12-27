@@ -29,4 +29,4 @@ if( isset($token) ){
     $token = @htmlspecialchars(strip_tags($token), ENT_QUOTES);
 }
 
-add_stylesheet('<link rel="stylesheet" href="'.G5_SMS5_ADMIN_URL.'/css/sms5.css">', 0);
+add_stylesheet('<link rel="stylesheet" href="'.get_versioned_asset_url(G5_SMS5_ADMIN_URL.'/css/sms5.css').'">', 0);
