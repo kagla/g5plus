@@ -225,7 +225,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr data-when="cf_captcha=recaptcha,recaptcha_inv"<?php echo in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv')) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_recaptcha_secret_key">구글 reCAPTCHA Secret key</label></th>
                         <td colspan="3">
-                            <input type="text" name="cf_recaptcha_secret_key" value="<?php echo get_sanitize_input($config['cf_recaptcha_secret_key']); ?>" id="cf_recaptcha_secret_key" class="frm_input" size="52">
+                            <?php echo admin_secret_input('cf_recaptcha_secret_key', 'reCAPTCHA Secret key', $config['cf_recaptcha_secret_key'], 'size="48"'); ?>
                         </td>
                     </tr>
                     <?php if ($config_extra !== false) { ?>
@@ -240,10 +240,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr data-when="cf_captcha=turnstile"<?php echo $config['cf_captcha'] === 'turnstile' ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="turnstile_secret_key">Cloudflare Turnstile Secret key</label></th>
                         <td colspan="3">
-                            <span class="pw_box">
-                                <input type="password" name="turnstile_secret_key" value="<?php echo get_sanitize_input($config['turnstile_secret_key']); ?>" id="turnstile_secret_key" class="frm_input" size="48" maxlength="100" autocomplete="new-password">
-                                <button type="button" class="btn_eye" aria-label="Secret key 보기" aria-pressed="false"><?php echo admin_icon('eye') . admin_icon('eye_off'); ?></button>
-                            </span>
+                            <?php echo admin_secret_input('turnstile_secret_key', 'Turnstile Secret key', $config['turnstile_secret_key'], 'size="48" maxlength="100"'); ?>
                         </td>
                     </tr>
                     <?php } ?>
@@ -593,7 +590,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row" class="cf_cert_service"><label for="cf_cert_kg_cd">KG이니시스 간편인증 MID</label></th>
+                        <th scope="row" class="cf_cert_service"><label for="cf_cert_kg_mid">KG이니시스 간편인증 MID</label></th>
                         <td class="cf_cert_service">
                             <span class="sitecode">SRA</span>
                             <input type="text" name="cf_cert_kg_mid" value="<?php echo get_sanitize_input($config['cf_cert_kg_mid']); ?>" id="cf_cert_kg_mid" class="frm_input" size="10" minlength="7" maxlength="7">
@@ -603,7 +600,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_kg_cd">KG이니시스 간편인증 API KEY</label></th>
                         <td class="cf_cert_service">
-                            <input type="text" name="cf_cert_kg_cd" value="<?php echo get_sanitize_input($config['cf_cert_kg_cd']); ?>" id="cf_cert_kg_cd" class="frm_input" size="40" minlength="32" maxlength="32">
+                            <?php echo admin_secret_input('cf_cert_kg_cd', 'KG이니시스 간편인증 API KEY', $config['cf_cert_kg_cd'], 'size="40" minlength="32" maxlength="32"'); ?>
                         </td>
                     </tr>
                     <tr>
@@ -623,7 +620,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row" class="cf_cert_service"><label for="cf_cert_kcp_enckey">NHN KCP 가맹점 인증키</label></th>
                         <td class="cf_cert_service">
-                            <input type="text" name="cf_cert_kcp_enckey" value="<?php echo get_sanitize_input($config['cf_cert_kcp_enckey']); ?>" id="cf_cert_kcp_enckey" class="frm_input" maxlength="100" size="70"> <a href="https://partner.kcp.co.kr" target="_blank" class="btn_frmline">NHN KCP 상점관리자</a>
+                            <?php echo admin_secret_input('cf_cert_kcp_enckey', 'NHN KCP 가맹점 인증키', $config['cf_cert_kcp_enckey'], 'size="66" maxlength="100"'); ?> <a href="https://partner.kcp.co.kr" target="_blank" class="btn_frmline">NHN KCP 상점관리자</a>
                             <?php echo help('NHN KCP 상점관리자 > 기술관리센터 > 인증센터 > 가맹점 인증키관리 에서 인증키를 발급받아 입력해 주십시오.<br>NHN KCP 휴대폰 본인확인(api_v2)도 이 인증키 값을 사용합니다.') ?>
                         </td>
                     </tr>
@@ -711,10 +708,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr class="smtp_account"<?php echo $smtp_service === '' ? ' hidden' : ''; ?>>
                         <th scope="row"><label for="smtp_password">SMTP 비밀번호</label></th>
                         <td>
-                            <span class="pw_box">
-                                <input type="password" name="smtp_password" value="<?php echo get_sanitize_input($config['smtp_password']); ?>" id="smtp_password" class="frm_input" size="30" maxlength="255" autocomplete="new-password">
-                                <button type="button" class="btn_eye" aria-label="비밀번호 보기" aria-pressed="false"><?php echo admin_icon('eye') . admin_icon('eye_off'); ?></button>
-                            </span>
+                            <?php echo admin_secret_input('smtp_password', 'SMTP 비밀번호', $config['smtp_password'], 'size="30" maxlength="255"'); ?>
                             <input type="hidden" name="smtp_test" value="" id="smtp_test">
                             <button type="button" class="btn_frmline" id="btn_smtp_test">저장하고 메일 테스트</button>
                             <span class="frm_info" id="smtp_help"></span>
@@ -957,7 +951,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                         <th scope="row"><label for="cf_naver_secret">네이버 Client Secret</label></th>
                         <td>
-                            <input type="text" name="cf_naver_secret" value="<?php echo get_sanitize_input($config['cf_naver_secret']); ?>" id="cf_naver_secret" class="frm_input" size="45">
+                            <?php echo admin_secret_input('cf_naver_secret', '네이버 Client Secret', $config['cf_naver_secret'], 'size="41"'); ?>
                         </td>
                     </tr>
                     <tr data-when="cf_social_login_use check_social_facebook"<?php echo $config['cf_social_login_use'] && option_array_checked('facebook', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
@@ -967,7 +961,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                         <th scope="row"><label for="cf_facebook_secret">페이스북 앱 Secret</label></th>
                         <td>
-                            <input type="text" name="cf_facebook_secret" value="<?php echo get_sanitize_input($config['cf_facebook_secret']); ?>" id="cf_facebook_secret" class="frm_input" size="45">
+                            <?php echo admin_secret_input('cf_facebook_secret', '페이스북 앱 Secret', $config['cf_facebook_secret'], 'size="41"'); ?>
                         </td>
                     </tr>
                     <tr data-when="cf_social_login_use check_social_twitter"<?php echo $config['cf_social_login_use'] && option_array_checked('twitter', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
@@ -977,7 +971,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                         <th scope="row"><label for="cf_twitter_secret">트위터 컨슈머 Secret</label></th>
                         <td>
-                            <input type="text" name="cf_twitter_secret" value="<?php echo get_sanitize_input($config['cf_twitter_secret']); ?>" id="cf_twitter_secret" class="frm_input" size="45">
+                            <?php echo admin_secret_input('cf_twitter_secret', '트위터 컨슈머 Secret', $config['cf_twitter_secret'], 'size="41"'); ?>
                         </td>
                     </tr>
                     <tr data-when="cf_social_login_use check_social_google"<?php echo $config['cf_social_login_use'] && option_array_checked('google', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
@@ -987,7 +981,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                         <th scope="row"><label for="cf_google_secret">구글 Client Secret</label></th>
                         <td>
-                            <input type="text" name="cf_google_secret" value="<?php echo get_sanitize_input($config['cf_google_secret']); ?>" id="cf_google_secret" class="frm_input" size="45">
+                            <?php echo admin_secret_input('cf_google_secret', '구글 Client Secret', $config['cf_google_secret'], 'size="41"'); ?>
                         </td>
                     </tr>
                     <tr data-when="cf_social_login_use check_social_kakao"<?php echo $config['cf_social_login_use'] && option_array_checked('kakao', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
@@ -997,7 +991,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                         <th scope="row"><label for="cf_kakao_client_secret">카카오 Client Secret</label></th>
                         <td>
-                            <input type="text" name="cf_kakao_client_secret" value="<?php echo get_sanitize_input($config['cf_kakao_client_secret']); ?>" id="cf_kakao_client_secret" class="frm_input" size="45">
+                            <?php echo admin_secret_input('cf_kakao_client_secret', '카카오 Client Secret', $config['cf_kakao_client_secret'], 'size="41"'); ?>
                         </td>
                     </tr>
                     <tr>
@@ -1014,7 +1008,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                         <th scope="row"><label for="cf_payco_secret">페이코 Secret</label></th>
                         <td>
-                            <input type="text" name="cf_payco_secret" value="<?php echo get_sanitize_input($config['cf_payco_secret']); ?>" id="cf_payco_secret" class="frm_input" size="45">
+                            <?php echo admin_secret_input('cf_payco_secret', '페이코 Secret', $config['cf_payco_secret'], 'size="41"'); ?>
                         </td>
                     </tr>
                 </tbody>
@@ -1089,7 +1083,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?> class="icode_old_version">
                         <th scope="row"><label for="cf_icode_pw">아이코드 비밀번호<br>(구버전)</label></th>
                         <td>
-                            <input type="password" name="cf_icode_pw" value="<?php echo get_sanitize_input($config['cf_icode_pw']); ?>" id="cf_icode_pw" class="frm_input" autocomplete="new-password">
+                            <?php echo admin_secret_input('cf_icode_pw', '아이코드 비밀번호', $config['cf_icode_pw'], 'size="20"'); ?>
                             <?php echo help("아이코드에서 사용하시는 비밀번호를 입력합니다."); ?>
                         </td>
                     </tr>
@@ -1124,7 +1118,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <th scope="row"><label for="cf_icode_token_key">아이코드 토큰키<br>(JSON버전)</label></th>
                         <td>
                             <?php echo help("아이코드 JSON 버전의 경우 아이코드 토큰키를 입력시 실행됩니다.<br>SMS 전송유형을 LMS로 설정시 90바이트 이내는 SMS, 90 ~ 2000 바이트는 LMS 그 이상은 절삭 되어 LMS로 발송됩니다."); ?>
-                            <input type="text" name="cf_icode_token_key" value="<?php echo isset($config['cf_icode_token_key']) ? get_sanitize_input($config['cf_icode_token_key']) : ''; ?>" id="cf_icode_token_key" class="frm_input" size="40">
+                            <?php echo admin_secret_input('cf_icode_token_key', '아이코드 토큰키', isset($config['cf_icode_token_key']) ? $config['cf_icode_token_key'] : '', 'size="40"'); ?>
                             <?php echo help("아이코드 사이트 -> 토큰키관리 메뉴에서 생성한 토큰키를 입력합니다."); ?>
                             <br>
                             서버아이피 : <?php echo $_SERVER['SERVER_ADDR']; ?>

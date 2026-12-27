@@ -101,6 +101,16 @@ function admin_icon($name, $size = 20)
     return '<svg class="ico ico_' . $name . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path[$name] . '</svg>';
 }
 
+// 비밀번호와 비밀 키를 적는 칸. 값은 가려져 있고 눈 단추를 누르면 보인다. (눈 단추는 admin.js)
+// 비밀번호에는 < 도 들어갈 수 있어서, 태그를 지우는 get_sanitize_input() 을 쓰지 않는다.
+function admin_secret_input($name, $label, $value, $attr = '')
+{
+    return '<span class="pw_box">'
+        . '<input type="password" name="' . $name . '" value="' . htmlspecialchars((string) $value, ENT_QUOTES, 'utf-8') . '" id="' . $name . '" class="frm_input" autocomplete="new-password" ' . $attr . '>'
+        . '<button type="button" class="btn_eye" aria-label="' . $label . ' 보기" aria-pressed="false">' . admin_icon('eye') . admin_icon('eye_off') . '</button>'
+        . '</span>';
+}
+
 // 메뉴의 상태는 쿠키에 있으며, 화면이 그려진 뒤에 바뀌어 깜빡이지 않도록 여기에서 정한다.
 // g5_admin_btn_gnb  : 값이 있으면 메뉴명을 숨기고 그림만 보인다.
 // g5_admin_gnb_open : 펼쳐 둔 메뉴의 번호 (예: 100.300). 전부 닫으면 none 이고, 쿠키가 없으면 지금 화면의 메뉴만 펼친다.

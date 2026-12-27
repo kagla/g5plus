@@ -27,8 +27,9 @@ $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/adm',
 $found = 0;
 foreach ($it as $file) {
     if ($file->getExtension() !== 'php') continue;
-    $path = substr($file->getPathname(), strlen($root) + 1);
+    $path = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
     $body = file_get_contents($file->getPathname());
+    $found += preg_match_all('/echo admin_secret_input\(/', $body); // 눈 단추가 달린 칸. 태그는 admin.head.php 의 함수 한 곳에서 만든다.
     if (stripos($body, 'type="password"') === false || !preg_match_all('/'.INPUT_TAG.'/s', $body, $m)) continue;
     foreach ($m[0] as $tag) {
         if (stripos($tag, 'type="password"') === false) continue;
@@ -58,13 +59,28 @@ foreach ($id_fields as $path => $name) {
 // 3. 아이코드 계정 값은 따옴표 등이 그대로 저장될 수 있으므로 입력란·충전 링크에 이스케이프해 출력한다.
 foreach (array('adm/config_form.php', 'adm/shop_admin/configform.php', 'adm/sms_admin/config.php') as $path) {
     $body = file_get_contents($root.'/'.$path);
-    check(!preg_match('/echo\s+\$config\[\'cf_(icode_[a-z_]+|sms_use)\'\]/', $body), $path.' 아이코드 설정값 원문 출력 없음');
+    check(!preg_match('/echo\s+\$config\[\'cf_(icode_[a-z_]+|sms_use)\'\](?!\s*\?[^>])/', $body), $path.' 아이코드 설정값 원문 출력 없음');
     check(strpos($body, "icode_id=<?php echo urlencode(\$config['cf_icode_id']); ?>&amp;icode_passwd=<?php echo urlencode(\$config['cf_icode_pw']); ?>") !== false,
         $path.' 충전 링크 계정 값 URL 인코딩');
 }
-foreach (array('cf_icode_id', 'cf_icode_pw', 'cf_icode_token_key', 'cf_icode_server_ip', 'cf_sms_use') as $name) {
+foreach (array('cf_icode_id', 'cf_icode_server_ip', 'cf_sms_use') as $name) {
     $tag = input_tag(file_get_contents($root.'/adm/sms_admin/config.php'), $name);
     check(strpos($tag, 'get_sanitize_input(') !== false, 'adm/sms_admin/config.php '.$name.' 입력란 값 이스케이프');
+}
+
+// 4. 비밀 키 칸은 값을 가리는 admin_secret_input() 으로만 출력하고, 그 함수가 값을 이스케이프한다.
+$tag = input_tag(file_get_contents($root.'/adm/admin.head.php'), '\' . $name . \'');
+check(strpos($tag, 'type="password"') !== false && strpos($tag, 'htmlspecialchars((string) $value, ENT_QUOTES') !== false, 'admin_secret_input() 값 가림과 이스케이프');
+$secret_fields = array(
+    'adm/config_form.php' => array('cf_recaptcha_secret_key', 'turnstile_secret_key', 'cf_cert_kg_cd', 'cf_cert_kcp_enckey', 'smtp_password', 'cf_naver_secret', 'cf_facebook_secret', 'cf_twitter_secret', 'cf_google_secret', 'cf_kakao_client_secret', 'cf_payco_secret', 'cf_icode_pw', 'cf_icode_token_key'),
+    'adm/shop_admin/configform.php' => array('cf_icode_pw', 'cf_icode_token_key'),
+    'adm/sms_admin/config.php' => array('cf_icode_pw', 'cf_icode_token_key'),
+);
+foreach ($secret_fields as $path => $names) {
+    $body = file_get_contents($root.'/'.$path);
+    foreach ($names as $name) {
+        check(input_tag($body, $name) === '' && substr_count($body, "admin_secret_input('".$name."'") === 1, $path.' '.$name.' 가려서 출력');
+    }
 }
 
 echo "OK {$checks} checks\n";
