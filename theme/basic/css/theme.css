@@ -328,7 +328,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .register_form_inner {border:0;border-radius:var(--card);background:none}
 .register_form_inner ul {padding:8px 0}
 #reg_pw_show {right:14px}
-#register_form h2 {border-bottom:0}
+#register_form h2 {padding-left:0;padding-right:0;border-bottom:0}
 #fregister_chkall, .register section, .fregister_terms, #fregister_private {border-color:transparent;border-radius:14px}
 #reg_result, #reg_result #result_email {border:0;border-radius:14px}
 #guest_privacy, #mb_login_od_wr p {border:0;border-radius:var(--round)}

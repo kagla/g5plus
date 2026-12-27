@@ -68,8 +68,17 @@
 .reg_privacy th {background:var(--surface-2)}
 #reg_result .reg_result_nick {margin:0 0 20px}
 #reg_result .reg_result_nick a {color:var(--link);text-decoration:underline;white-space:nowrap}
-#fregisterform .reg_mb_img_file img {max-width:100%;height:auto}
-#reg_mb_icon, #reg_mb_img {float:right}
+/* 회원아이콘, 회원이미지: 지금 사진, 파일 선택, 삭제를 한 줄에 놓는다. */
+#fregisterform .reg_photo {margin-bottom:20px}
+#fregisterform .form_01 .reg_photo_row {display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0}
+#fregisterform .reg_photo_row img {flex:none;max-width:100px;max-height:100px;object-fit:cover}
+#fregisterform .reg_photo_row img[hidden] {display:none}
+#fregisterform .reg_photo_img img {border-radius:50%}
+#fregisterform .reg_photo_row input[type="file"] {flex:1 1 190px;min-width:0;max-width:260px}
+#fregisterform .reg_photo_del {display:inline-flex;align-items:center;gap:5px}
+#fregisterform .reg_photo_del label {margin:0}
+#fregisterform .reg_open label {display:inline-block;margin:0;padding-left:25px;line-height:24px;cursor:pointer}
+#fregisterform .reg_open label span {position:absolute;top:4px;left:0;float:none}
 #fregisterform .consent-line {display: flex; margin: 0 !important;}
 #fregisterform .consent-line .chk_li {padding-left: 0;}
 #fregisterform .consent-date { margin: 5px 0 0 20px !important; }
@@ -358,7 +367,6 @@
     .fregister_terms table th, .fregister_terms table td {padding:8px;overflow-wrap:anywhere}
     .register_form_inner ul {padding:16px}
     #fregisterform .consent-line {flex-wrap:wrap}
-    #reg_mb_icon, #reg_mb_img {float:none;max-width:100%}
     #reg_result {padding:28px 16px}
     #reg_result #result_email {padding:10px}
     .reg_btn_submit {width:100%}

@@ -201,52 +201,47 @@ $show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'
 	            <?php }  ?>
 	
 	            <?php if ($config['cf_use_member_icon'] && $member['mb_level'] >= $config['cf_icon_level']) {  ?>
-	            <li>
-	                <label for="reg_mb_icon" class="frm_label">
+	            <li class="reg_photo">
+	                <label for="reg_mb_icon">
 	                	회원아이콘
 	                	<button type="button" class="tooltip_icon"><i class="fa fa-question-circle-o" aria-hidden="true"></i><span class="sound_only">설명보기</span></button>
 	                	<span class="tooltip">이미지 크기는 가로 <?php echo $config['cf_member_icon_width'] ?>픽셀, 세로 <?php echo $config['cf_member_icon_height'] ?>픽셀 이하로 해주세요.<br>
 gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_member_icon_size']) ?>바이트 이하만 등록됩니다.</span>
 	                </label>
-	                <input type="file" name="mb_icon" id="reg_mb_icon">
-	
-	                <?php if ($w == 'u' && file_exists($mb_icon_path)) {  ?>
-	                <img src="<?php echo $mb_icon_url ?>" alt="회원아이콘">
-	                <input type="checkbox" name="del_mb_icon" value="1" id="del_mb_icon">
-	                <label for="del_mb_icon" class="inline">삭제</label>
-	                <?php }  ?>
-	            
+	                <?php $has_icon = $w == 'u' && file_exists($mb_icon_path); ?>
+	                <div class="reg_photo_row">
+	                    <img src="<?php echo $has_icon ? $mb_icon_url : 'data:,' ?>" alt="회원아이콘" width="<?php echo (int) $config['cf_member_icon_width'] ?>" height="<?php echo (int) $config['cf_member_icon_height'] ?>"<?php echo $has_icon ? '' : ' hidden' ?>>
+	                    <input type="file" name="mb_icon" id="reg_mb_icon" accept=".gif,.jpg,.jpeg,.png">
+	                    <?php if ($has_icon) {  ?>
+	                    <span class="reg_photo_del"><input type="checkbox" name="del_mb_icon" value="1" id="del_mb_icon"> <label for="del_mb_icon">삭제</label></span>
+	                    <?php }  ?>
+	                </div>
 	            </li>
 	            <?php }  ?>
 	
 	            <?php if ($member['mb_level'] >= $config['cf_icon_level'] && $config['cf_member_img_size'] && $config['cf_member_img_width'] && $config['cf_member_img_height']) {  ?>
-	            <li class="reg_mb_img_file">
-	                <label for="reg_mb_img" class="frm_label">
+	            <li class="reg_photo">
+	                <label for="reg_mb_img">
 	                	회원이미지
 	                	<button type="button" class="tooltip_icon"><i class="fa fa-question-circle-o" aria-hidden="true"></i><span class="sound_only">설명보기</span></button>
 	                	<span class="tooltip">이미지 크기는 가로 <?php echo $config['cf_member_img_width'] ?>픽셀, 세로 <?php echo $config['cf_member_img_height'] ?>픽셀 이하로 해주세요.<br>
 	                    gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_member_img_size']) ?>바이트 이하만 등록됩니다.</span>
 	                </label>
-	                <input type="file" name="mb_img" id="reg_mb_img">
-	
-	                <?php if ($w == 'u' && file_exists($mb_img_path)) {  ?>
-	                <img src="<?php echo $mb_img_url ?>" alt="회원이미지">
-	                <input type="checkbox" name="del_mb_img" value="1" id="del_mb_img">
-	                <label for="del_mb_img" class="inline">삭제</label>
-	                <?php }  ?>
-	            
+	                <div class="reg_photo_row reg_photo_img">
+	                    <?php echo get_member_profile_img($w == 'u' ? $member['mb_id'] : '', (int) $config['cf_member_img_width'], (int) $config['cf_member_img_height'], '회원이미지') ?>
+	                    <input type="file" name="mb_img" id="reg_mb_img" accept=".gif,.jpg,.jpeg,.png">
+	                    <?php if ($w == 'u' && file_exists($mb_img_path)) {  ?>
+	                    <span class="reg_photo_del"><input type="checkbox" name="del_mb_img" value="1" id="del_mb_img"> <label for="del_mb_img">삭제</label></span>
+	                    <?php }  ?>
+	                </div>
 	            </li>
 	            <?php } ?>
 	
 		        <?php if ($is_join) { // 가입할 때는 묻지 않고 공개하지 않음으로 둔다. ?>
 		        <?php } else if (isset($member['mb_open_date']) && $member['mb_open_date'] <= date("Y-m-d", G5_SERVER_TIME - ($config['cf_open_modify'] * 86400)) || empty($member['mb_open_date'])) { // 정보공개 수정일이 지났다면 수정가능 ?>
-		        <li class="chk_box">
+		        <li class="chk_box reg_open">
 		            <input type="checkbox" name="mb_open" value="1" id="reg_mb_open" <?php echo $member['mb_open']?'checked':''; ?> class="selec_chk">
-		      		<label for="reg_mb_open">
-		      			<span></span>
-		      			<b class="sound_only">정보공개</b>
-		      		</label>      
-		            <span class="chk_li">다른분들이 나의 정보를 볼 수 있도록 합니다.</span>
+		            <label for="reg_mb_open"><span></span>다른 분들이 나의 정보를 볼 수 있도록 합니다.</label>
 		            <button type="button" class="tooltip_icon"><i class="fa fa-question-circle-o" aria-hidden="true"></i><span class="sound_only">설명보기</span></button>
 		            <span class="tooltip">
 		                정보공개를 바꾸시면 앞으로 <?php echo (int)$config['cf_open_modify'] ?>일 이내에는 변경이 안됩니다.
@@ -413,6 +408,18 @@ gif, jpg, png파일만 가능하며 용량 <?php echo number_format($config['cf_
 <script>
 $(function() {
     $("#reg_zip_find").css("display", "inline-block");
+
+    // 고른 사진을 바로 보여 준다. 고르기를 취소하면 원래 사진으로 돌아간다.
+    $(".reg_photo input[type=file]").on("change", function() {
+        var img = $(this).closest(".reg_photo").find("img")[0], file = this.files && this.files[0];
+
+        if (!img.oldImage) img.oldImage = {src: img.src, hidden: img.hidden};
+        if (img.newImage) URL.revokeObjectURL(img.newImage);
+        img.newImage = file ? URL.createObjectURL(file) : "";
+        img.src = img.newImage || img.oldImage.src;
+        img.hidden = file ? false : img.oldImage.hidden;
+    });
+
     var pageTypeParam = "pageType=register";
 
 	<?php if($config['cf_cert_use'] && $config['cf_cert_simple']) { ?>
