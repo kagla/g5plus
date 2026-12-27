@@ -32,6 +32,7 @@ html[data-color="dark"] .alimtalk_ok {color:#5cc492}
 .alimtalk_profiles .btn {margin-right:6px}
 /* 휴대폰: 알림 하나를 한 묶음으로 세로로 보인다. */
 @media (max-width:640px) {
+    .btn_fixed_top.alimtalk_top {display:none} /* 아래 단추만 보인다. */
     .alimtalk_events.tbl_wrap > table, .alimtalk_events tbody {display:block;width:100%}
     .alimtalk_events thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     .alimtalk_events .alimtalk_event_row {display:grid;grid-template-columns:1fr auto;grid-template-areas:"name status" "to to" "vars vars" "tpl tpl" "btn btn";gap:6px 10px;padding:14px 0;border-bottom:1px solid var(--line)}

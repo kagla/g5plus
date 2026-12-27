@@ -157,6 +157,11 @@ function alimtalk_admin_var_list($names)
 
 <form name="falimtalk" method="post" action="./alimtalk_update.php" onsubmit="return falimtalk_submit(this);">
 
+<?php // 칸에서 Enter를 누르면 폼의 첫 전송 단추가 눌리므로 [테스트 발송]보다 앞에 둔다. ?>
+<div class="btn_fixed_top alimtalk_top">
+    <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
+</div>
+
 <section id="anc_alimtalk_profile">
     <h2 class="h2_frm">발신 프로필</h2>
     <div class="tbl_frm01 tbl_wrap">
@@ -270,8 +275,8 @@ function alimtalk_admin_var_list($names)
     </div>
 </section>
 
-<div class="btn_fixed_top">
-    <input type="submit" value="확인" class="btn_submit btn" accesskey="s">
+<div class="btn_confirm btn_confirm03">
+    <input type="submit" value="확인" class="btn_submit btn">
 </div>
 </form>
 
