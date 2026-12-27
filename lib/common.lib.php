@@ -5162,13 +5162,13 @@ function set_theme_color($color)
     return true;
 }
 
-// 관리자가 고른 캡챠의 폴더 이름. 키가 비어 있으면 아무도 통과할 수 없으므로 기본 캡챠를 쓴다.
+// 관리자가 고른 캡챠의 폴더 이름. 기본은 Turnstile 이고, 키가 비어 있으면 아무도 통과할 수 없으므로 그동안만 Kcaptcha 를 쓴다.
 function get_captcha_dir($config)
 {
-    $captcha = !empty($config['cf_captcha']) ? $config['cf_captcha'] : 'kcaptcha';
-    $key = $captcha === 'turnstile' ? 'turnstile' : (strpos($captcha, 'recaptcha') === 0 ? 'cf_recaptcha' : '');
+    $captcha = isset($config['cf_captcha']) && in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv'), true) ? $config['cf_captcha'] : 'turnstile';
+    $key = $captcha === 'turnstile' ? 'turnstile' : 'cf_recaptcha';
 
-    if ($key && (empty($config[$key.'_site_key']) || empty($config[$key.'_secret_key']))) return 'kcaptcha';
+    if (empty($config[$key.'_site_key']) || empty($config[$key.'_secret_key'])) return 'kcaptcha';
 
     return $captcha;
 }

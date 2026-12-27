@@ -151,7 +151,6 @@ $check_keys = array(
     'cf_use_promotion' => 'int',
     'cf_open_modify' => 'int',
     'cf_memo_send_point' => 'int',
-    'cf_captcha_mp3' => 'char',
     'cf_cert_limit' => 'int',
     'cf_sms_use' => 'char',
     'cf_sms_type' => 'char',
@@ -174,6 +173,11 @@ foreach ($check_keys as $k => $v) {
 }
 
 $_POST['cf_email_certify_minutes'] = max(0, $_POST['cf_email_certify_minutes']);
+
+// 고를 수 있는 캡챠가 아니면 기본값인 Turnstile 로 저장한다.
+if (!in_array($_POST['cf_captcha'], array('recaptcha', 'recaptcha_inv'), true)) {
+    $_POST['cf_captcha'] = 'turnstile';
+}
 
 // KCB 휴대폰·아이핀 본인확인은 제거했으므로 저장하지 않는다.
 $_POST['cf_cert_ipin'] = '';
@@ -366,7 +370,6 @@ $sql = " update {$g5['config_table']}
                 cf_use_promotion = '{$_POST['cf_use_promotion']}',
                 cf_open_modify = '{$_POST['cf_open_modify']}',
                 cf_memo_send_point = '{$_POST['cf_memo_send_point']}',
-                cf_captcha_mp3 = '{$_POST['cf_captcha_mp3']}',
                 cf_editor = '{$_POST['cf_editor']}',
                 cf_cert_use = '{$_POST['cf_cert_use']}',
                 cf_cert_find = '{$_POST['cf_cert_find']}',

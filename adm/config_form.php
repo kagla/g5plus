@@ -14,6 +14,9 @@ $config = g5_remove_unsupported_cert_config(sql_fetch($sql));
 // 새 설정은 g5_config_extra 에 있다. DB업그레이드 전이라 테이블이 없으면 false 이다.
 $config_extra = get_config_extra();
 if ($config_extra) $config += $config_extra;
+
+// Kcaptcha 는 고를 수 없으므로 비어 있거나 kcaptcha 로 남은 설정은 기본값인 Turnstile 로 보여준다.
+if (!in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv'), true)) $config['cf_captcha'] = 'turnstile';
 $config += array('turnstile_site_key' => '', 'turnstile_secret_key' => '', 'smtp_host' => '', 'smtp_port' => '', 'smtp_secure' => 'ssl', 'smtp_user' => '', 'smtp_password' => '');
 require_once G5_LIB_PATH.'/abuse_rate.lib.php';
 $password_lost_policy = g5_password_lost_rate_policy();
@@ -192,27 +195,12 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <th scope="row"><label for="cf_captcha">캡챠 선택<strong class="sound_only">필수</strong></label></th>
                         <td colspan="3">
                             <select name="cf_captcha" id="cf_captcha" required class="required">
-                                <option value="kcaptcha" data-help="그림에 보이는 숫자를 적습니다. 음성 정답이 자동으로 풀릴 수 있어 다른 캡챠를 권합니다." <?php echo get_selected($config['cf_captcha'], 'kcaptcha'); ?>>Kcaptcha</option>
+                                <option value="turnstile" data-help="Cloudflare에서 서비스합니다. 대부분 저절로 확인되고, 간혹 한 번 눌러야 합니다." <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option>
                                 <option value="recaptcha" data-help="구글에서 서비스합니다. 네모 칸을 한 번 누르면 확인됩니다." <?php echo get_selected($config['cf_captcha'], 'recaptcha'); ?>>reCAPTCHA V2</option>
                                 <option value="recaptcha_inv" data-help="구글에서 서비스합니다. 보이지 않게 확인하고, 간혹 퀴즈가 나옵니다." <?php echo get_selected($config['cf_captcha'], 'recaptcha_inv'); ?>>Invisible reCAPTCHA</option>
-                                <?php if ($config_extra !== false) { ?><option value="turnstile" data-help="Cloudflare에서 서비스합니다. 대부분 저절로 확인되고, 간혹 한 번 눌러야 합니다." <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option><?php } ?>
                             </select>
-                            <?php if ($config['cf_captcha'] && G5_CAPTCHA_DIR !== $config['cf_captcha']) echo help('<strong>고른 캡챠의 키가 비어 있어 지금은 Kcaptcha가 나옵니다.</strong>'); ?>
+                            <?php if (G5_CAPTCHA_DIR === 'kcaptcha') echo help('<strong>키가 비어 있어 지금은 숫자 그림(Kcaptcha)이 나옵니다. ' . ($config_extra === false ? '<a href="' . G5_ADMIN_URL . '/dbupgrade.php">DB업그레이드</a>를 한 뒤 Turnstile 키를 적으면' : '아래에 키를 적고 저장하면') . ' 바뀝니다.</strong>'); ?>
                             <span class="frm_info" id="captcha_help"></span>
-                        </td>
-                    </tr>
-                    <tr data-when="cf_captcha=kcaptcha"<?php echo $config['cf_captcha'] === 'kcaptcha' ? '' : ' hidden'; ?>>
-                        <th scope="row"><label for="cf_captcha_mp3">음성캡챠 선택</label></th>
-                        <td colspan="3">
-                            <select name="cf_captcha_mp3" id="cf_captcha_mp3">
-                                <?php
-                                $arr = get_sub_dir_names('mp3', G5_PLUGIN_PATH . '/kcaptcha');
-                                for ($i = 0; $i < count($arr); $i++) {
-                                    echo "<option value=\"" . $arr[$i] . "\"" . get_selected($config['cf_captcha_mp3'], $arr[$i]) . ">" . $arr[$i] . "</option>\n";
-                                }
-                                ?>
-                            </select>
-                            <?php echo help('kcaptcha 사용시 ' . G5_PLUGIN_URL . '/kcaptcha/mp3 밑의 음성 폴더를 선택합니다.') ?>
                         </td>
                     </tr>
                     <tr data-when="cf_captcha=recaptcha,recaptcha_inv"<?php echo in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv')) ? '' : ' hidden'; ?>>
