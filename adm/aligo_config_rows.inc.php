@@ -31,6 +31,9 @@ if (isset($config['cf_sms_use']) && $config['cf_sms_use'] === 'aligo' && aligo_i
         SMS <?php echo number_format($aligo_remain['sms']); ?>건, LMS <?php echo number_format($aligo_remain['lms']); ?>건
         <?php } else { ?>
         조회하지 못했습니다. <?php echo get_text($aligo_remain['message']); ?>
+        <?php if (!empty($aligo_remain['ip_error'])) { ?>
+        <br><a href="https://smartsms.aligo.in/admin/api/auth.html" target="_blank" rel="noopener" class="btn_frmline">IP 등록</a>
+        <?php } ?>
         <?php } ?>
     </td>
 </tr>

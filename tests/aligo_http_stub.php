@@ -23,6 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $state['requests'][] = array('path' => $path, 'post' => $_POST, 'content_type' => isset($_SERVER['CONTENT_TYPE']) ? $_SERVER['CONTENT_TYPE'] : '');
 
+// 발송 서버 IP를 등록하지 않았을 때의 응답
+if ($state['mode'] === 'ip_error') {
+    stub_reply(strpos($path, '/akv10/') === 0 ? array('code' => -99, 'message' => '인증오류입니다.-IP') : array('result_code' => -101, 'message' => '인증오류입니다.-IP'));
+}
+
 // 카카오 알림톡 API(kakaoapi.aligo.in)
 if (strpos($path, '/akv10/') === 0) {
     if (!isset($_POST['apikey'], $_POST['userid']) || $_POST['apikey'] !== 'aligo-key' || $_POST['userid'] !== 'aligouser') {

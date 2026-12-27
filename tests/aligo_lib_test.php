@@ -225,7 +225,25 @@ $cache = array();
 $config['cf_aligo_api_key'] = 'wrong';
 $r = aligo_remain();
 verify(!$r['success'] && $r['message'] === '인증오류입니다.(코드 -101)' && empty($cache), 'remain failure not cached');
+verify($r['ip_error'] === false, 'wrong key is not an ip error');
 $config['cf_aligo_api_key'] = 'aligo-key';
+
+// 8-1. 발송 서버 IP 미등록 안내
+$ip_guide = '가 등록되어 있지 않습니다. 알리고 [문자 API] > [신청/인증]에서 발송 서버 IP로 등록해 주세요.';
+verify(aligo_is_ip_error('인증오류입니다.-IP') && aligo_is_ip_error('인증 오류입니다. - IP'), 'ip error detected');
+verify(!aligo_is_ip_error('인증오류입니다.') && !aligo_is_ip_error('IP') && !aligo_is_ip_error('') && !aligo_is_ip_error(null), 'other errors kept');
+verify(aligo_ip_error_message('8.8.8.8') === '알리고에 이 서버의 IP(8.8.8.8)'.$ip_guide, 'public ip shown');
+foreach (array('', '127.0.0.1', '10.0.0.5', '172.20.1.1', '192.168.0.82', '::1', '2001:4860:4860::8888', 'x') as $ip) {
+    verify(aligo_ip_error_message($ip) === '알리고에 이 서버의 IP'.$ip_guide, 'ip hidden: '.$ip);
+}
+stub_set('mode', 'ip_error');
+$r = aligo_remain();
+verify(!$r['success'] && $r['ip_error'] === true && $r['code'] === '-101' && $r['message'] === '알리고에 이 서버의 IP'.$ip_guide.'(코드 -101)' && empty($cache), 'remain ip guide');
+$r = g5_sms_send('01012345678', '0212345678', 'x');
+verify(!$r['success'] && $r['code'] === '-101' && $r['message'] === '알리고에 이 서버의 IP'.$ip_guide.'(코드 -101)', 'send ip guide');
+$p = aligo_alimtalk_profiles();
+verify(!$p['success'] && $p['message'] === '알리고에 이 서버의 IP'.$ip_guide.'(코드 -99)' && empty($cache), 'alimtalk profiles ip guide');
+stub_set('mode', '');
 
 // 9. 관리자 설정에서 저장할 값
 $_POST = array('cf_sms_use' => 'aligo', 'cf_aligo_user_id' => "ali\\'go<user>", 'cf_aligo_api_key' => " ab c\n\\'d ");

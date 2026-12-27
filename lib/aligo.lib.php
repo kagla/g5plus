@@ -98,12 +98,36 @@ function aligo_code_message($code, $description = '', $success_code = G5_ALIGO_S
 }
 
 /**
+ * 발송 서버 IP를 등록하지 않아 거절된 응답인지 확인한다. 알리고는 이때 "인증오류입니다.-IP"를 보낸다.
+ *
+ * @param string $description 알리고 응답의 message
+ * @return bool
+ */
+function aligo_is_ip_error($description)
+{
+    return is_string($description) && preg_match('/인증\s*오류.*IP/su', $description) === 1;
+}
+
+/**
+ * 발송 서버 IP를 등록하라는 안내 문구.
+ *
+ * @param string $local_ip 알리고에 접속할 때 쓴 이 서버의 주소. 공인 IPv4가 아니면(공유기 안쪽 등) 등록할 IP를 알 수 없어 문구에서 뺀다.
+ * @return string
+ */
+function aligo_ip_error_message($local_ip = '')
+{
+    $ip = filter_var($local_ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+
+    return '알리고에 이 서버의 IP'.($ip ? '('.$ip.')' : '').'가 등록되어 있지 않습니다. 알리고 [문자 API] > [신청/인증]에서 발송 서버 IP로 등록해 주세요.';
+}
+
+/**
  * 알리고 API에 폼 POST 요청을 보낸다.
  *
  * @param string $path /send/ 등
  * @param array $params key·user_id를 뺀 요청 값
  * @param bool $kakao true면 카카오 API(알림톡) 주소로 apikey·userid 이름을 써서 보낸다.
- * @return array array('status' => int, 'data' => array|null, 'error' => string)
+ * @return array array('status' => int, 'data' => array|null, 'error' => string). IP 미등록 응답이면 data의 message를 안내 문구로 바꾸고 ip_error를 넣는다.
  */
 function aligo_http_post($path, $params, $kakao = false)
 {
@@ -147,6 +171,7 @@ function aligo_http_post($path, $params, $kakao = false)
 
     $response = curl_exec($ch);
     $result['status'] = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $local_ip = (string) curl_getinfo($ch, CURLINFO_LOCAL_IP);
 
     if ($response === false) {
         $result['error'] = 'E_HTTP';
@@ -159,6 +184,11 @@ function aligo_http_post($path, $params, $kakao = false)
     if (!is_array($data)) {
         $result['error'] = 'E_RESPONSE';
         return $result;
+    }
+
+    if (isset($data['message']) && aligo_is_ip_error($data['message'])) {
+        $data['message'] = aligo_ip_error_message($local_ip);
+        $data['ip_error'] = true;
     }
 
     $result['data'] = $data;
@@ -288,13 +318,13 @@ function aligo_send($recv, $send, $message, $options = array())
  * 남은 충전금으로 보낼 수 있는 유형별 건수를 조회한다. 관리자 화면 표시용으로 10분간 캐시한다.
  *
  * @param bool $refresh true면 캐시를 쓰지 않는다.
- * @return array success, code, message, sms, lms, mms
+ * @return array success, code, message, ip_error(발송 서버 IP 미등록), sms, lms, mms
  */
 function aligo_remain($refresh = false)
 {
     global $config;
 
-    $result = array('success' => false, 'code' => '', 'message' => '', 'sms' => 0, 'lms' => 0, 'mms' => 0);
+    $result = array('success' => false, 'code' => '', 'message' => '', 'ip_error' => false, 'sms' => 0, 'lms' => 0, 'mms' => 0);
 
     if (!aligo_is_configured()) {
         $result['code'] = 'E_CONFIG';
@@ -321,6 +351,7 @@ function aligo_remain($refresh = false)
         $result['sms'] = isset($data['SMS_CNT']) ? (int) $data['SMS_CNT'] : 0;
         $result['lms'] = isset($data['LMS_CNT']) ? (int) $data['LMS_CNT'] : 0;
         $result['mms'] = isset($data['MMS_CNT']) ? (int) $data['MMS_CNT'] : 0;
+        $result['ip_error'] = !empty($data['ip_error']);
         $description = isset($data['message']) ? (string) $data['message'] : '';
     }
 
