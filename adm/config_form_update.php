@@ -41,7 +41,7 @@ if (isset($ori_config['cf_password_lost_policy']) && (isset($_POST['password_los
 
 $cf_social_servicelist = !empty($_POST['cf_social_servicelist']) ? implode(',', $_POST['cf_social_servicelist']) : '';
 
-$check_keys = array('cf_cert_kcp_cd', 'cf_cert_kcp_enckey', 'cf_editor', 'cf_recaptcha_site_key', 'cf_recaptcha_secret_key', 'cf_naver_clientid', 'cf_naver_secret', 'cf_facebook_appid', 'cf_facebook_secret', 'cf_twitter_key', 'cf_twitter_secret', 'cf_google_clientid', 'cf_google_secret', 'cf_googl_shorturl_apikey', 'cf_kakao_rest_key', 'cf_kakao_client_secret', 'cf_kakao_js_apikey', 'cf_payco_clientid', 'cf_payco_secret', 'cf_cert_kg_cd', 'cf_cert_kg_mid');
+$check_keys = array('cf_cert_kcp_cd', 'cf_cert_kcp_enckey', 'cf_editor', 'cf_recaptcha_site_key', 'cf_recaptcha_secret_key', 'cf_naver_clientid', 'cf_naver_secret', 'cf_facebook_appid', 'cf_facebook_secret', 'cf_twitter_key', 'cf_twitter_secret', 'cf_google_clientid', 'cf_google_secret', 'cf_kakao_rest_key', 'cf_kakao_client_secret', 'cf_kakao_js_apikey', 'cf_payco_clientid', 'cf_payco_secret', 'cf_cert_kg_cd', 'cf_cert_kg_mid');
 
 foreach ($check_keys as $key) {
     if (isset($_POST[$key]) && $_POST[$key]) {
@@ -145,8 +145,6 @@ $check_keys = array(
     'cf_analytics' => 'text',
     'cf_add_meta' => 'text',
     'cf_image_extension' => 'char',
-    'cf_flash_extension' => 'char',
-    'cf_movie_extension' => 'char',
     'cf_visit' => 'char',
     'cf_stipulation' => 'text',
     'cf_privacy' => 'text',
@@ -162,11 +160,6 @@ $check_keys = array(
     'cf_icode_server_ip' => 'char',
     'cf_captcha' => 'char'
 );
-
-for ($i = 1; $i <= 10; $i++) {
-    $check_keys['cf_' . $i . '_subj'] = isset($_POST['cf_' . $i . '_subj']) ? $_POST['cf_' . $i . '_subj'] : '';
-    $check_keys['cf_' . $i] = isset($_POST['cf_' . $i]) ? $_POST['cf_' . $i] : '';
-}
 
 foreach ($check_keys as $k => $v) {
     if ($v === 'int') {
@@ -294,6 +287,7 @@ if ($config_extra !== false && isset($_POST['smtp_service'])) {
     set_config_extra($smtp);
 }
 
+// 화면에서 뺀 설정(플래시·동영상 확장자, 구글 짧은주소, 여분필드)은 DB에 있는 값을 그대로 둔다.
 $sql = " update {$g5['config_table']}
             set cf_title = '{$cf_title}' {$password_lost_policy_sql},
                 cf_admin = '{$cf_admin}',
@@ -365,8 +359,6 @@ $sql = " update {$g5['config_table']}
                 cf_member_img_height = '{$_POST['cf_member_img_height']}',
                 cf_login_minutes = '{$_POST['cf_login_minutes']}',
                 cf_image_extension = '{$_POST['cf_image_extension']}',
-                cf_flash_extension = '{$_POST['cf_flash_extension']}',
-                cf_movie_extension = '{$_POST['cf_movie_extension']}',
                 cf_formmail_is_member = '{$_POST['cf_formmail_is_member']}',
                 cf_page_rows = '{$_POST['cf_page_rows']}',
                 cf_stipulation = '{$_POST['cf_stipulation']}',
@@ -395,7 +387,6 @@ $sql = " update {$g5['config_table']}
                 cf_icode_token_key = '{$_POST['cf_icode_token_key']}',
                 cf_icode_server_ip = '{$_POST['cf_icode_server_ip']}',
                 cf_icode_server_port = '{$_POST['cf_icode_server_port']}',
-                cf_googl_shorturl_apikey = '{$_POST['cf_googl_shorturl_apikey']}',
                 cf_kakao_js_apikey = '{$_POST['cf_kakao_js_apikey']}',
                 cf_facebook_appid = '{$_POST['cf_facebook_appid']}',
                 cf_facebook_secret = '{$_POST['cf_facebook_secret']}',
@@ -413,27 +404,7 @@ $sql = " update {$g5['config_table']}
                 cf_recaptcha_site_key = '{$_POST['cf_recaptcha_site_key']}',
                 cf_recaptcha_secret_key   =   '{$_POST['cf_recaptcha_secret_key']}',
                 cf_payco_clientid = '{$_POST['cf_payco_clientid']}',
-                cf_payco_secret = '{$_POST['cf_payco_secret']}',
-                cf_1_subj = '{$_POST['cf_1_subj']}',
-                cf_2_subj = '{$_POST['cf_2_subj']}',
-                cf_3_subj = '{$_POST['cf_3_subj']}',
-                cf_4_subj = '{$_POST['cf_4_subj']}',
-                cf_5_subj = '{$_POST['cf_5_subj']}',
-                cf_6_subj = '{$_POST['cf_6_subj']}',
-                cf_7_subj = '{$_POST['cf_7_subj']}',
-                cf_8_subj = '{$_POST['cf_8_subj']}',
-                cf_9_subj = '{$_POST['cf_9_subj']}',
-                cf_10_subj = '{$_POST['cf_10_subj']}',
-                cf_1 = '{$_POST['cf_1']}',
-                cf_2 = '{$_POST['cf_2']}',
-                cf_3 = '{$_POST['cf_3']}',
-                cf_4 = '{$_POST['cf_4']}',
-                cf_5 = '{$_POST['cf_5']}',
-                cf_6 = '{$_POST['cf_6']}',
-                cf_7 = '{$_POST['cf_7']}',
-                cf_8 = '{$_POST['cf_8']}',
-                cf_9 = '{$_POST['cf_9']}',
-                cf_10 = '{$_POST['cf_10']}' ";
+                cf_payco_secret = '{$_POST['cf_payco_secret']}' ";
 sql_query($sql);
 
 //sql_query(" OPTIMIZE TABLE `$g5[config_table]` ");

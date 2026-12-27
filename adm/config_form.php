@@ -39,7 +39,6 @@ $pg_anchor = '<ul class="anchor">
     <li><a href="#anc_cf_sns">SNS</a></li>
     <li><a href="#anc_cf_lay">레이아웃 추가설정</a></li>
     <li><a href="#anc_cf_sms">SMS</a></li>
-    <li><a href="#anc_cf_extra">여분필드</a></li>
 </ul>';
 
 
@@ -192,27 +191,23 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                     <tr>
                         <th scope="row"><label for="cf_captcha">캡챠 선택<strong class="sound_only">필수</strong></label></th>
                         <td colspan="3">
-                            <?php echo help('사용할 캡챠를 선택합니다.<br>1) Kcaptcha 는 그누보드5의 기본캡챠입니다. ( 문자입력 )<br>2) reCAPTCHA V2 는 구글에서 서비스하는 원클릭 형식의 간편한 캡챠입니다. ( 모바일 친화적 UI )<br>3) Invisible reCAPTCHA 는 구글에서 서비스하는 안보이는 형식의 캡챠입니다. ( 간혹 퀴즈를 풀어야 합니다. )<br>4) Turnstile 은 Cloudflare에서 서비스하는 캡챠입니다. ( 대부분 저절로 확인되고, 간혹 한 번 눌러야 합니다. )<br>') ?>
                             <select name="cf_captcha" id="cf_captcha" required class="required">
-                                <option value="kcaptcha" <?php echo get_selected($config['cf_captcha'], 'kcaptcha'); ?>>Kcaptcha</option>
-                                <option value="recaptcha" <?php echo get_selected($config['cf_captcha'], 'recaptcha'); ?>>reCAPTCHA V2</option>
-                                <option value="recaptcha_inv" <?php echo get_selected($config['cf_captcha'], 'recaptcha_inv'); ?>>Invisible reCAPTCHA</option>
-                                <?php if ($config_extra !== false) { ?><option value="turnstile" <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option><?php } ?>
+                                <option value="kcaptcha" data-help="그림에 보이는 숫자를 적습니다. 음성 정답이 자동으로 풀릴 수 있어 다른 캡챠를 권합니다." <?php echo get_selected($config['cf_captcha'], 'kcaptcha'); ?>>Kcaptcha</option>
+                                <option value="recaptcha" data-help="구글에서 서비스합니다. 네모 칸을 한 번 누르면 확인됩니다." <?php echo get_selected($config['cf_captcha'], 'recaptcha'); ?>>reCAPTCHA V2</option>
+                                <option value="recaptcha_inv" data-help="구글에서 서비스합니다. 보이지 않게 확인하고, 간혹 퀴즈가 나옵니다." <?php echo get_selected($config['cf_captcha'], 'recaptcha_inv'); ?>>Invisible reCAPTCHA</option>
+                                <?php if ($config_extra !== false) { ?><option value="turnstile" data-help="Cloudflare에서 서비스합니다. 대부분 저절로 확인되고, 간혹 한 번 눌러야 합니다." <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option><?php } ?>
                             </select>
                             <?php if ($config['cf_captcha'] && G5_CAPTCHA_DIR !== $config['cf_captcha']) echo help('<strong>고른 캡챠의 키가 비어 있어 지금은 Kcaptcha가 나옵니다.</strong>'); ?>
-                            <?php echo help('기본 Kcaptcha는 음성 정답이 자동 복원될 수 있습니다. Turnstile, reCAPTCHA V2, Invisible reCAPTCHA 가운데 하나를 권장하며, 운영 도메인과 유형에 맞는 키를 설정한 뒤 PC·모바일에서 확인해 주세요.') ?>
+                            <span class="frm_info" id="captcha_help"></span>
                         </td>
                     </tr>
-                    <tr class="kcaptcha_mp3">
-                        <th scope="row"><label for="cf_captcha_mp3">음성캡챠 선택<strong class="sound_only">필수</strong></label></th>
+                    <tr data-when="cf_captcha=kcaptcha"<?php echo $config['cf_captcha'] === 'kcaptcha' ? '' : ' hidden'; ?>>
+                        <th scope="row"><label for="cf_captcha_mp3">음성캡챠 선택</label></th>
                         <td colspan="3">
-                            <select name="cf_captcha_mp3" id="cf_captcha_mp3" required class="required">
+                            <select name="cf_captcha_mp3" id="cf_captcha_mp3">
                                 <?php
                                 $arr = get_sub_dir_names('mp3', G5_PLUGIN_PATH . '/kcaptcha');
                                 for ($i = 0; $i < count($arr); $i++) {
-                                    if ($i == 0) {
-                                        echo "<option value=\"\">선택</option>";
-                                    }
                                     echo "<option value=\"" . $arr[$i] . "\"" . get_selected($config['cf_captcha_mp3'], $arr[$i]) . ">" . $arr[$i] . "</option>\n";
                                 }
                                 ?>
@@ -220,21 +215,21 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('kcaptcha 사용시 ' . G5_PLUGIN_URL . '/kcaptcha/mp3 밑의 음성 폴더를 선택합니다.') ?>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_captcha=recaptcha,recaptcha_inv"<?php echo in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv')) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_recaptcha_site_key">구글 reCAPTCHA Site key</label></th>
                         <td colspan="3">
                             <input type="text" name="cf_recaptcha_site_key" value="<?php echo get_sanitize_input($config['cf_recaptcha_site_key']); ?>" id="cf_recaptcha_site_key" class="frm_input" size="52"> <a href="https://www.google.com/recaptcha/admin" target="_blank" class="btn_frmline">reCAPTCHA 등록하기</a>
                             <?php echo help('reCAPTCHA V2와 Invisible reCAPTCHA 캡챠의 sitekey 와 secret 키는 동일하지 않고, 서로 발급받는 키가 다릅니다.') ?>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_captcha=recaptcha,recaptcha_inv"<?php echo in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv')) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_recaptcha_secret_key">구글 reCAPTCHA Secret key</label></th>
                         <td colspan="3">
                             <input type="text" name="cf_recaptcha_secret_key" value="<?php echo get_sanitize_input($config['cf_recaptcha_secret_key']); ?>" id="cf_recaptcha_secret_key" class="frm_input" size="52">
                         </td>
                     </tr>
                     <?php if ($config_extra !== false) { ?>
-                    <tr>
+                    <tr data-when="cf_captcha=turnstile"<?php echo $config['cf_captcha'] === 'turnstile' ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="turnstile_site_key">Cloudflare Turnstile Site key</label></th>
                         <td colspan="3">
                             <input type="text" name="turnstile_site_key" value="<?php echo get_sanitize_input($config['turnstile_site_key']); ?>" id="turnstile_site_key" class="frm_input" size="52" maxlength="100"> <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener" class="btn_frmline">Turnstile 등록하기</a>
@@ -242,7 +237,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help('Cloudflare의 Turnstile 화면에서 위젯을 만들 때 이 사이트의 도메인을 넣고, 발급된 키를 적습니다. 구글 reCAPTCHA 키와는 다릅니다.') ?>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_captcha=turnstile"<?php echo $config['cf_captcha'] === 'turnstile' ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="turnstile_secret_key">Cloudflare Turnstile Secret key</label></th>
                         <td colspan="3">
                             <span class="pw_box">
@@ -348,20 +343,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <td colspan="3">
                             <input type="text" name="cf_image_extension" value="<?php echo get_sanitize_input($config['cf_image_extension']); ?>" id="cf_image_extension" class="frm_input" size="70">
                             <?php echo help('게시판 글작성시 이미지 파일 업로드 가능 확장자. | 로 구분') ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_flash_extension">플래쉬 업로드 확장자</label></th>
-                        <td colspan="3">
-                            <input type="text" name="cf_flash_extension" value="<?php echo get_sanitize_input($config['cf_flash_extension']); ?>" id="cf_flash_extension" class="frm_input" size="70">
-                            <?php echo help('게시판 글작성시 플래쉬 파일 업로드 가능 확장자. | 로 구분') ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_movie_extension">동영상 업로드 확장자</label></th>
-                        <td colspan="3">
-                            <input type="text" name="cf_movie_extension" value="<?php echo get_sanitize_input($config['cf_movie_extension']); ?>" id="cf_movie_extension" class="frm_input" size="70">
-                            <?php echo help('게시판 글작성시 동영상 파일 업로드 가능 확장자. | 로 구분') ?>
                         </td>
                     </tr>
                     <tr>
@@ -910,19 +891,19 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                 </colgroup>
                 <tbody>
                     <tr>
-                        <th scope="row"><label for="cf_social_login_use">소셜로그인설정</label></th>
+                        <th scope="row"><label for="cf_social_login_use">소셜로그인 사용</label></th>
                         <td colspan="3">
                             <input type="checkbox" name="cf_social_login_use" value="1" id="cf_social_login_use" <?php echo (!empty($config['cf_social_login_use'])) ? 'checked' : ''; ?>> 사용
                             <?php echo help('소셜로그인을 사용합니다. <a href="https://sir.kr/manual/g5/276" class="btn btn_03" target="_blank" style="margin-left:10px" >설정 관련 메뉴얼 보기</a> ') ?>
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_social_servicelist">소셜로그인설정</label></th>
+                    <tr data-when="cf_social_login_use"<?php echo $config['cf_social_login_use'] ? '' : ' hidden'; ?>>
+                        <th scope="row">로그인 서비스</th>
                         <td colspan="3" class="social_config_explain">
                             <div class="explain_box">
                                 <input type="checkbox" name="cf_social_servicelist[]" id="check_social_naver" value="naver" <?php echo option_array_checked('naver', $config['cf_social_servicelist']); ?>>
                                 <label for="check_social_naver">네이버 로그인을 사용합니다</label>
-                                <div>
+                                <div data-when="check_social_naver"<?php echo option_array_checked('naver', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                                     <h3>네이버 CallbackURL</h3>
                                     <p><?php echo get_social_callbackurl('naver'); ?></p>
                                 </div>
@@ -930,7 +911,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <div class="explain_box">
                                 <input type="checkbox" name="cf_social_servicelist[]" id="check_social_kakao" value="kakao" <?php echo option_array_checked('kakao', $config['cf_social_servicelist']); ?>>
                                 <label for="check_social_kakao">카카오 로그인을 사용합니다</label>
-                                <div>
+                                <div data-when="check_social_kakao"<?php echo option_array_checked('kakao', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                                     <h3>카카오 로그인 Redirect URI</h3>
                                     <p><?php echo get_social_callbackurl('kakao', true); ?></p>
                                 </div>
@@ -938,7 +919,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <div class="explain_box">
                                 <input type="checkbox" name="cf_social_servicelist[]" id="check_social_facebook" value="facebook" <?php echo option_array_checked('facebook', $config['cf_social_servicelist']); ?>>
                                 <label for="check_social_facebook">페이스북 로그인을 사용합니다</label>
-                                <div>
+                                <div data-when="check_social_facebook"<?php echo option_array_checked('facebook', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                                     <h3>페이스북 유효한 OAuth 리디렉션 URI</h3>
                                     <p><?php echo get_social_callbackurl('facebook'); ?></p>
                                 </div>
@@ -946,7 +927,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <div class="explain_box">
                                 <input type="checkbox" name="cf_social_servicelist[]" id="check_social_google" value="google" <?php echo option_array_checked('google', $config['cf_social_servicelist']); ?>>
                                 <label for="check_social_google">구글 로그인을 사용합니다</label>
-                                <div>
+                                <div data-when="check_social_google"<?php echo option_array_checked('google', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                                     <h3>구글 승인된 리디렉션 URI</h3>
                                     <p><?php echo get_social_callbackurl('google'); ?></p>
                                 </div>
@@ -954,7 +935,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <div class="explain_box">
                                 <input type="checkbox" name="cf_social_servicelist[]" id="check_social_twitter" value="twitter" <?php echo option_array_checked('twitter', $config['cf_social_servicelist']); ?>>
                                 <label for="check_social_twitter">트위터 로그인을 사용합니다</label>
-                                <div>
+                                <div data-when="check_social_twitter"<?php echo option_array_checked('twitter', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                                     <h3>트위터 CallbackURL</h3>
                                     <p><?php echo get_social_callbackurl('twitter'); ?></p>
                                 </div>
@@ -962,14 +943,14 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <div class="explain_box">
                                 <input type="checkbox" name="cf_social_servicelist[]" id="check_social_payco" value="payco" <?php echo option_array_checked('payco', $config['cf_social_servicelist']); ?>>
                                 <label for="check_social_payco">페이코 로그인을 사용합니다</label>
-                                <div>
+                                <div data-when="check_social_payco"<?php echo option_array_checked('payco', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                                     <h3>페이코 CallbackURL</h3>
                                     <p><?php echo get_social_callbackurl('payco', false, true); ?></p>
                                 </div>
                             </div>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_social_login_use check_social_naver"<?php echo $config['cf_social_login_use'] && option_array_checked('naver', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_naver_clientid">네이버 Client ID</label></th>
                         <td>
                             <input type="text" name="cf_naver_clientid" value="<?php echo get_sanitize_input($config['cf_naver_clientid']); ?>" id="cf_naver_clientid" class="frm_input" size="40"> <a href="https://developers.naver.com/apps/#/register" target="_blank" class="btn_frmline">앱 등록하기</a>
@@ -979,7 +960,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <input type="text" name="cf_naver_secret" value="<?php echo get_sanitize_input($config['cf_naver_secret']); ?>" id="cf_naver_secret" class="frm_input" size="45">
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_social_login_use check_social_facebook"<?php echo $config['cf_social_login_use'] && option_array_checked('facebook', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_facebook_appid">페이스북 앱 ID</label></th>
                         <td>
                             <input type="text" name="cf_facebook_appid" value="<?php echo get_sanitize_input($config['cf_facebook_appid']); ?>" id="cf_facebook_appid" class="frm_input" size="40"> <a href="https://developers.facebook.com/apps" target="_blank" class="btn_frmline">앱 등록하기</a>
@@ -989,7 +970,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <input type="text" name="cf_facebook_secret" value="<?php echo get_sanitize_input($config['cf_facebook_secret']); ?>" id="cf_facebook_secret" class="frm_input" size="45">
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_social_login_use check_social_twitter"<?php echo $config['cf_social_login_use'] && option_array_checked('twitter', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_twitter_key">트위터 컨슈머 Key</label></th>
                         <td>
                             <input type="text" name="cf_twitter_key" value="<?php echo get_sanitize_input($config['cf_twitter_key']); ?>" id="cf_twitter_key" class="frm_input" size="40"> <a href="https://console.x.com/" target="_blank" class="btn_frmline">앱 등록하기</a>
@@ -999,7 +980,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <input type="text" name="cf_twitter_secret" value="<?php echo get_sanitize_input($config['cf_twitter_secret']); ?>" id="cf_twitter_secret" class="frm_input" size="45">
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_social_login_use check_social_google"<?php echo $config['cf_social_login_use'] && option_array_checked('google', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_google_clientid">구글 Client ID</label></th>
                         <td>
                             <input type="text" name="cf_google_clientid" value="<?php echo get_sanitize_input($config['cf_google_clientid']); ?>" id="cf_google_clientid" class="frm_input" size="40"> <a href="https://console.cloud.google.com/auth/clients" target="_blank" class="btn_frmline">앱 등록하기</a>
@@ -1009,13 +990,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <input type="text" name="cf_google_secret" value="<?php echo get_sanitize_input($config['cf_google_secret']); ?>" id="cf_google_secret" class="frm_input" size="45">
                         </td>
                     </tr>
-                    <tr>
-                        <th scope="row"><label for="cf_googl_shorturl_apikey">구글 짧은주소 API Key</label></th>
-                        <td colspan="3">
-                            <input type="text" name="cf_googl_shorturl_apikey" value="<?php echo get_sanitize_input($config['cf_googl_shorturl_apikey']); ?>" id="cf_googl_shorturl_apikey" class="frm_input" size="40"> <a href="http://code.google.com/apis/console/" target="_blank" class="btn_frmline">API Key 등록하기</a>
-                        </td>
-                    </tr>
-                    <tr>
+                    <tr data-when="cf_social_login_use check_social_kakao"<?php echo $config['cf_social_login_use'] && option_array_checked('kakao', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_kakao_rest_key">카카오 REST API 키</label></th>
                         <td>
                             <input type="text" name="cf_kakao_rest_key" value="<?php echo get_sanitize_input($config['cf_kakao_rest_key']); ?>" id="cf_kakao_rest_key" class="frm_input" size="40"> <a href="https://developers.kakao.com/console/app" target="_blank" class="btn_frmline">앱 등록하기</a>
@@ -1029,9 +1004,10 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         <th scope="row"><label for="cf_kakao_js_apikey">카카오 JavaScript 키</label></th>
                         <td colspan="3">
                             <input type="text" name="cf_kakao_js_apikey" value="<?php echo get_sanitize_input($config['cf_kakao_js_apikey']); ?>" id="cf_kakao_js_apikey" class="frm_input" size="45">
+                            <?php echo help('게시물과 상품을 카카오톡으로 공유할 때 씁니다. 소셜로그인과는 상관없습니다.') ?>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_social_login_use check_social_payco"<?php echo $config['cf_social_login_use'] && option_array_checked('payco', $config['cf_social_servicelist']) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_payco_clientid">페이코 Client ID</label></th>
                         <td>
                             <input type="text" name="cf_payco_clientid" value="<?php echo get_sanitize_input($config['cf_payco_clientid']); ?>" id="cf_payco_clientid" class="frm_input" size="40"> <a href="https://developers.payco.com/application/registView" target="_blank" class="btn_frmline">앱 등록하기</a>
@@ -1093,7 +1069,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             </select>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_sms_type">SMS 전송유형</label></th>
                         <td>
                             <select id="cf_sms_type" name="cf_sms_type">
@@ -1103,21 +1079,21 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             <?php echo help("전송유형을 SMS로 선택하시면 최대 80바이트까지 전송하실 수 있으며<br>LMS로 선택하시면 90바이트 이하는 SMS로, 그 이상은 " . G5_ICODE_LMS_MAX_LENGTH . "바이트까지 LMS로 전송됩니다.<br>요금은 건당 SMS는 16원, LMS는 48원입니다."); ?>
                         </td>
                     </tr>
-                    <tr class="icode_old_version">
+                    <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?> class="icode_old_version">
                         <th scope="row"><label for="cf_icode_id">아이코드 회원아이디<br>(구버전)</label></th>
                         <td>
                             <input type="text" name="cf_icode_id" value="<?php echo get_sanitize_input($config['cf_icode_id']); ?>" id="cf_icode_id" class="frm_input" size="20" autocomplete="off">
                             <?php echo help("아이코드에서 사용하시는 회원아이디를 입력합니다."); ?>
                         </td>
                     </tr>
-                    <tr class="icode_old_version">
+                    <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?> class="icode_old_version">
                         <th scope="row"><label for="cf_icode_pw">아이코드 비밀번호<br>(구버전)</label></th>
                         <td>
                             <input type="password" name="cf_icode_pw" value="<?php echo get_sanitize_input($config['cf_icode_pw']); ?>" id="cf_icode_pw" class="frm_input" autocomplete="new-password">
                             <?php echo help("아이코드에서 사용하시는 비밀번호를 입력합니다."); ?>
                         </td>
                     </tr>
-                    <tr class="icode_old_version <?php if (!(isset($userinfo['payment']) && $userinfo['payment'])) { echo 'cf_tr_hide'; } ?>">
+                    <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?> class="icode_old_version <?php if (!(isset($userinfo['payment']) && $userinfo['payment'])) { echo 'cf_tr_hide'; } ?>">
                         <th scope="row">요금제<br>(구버전)</th>
                         <td>
                             <input type="hidden" name="cf_icode_server_ip" value="<?php echo get_sanitize_input($config['cf_icode_server_ip']); ?>">
@@ -1136,7 +1112,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                         </td>
                     </tr>
                     <?php if ($userinfo['payment'] == 'A') { ?>
-                        <tr class="icode_old_version">
+                        <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?> class="icode_old_version">
                             <th scope="row">충전 잔액<br>(구버전)</th>
                             <td>
                                 <?php echo number_format($userinfo['coin']); ?> 원.
@@ -1144,7 +1120,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             </td>
                         </tr>
                     <?php } ?>
-                    <tr class="icode_json_version">
+                    <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?> class="icode_json_version">
                         <th scope="row"><label for="cf_icode_token_key">아이코드 토큰키<br>(JSON버전)</label></th>
                         <td>
                             <?php echo help("아이코드 JSON 버전의 경우 아이코드 토큰키를 입력시 실행됩니다.<br>SMS 전송유형을 LMS로 설정시 90바이트 이내는 SMS, 90 ~ 2000 바이트는 LMS 그 이상은 절삭 되어 LMS로 발송됩니다."); ?>
@@ -1154,7 +1130,7 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
                             서버아이피 : <?php echo $_SERVER['SERVER_ADDR']; ?>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-when="cf_sms_use=icode"<?php echo $config['cf_sms_use'] ? '' : ' hidden'; ?>>
                         <th scope="row">아이코드 SMS 신청<br>회원가입</th>
                         <td>
                             <a href="http://icodekorea.com/res/join_company_fix_a.php?sellid=sir2" target="_blank" class="btn_frmline">아이코드 회원가입</a>
@@ -1165,36 +1141,6 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
         </div>
     </section>
 
-    <section id="anc_cf_extra">
-        <h2 class="h2_frm">여분필드 기본 설정</h2>
-        <div class="local_desc02 local_desc">
-            <p>각 게시판 관리에서 개별적으로 설정 가능합니다.</p>
-        </div>
-
-        <div class="tbl_frm01 tbl_wrap">
-            <table>
-                <caption>여분필드 기본 설정</caption>
-                <colgroup>
-                    <col class="grid_4">
-                    <col>
-                </colgroup>
-                <tbody>
-                    <?php for ($i = 1; $i <= 10; $i++) { ?>
-                        <tr>
-                            <th scope="row">여분필드<?php echo $i ?></th>
-                            <td class="td_extra">
-                                <label for="cf_<?php echo $i ?>_subj">여분필드<?php echo $i ?> 제목</label>
-                                <input type="text" name="cf_<?php echo $i ?>_subj" value="<?php echo get_text($config['cf_' . $i . '_subj']) ?>" id="cf_<?php echo $i ?>_subj" class="frm_input" size="30">
-                                <label for="cf_<?php echo $i ?>">여분필드<?php echo $i ?> 값</label>
-                                <input type="text" name="cf_<?php echo $i ?>" value="<?php echo get_sanitize_input($config['cf_' . $i]); ?>" id="cf_<?php echo $i ?>" class="frm_input extra-value-input" size="30">
-                            </td>
-                        </tr>
-                    <?php } ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
-    
     <div class="btn_save">
         <div id="config_captcha_wrap" style="display:none">
             <h2>캡챠입력</h2>
@@ -1214,6 +1160,17 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
 </form>
 
 <script>
+    // data-when="칸 다른칸=값,값": 모두 체크했거나 그 값을 골랐으면 null, 아니면 맞지 않는 첫 칸을 돌려준다.
+    function when_unmet(el) {
+        var rules = el.getAttribute("data-when").split(" ");
+
+        for (var i = 0; i < rules.length; i++) {
+            var rule = rules[i].split("="), field = document.getElementById(rule[0]);
+            if (!(rule[1] ? $.inArray(field.value, rule[1].split(",")) > -1 : field.checked)) return field;
+        }
+        return null;
+    }
+
     $(function() {
         <?php
         if (!$config['cf_cert_use']) {
@@ -1272,13 +1229,15 @@ if ($config['cf_sms_use'] && $config['cf_icode_id'] && $config['cf_icode_pw']) {
             $("#smtp_test").val("");
         });
 
-        $("#cf_captcha").on("change", function() {
-            if ($(this).val() != 'kcaptcha') {
-                $("[class^='kcaptcha_']").hide();
-            } else {
-                $("[class^='kcaptcha_']").show();
-            }
-        }).trigger("change");
+        // data-when 에 적은 칸을 고르거나 체크했을 때만 보인다. 감춘 칸의 값도 함께 저장되므로 지워지지 않는다.
+        function show_when() {
+            $("[data-when]").each(function() {
+                this.hidden = !!when_unmet(this);
+            });
+            $("#captcha_help").text($("#cf_captcha option:selected").data("help") || "");
+        }
+        $("#cf_captcha, #cf_sms_use, #cf_social_login_use, .social_config_explain input").on("change", show_when);
+        show_when();
 
     });
 

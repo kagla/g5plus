@@ -578,9 +578,16 @@ $(function() {
                 return;
             }
 
-            var $th = $(".tbl_frm01 th:visible").filter(function() {
+            var match = function() {
                 return $(this).text().toLowerCase().replace(/\s/g, "").indexOf(text) > -1;
-            });
+            };
+            var $th = $(".tbl_frm01 th:visible").filter(match);
+
+            // 감춰 둔 칸이면 그 칸을 보이게 하는 설정으로 옮긴다.
+            if (!$th.length && window.when_unmet) {
+                var row = $("tr[data-when] th").filter(match).closest("tr")[0], field = row && when_unmet(row);
+                if (field) $th = $(field).closest("tr").children("th").first();
+            }
             if (!$th.length) return;
 
             at = (next && text === word) ? (at + 1) % $th.length : 0;

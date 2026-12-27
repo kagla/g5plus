@@ -456,7 +456,7 @@ td.td_grpset {width:200px;text-align:center;white-space:nowrap}
 #anc_bo_extra .td_grpset input {margin:0}
 #anc_bo_extra label {display:inline-block;width:100px}
 #anc_bo_extra input {margin-right:10px}
-#anc_bo_extra input.extra-value-input, #anc_cf_extra input.extra-value-input {width:calc(100% - 370px)}
+#anc_bo_extra input.extra-value-input {width:calc(100% - 370px)}
 .cf_cert_hide, .cf_tr_hide {display:none}
 .cf_find {position:absolute;top:18px;right:var(--pad);width:260px;height:36px;padding:0 40px 0 12px;border:1px solid var(--field);border-radius:4px;background:var(--surface) var(--ico-find) no-repeat right 10px center;-webkit-appearance:none;appearance:none}
 .is_found > th, th.is_found {background:var(--primary-soft) !important}
@@ -900,7 +900,7 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
 
     .compare_left, .compare_right {float:none;width:auto}
     .sidx_cs {grid-template-columns:minmax(0,1fr)}
-    #anc_bo_extra input.extra-value-input, #anc_cf_extra input.extra-value-input {width:100%}
+    #anc_bo_extra input.extra-value-input {width:100%}
     #sit_option_addfrm_btn button {position:static;margin-bottom:10px}
     #grp_color {position:static;margin-top:10px}
 }
