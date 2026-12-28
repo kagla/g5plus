@@ -51,7 +51,7 @@ return array(
         array('빵 먹은 이야기', 'board:story'), array('맡아 주세요', 'board:keep', array(array('게시판에 남기기', 'board:keep'), array('신청서로 부탁하기', 'visit'))), array('구워 주세요', 'board:wish'),
         array('방금', 'about', array(array('방금', 'about'), array('집에서 먹는 법', 'keepwell'), array('오시는 길', 'location'), array('자주 묻는 질문', 'faq'), array('소식', 'board:notice'), array('부탁 확인', 'board:inquiry'))),
     ),
-    'boards' => array('notice' => array('소식', 'list'), 'story' => array('빵 먹은 이야기', 'talk', '식빵|크루아상|베이글|소금빵|단팥빵|바게트|깜빠뉴|치아바타|포카치아|시나몬롤|소보로|마들렌'), 'keep' => array('맡아 주세요', 'talk'), 'wish' => array('구워 주세요', 'talk'), 'inquiry' => array('부탁 확인', 'inquiry')),
+    'boards' => array('notice' => array('소식', 'list'), 'story' => array('빵 먹은 이야기', 'talk', '식빵|크루아상|베이글|소금빵|단팥빵|바게트|깜빠뉴|치아바타|포카치아|시나몬롤|소보로|마들렌'), 'keep' => array('맡아 주세요', 'talk'), 'wish' => array('구워 주세요', 'talk', '', array(), array('bo_use_good' => 1)), 'inquiry' => array('부탁 확인', 'inquiry')),
     'pages' => array(
         'about' => array('title' => '네 시 반에 불을 켭니다', 'lead' => '빵집에서 가장 먼저 알려 드릴 것은 시각입니다.', 'sections' => array(
             array('type' => 'text', 'text' => array('가게를 열고 석 달 동안 가장 많이 들은 말은 “소금빵 언제 나와요?”였습니다. 유리문에 종이를 붙였다가, 칠판에 적었다가, 홈페이지 첫 화면에 적기로 했습니다.', '화면을 켜면 지금 나온 빵이 보입니다. 아직이면 몇 분 남았는지 보입니다. 그 시각에 맞춰 나오시면 됩니다.')),

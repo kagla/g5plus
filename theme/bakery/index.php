@@ -14,6 +14,11 @@ $home = get_site('home');
 $now = date('G', G5_SERVER_TIME) + date('i', G5_SERVER_TIME) / 60;
 $at = max(4, min(22, $now));
 $breads = get_bread_list('10', $now);
+if (!$breads) {
+    print_site_starter();
+    include_once(get_theme_path('tail.php'));
+    return;
+}
 $sun = get_bread_sun(get_site('sun'));
 $tints = get_bread_tints($home['tints'], $sun);
 $light = get_bread_light($tints, $sun, $at);

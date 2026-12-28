@@ -14,6 +14,11 @@ $home = get_site('home');
 $year = (int) substr(G5_TIME_YMD, 0, 4);
 $today = get_seed_day((int) substr(G5_TIME_YMD, 5, 2), substr(G5_TIME_YMD, 8, 2));
 $crops = get_seed_crops();
+if (!$crops) {
+    print_site_starter();
+    include_once(get_theme_path('tail.php'));
+    return;
+}
 $terms = get_seed_terms($year);
 $suns = get_seed_suns($year, get_site('sun'));
 $tints = explode(',', $home['tints']);

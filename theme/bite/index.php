@@ -38,6 +38,11 @@ if ($bt_first) {
 }
 
 include_once(get_theme_path('head.php'));
+if (empty($bt_board['bo_table'])) {
+    print_site_starter();
+    include_once(get_theme_path('tail.php'));
+    return;
+}
 ?>
 
 <h2 class="sound_only"><?php echo $bt_board ? get_text($bt_board['bo_subject']) : ''; ?></h2>

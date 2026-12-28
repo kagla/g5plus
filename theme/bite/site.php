@@ -47,7 +47,7 @@ return array(
         array('한입', 'about', array(array('한입', 'about'), array('올리는 법', 'guide'), array('가게 알려 주기', 'suggest'), array('자주 묻는 질문', 'faq'), array('소식', 'board:notice'), array('알려 주신 가게', 'board:inquiry'))),
     ),
     'boards' => array(
-        'bite' => array('모아 보기', 'photo', '면|밥|국물|구이|빵|아침|카페', array('가게', '가는 길')),
+        'bite' => array('모아 보기', 'photo', '면|밥|국물|구이|빵|아침|카페', array('가게', '가는 길'), array('bo_use_good' => 1, 'bo_page_rows' => 24, 'bo_gallery_height' => 640, 'bo_upload_size' => 31457280)),
         'ask' => array('뭐 먹지', 'talk'), 'notice' => array('소식', 'list'), 'inquiry' => array('알려 주신 가게', 'inquiry'),
     ),
     'pages' => array(

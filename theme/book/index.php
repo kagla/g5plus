@@ -13,6 +13,11 @@ include_once(G5_THEME_PATH.'/books.php');
 $home = get_site('home');
 $books = get_book_list();
 $count = count($books);
+if (!$count) {
+    print_site_starter();
+    include_once(get_theme_path('tail.php'));
+    return;
+}
 $now = $count ? (int) date('z', G5_SERVER_TIME) % $count : 0; // 하루에 한 권씩 앞에 선다
 foreach ($books as $i => $book) $books[$i]['choices'] = get_book_choices($book);
 $get_size = function ($text) { return round(sqrt(1 / max(8, mb_strlen(html_entity_decode($text, ENT_QUOTES, 'UTF-8'), 'UTF-8'))), 4); }; // 문장이 길수록 글자가 작아진다

@@ -186,6 +186,41 @@ function get_site_reply($bo_table, $wr_id, $length=120)
     return array('name' => get_text($row['wr_name']), 'text' => get_text(cut_str(trim(preg_replace('/\s+/u', ' ', strip_tags($row['wr_content']))), $length)));
 }
 
+// 테마에 적힌 분류 번호를 실제 번호로 바꾼다. 예시 자료를 넣을 때 이미 쓰던 번호면 다른 번호로 옮겨 넣는다. (lib/theme_site.lib.php)
+function get_site_cate($ca_id)
+{
+    global $config;
+    static $cates = null;
+
+    if ($cates === null) {
+        $sample = empty($config['cf_theme_sample']) || defined('_THEME_PREVIEW_') ? null : json_decode($config['cf_theme_sample'], true);
+        $cates = is_array($sample) && $sample['theme'] === basename(G5_THEME_PATH) ? $sample['cates'] : array();
+    }
+    $top = substr($ca_id, 0, 2);
+
+    return isset($cates[$top]) ? $cates[$top].substr($ca_id, 2) : $ca_id;
+}
+
+// 첫 화면을 채울 자기 자료(빵, 책, 씨앗 등)가 아직 없을 때 대신 보이는 화면. 사이트에 있는 상품과 글을 보여 준다.
+function print_site_starter()
+{
+    global $t_menus, $is_admin;
+?>
+<section class="s_starter"><div class="s_in">
+    <h2><?php echo get_site('slogan'); ?></h2>
+    <?php if ($t_menus) { ?><p class="go"><?php foreach (array_slice($t_menus, 0, 4) as $i => $menu) { ?><a href="<?php echo $menu['href']; ?>" target="_<?php echo $menu['target']; ?>" class="t_btn<?php if ($i) echo ' line'; ?>"><?php echo $menu['name']; ?></a><?php } ?></p><?php } ?>
+    <?php if ($is_admin === 'super') { ?><p class="s_note">이 테마의 첫 화면을 채울 자료가 아직 없습니다. <a href="<?php echo G5_ADMIN_URL; ?>/theme.php">테마설정에서 예시 자료 넣기</a> (최고관리자에게만 보이는 글입니다)</p><?php } ?>
+</div></section>
+<?php
+    print_site_section('items', array('title' => get_site('shop_name') ? get_site('shop_name') : '쇼핑', 'count' => 8, 'more' => '모두 보기'));
+    $count = 0;
+    foreach (get_theme_boards() as $board) {
+        if ($count > 2) break;
+        if (!get_site_posts($board['bo_table'], 1)) continue;
+        print_site_section('posts', array('title' => get_text($board['bo_subject']), 'board' => $board['bo_table'], 'class' => $count++ % 2 ? '' : 'is_soft'));
+    }
+}
+
 // 파는 상품. 첫 화면의 움직이는 장면이나 구역에서 쓴다.
 // $ca_id : 분류 번호(앞자리), $type : 상품유형 번호(1 히트, 2 추천, 3 최신, 4 인기, 5 할인), $size : 정사각형 사진의 크기
 function get_site_items($count=4, $ca_id='', $type=0, $size=640)
@@ -195,6 +230,7 @@ function get_site_items($count=4, $ca_id='', $type=0, $size=640)
     if (!defined('G5_USE_SHOP') || !G5_USE_SHOP) return array();
 
     $where = " it_use = '1' ";
+    if ($ca_id) $ca_id = get_site_cate($ca_id);
     if ($ca_id) $where .= " and ca_id like '".sql_real_escape_string(preg_replace('/[^a-z0-9]/i', '', $ca_id))."%' ";
     if ($type) $where .= " and it_type".max(1, min(5, (int) $type))." = '1' ";
 

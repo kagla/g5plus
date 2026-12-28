@@ -1,5 +1,6 @@
 <?php
 if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
+if (defined('_THEME_PREVIEW_')) return; // 테마 미리보기에서는 화면을 가리므로 띄우지 않는다
 
 if (!defined('_SHOP_')) {
     $pop_division = 'comm';

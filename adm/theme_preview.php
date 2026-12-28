@@ -8,6 +8,8 @@ $theme_dir = get_theme_dir();
 if(!$theme || !in_array($theme, $theme_dir))
     alert_close('테마가 존재하지 않거나 올바르지 않습니다.');
 
+include_once(G5_LIB_PATH.'/theme_site.lib.php');
+
 $info = get_theme_info($theme);
 
 $arr_mode = array('index', 'list', 'view', 'shop', 'ca_list', 'item');
@@ -25,6 +27,11 @@ $qstr_view    = '&amp;mode=view';
 $qstr_shop    = '&amp;mode=shop';
 $qstr_ca_list = '&amp;mode=ca_list';
 $qstr_item    = '&amp;mode=item';
+
+// 업종 테마는 자기 게시판과 상품이 있어야 첫 화면이 차므로 예시 자료를 담아 보여 준다. 실제 자료는 바뀌지 않는다.
+// 이미 쓰고 있는 테마는 사이트의 자료로 보여 준다.
+$conf = sql_fetch(" select cf_theme from {$g5['config_table']} ");
+$is_sample = $conf['cf_theme'] !== $theme && preview_theme_sample($theme);
 
 $sql = " select bo_table, wr_parent from {$g5['board_new_table']} order by bn_id desc limit 1 ";
 $row = sql_fetch($sql);
@@ -56,12 +63,17 @@ if (defined('G5_USE_SHOP') && G5_USE_SHOP) {
     }
 }
 
-$conf = sql_fetch(" select cf_theme from {$g5['config_table']} ");
 $name = get_text($info['theme_name']);
 if($conf['cf_theme'] != $theme) {
-    $btn_active = '<li><button type="button" class="theme_sl theme_active" data-theme="'.$theme.'" '.'data-name="'.$name.'">테마적용</button></li>';
+    $btn_active = '<li><button type="button" class="theme_sl theme_active" data-theme="'.$theme.'" '.'data-name="'.$name.'"'.(is_theme_site($theme) ? ' data-site="1"' : '').(($sample = get_theme_sample()) ? ' data-sample="'.get_text(get_theme_info($sample['theme'])['theme_name']).'"' : '').'>테마적용</button></li>';
 } else {
     $btn_active = '';
+}
+
+// 첫 화면에서 더 불러오는 요청(bite, shelf)에는 그 부분만 보낸다.
+if($is_sample && isset($_GET['part'])) {
+    include(G5_PATH.'/index.php');
+    exit;
 }
 
 $g5['title'] = get_text($info['theme_name']).' 테마 미리보기';
@@ -84,6 +96,7 @@ require_once(G5_PATH.'/head.sub.php');
         <li><a href="./theme_preview.php?theme=<?php echo $theme.$qstr_item; ?>">상품상세</a></li>
         <?php } ?>
         <?php echo $btn_active; ?>
+        <?php if ($is_sample) { ?><li class="note">예시 자료로 보여 드립니다</li><?php } ?>
     </ul>
 </section>
 
@@ -120,6 +133,37 @@ require_once(G5_PATH.'/head.sub.php');
     }
     ?>
 </section>
+
+<script>
+// 화면 위에 붙는 머리글이 미리보기 단추에 가리지 않게 그만큼 내린다.
+$(function() {
+    $("#preview_content").find("#hd, header, nav").each(function() {
+        var style = getComputedStyle(this);
+        if (/fixed|sticky|absolute/.test(style.position) && this.getBoundingClientRect().top + window.pageYOffset < 50 && parseInt(style.top, 10) < 50) this.style.top = parseInt(style.top, 10) + 50 + "px";
+    });
+});
+</script>
+<?php if ($is_sample) { ?>
+<script>
+// 예시 게시판과 상품은 실제로는 없으므로, 눌러도 다른 화면으로 가지 않게 한다. 화면을 바꾸는 단추는 위에 있다.
+$(function() {
+    var fetch_page = window.fetch, note = document.querySelector("#preview_item .note");
+    // 첫 화면에서 더 불러오는 테마는 이 미리보기 주소로 부르므로 테마 이름을 붙인다.
+    window.fetch = function(url, option) {
+        if (typeof url === "string" && url.indexOf(location.pathname + "?part=") === 0) url += "&theme=<?php echo $theme; ?>";
+        return fetch_page.call(window, url, option);
+    };
+    function stop(event) {
+        if (event.isDefaultPrevented()) return;
+        event.preventDefault();
+        note.textContent = "미리보기에서는 위의 단추로 화면을 바꿉니다";
+    }
+    $(document).on("click", "#preview_content a[href]", function(event) {
+        if (!/^(#|javascript:)/.test(this.getAttribute("href"))) stop(event);
+    }).on("submit", "#preview_content form", stop);
+});
+</script>
+<?php } ?>
 
 <?php
 require_once(G5_PATH.'/tail.sub.php');

@@ -50,7 +50,7 @@ return array(
         array('수요일 낭독', 'night', array(array('수요일 낭독', 'night'), array('자리 잡기', 'join'), array('신청 확인', 'board:inquiry'))),
         array('첫줄', 'about', array(array('첫줄', 'about'), array('오시는 길', 'location'), array('자주 묻는 질문', 'faq'), array('소식', 'board:notice'))),
     ),
-    'boards' => array('notice' => array('소식', 'list'), 'next' => array('이어 쓰기', 'talk', '박제가|새침하게|오늘도|꽃다지|질그릇이|여름장이란|장인님|산골에|어서|해는|뭐|가을이|그것이|그믐|아이구|스물세|덜컹덜컹|우리'), 'read' => array('읽고 온 사람들', 'talk'), 'inquiry' => array('신청 확인', 'inquiry')),
+    'boards' => array('notice' => array('소식', 'list'), 'next' => array('이어 쓰기', 'talk', '박제가|새침하게|오늘도|꽃다지|질그릇이|여름장이란|장인님|산골에|어서|해는|뭐|가을이|그것이|그믐|아이구|스물세|덜컹덜컹|우리', array(), array('bo_use_good' => 1)), 'read' => array('읽고 온 사람들', 'talk'), 'inquiry' => array('신청 확인', 'inquiry')),
     'pages' => array(
         'about' => array('title' => '서서 한 줄 읽어 보는 책방', 'lead' => '제목은 나중에 보셔도 됩니다.', 'sections' => array(
             array('type' => 'text', 'text' => array('책방에 오신 분들은 책을 꺼내 첫 장을 폅니다. 한 줄을 읽고 도로 꽂거나, 들고 계산대로 옵니다. 십 년 동안 그 모습을 보다가 책등에 제목 대신 첫 낱말을 적기로 했습니다.', '잘 팔리는 책을 앞에 두지 않습니다. 첫 문장을 읽고 고르시면 됩니다.')),

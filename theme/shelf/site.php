@@ -47,7 +47,7 @@ return array(
         array('선반', 'about', array(array('선반', 'about'), array('보내고 바꾸는 법', 'guide'), array('찾는 물건 말하기', 'find'), array('자주 묻는 질문', 'faq'), array('소식', 'board:notice'), array('찾는 물건', 'board:inquiry'))),
     ),
     'boards' => array(
-        'story' => array('쓴 사람 이야기', 'talk', '써 보니|쓰는 법|자랑|묻기|딴 얘기', array('어떤 물건')),
+        'story' => array('쓴 사람 이야기', 'talk', '써 보니|쓰는 법|자랑|묻기|딴 얘기', array('어떤 물건'), array('bo_use_good' => 1, 'bo_page_rows' => 20, 'bo_upload_size' => 10485760)),
         'notice' => array('소식', 'list'), 'inquiry' => array('찾는 물건', 'inquiry'),
     ),
     'pages' => array(
