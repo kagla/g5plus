@@ -2354,7 +2354,7 @@ function sql_query_retry($sql, $max_try=5)
 // 저장한 글의 uid 를 브라우저에 알려 js/write_draft.js 가 보관해 둔 쓰던 글을 지우게 한다.
 function set_saved_uid($uid)
 {
-    @setcookie('g5_saved_uid', preg_replace('/[^0-9]/', '', (string) $uid), 0, '/', G5_COOKIE_DOMAIN);
+    @setcookie('g5_saved_uid', preg_replace('/[^0-9]/', '', (string) $uid), 0, G5_COOKIE_PATH, G5_COOKIE_DOMAIN);
 }
 
 
