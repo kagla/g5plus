@@ -44,7 +44,7 @@ function print_fd_card($post)
         </div>
         <?php echo $post['check']; ?>
     </header>
-    <h3><a href="<?php echo $post['href']; ?>"><?php if ($post['is_secret']) echo '<i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span> '; ?><?php echo $post['subject']; ?></a><?php if ($post['is_new']) { ?> <span class="new_icon">N<span class="sound_only">새글</span></span><?php } ?></h3>
+    <h3><a href="<?php echo $post['href']; ?>"><?php if ($post['is_secret']) echo '<i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span> '; ?><?php echo $post['subject']; ?></a><?php if ($post['is_new']) { ?> <span class="new_icon">NEW<span class="sound_only">새글</span></span><?php } ?></h3>
     <?php if ($post['excerpt']) { ?><p class="ex"><?php echo $post['excerpt']; ?></p><?php } ?>
     <?php if ($post['thumb']) { ?><img src="<?php echo $post['thumb']; ?>" alt="" class="pic" width="640" height="320"<?php echo get_img_loading_attr(); ?>><?php } ?>
     <footer>

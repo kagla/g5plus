@@ -318,9 +318,9 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 
 /* 화면낭독기 사용자용 */
 #hd_login_msg {position:absolute;top:0;left:0;font-size:0;line-height:0;overflow:hidden}
-/* 새글(빨간 N)과 인기글(주황 HOT). 어느 테마·강조색에서나 같은 모양으로 보인다. */
-.new_icon, .hot_icon {display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:#d92d20;color:#fff;font-family:Arial, sans-serif;font-size:11px;font-weight:700;line-height:1;letter-spacing:0;vertical-align:middle}
-.hot_icon {width:auto;padding:0 4px;background:#d9480f;font-size:10px}
+/* 새글(빨간 NEW)과 인기글(주황 HOT). 어느 테마·강조색에서나 같은 모양으로 보인다. */
+.new_icon, .hot_icon {display:inline-flex;align-items:center;justify-content:center;height:16px;padding:0 4px;border-radius:4px;background:#d92d20;color:#fff;font-family:Arial, sans-serif;font-size:10px;font-weight:700;line-height:1;letter-spacing:0;vertical-align:middle}
+.hot_icon {background:#d9480f}
 
 .msg_sound_only, .sound_only {display:inline-block !important;position:absolute;top:0;left:0;width:0;height:0;margin:0 !important;padding:0 !important;font-size:0;line-height:0;border:0 !important;overflow:hidden !important}
 

@@ -17,7 +17,7 @@ function print_moa_tile($post)
         else if ($post['excerpt']) echo '<span class="ex">'.$post['excerpt'].'</span>';
         else echo '<span class="mark"><i class="fa fa-file-text-o"></i></span>';
     ?></a>
-    <h3><?php echo $post['check']; ?><a href="<?php echo $post['href']; ?>"><?php echo $post['subject']; ?></a><?php if ($post['wr_comment']) { ?> <a href="<?php echo $post['href']; ?>#bo_vc" class="cnt_cmt"><span class="sound_only">댓글 </span>(<?php echo number_format($post['wr_comment']); ?>)</a><?php } ?><?php if ($post['is_new']) { ?> <span class="new_icon">N<span class="sound_only">새글</span></span><?php } ?></h3>
+    <h3><?php echo $post['check']; ?><a href="<?php echo $post['href']; ?>"><?php echo $post['subject']; ?></a><?php if ($post['wr_comment']) { ?> <a href="<?php echo $post['href']; ?>#bo_vc" class="cnt_cmt"><span class="sound_only">댓글 </span>(<?php echo number_format($post['wr_comment']); ?>)</a><?php } ?><?php if ($post['is_new']) { ?> <span class="new_icon">NEW<span class="sound_only">새글</span></span><?php } ?></h3>
     <p class="by"><?php if ($post['bo_name']) { ?><a href="<?php echo $post['bo_href']; ?>"><?php echo $post['bo_name']; ?></a><?php } ?><?php echo $post['name']; ?></p>
     <p class="cnt"><?php if (isset($post['wr_good'])) { ?><span>추천 <?php echo number_format($post['wr_good']); ?></span><?php } ?><span>조회 <?php echo number_format($post['wr_hit']); ?></span><span><?php echo $post['date']; ?></span></p>
 </li>

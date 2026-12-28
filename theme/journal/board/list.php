@@ -57,7 +57,7 @@ $can_read = $member['mb_level'] >= $board['bo_read_level']; // 읽을 수 없는
                 <?php } else if ($is_category && $row['ca_name']) { ?>
                 <a href="<?php echo $row['ca_name_href'] ?>" class="jn_bo"><?php echo $row['ca_name'] ?></a>
                 <?php } ?>
-                <h3><a href="<?php echo $row['href'] ?>" class="bo_tit"><?php echo $row['icon_reply'].$row['icon_secret'].$row['subject'] ?></a><?php if ($row['wr_comment']) { ?>&nbsp;<a href="<?php echo $row['href'] ?>#bo_vc" class="cnt"><span class="sound_only">댓글 </span>(<?php echo number_format($row['wr_comment']) ?>)</a><?php } ?><?php if ($row['icon_new']) { ?> <span class="new_icon">N<span class="sound_only">새글</span></span><?php } ?></h3>
+                <h3><a href="<?php echo $row['href'] ?>" class="bo_tit"><?php echo $row['icon_reply'].$row['icon_secret'].$row['subject'] ?></a><?php if ($row['wr_comment']) { ?>&nbsp;<a href="<?php echo $row['href'] ?>#bo_vc" class="cnt"><span class="sound_only">댓글 </span>(<?php echo number_format($row['wr_comment']) ?>)</a><?php } ?><?php if ($row['icon_new']) { ?> <span class="new_icon">NEW<span class="sound_only">새글</span></span><?php } ?></h3>
                 <?php if ($excerpt) { ?><p class="jn_ex"><?php echo $excerpt ?></p><?php } ?>
                 <p class="jn_by">
                     <span class="sv_use"><?php echo $row['name'] ?></span>

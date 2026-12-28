@@ -9,7 +9,7 @@ if (!$posts) return;
     <?php foreach ($posts as $post) { ?>
     <li><a href="<?php echo $post['href']; ?>">
         <?php if ($s['photo']) echo $post['thumb'] ? '<img src="'.$post['thumb'].'" alt="" width="480" height="360"'.get_img_loading_attr('lazy').'>' : '<span class="no_img">'.get_site_icon('image').'</span>'; ?>
-        <span class="t"><?php if ($post['is_secret']) echo get_site_icon('lock').' '; ?><?php echo $post['subject']; ?><?php if ($post['is_new'] && !$s['photo']) echo ' <span class="new_icon">N</span>'; ?></span>
+        <span class="t"><?php if ($post['is_secret']) echo get_site_icon('lock').' '; ?><?php echo $post['subject']; ?><?php if ($post['is_new'] && !$s['photo']) echo ' <span class="new_icon">NEW</span>'; ?></span>
         <span class="d"><?php echo $s['photo'] && $post['ca_name'] ? $post['ca_name'] : $post['date']; ?></span>
     </a></li>
     <?php } ?>

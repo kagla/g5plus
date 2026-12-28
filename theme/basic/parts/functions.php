@@ -137,7 +137,7 @@ function get_theme_marks($post)
 {
     $html = '';
     if ($post['wr_comment']) $html .= ' <a href="'.$post['href'].'#bo_vc" class="cnt_cmt"><span class="sound_only">댓글 </span>('.number_format($post['wr_comment']).')</a>';
-    if (!empty($post['is_new'])) $html .= ($html ? '&nbsp;' : ' ').'<span class="new_icon">N<span class="sound_only">새글</span></span>';
+    if (!empty($post['is_new'])) $html .= ($html ? '&nbsp;' : ' ').'<span class="new_icon">NEW<span class="sound_only">새글</span></span>';
 
     return $html;
 }

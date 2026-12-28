@@ -13,7 +13,7 @@ function print_forum_topic($post, $bo_name, $last)
             <?php echo isset($post['check']) ? $post['check'] : ''; ?>
             <?php echo get_theme_avatar($post['mb_id'], $post['wr_name'], 38); ?>
             <div>
-                <p class="tit"><?php if ($post['is_secret']) { ?><i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span> <?php } ?><a href="<?php echo $post['href']; ?>"><?php echo $post['subject']; ?></a><?php if (!empty($post['is_new'])) { ?> <span class="new_icon">N<span class="sound_only">새글</span></span><?php } ?></p>
+                <p class="tit"><?php if ($post['is_secret']) { ?><i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span> <?php } ?><a href="<?php echo $post['href']; ?>"><?php echo $post['subject']; ?></a><?php if (!empty($post['is_new'])) { ?> <span class="new_icon">NEW<span class="sound_only">새글</span></span><?php } ?></p>
                 <p class="sub"><?php if ($bo_name) { ?><span class="dot t_av <?php echo get_theme_tone(strip_tags($bo_name)); ?>" aria-hidden="true"></span><?php echo $bo_name; ?> <?php } ?><span class="name"><?php echo $post['name']; ?></span><span class="ph"> · 댓글 <?php echo number_format($post['wr_comment']); ?> · <?php echo get_theme_ago($last); ?></span></p>
             </div>
         </div>

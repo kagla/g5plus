@@ -84,7 +84,7 @@ $colspan = 4 + ($is_checkbox ? 1 : 0) + ($is_good ? 1 : 0);
             <?php } ?>
             <?php if ($row['icon_link']) { ?><i class="fa fa-link" aria-hidden="true"></i><span class="sound_only">링크 있음</span><?php } ?>
             <?php if ($row['icon_hot']) { ?><span class="hot_icon">HOT<span class="sound_only">인기글</span></span><?php } ?>
-            <?php if ($row['icon_new']) { ?><span class="new_icon">N<span class="sound_only">새글</span></span><?php } ?>
+            <?php if ($row['icon_new']) { ?><span class="new_icon">NEW<span class="sound_only">새글</span></span><?php } ?>
             </span>
         </div></td>
         <td class="td_name sv_use"><?php echo $row['name'] ?></td>
