@@ -6,6 +6,8 @@ auth_check_menu($auth, $sub_menu, 'w');
 
 if (function_exists('check_request_origin')) check_request_origin(G5_ADMIN_URL);
 
+check_admin_token();
+
 $_POST = array_map('trim', $_POST);
 
 if(!$_POST['pp_name'])

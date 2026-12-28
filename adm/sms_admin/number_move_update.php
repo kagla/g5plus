@@ -6,6 +6,8 @@ auth_check_menu($auth, $sub_menu, "w");
 
 if (function_exists('check_request_origin')) check_request_origin(G5_ADMIN_URL);
 
+check_admin_token();
+
 $post_chk_bg_no = isset($_POST['chk_bg_no']) ? $_POST['chk_bg_no'] : array();
 
 if(!count($post_chk_bg_no))

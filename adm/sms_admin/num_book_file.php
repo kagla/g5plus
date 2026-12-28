@@ -39,6 +39,7 @@ include_once(G5_ADMIN_PATH.'/admin.head.php');
 </div>
 
 <form name="upload_form" method="post" enctype="multipart/form-data" id="sms5_fileup_frm">
+<input type="hidden" name="token" value="">
 <div>
     <label for="upload_bg_no">그룹선택</label>
     <select name="upload_bg_no" id="upload_bg_no">
@@ -99,6 +100,13 @@ include_once(G5_ADMIN_PATH.'/admin.head.php');
 function upload(w)
 {
     var f = document.upload_form;
+    var token = get_ajax_token();
+
+    if (!token) {
+        alert("토큰 정보가 올바르지 않습니다.");
+        return;
+    }
+    f.token.value = token;
 
     if (typeof w == 'undefined') {
         document.getElementById('upload_button').style.display = 'none';

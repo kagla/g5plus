@@ -598,6 +598,47 @@ function admin_is_post_request()
     return $method === 'POST';
 }
 
+// 주소에서 호스트와 포트만 뽑아 비교할 수 있게 한다. 기본 포트(80, 443)는 뺀다.
+function admin_url_host($url)
+{
+    $p = @parse_url($url);
+    if (empty($p['host'])) {
+        return '';
+    }
+
+    return strtolower($p['host']).((isset($p['port']) && !in_array($p['port'], array(80, 443))) ? ':'.$p['port'] : '');
+}
+
+// 관리자 화면(G5_ADMIN_URL 아래)에서 보낸 요청인지 확인한다.
+// Sec-Fetch-Site와 Origin은 보내지 않는 브라우저가 있어 값이 있을 때만 보고, Referer는 반드시 있어야 한다.
+function admin_is_from_admin_page()
+{
+    $site = isset($_SERVER['HTTP_SEC_FETCH_SITE']) ? strtolower(trim($_SERVER['HTTP_SEC_FETCH_SITE'])) : '';
+    if ($site !== '' && $site !== 'same-origin' && $site !== 'none') {
+        return false;
+    }
+
+    $hosts = array_filter(array(
+        admin_url_host('http://'.(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '')),
+        admin_url_host(G5_URL)
+    ));
+
+    $origin = isset($_SERVER['HTTP_ORIGIN']) ? trim($_SERVER['HTTP_ORIGIN']) : '';
+    if ($origin !== '' && !in_array(admin_url_host($origin), $hosts, true)) {
+        return false;
+    }
+
+    $referer = isset($_SERVER['HTTP_REFERER']) ? trim($_SERVER['HTTP_REFERER']) : '';
+    if (!in_array(admin_url_host($referer), $hosts, true)) {
+        return false;
+    }
+
+    $admin_path = rtrim((string) parse_url(G5_ADMIN_URL, PHP_URL_PATH), '/').'/';
+    $path = rtrim((string) parse_url($referer, PHP_URL_PATH), '/').'/';
+
+    return stripos($path, $admin_path) === 0;
+}
+
 // 상태를 바꾸는 관리자 처리기는 POST로만 받는다.
 // 외부 페이지의 링크·이미지·리디렉트(GET)로 관리자 권한 작업이 실행되는 CSRF를 막는다.
 function admin_require_post_request()
@@ -872,6 +913,12 @@ if (!verify_mb_key($member)) {
     mailer($member['mb_nick'], $member['mb_email'], $member['mb_email'], 'XSS 공격 알림', $_SERVER['REMOTE_ADDR'] . ' 아이피로 XSS 공격이 있었습니다.<br><br>관리자 권한을 탈취하려는 접근이므로 주의하시기 바랍니다.<br><br>해당 아이피는 차단하시고 의심되는 게시물이 있는지 확인하시기 바랍니다.' . G5_URL, 0);
 
     alert_close('정상적으로 로그인하여 접근하시기 바랍니다.');
+}
+
+// 저장 요청은 관리자 화면에서 보낸 것만 받는다. 파일마다 하는 토큰 확인을 빠뜨려도 CSRF가 통하지 않게 여기서 한 번에 막는다.
+if (isset($_SERVER['REQUEST_METHOD']) && !in_array(strtoupper($_SERVER['REQUEST_METHOD']), array('GET', 'HEAD'), true)
+    && !(defined('G5_DISABLE_ORIGIN_CHECK') && G5_DISABLE_ORIGIN_CHECK) && !admin_is_from_admin_page()) {
+    alert('관리자 화면에서 보낸 요청이 아니어서 처리하지 않았습니다.', G5_ADMIN_URL);
 }
 
 if (isset($auth) && is_array($auth)) {

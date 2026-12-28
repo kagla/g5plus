@@ -13,11 +13,16 @@ $row = sql_fetch($sql);
 if(!$row['pp_id'])
     alert_close('복사하시려는 개인결제 정보가 존재하지 않습니다.');
 ?>
+<script>
+var g5_admin_csrf_token_key = "<?php echo (function_exists('admin_csrf_token_key')) ? admin_csrf_token_key() : ''; ?>";
+</script>
+<script src="<?php echo get_versioned_asset_url(G5_ADMIN_URL.'/admin.js'); ?>"></script>
 
 <div class="new_win">
     <h1>개인결제 복사</h1>
 
     <form name="fpersonalpaycopy" method="post" action="./personalpaycopyupdate.php" onsubmit="return form_check(this);">
+    <input type="hidden" name="token" value="">
     <input type="hidden" name="pp_id" value="<?php echo $pp_id; ?>">
 
      <div class="tbl_frm01 tbl_wrap">

@@ -131,6 +131,7 @@ if($ev_id) {
 </div>
 
 <form name="fitemeventlistupdate" method="post" action="./itemeventlistupdate.php" onsubmit="return fitemeventlistupdatecheck(this)">
+<input type="hidden" name="token" value="">
 <input type="hidden" name="ev_id" value="<?php echo $ev_id; ?>">
 <input type="hidden" name="sel_ca_id" value="<?php echo $sel_ca_id; ?>">
 <input type="hidden" name="sel_field" value="<?php echo $sel_field; ?>">
