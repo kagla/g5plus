@@ -258,7 +258,7 @@ function set_cookie(name, value, expirehours, domain)
 {
     var today = new Date();
     today.setTime(today.getTime() + (60*60*1000*expirehours));
-    document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + today.toGMTString() + ";";
+    document.cookie = name + "=" + escape( value ) + "; path=" + (window.g5_cookie_path || "/") + "; expires=" + today.toGMTString() + ";";
     if (domain) {
         document.cookie += "domain=" + domain + ";";
     }
@@ -280,7 +280,7 @@ function delete_cookie(name)
     today.setTime(today.getTime() - 1);
     var value = get_cookie(name);
     if(value != "")
-        document.cookie = name + "=" + value + "; path=/; expires=" + today.toGMTString();
+        document.cookie = name + "=" + value + "; path=" + (window.g5_cookie_path || "/") + "; expires=" + today.toGMTString();
 }
 
 var last_id = null;

@@ -12,7 +12,7 @@
         var follow = (mode === system_mode());
         var expires = new Date();
         expires.setTime(expires.getTime() + (follow ? -1 : 365) * 86400000);
-        document.cookie = "ck_color_mode=" + mode + "; path=/; expires=" + expires.toUTCString() + "; SameSite=Lax"
+        document.cookie = "ck_color_mode=" + mode + "; path=" + (window.g5_cookie_path || "/") + "; expires=" + expires.toUTCString() + "; SameSite=Lax"
             + (location.protocol === "https:" ? "; Secure" : "")
             + (g5_cookie_domain ? "; domain=" + g5_cookie_domain : "");
         html.setAttribute("data-color-follow", follow ? "system" : "user");
