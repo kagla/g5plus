@@ -134,7 +134,9 @@ WHERE c.ct_id IN (123)
 - 저장: `set_config_extra(array('이름' => $값))`. 값은 `addslashes`하지 않은 것을 넣는다.
 - DB업그레이드 전이라 테이블이 없으면 `get_config_extra()`가 `false`를 돌려준다.
 
-지금 쓰는 이름은 `turnstile_site_key`, `turnstile_secret_key`(캡챠 키), `theme_color`(테마 강조색), `smtp_host`, `smtp_port`, `smtp_secure`, `smtp_user`, `smtp_password`(메일 서버)이다.
+지금 쓰는 이름은 `turnstile_site_key`, `turnstile_secret_key`(캡챠 키), `theme_color`(테마 강조색), `smtp_host`, `smtp_port`, `smtp_secure`, `smtp_user`, `smtp_password`(메일 서버), `cf_aligo_user_id`, `cf_aligo_api_key`, `cf_bizppurio_account`, `cf_bizppurio_password`, `cf_sms_provider_config`(문자 업체), `cf_alimtalk_senderkey`, `cf_alimtalk`(알림톡)이다.
+
+공식 그누보드 5.6.70은 문자 업체·알림톡 설정을 `g5_config` 필드에 둔다. 공식판을 합칠 때 그 필드를 만드는 마이그레이션(`20261216_001`, `20261217_001`, `20261217_002`, `20261217_004`)과 `install/gnuboard5.sql`의 필드는 넣지 않는다. 필드가 생기면 빈 값이라도 `g5_config_extra`의 값을 가린다. 공식판에서 옮겨 온 사이트의 값은 `20261228_001_move_sms_config`가 옮긴다.
 
 ## 비밀번호 찾기 요청 제한 저장소
 
