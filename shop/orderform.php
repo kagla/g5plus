@@ -242,10 +242,11 @@ if($default['de_tax_flag_use']) {
 $order_addresses = array();
 // 본인 정보. 받는 분과 보내는 분 칸을 미리 채울 때 쓴다. 회원정보에 없으면 기본배송지에서 가져온다.
 // 회원정보의 이름이 별명과 같으면 실제 이름이 아닐 수 있어 기본배송지의 이름을 먼저 쓴다.
-$order_self = array('name'=>'', 'phone'=>'', 'zip'=>'', 'addr1'=>'', 'addr2'=>'', 'addr3'=>'', 'jibeon'=>'');
+$order_self = array('name'=>'', 'phone'=>'', 'tel'=>'', 'zip'=>'', 'addr1'=>'', 'addr2'=>'', 'addr3'=>'', 'jibeon'=>'');
 if($is_member) {
     $order_self['name'] = $member['mb_name'] !== $member['mb_nick'] ? $member['mb_name'] : '';
     $order_self['phone'] = $member['mb_hp'] ? $member['mb_hp'] : $member['mb_tel'];
+    $order_self['tel'] = $member['mb_tel'];
     if($member['mb_addr1']) {
         $order_self['zip'] = $member['mb_zip1'].$member['mb_zip2'];
         $order_self['addr1'] = $member['mb_addr1'];
@@ -253,6 +254,15 @@ if($is_member) {
         $order_self['addr3'] = $member['mb_addr3'];
         $order_self['jibeon'] = $member['mb_addr_jibeon'];
     }
+
+    // 본인의 배송지. 기본배송지가 없으면 가장 먼저 쓴 배송지를 보되, 회원정보와 이름이 다르면 쓰지 않는다.
+    $order_own = sql_fetch(" select *
+                from {$g5['g5_shop_order_address_table']}
+                where mb_id = '{$member['mb_id']}'
+                order by ad_default desc, ad_id
+                limit 1 ");
+    if(empty($order_own['ad_id']) || (!$order_own['ad_default'] && $order_self['name'] && str_replace(' ', '', $order_self['name']) !== str_replace(' ', '', $order_own['ad_name'])))
+        $order_own = array();
 
     // 기본배송지와 최근배송지 하나씩
     foreach(array(1, 0) as $ad_default) {
@@ -269,19 +279,24 @@ if($is_member) {
         $order_addresses[] = array(
             'label'   => $ad_default ? ($row['ad_subject'] ? $row['ad_subject'].' (기본배송지)' : '기본배송지') : '최근 배송지 ('.$ad_label.')',
             'value'   => implode(chr(30), array($row['ad_name'], $row['ad_tel'], $row['ad_hp'], $row['ad_zip1'], $row['ad_zip2'], $row['ad_addr1'], $row['ad_addr2'], $row['ad_addr3'], $row['ad_jibeon'], $row['ad_subject'])),
-            'default' => $ad_default
+            'default' => $ad_default,
+            // 미리 골라 둘 배송지. 기본배송지가 없으면 회원정보의 주소를, 그것도 없으면 최근에 쓴 본인의 배송지를 쓴다.
+            'checked' => $ad_default || (!$order_addresses && !$member['mb_addr1'] && $order_own && $order_own['ad_name'] === $row['ad_name'])
         );
+    }
 
-        if($ad_default) {
-            if(!$order_self['name']) $order_self['name'] = $row['ad_name'];
-            if(!$order_self['phone']) $order_self['phone'] = $row['ad_hp'] ? $row['ad_hp'] : $row['ad_tel'];
-            if(!$order_self['addr1']) {
-                $order_self['zip'] = $row['ad_zip1'].$row['ad_zip2'];
-                $order_self['addr1'] = $row['ad_addr1'];
-                $order_self['addr2'] = $row['ad_addr2'];
-                $order_self['addr3'] = $row['ad_addr3'];
-                $order_self['jibeon'] = $row['ad_jibeon'];
-            }
+    if($order_own) {
+        if(!$order_self['name']) $order_self['name'] = $order_own['ad_name'];
+        if(!$order_self['phone']) {
+            $order_self['phone'] = $order_own['ad_hp'] ? $order_own['ad_hp'] : $order_own['ad_tel'];
+            $order_self['tel'] = $order_own['ad_tel'];
+        }
+        if(!$order_self['addr1']) {
+            $order_self['zip'] = $order_own['ad_zip1'].$order_own['ad_zip2'];
+            $order_self['addr1'] = $order_own['ad_addr1'];
+            $order_self['addr2'] = $order_own['ad_addr2'];
+            $order_self['addr3'] = $order_own['ad_addr3'];
+            $order_self['jibeon'] = $order_own['ad_jibeon'];
         }
     }
 

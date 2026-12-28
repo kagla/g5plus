@@ -4,12 +4,13 @@
  * 저장된 배송지가 있으면 카드로 보여주고, 변경을 누르면 배송지를 고르거나 적는 칸을 연다.
  * 주문자를 따로 묻지 않고 받는 분을 주문자(od_name, od_tel, od_hp, od_zip, od_addr...)로 함께 저장한다.
  * 본인을 알고 받는 분 이름이 본인과 다르면 본인을 주문자로 저장한다.
+ * 번호는 휴대폰만 묻고, 전화번호(od_tel, od_b_tel)에는 회원정보의 전화번호를 넣는다. 없으면 휴대폰 번호를 넣는다.
  * 결제 모듈과 orderformupdate.php 는 예전처럼 od_ 값을 그대로 쓴다.
  * 번호의 자릿수와 -는 js/phone.js 가 맡는다.
  */
 var order_people = {
     // 회원정보나 기본배송지에서 알아낸 본인 정보. shop/orderform.php 의 $order_self
-    self: {name: "", phone: "", zip: "", addr1: "", addr2: "", addr3: "", jibeon: ""},
+    self: {name: "", phone: "", tel: "", zip: "", addr1: "", addr2: "", addr3: "", jibeon: ""},
     deposit_touched: false,
     default_touched: false,
     // 고른 배송지에 전화번호와 휴대폰이 따로 있으면 번호를 고치기 전까지 전화번호도 지킨다.
@@ -23,10 +24,11 @@ var order_people = {
         var f = document.forderform;
         this.self = $.extend(this.self, self);
         this.self.phone = g5_phone.ok(this.self.phone) ? g5_phone.hyphen(this.self.phone) : "";
+        this.self.tel = g5_phone.ok(this.self.tel) ? g5_phone.hyphen(this.self.tel) : this.self.phone;
 
         var $checked = $("input[name=ad_sel_addr]:checked");
         if ($checked.length && $checked.val() != "new")
-            this.pick($checked.val().split(String.fromCharCode(30)), true);
+            this.pick($checked.val().split(String.fromCharCode(30)), $checked.data("default") == 1);
         else {
             this.fill_self();
             if (this.complete())
@@ -105,14 +107,12 @@ var order_people = {
         this.card(saved && this.complete());
     },
 
-    // 기본배송지는 그대로 기본으로 두고, 첫 배송지도 기본으로 저장한다.
-    // 다른 분의 주소는 저절로 기본배송지가 되지 않게 한다.
-    mark_default: function(other) {
+    // 이미 기본배송지인 주소만 기본으로 둔다. 새 배송지는 체크했을 때만 기본배송지가 된다.
+    mark_default: function() {
         var f = document.forderform;
         if (!f.ad_default || this.default_touched)
             return;
-        var first = !this.picked.saved && !$("input[name=ad_sel_addr][data-default=1]").length;
-        f.ad_default.checked = this.picked.is_default ? this.same_name(f.od_b_name.value, this.picked.name) : first && !other;
+        f.ad_default.checked = this.picked.is_default && this.same_name(f.od_b_name.value, this.picked.name);
     },
 
     // 배송지 목록 창에서 고른 배송지
@@ -191,8 +191,13 @@ var order_people = {
         var f = document.forderform, s = this.self, name = f.od_b_name.value;
         // 받는 분을 주문자로 저장하면 주문 알림 문자가 받는 분께 가므로 본인을 주문자로 저장한다.
         if (s.name && s.phone && name && !this.same_name(name, s.name))
-            return {name: s.name, phone: s.phone};
+            return {name: s.name, phone: s.phone, tel: s.tel};
         return null;
+    },
+
+    // 휴대폰 번호와 함께 저장할 전화번호. 본인의 휴대폰이면 본인의 전화번호
+    tel_of: function(phone) {
+        return phone && phone == this.self.phone ? this.self.tel : phone;
     },
 
     // 주문자 값을 맞춘다.
@@ -200,10 +205,10 @@ var order_people = {
         var f = document.forderform, s = this.self, o = this.orderer();
         var other = o && !this.same_name(o.name, f.od_b_name.value);
 
-        f.od_b_tel.value = f.od_b_hp.value == this.picked.phone ? this.picked.tel : f.od_b_hp.value;
+        f.od_b_tel.value = this.picked.saved && f.od_b_hp.value == this.picked.phone ? this.picked.tel : this.tel_of(f.od_b_hp.value);
 
         f.od_name.value        = o ? o.name  : f.od_b_name.value;
-        f.od_tel.value         = o ? o.phone : f.od_b_tel.value;
+        f.od_tel.value         = o ? o.tel   : this.tel_of(f.od_b_hp.value);
         f.od_hp.value          = o ? o.phone : f.od_b_hp.value;
         f.od_zip.value         = other ? s.zip    : f.od_b_zip.value;
         f.od_addr1.value       = other ? s.addr1  : f.od_b_addr1.value;
@@ -211,7 +216,7 @@ var order_people = {
         f.od_addr3.value       = other ? s.addr3  : f.od_b_addr3.value;
         f.od_addr_jibeon.value = other ? s.jibeon : f.od_b_addr_jibeon.value;
 
-        this.mark_default(other);
+        this.mark_default();
 
         if (f.od_deposit_name && !this.deposit_touched)
             f.od_deposit_name.value = f.od_name.value;

@@ -100,10 +100,10 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                 <?php if ($order_addresses) { ?>
                 <div class="od_addr_pick" role="group" aria-label="배송지 선택">
                     <?php foreach ($order_addresses as $i => $row) { ?>
-                    <input type="radio" name="ad_sel_addr" value="<?php echo get_text($row['value']); ?>" id="ad_sel_addr_<?php echo $i; ?>" data-default="<?php echo $row['default']; ?>"<?php echo $row['default'] ? ' checked' : ''; ?>>
+                    <input type="radio" name="ad_sel_addr" value="<?php echo get_text($row['value']); ?>" id="ad_sel_addr_<?php echo $i; ?>" data-default="<?php echo $row['default']; ?>"<?php echo $row['checked'] ? ' checked' : ''; ?>>
                     <label for="ad_sel_addr_<?php echo $i; ?>"><?php echo get_text($row['label']); ?></label>
                     <?php } ?>
-                    <input type="radio" name="ad_sel_addr" value="new" id="ad_sel_addr_new"<?php echo $order_addresses[0]['default'] ? '' : ' checked'; ?>>
+                    <input type="radio" name="ad_sel_addr" value="new" id="ad_sel_addr_new"<?php echo $order_addresses[0]['checked'] ? '' : ' checked'; ?>>
                     <label for="ad_sel_addr_new">새 배송지</label>
                     <a href="<?php echo G5_SHOP_URL; ?>/orderaddress.php" id="order_address">배송지 목록</a>
                 </div>
