@@ -244,7 +244,7 @@ $order_addresses = array();
 // 회원정보의 이름이 별명과 같으면 실제 이름이 아닐 수 있어 기본배송지의 이름을 먼저 쓴다.
 $order_self = array('name'=>'', 'phone'=>'', 'tel'=>'', 'zip'=>'', 'addr1'=>'', 'addr2'=>'', 'addr3'=>'', 'jibeon'=>'');
 if($is_member) {
-    $order_self['name'] = $member['mb_name'] !== $member['mb_nick'] ? $member['mb_name'] : '';
+    $order_self['name'] = has_member_name($member) && $member['mb_name'] !== $member['mb_nick'] ? $member['mb_name'] : '';
     $order_self['phone'] = $member['mb_hp'] ? $member['mb_hp'] : $member['mb_tel'];
     $order_self['tel'] = $member['mb_tel'];
     if($member['mb_addr1']) {
@@ -300,7 +300,7 @@ if($is_member) {
         }
     }
 
-    if(!$order_self['name']) $order_self['name'] = $member['mb_name'];
+    if(!$order_self['name'] && has_member_name($member)) $order_self['name'] = $member['mb_name'];
 }
 
 $oc_cnt = $sc_cnt = 0;

@@ -10,7 +10,7 @@ if ($config['cf_cert_use'] && ($config['cf_cert_simple'] || $config['cf_cert_hp'
 // 가입할 때는 아이디, 비밀번호, 이메일만 받는다. 닉네임은 자동으로 짓고 정보수정에서 바꾼다.
 // 이름은 본인확인을 쓰거나 이미 적은 회원에게만 보인다.
 $is_join = ($w == '');
-$show_name = $config['cf_cert_use'] || (!$is_join && $member['mb_name'] !== '');
+$show_name = $config['cf_cert_use'] || (!$is_join && has_member_name($member));
 $show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'] || $config['cf_use_recommend'];
 ?>
 
@@ -28,7 +28,7 @@ $show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'
 	<input type="hidden" name="cert_type" value="<?php echo $member['mb_certify']; ?>">
 	<input type="hidden" name="cert_no" value="">
 	<?php if (isset($member['mb_sex'])) {  ?><input type="hidden" name="mb_sex" value="<?php echo $member['mb_sex'] ?>"><?php }  ?>
-	<?php if (isset($member['mb_nick_date']) && $member['mb_nick_date'] > date("Y-m-d", G5_SERVER_TIME - ($config['cf_nick_modify'] * 86400))) { // 닉네임수정일이 지나지 않았다면  ?>
+	<?php if (!$req_nick) { // 닉네임수정일이 지나지 않았다면  ?>
 	<input type="hidden" name="mb_nick_default" value="<?php echo get_text($member['mb_nick']) ?>">
 	<input type="hidden" name="mb_nick" value="<?php echo get_text($member['mb_nick']) ?>">
 	<?php }  ?>
@@ -234,7 +234,7 @@ $show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'
 	            </li>
 	            <?php } ?>
 	
-		        <?php if ($is_join) { // 가입할 때는 묻지 않고 공개하지 않음으로 둔다. ?>
+		        <?php if ($is_join) { // 가입할 때는 묻지 않고 공개로 둔다. 정보수정에서 끌 수 있다. ?>
 		        <?php } else if (isset($member['mb_open_date']) && $member['mb_open_date'] <= date("Y-m-d", G5_SERVER_TIME - ($config['cf_open_modify'] * 86400)) || empty($member['mb_open_date'])) { // 정보공개 수정일이 지났다면 수정가능 ?>
 		        <li class="chk_box reg_open">
 		            <input type="checkbox" name="mb_open" value="1" id="reg_mb_open" <?php echo $member['mb_open']?'checked':''; ?> class="selec_chk">

@@ -1141,10 +1141,41 @@ function get_group($gr_id, $is_cache=false)
  * 
  * @return array
  */
-// 화면에 보일 회원 이름. 가입할 때 이름을 받지 않은 회원은 이름이 비어 있으므로 닉네임을 쓴다.
+// 화면에 보일 회원 이름. 가입할 때 이름을 받지 않은 회원은 닉네임을 쓴다.
 function get_member_name($mb)
 {
-    return $mb['mb_name'] !== '' ? $mb['mb_name'] : $mb['mb_nick'];
+    return has_member_name($mb) ? $mb['mb_name'] : $mb['mb_nick'];
+}
+
+// 회원에게 이름을 받았는지. 이름을 받지 않고 가입하면 자동으로 지은 닉네임이 이름에도 저장된다.
+function has_member_name($mb)
+{
+    return $mb['mb_name'] !== '' && !is_auto_nick($mb['mb_name']);
+}
+
+// 자동으로 지은 닉네임에 쓰는 낱말. 예전에 지은 닉네임도 알아봐야 하므로 낱말을 빼지 않는다.
+function get_auto_nick_words()
+{
+    return array(
+        array('푸른', '하얀', '초록', '노란', '빛나는', '즐거운', '반가운', '느긋한', '씩씩한', '조용한', '다정한', '포근한', '용감한', '부지런한', '산뜻한', '맑은', '따뜻한', '시원한', '날쌘', '든든한'),
+        array('고래', '다람쥐', '토끼', '수달', '펭귄', '참새', '사슴', '거북이', '고슴도치', '돌고래', '부엉이', '판다', '여우', '구름', '바람', '별빛', '달빛', '나무', '파도', '노을')
+    );
+}
+
+// make_mb_nick() 이 지은 닉네임인지 (예: 푸른고래4821)
+function is_auto_nick($nick)
+{
+    list($front, $back) = get_auto_nick_words();
+
+    return (bool) preg_match('/^((' . implode('|', $front) . ')(' . implode('|', $back) . ')[1-9][0-9]{2,3}|회원[1-9][0-9]{8})$/uD', $nick);
+}
+
+// 닉네임을 바꿀 수 있는지. 자동으로 지은 닉네임은 수정일과 상관없이 바꿀 수 있다.
+function can_change_nick($mb)
+{
+    global $config;
+
+    return is_auto_nick($mb['mb_nick']) || $mb['mb_nick_date'] <= date('Y-m-d', G5_SERVER_TIME - ($config['cf_nick_modify'] * 86400));
 }
 
 

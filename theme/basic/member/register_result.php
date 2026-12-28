@@ -12,7 +12,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <strong><?php echo get_text($mb['mb_nick']); ?></strong>님의 회원가입을 진심으로 축하합니다.
     </p>
 
-    <?php if ($mb['mb_nick_date'] === '0000-00-00') { ?>
+    <?php if (is_auto_nick($mb['mb_nick'])) { ?>
     <p class="reg_result_nick">
         닉네임은 자동으로 지었습니다. 정보수정에서 바꾸실 수 있습니다.
         <?php if ($is_member) { ?><a href="<?php echo G5_BBS_URL ?>/member_confirm.php?url=register_form.php">닉네임 바꾸기</a><?php } ?>

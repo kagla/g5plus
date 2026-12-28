@@ -102,13 +102,18 @@ for ($i = 1; $i <= 10; $i++) {
     ${'mb_' . $i} = addslashes(clean_xss_tags(stripslashes(${'mb_' . $i}), 1, 1));
 }
 
-// 가입 화면에서 닉네임을 받지 않으면 자동으로 짓는다. 이름을 받지 않으면 비워서 저장하고, 가입 메일에는 닉네임을 쓴다.
+// 가입 화면에서 닉네임을 받지 않으면 자동으로 짓는다. 이름을 받지 않으면 소셜 가입처럼 닉네임을 이름으로 저장한다.
 $is_auto_nick = ($w == '' && !isset($_POST['mb_nick']));
 if ($is_auto_nick)
     $mb_nick = make_mb_nick();
-$is_no_name = ($w == '' && !isset($_POST['mb_name']));
-if ($is_no_name)
+if ($w == '' && !isset($_POST['mb_name']))
     $mb_name = $mb_nick;
+// 이름을 받지 않은 회원의 정보수정 화면에는 이름 칸이 없다.
+if ($w == 'u' && !isset($_POST['mb_name']) && !has_member_name($member))
+    $mb_name = $member['mb_name'];
+// 가입 화면에서 묻지 않는 정보공개는 원래 가입 화면의 기본값인 공개로 저장한다.
+if ($w == '' && !isset($_POST['mb_open']))
+    $mb_open = '1';
 
 $mb_marketing_agree     = isset($_POST['mb_marketing_agree'])   ? trim($_POST['mb_marketing_agree'])    : "0";
 $mb_thirdparty_agree    = isset($_POST['mb_thirdparty_agree'])  ? trim($_POST['mb_thirdparty_agree'])   : "0";
@@ -212,7 +217,7 @@ if ($w == '' || $w == 'u') {
     } else {
         // 자바스크립트로 정보변경이 가능한 버그 수정
         // 닉네임수정일이 지나지 않았다면
-        if ($member['mb_nick_date'] > date("Y-m-d", G5_SERVER_TIME - ($config['cf_nick_modify'] * 86400)))
+        if (!can_change_nick($member))
             $mb_nick = $member['mb_nick'];
         // 회원정보의 메일을 이전 메일로 옮기고 아래에서 비교함
         $old_email = $member['mb_email'];
@@ -280,9 +285,9 @@ if ($w == '') {
     $sql = " insert into {$g5['member_table']}
                 set mb_id = '{$mb_id}',
                      mb_password = '".get_encrypt_string($mb_password)."',
-                     mb_name = '".($is_no_name ? '' : $mb_name)."',
+                     mb_name = '{$mb_name}',
                      mb_nick = '{$mb_nick}',
-                     mb_nick_date = '".($is_auto_nick ? '0000-00-00' : G5_TIME_YMD)."',
+                     mb_nick_date = '".G5_TIME_YMD."',
                      mb_email = '{$mb_email}',
                      mb_homepage = '{$mb_homepage}',
                      mb_tel = '{$mb_tel}',
@@ -303,7 +308,7 @@ if ($w == '') {
                      mb_mailling = '{$mb_mailling}',
                      mb_sms = '{$mb_sms}',
                      mb_open = '{$mb_open}',
-                     mb_open_date = '".($mb_open ? G5_TIME_YMD : '0000-00-00')."',
+                     mb_open_date = '".G5_TIME_YMD."',
                      mb_1 = '{$mb_1}',
                      mb_2 = '{$mb_2}',
                      mb_3 = '{$mb_3}',
