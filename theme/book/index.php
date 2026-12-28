@@ -17,7 +17,7 @@ $now = $count ? (int) date('z', G5_SERVER_TIME) % $count : 0; // 하루에 한 �
 foreach ($books as $i => $book) $books[$i]['choices'] = get_book_choices($book);
 $get_size = function ($text) { return round(sqrt(1 / max(8, mb_strlen(html_entity_decode($text, ENT_QUOTES, 'UTF-8'), 'UTF-8'))), 4); }; // 문장이 길수록 글자가 작아진다
 $board = get_board_db('next', true);
-$can_write = $is_member && $board && $member['mb_level'] >= $board['bo_write_level'];
+$can_write = $is_member && $board['bo_table'] && $member['mb_level'] >= $board['bo_write_level'];
 ?>
 
 <?php if ($count) { $book = $books[$now]; ?>
@@ -34,6 +34,7 @@ $can_write = $is_member && $board && $member['mb_level'] >= $board['bo_write_lev
     <ol class="shelf" aria-label="책 고르기"><?php foreach ($books as $i => $book) { ?><li style="--c:<?php echo $book['color']; ?>;--k:<?php echo $book['ink']; ?>;--h:<?php echo min(100, max(70 + crc32($book['word']) % 31, mb_strlen($book['word'], 'UTF-8') * 19)); ?>%;--w:<?php echo 10 + min(8, strlen($book['second']) >> 5) + crc32($book['first']) % 4; ?>"><a href="<?php echo $book['item']['href']; ?>" data-book="<?php echo $i; ?>"<?php if ($i === $now) echo ' aria-current="true"'; ?>><span><?php echo $book['word']; ?></span></a></li><?php } ?></ol>
 </section>
 
+<?php if ($board['bo_table']) { ?>
 <!-- 이어 쓰기: 회원은 여기서 바로 한 줄을 적는다 -->
 <section class="bk_write">
     <h2><?php echo $home['write'][0]; ?></h2>
@@ -49,6 +50,7 @@ $can_write = $is_member && $board && $member['mb_level'] >= $board['bo_write_lev
     <?php } ?>
     <p class="note"><?php echo $home['write'][1]; ?></p>
 </section>
+<?php } ?>
 
 <?php
 // 추천을 많이 받은 이어 쓰기

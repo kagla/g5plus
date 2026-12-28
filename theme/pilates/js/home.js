@@ -62,7 +62,7 @@
     function finish() {
         var mean = breaths.reduce(function(a, b) { return a + b; }) / 3, fit = null, sec = Math.max(2, Math.min(8, Math.round(mean))) + "초", select = document.forms.fbreath && document.forms.fbreath.ca_name;
         data.fits.forEach(function(x) { if (mean >= x.from) fit = x; });
-        done.innerHTML = "<h2>들숨 " + mean.toFixed(1) + "초" + (fit ? ",<br>" + fit.name + "부터" : "") + "</h2>" + (fit ? "<p>" + fit.who + "께 권하는 수업입니다. 가장 가까운 시간은 " + fit.when + "입니다.</p>" : "") + '<p class="go">' + (fit ? '<a class="t_btn">자리 잡기</a>' : "") + '<a href="#diary" class="t_btn is_line">일기에 적기</a></p>';
+        done.innerHTML = "<h2>들숨 " + mean.toFixed(1) + "초" + (fit ? ",<br>" + fit.name + "부터" : "") + "</h2>" + (fit ? "<p>" + fit.who + "께 권하는 수업입니다. 가장 가까운 시간은 " + fit.when + "입니다.</p>" : "") + '<p class="go">' + (fit ? '<a class="t_btn">자리 잡기</a>' : "") + (document.getElementById("diary") ? '<a href="#diary" class="t_btn is_line">일기에 적기</a>' : "") + "</p>";
         if (fit) done.querySelector(".go a").href = fit.href;
         if (select) {
             select.value = sec;

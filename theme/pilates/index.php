@@ -39,7 +39,7 @@ for ($i = 0; $i < 7; $i++) {
 }
 $day = isset($_GET['day']) && isset($days[(int) $_GET['day']]) ? (int) $_GET['day'] : $today; // 스크립트가 없을 때는 주소로 요일을 고른다
 $board = get_board_db('breath', true);
-$can_write = $is_member && $board && $member['mb_level'] >= $board['bo_write_level'];
+$can_write = $is_member && $board['bo_table'] && $member['mb_level'] >= $board['bo_write_level'];
 $login = G5_BBS_URL.'/login.php?url='.urlencode(G5_URL.'/');
 ?>
 
@@ -74,6 +74,7 @@ $login = G5_BBS_URL.'/login.php?url='.urlencode(G5_URL.'/');
     <ul><?php foreach ($home['who'][1] as $row) { if (empty($next[$row[1]])) continue; ?><li><a href="<?php echo $next[$row[1]]['href']; ?>"><?php echo get_site_img($row[0], '', 'photo'); ?><b><?php echo $classes[$row[1]][0]; ?></b><span><?php echo $row[1].', '.$next[$row[1]]['when']; ?></span></a></li><?php } ?></ul>
 </section>
 
+<?php if ($board['bo_table']) { ?>
 <!-- 숨 일기: 분류로 적은 들숨 길이만큼 제목이 굵어진다 -->
 <section class="sm_diary" id="diary">
     <header><h2><?php echo $home['diary'][0]; ?></h2><p><?php echo $home['diary'][1]; ?></p></header>
@@ -90,7 +91,7 @@ $login = G5_BBS_URL.'/login.php?url='.urlencode(G5_URL.'/');
     <a href="<?php echo get_pretty_url('breath'); ?>" class="more">숨 일기 모두 보기<?php echo get_site_icon('arrow-right'); ?></a>
 </section>
 
-<?php if ($passes = get_site_items(4, '10')) { ?>
+<?php } if ($passes = get_site_items(4, '10')) { ?>
 <!-- 회원권: 여분필드1 에 적은 횟수가 큰 글자로 나온다 -->
 <section class="sm_pass">
     <header><h2><?php echo $home['pass'][0]; ?></h2><p><?php echo $home['pass'][1]; ?></p></header>

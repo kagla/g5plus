@@ -105,6 +105,7 @@ require_once(G5_PATH.'/head.sub.php');
             $sql = " select ca_id from {$g5['g5_shop_category_table']} where ca_use = '1' order by ca_id limit 1 ";
             $tmp = sql_fetch($sql);
             $_REQUEST['ca_id'] = $ca_id = $tmp['ca_id'];
+            $sort = $sortodr = ''; // 정렬은 고르지 않은 상태
             include(G5_SHOP_PATH.'/list.php');
             break;
         case 'item':
