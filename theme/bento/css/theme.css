@@ -62,7 +62,7 @@
 .bt_hot, .bt_new {grid-column:span 2;grid-row:span 2}
 .bt_hot {display:flex;flex-direction:column}
 .bt_hot h3 {margin:8px 0 6px;font-size:26px;font-weight:600;line-height:1.35;letter-spacing:-0.035em;word-break:keep-all;overflow-wrap:anywhere}
-.bt_hot h3 .cnt_cmt, .bt_hot h3 .new_icon {font-size:16px;letter-spacing:0}
+.bt_hot h3 .cnt_cmt {font-size:16px;letter-spacing:0}
 .bt_hot .ex {font-size:16px}
 .bt_hot img {flex:1;display:block;width:100%;min-height:180px;margin:14px 0 12px;border-radius:var(--round);object-fit:cover;object-position:50% 40%;height:0}
 .bt_hot .meta {margin-top:auto}

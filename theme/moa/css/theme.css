@@ -121,7 +121,6 @@ body {font-size:15px;letter-spacing:-0.01em}
 .moa_tile h3 {margin-top:12px;font-size:16px;font-weight:500;line-height:1.5;letter-spacing:-0.02em;word-break:keep-all;overflow-wrap:anywhere}
 .moa_tile h3 a:hover, .moa_tile .pic:hover ~ h3 a {color:var(--link)}
 .moa_tile .cnt_cmt {color:var(--link);font-weight:400}
-.moa_tile .new_icon {color:var(--link);font-size:13px;font-weight:700}
 .moa_tile .re {color:var(--link);font-size:14px;font-weight:400}
 .moa_tile .chk_box {display:inline-block;margin-right:4px;vertical-align:-3px}
 .moa_tile p {display:flex;align-items:center;gap:0 10px;color:var(--text-3);font-size:14px;line-height:1.6}

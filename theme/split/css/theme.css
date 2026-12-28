@@ -92,7 +92,7 @@
 .sp_art .who {color:var(--text-3);font-size:13px}
 .sp_art h3 {margin:4px 0 6px;font-size:21px;font-weight:600;line-height:1.45;letter-spacing:-0.03em;word-break:keep-all;overflow-wrap:anywhere}
 .sp_art h3 a:hover {color:var(--link)}
-.sp_art h3 .cnt_cmt, .sp_art h3 .new_icon {font-size:15px;letter-spacing:0}
+.sp_art h3 .cnt_cmt {font-size:15px;letter-spacing:0}
 .sp_art .ex {color:var(--text-2);font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
 .sp_art:has(img) {display:grid;grid-template-columns:minmax(0, 1fr) 200px;grid-template-rows:auto auto 1fr;gap:0 24px}
 .sp_art:has(img) > * {grid-column:1}

@@ -86,10 +86,9 @@ html[data-color="dark"] .t_av.c6 {background:#4c2d3f;color:#f4b6d5}
 #t_all li li a {padding:4px 0;color:var(--text-3);font-size:14px}
 #t_all .t_user li a {display:flex;padding:8px;font-size:14px}
 
-/* 댓글 수와 새글 */
+/* 댓글 수 */
 .cnt_cmt {color:var(--link);font-size:0.875em;font-weight:400;white-space:nowrap}
 .cnt_cmt:hover {text-decoration:underline;text-underline-offset:3px}
-.new_icon {color:var(--link);font-size:12px;font-weight:700}
 
 /* 상자 제목과 목록 */
 .bx_tit, .bo_h {padding-bottom:8px;border-bottom:0;font-size:17px;font-weight:600}

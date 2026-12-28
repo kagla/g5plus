@@ -129,7 +129,6 @@ html[data-color="dark"] .fd_av.c6 {background:#502b3f;color:#f5b5d3}
 .fd_card h3 a:focus-visible:after {outline:2px solid var(--primary)}
 .fd_card:hover h3 a {color:var(--link)}
 .fd_card h3 .fa {margin-right:3px;color:var(--text-3);font-size:16px}
-.fd_card .new_icon {color:var(--link);font-size:13px;font-weight:700;vertical-align:1px}
 .fd_card .ex {display:-webkit-box;margin-top:4px;overflow:hidden;color:var(--text-2);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 .fd_card .pic {display:block;width:100%;height:auto;margin-top:12px;border-radius:var(--round);object-fit:cover;aspect-ratio:2 / 1}
 .fd_card footer {display:flex;align-items:center;gap:4px;margin:8px -8px 0;color:var(--text-3);font-size:14px}

@@ -90,10 +90,7 @@
 #bo_list .profile_img img {border-radius:50%}
 #bo_list .cnt_cmt {margin-left:4px;color:var(--link);font-size:14px;font-weight:600}
 #bo_list .bo_tit .title_icon {margin-right:2px}
-#bo_list .bo_tit .fa-heart {color:var(--link)}
 #bo_list .bo_tit .fa-lock {display:inline-block;line-height:14px;width:16px;font-size:0.833em;color:var(--link);background:var(--primary-soft);text-align:center;border-radius:2px;font-size:12px;border:1px solid var(--line);vertical-align:middle}
-#bo_list .bo_tit .new_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
-#bo_list .bo_tit .hot_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
 #bo_list .bo_tit .fa-caret-right {color:var(--text-3)}
 #bo_list .bo_tit .fa-download {margin-left:4px;color:var(--text-3);font-size:13px}
 #bo_list .bo_tit .fa-link {margin-left:4px;color:var(--text-3);font-size:13px}

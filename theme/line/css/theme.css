@@ -138,7 +138,6 @@ input[type=text]:focus, input[type=tel]:focus, input[type=password]:focus, texta
 .bo_tbl td {height:43px}
 .bo_tbl tbody tr:hover {background:var(--surface-2)}
 .bo_tbl .bo_now, #bo_notice .bo_now {background:var(--primary-soft)}
-.bo_tbl .bo_mark .fa-heart {color:var(--point)}
 .pg_page, .pg_current, #bo_list .pg_current, #bo_list .pg_page, #bo_gall .pg_current, #bo_gall .pg_page {border-radius:8px;font-weight:500}
 #bo_gall #gall_ul {gap:26px 16px}
 #bo_gall .gall_img {border-bottom:0}

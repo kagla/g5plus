@@ -66,7 +66,7 @@ body:has(.shop-content:not(.is_index)) .is_shop {--wide:900px}
 .pl_posts .tit > a:first-of-type:visited {color:var(--seen)}
 .pl_posts .tit > a:first-of-type:hover {color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .pl_posts .chk_box {margin-right:10px}
-.pl_posts .cnt_cmt, .pl_posts .new_icon {font-size:15px;letter-spacing:0}
+.pl_posts .cnt_cmt {font-size:15px;letter-spacing:0}
 .pl_posts .sub {margin-top:3px;color:var(--text-3);font-size:15px}
 .pl_posts .sub a {color:var(--text-2)}
 .pl_posts .sub a:hover {color:var(--link)}

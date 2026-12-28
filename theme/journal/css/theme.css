@@ -169,7 +169,7 @@ input[type=text]:focus, input[type=tel]:focus, input[type=password]:focus, texta
 .jn_rows h3 {margin:2px 0 6px;font-size:21px;line-height:1.45}
 .jn_rows h3 a:visited {color:var(--text-3)}
 .jn_rows h3 .fa, .jn_rows h3 .icon_reply {margin-right:5px;color:var(--text-3);font-size:16px}
-.jn_rows .new_icon {margin-left:4px;color:var(--link);font-family:var(--font);font-size:13px;font-weight:600}
+.jn_rows .new_icon {margin-left:4px}
 .jn_rows .jn_ex {display:-webkit-box;margin-bottom:8px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .jn_rows .pic {flex:none;width:180px}
 .jn_rows .is_notice {padding:12px 0}

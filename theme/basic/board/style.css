@@ -72,9 +72,8 @@
 
 .bo_tbl .td_subject > div, .bo_tbl .bo_mark {display:flex;align-items:center;gap:7px}
 .bo_tbl .bo_mark {flex:none}
-.bo_tbl .td_subject .fa, .bo_tbl .new_icon {flex:none;color:var(--text-3);font-size:13px}
-.bo_tbl .new_icon {color:var(--link);font-weight:700}
-.bo_tbl .td_subject .fa-heart {color:var(--link)}
+.bo_tbl .new_icon, .bo_tbl .hot_icon {flex:none}
+.bo_tbl .td_subject .fa {flex:none;color:var(--text-3);font-size:13px}
 .bo_tbl .bo_cate_link {flex:none;color:var(--text-3);font-size:13px}
 .bo_tbl .bo_tit {min-width:0;padding:10px 0;overflow:hidden;color:var(--text);font-size:16px;white-space:nowrap;text-overflow:ellipsis}
 .bo_tbl .bo_tit:visited {color:var(--text-3)}
@@ -287,9 +286,7 @@
 #bo_gall .bo_tit .fa-download {margin-left:4px;color:var(--text-3);font-size:13px}
 #bo_gall .bo_tit .fa-link {margin-left:4px;color:var(--text-3);font-size:13px}
 #bo_gall .bo_tit .fa-link {margin-left:4px;color:var(--text-3);font-size:13px}
-#bo_gall .bo_tit .new_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
-#bo_gall .bo_tit .hot_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
-#bo_gall .bo_tit .fa-heart {margin-left:4px;color:var(--link);font-size:13px}
+#bo_gall .bo_tit .new_icon, #bo_gall .bo_tit .hot_icon {margin-left:4px}
 #bo_gall .bo_tit .fa-lock {display:inline-block;line-height:16px;color:var(--text-3);text-align:center;vertical-align:middle}
 #bo_gall .gall_info {line-height:1.5em;line-height:20px}
 #bo_gall .gall_info i, #bo_gall .gall_cnt i {font-size:12px}
@@ -331,7 +328,7 @@
     .bo_tbl .bo_mark {display:inline;white-space:nowrap}
     .bo_tbl .bo_mark:before {content:"\00a0"} /* 표시(N 등)만 다음 줄로 떨어지지 않게 제목 끝 단어에 붙인다 */
     .bo_tbl .bo_cate_link {margin-right:3px}
-    .bo_tbl .td_subject .fa, .bo_tbl .new_icon {margin-left:3px}
+    .bo_tbl .td_subject .fa, .bo_tbl .new_icon, .bo_tbl .hot_icon {margin-left:3px}
     .bo_tbl .bo_tit {padding:0;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
     .bo_tbl .td_name, .bo_tbl .td_date, .bo_tbl .td_hit {margin-top:2px}
     .bo_tbl .td_date {order:1}

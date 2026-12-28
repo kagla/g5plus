@@ -7,7 +7,7 @@
 .pic_lt .lt_img img, .pic_lt .lt_img video {display:block;width:100%;height:auto;aspect-ratio:4 / 3;border-radius:var(--round);object-fit:cover}
 .pic_lt li a:hover {text-decoration:underline;text-underline-offset:3px}
 .pic_lt .empty_li {grid-column:1 / -1;padding:28px 0;color:var(--text-3);text-align:center}
-.pic_lt .new_icon, .pic_lt .hot_icon {margin-left:4px;color:var(--link);font-size:12px;font-weight:700}
+.pic_lt .new_icon, .pic_lt .hot_icon {margin-left:4px}
 
 @media (max-width: 768px) {
     .pic_lt ul {grid-template-columns:repeat(2, minmax(0, 1fr))}
