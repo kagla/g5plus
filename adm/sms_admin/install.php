@@ -8,27 +8,44 @@ $g5['title'] = "SMS5 솔루션 설치";
 
 $setup = (isset($_POST['setup']) && $_POST['setup']) ? 1 : 0;
 
+// 설치하면 SMS 테이블을 모두 지우고 새로 만든다. 하나라도 있으면 이미 쓰고 있는 것으로 본다.
+$installed = false;
+foreach (array('config', 'book', 'book_group', 'form', 'form_group', 'history', 'write') as $name) {
+    if (sql_query(" DESCRIBE {$g5['sms5_'.$name.'_table']} ", false)) $installed = true;
+}
+
+// 이미 쓰고 있으면 최고관리자가 비밀번호를 넣어야 다시 설치한다. 링크에 속아 눌러도 자료가 지워지지 않는다.
+if ($installed) {
+    if ($is_admin != 'super')
+        alert('최고관리자만 접근 가능합니다.', G5_ADMIN_URL);
+
+    if ($setup) {
+        check_request_origin(G5_ADMIN_URL);
+
+        $pass = isset($_POST['pass']) && is_string($_POST['pass']) ? trim($_POST['pass']) : '';
+        $admin = get_admin('super');
+
+        if ($pass === '' || !check_password($pass, $admin['mb_password']))
+            alert('관리자 비밀번호가 일치하지 않습니다.', './install.php');
+    }
+}
+
 include_once(G5_ADMIN_PATH.'/admin.head.php');
+
+if ($installed && !$setup) {
 ?>
-<form name="hidden_form" method="post" action="<?php echo $_SERVER['SCRIPT_NAME']?>">
-<input type="hidden" name="setup">
+<form name="fsmsinstall" method="post" action="./install.php">
+    <input type="hidden" name="setup" value="1">
+    <div class="local_desc01 local_desc">
+        <p>SMS가 이미 설치되어 있습니다. 다시 설치하면 휴대폰번호 목록, 이모티콘, 문자 전송 내역, 회신번호가 모두 지워지며 되돌릴 수 없습니다.</p>
+    </div>
+    <label for="pass">관리자 비밀번호<strong class="sound_only"> 필수</strong></label>
+    <input type="password" name="pass" id="pass" required class="frm_input required" autocomplete="new-password">
+    <input type="submit" value="모두 지우고 다시 설치" class="btn_submit">
 </form>
 <?php
-//SMS 설정 정보 테이블이 있는지 검사한다.
-if( isset($g5['sms5_config_table']) && sql_query(" DESCRIBE {$g5['sms5_config_table']} ", false)) {
-    if(!$setup){
-        echo '<script>
-            var answer = confirm("이미 SMS5가 설치되어 있습니다.새로 설치 할 경우 DB 자료가 망실됩니다. 새로 설치하시겠습니까?");
-            if (answer){
-                document.hidden_form.setup.value = "1";
-                document.hidden_form.submit();
-            } else {
-                history.back();
-            }
-            </script>
-        ';
-        exit;
-    }
+    include_once(G5_ADMIN_PATH.'/admin.tail.php');
+    exit;
 }
 ?>
 
