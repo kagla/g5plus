@@ -102,6 +102,17 @@ for ($i = 1; $i <= 10; $i++) {
     ${'mb_' . $i} = addslashes(clean_xss_tags(stripslashes(${'mb_' . $i}), 1, 1));
 }
 
+// 정보수정 화면에 없는 칸은 적지 않은 것이 아니라 묻지 않은 것이므로 저장된 값을 그대로 둔다.
+if ($w == 'u') {
+    $keep_fields = array('mb_homepage', 'mb_tel', 'mb_hp', 'mb_signature', 'mb_profile');
+    if (!isset($_POST['mb_zip']) && !isset($_POST['mb_addr1']))
+        array_push($keep_fields, 'mb_zip1', 'mb_zip2', 'mb_addr1', 'mb_addr2', 'mb_addr3', 'mb_addr_jibeon');
+    foreach ($keep_fields as $field) {
+        if (!isset($_POST[$field]))
+            $$field = addslashes($member[$field]);
+    }
+}
+
 // 가입 화면에서 닉네임을 받지 않으면 자동으로 짓는다. 이름을 받지 않으면 소셜 가입처럼 닉네임을 이름으로 저장한다.
 $is_auto_nick = ($w == '' && !isset($_POST['mb_nick']));
 if ($is_auto_nick)
@@ -235,7 +246,9 @@ if ($w == '' || $w == 'u') {
 //===============================================================
 //  본인확인
 //---------------------------------------------------------------
-$mb_hp = hyphen_hp_number($mb_hp);
+// 휴대폰 번호를 묻지 않았으면 저장된 모양 그대로 둔다. 모양이 바뀌면 아래에서 번호가 바뀐 것으로 보고 본인확인을 지운다.
+if ($w != 'u' || isset($_POST['mb_hp']))
+    $mb_hp = hyphen_hp_number($mb_hp);
 if($config['cf_cert_use'] && get_session('ss_cert_type') && get_session('ss_cert_dupinfo')) {
     // 중복체크
     $sql = " select mb_id from {$g5['member_table']} where mb_id <> '{$member['mb_id']}' and mb_dupinfo = '".get_session('ss_cert_dupinfo')."' ";
