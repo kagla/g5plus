@@ -9,7 +9,7 @@ $token = get_token();
 $g5['title'] = "이모티콘 ";
 
 $fo_no = isset($_REQUEST['fo_no']) ? (int) $_REQUEST['fo_no'] : 0;
-$fg_no = isset($_REQUEST['fg_no']) ? (int) $_REQUEST['fg_no'] : '';
+$fg_no = (isset($_REQUEST['fg_no']) && is_numeric($_REQUEST['fg_no'])) ? (int) $_REQUEST['fg_no'] : ''; // 빈 값은 전체, 0은 미분류
 
 $write = array(
 'fg_no'=>null,

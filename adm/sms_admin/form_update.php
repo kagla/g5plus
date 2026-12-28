@@ -11,7 +11,7 @@ $fg_no = isset($_REQUEST['fg_no']) ? (int) $_REQUEST['fg_no'] : 0;
 $fo_name = isset($_REQUEST['fo_name']) ? addslashes(strip_tags(clean_xss_attributes(stripslashes($_REQUEST['fo_name'])))) : '';
 $fo_content = isset($_REQUEST['fo_content']) ? addslashes(strip_tags(clean_xss_attributes(stripslashes($_REQUEST['fo_content'])))) : '';
 $fo_receipt = isset($_REQUEST['fo_receipt']) ? clean_xss_tags($_REQUEST['fo_receipt'], 1, 1) : '';
-$get_fg_no = '';
+$get_fg_no = (isset($_POST['get_fg_no']) && is_numeric($_POST['get_fg_no'])) ? (int) $_POST['get_fg_no'] : ''; // 돌아갈 목록. 빈 값은 전체, 0은 미분류
 
 $g5['title'] = "이모티콘 업데이트";
 
@@ -60,7 +60,7 @@ else if ($w == 'd') // 삭제
     sql_query("delete from {$g5['sms5_form_table']} where fo_no='$fo_no'");
     sql_query("update {$g5['sms5_form_group_table']} set fg_count = fg_count - 1 where fg_no = '{$res['fg_no']}'");
 
-    $get_fg_no = $fg_no;
+    $get_fg_no = (isset($_REQUEST['fg_no']) && is_numeric($_REQUEST['fg_no'])) ? $fg_no : '';
 }
 else // 등록
 {
@@ -82,6 +82,7 @@ else // 등록
     sql_query("update {$g5['sms5_form_group_table']} set fg_count = fg_count + 1 where fg_no = '$fg_no'");
 
     $get_fg_no = $fg_no;
+    $page = 1;
 }
 
 $go_url = './form_list.php?page='.$page.'&amp;fg_no='.$get_fg_no;

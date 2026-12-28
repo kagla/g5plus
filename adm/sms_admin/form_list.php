@@ -13,7 +13,7 @@ $g5['title'] = "이모티콘 관리";
 
 if ($page < 1) $page = 1;
 
-$fg_no = isset($_REQUEST['fg_no']) ? (int) $_REQUEST['fg_no'] : 0;
+$fg_no = (isset($_REQUEST['fg_no']) && is_numeric($_REQUEST['fg_no'])) ? (int) $_REQUEST['fg_no'] : ''; // 빈 값은 전체, 0은 미분류
 
 if (is_numeric($fg_no))
     $sql_group = " and fg_no='$fg_no' ";
@@ -38,6 +38,7 @@ $total_res = sql_fetch("select count(*) as cnt from {$g5['sms5_form_table']} whe
 $total_count = isset($total_res['cnt']) ? $total_res['cnt'] : 0;
 
 $total_page = (int)($total_count/$page_size) + ($total_count%$page_size==0 ? 0 : 1);
+if ($total_page && $page > $total_page) $page = $total_page;
 $page_start = $page_size * ( $page - 1 );
 
 $vnum = $total_count - (($page-1) * $page_size);
@@ -66,7 +67,7 @@ function book_all_checked(chk)
 function book_del(fo_no)
 {
     if (confirm("한번 삭제한 자료는 복구할 방법이 없습니다.\n\n그래도 삭제하시겠습니까?"))
-        location.href = "./form_update.php?w=d&fo_no=" + fo_no + "&page=<?php echo $page?>&fg_no=<?php echo $fg_no?>&st=<?php echo get_text($st); ?>&sv=<?php echo get_text($sv); ?>&token=<?php echo $token; ?>";
+        admin_post_href("./form_update.php?w=d&fo_no=" + fo_no + "&page=<?php echo $page?>&fg_no=<?php echo $fg_no?>");
 }
 
 function multi_update(sel)
@@ -120,8 +121,8 @@ function multi_update(sel)
     <form>
     <label for="fg_no" class="sound_only">그룹명</label>
     <select name="fg_no" id="fg_no" onchange="location.href='<?php echo htmlspecialchars($_SERVER['SCRIPT_NAME'])?>?fg_no='+this.value;">
-        <option value="" <?php echo $fg_no?'':'selected'?>> 전체 </option>
-        <option value="0" <?php echo $fg_no=='0'?'selected':''?>> 미분류 (<?php echo number_format($no_count)?>) </option>
+        <option value="" <?php echo $fg_no===''?'selected':''?>> 전체 </option>
+        <option value="0" <?php echo $fg_no===0?'selected':''?>> 미분류 (<?php echo number_format($no_count)?>) </option>
         <?php for($i=0; $i<count($group); $i++) {?>
         <option value="<?php echo $group[$i]['fg_no']?>" <?php echo ($fg_no==$group[$i]['fg_no'])?'selected':''?>> <?php echo $group[$i]['fg_name']?> (<?php echo number_format($group[$i]['fg_count'])?>) </option>
         <?php } ?>

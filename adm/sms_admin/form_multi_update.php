@@ -8,7 +8,7 @@ check_admin_token();
 
 $post_fo_no = (isset($_POST['fo_no']) && is_array($_POST['fo_no'])) ? $_POST['fo_no'] : array();
 $atype = isset($_POST['atype']) ? clean_xss_tags($_POST['atype'], 1, 1) : '';
-$fg_no = isset($_POST['fg_no']) ? (int) $_POST['fg_no'] : 0;
+$fg_no = (isset($_POST['fg_no']) && is_numeric($_POST['fg_no'])) ? (int) $_POST['fg_no'] : ''; // 빈 값은 전체, 0은 미분류
 
 if($atype == "del"){
     auth_check_menu($auth, $sub_menu, "d");
