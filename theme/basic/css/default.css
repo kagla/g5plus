@@ -474,6 +474,19 @@ a.btn_admin,.btn_admin {display:inline-block;color:var(--link);text-decoration:n
 /* 필수입력 */
 .required, textarea.required {background-image:url('../img/require.png') !important;background-repeat:no-repeat !important;background-position:right top !important}
 
+/* 비밀번호 칸의 눈 단추 (js/password_eye.js) */
+.pw_box {display:block;position:relative}
+.pw_box > input {width:100% !important;margin:0 !important;padding-right:42px !important}
+.pw_box > input::-ms-reveal {display:none}
+.pw_box > .required {background-position:right 34px top 7px !important}   /* 필수 별표는 눈 단추의 왼쪽에 */
+.btn_eye {position:absolute;top:0;right:0;width:42px;height:100%;padding:0;border:0;background:none;color:var(--text-3);cursor:pointer}
+.btn_eye:hover {color:var(--text)}
+.btn_eye svg {display:block;margin:0 auto}
+.btn_eye[aria-pressed="false"] .off {display:none}
+#ol_before .pw_box {margin-bottom:8px}
+#login_fs .pw_box {margin-bottom:10px}
+#mb_login_od_wr .pw_box, #pw_reset .pw_box {margin-top:10px}
+
 /* 테이블 항목별 정의 */
 .td_board {width:80px;text-align:center}
 .td_category {width:80px;text-align:center}

@@ -91,8 +91,6 @@ function admin_icon($name, $size = 20)
         'down'  => '<path d="M6 9l6 6 6-6"/>',
         'top'   => '<path d="M12 19.5V5M5.5 11.5L12 5l6.5 6.5"/>',
         'find'  => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-        'eye'     => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-        'eye_off' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',
         'sun'   => '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.07 5.07l1.56 1.56M17.37 17.37l1.56 1.56M5.07 18.93l1.56-1.56M17.37 6.63l1.56-1.56"/>',
         'moon'  => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
     );
@@ -101,14 +99,11 @@ function admin_icon($name, $size = 20)
     return '<svg class="ico ico_' . $name . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path[$name] . '</svg>';
 }
 
-// 비밀번호와 비밀 키를 적는 칸. 값은 가려져 있고 눈 단추를 누르면 보인다. (눈 단추는 admin.js)
+// 비밀번호와 비밀 키를 적는 칸. 값은 가려져 있고 눈 단추를 누르면 보인다. (눈 단추는 js/password_eye.js)
 // 비밀번호에는 < 도 들어갈 수 있어서, 태그를 지우는 get_sanitize_input() 을 쓰지 않는다.
 function admin_secret_input($name, $label, $value, $attr = '')
 {
-    return '<span class="pw_box">'
-        . '<input type="password" name="' . $name . '" value="' . htmlspecialchars((string) $value, ENT_QUOTES, 'utf-8') . '" id="' . $name . '" class="frm_input" autocomplete="new-password" ' . $attr . '>'
-        . '<button type="button" class="btn_eye" aria-label="' . $label . ' 보기" aria-pressed="false">' . admin_icon('eye') . admin_icon('eye_off') . '</button>'
-        . '</span>';
+    return '<input type="password" name="' . $name . '" value="' . htmlspecialchars((string) $value, ENT_QUOTES, 'utf-8') . '" id="' . $name . '" class="frm_input" autocomplete="new-password" data-eye="' . $label . '" ' . $attr . '>';
 }
 
 // 메뉴의 상태는 쿠키에 있으며, 화면이 그려진 뒤에 바뀌어 깜빡이지 않도록 여기에서 정한다.

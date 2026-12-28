@@ -276,8 +276,8 @@ tfoot th, tfoot td {background:var(--surface-2);font-weight:600}
 .pw_box input::-ms-reveal {display:none}
 .btn_eye {position:absolute;top:0;right:0;width:40px;height:100%;padding:0;border:0;background:none;color:var(--text-3);cursor:pointer}
 .btn_eye:hover {color:var(--text)}
-.btn_eye .ico {display:block;margin:0 auto}
-.btn_eye[aria-pressed="false"] .ico_eye_off, .btn_eye[aria-pressed="true"] .ico_eye {display:none}
+.btn_eye svg {display:block;margin:0 auto}
+.btn_eye[aria-pressed="false"] .off {display:none}
 html:not([data-color="dark"]) #btn_color_mode .ico_sun, html[data-color="dark"] #btn_color_mode .ico_moon {display:none}
 .tbl_frm01 td :is(.frm_input, input[type="file"], select, img, iframe) {max-width:100%}
 .tbl_frm01 textarea {max-width:min(100%, 760px);height:110px}

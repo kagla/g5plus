@@ -595,22 +595,6 @@ $(function() {
     pick();
 });
 
-/** 비밀번호와 비밀 키 칸의 눈 단추: 누르면 적은 글자가 보이고, 다시 누르거나 저장하면 가려진다. */
-$(function() {
-    function show(btn, on) {
-        var label = btn.getAttribute("aria-label").replace(/(보기|가리기)$/, on ? "가리기" : "보기");
-        $(btn).attr({"aria-pressed": on, "aria-label": label}).siblings("input").attr("type", on ? "text" : "password");
-    }
-
-    $(document).on("click", ".btn_eye", function() {
-        show(this, this.getAttribute("aria-pressed") !== "true");
-    }).on("submit", "form", function() {
-        $(this).find(".btn_eye").each(function() {
-            show(this, false);
-        });
-    });
-});
-
 /** data-when="칸 다른칸=값,값": 모두 체크했거나 그 값을 골랐으면 null, 아니면 맞지 않는 첫 칸을 돌려준다. */
 function when_unmet(el) {
     var rules = el.getAttribute("data-when").split(" ");

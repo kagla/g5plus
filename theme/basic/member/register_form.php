@@ -46,10 +46,9 @@ $show_etc = !$is_join || $config['cf_use_signature'] || $config['cf_use_profile'
 	                <input type="text" name="mb_id" value="<?php echo $member['mb_id'] ?>" id="reg_mb_id" <?php echo $required ?> <?php echo $readonly ?> class="frm_input full_input <?php echo $required ?> <?php echo $readonly ?>" minlength="3" maxlength="20" placeholder="아이디">
 	                <span id="msg_mb_id"></span>
 	            </li>
-	            <li class="<?php echo $is_join ? 'reg_pw' : 'half_input left_input margin_input'; ?>">
+	            <li<?php echo $is_join ? '' : ' class="half_input left_input margin_input"'; ?>>
 	                <label for="reg_mb_password">비밀번호<?php echo $is_join ? ' (필수)' : '' ?></label>
 	                <input type="password" name="mb_password" id="reg_mb_password" <?php echo $required ?> class="frm_input full_input <?php echo $required ?>" minlength="8" maxlength="20" autocomplete="new-password" placeholder="<?php echo $is_join ? '비밀번호 (8글자 이상)' : '바꿀 때만 입력 (8글자 이상)' ?>">
-	                <?php if ($is_join) { ?><button type="button" id="reg_pw_show" aria-pressed="false" aria-label="비밀번호 보기">보기</button><?php } ?>
 				</li>
 	            <?php if (!$is_join) { ?>
 	            <li class="half_input left_input">
@@ -697,13 +696,6 @@ jQuery(function($){
         $(this).next(".tooltip").fadeIn(400).css("display","inline-block");
     }).on("mouseout", ".tooltip_icon", function(e){
         $(this).next(".tooltip").fadeOut();
-    });
-
-    // 비밀번호를 한 번만 받으므로 적은 글자를 볼 수 있게 한다.
-    $("#reg_pw_show").on("click", function() {
-        var show = $("#reg_mb_password").attr("type") == "password";
-        $("#reg_mb_password").attr("type", show ? "text" : "password").focus();
-        $(this).text(show ? "숨기기" : "보기").attr({"aria-pressed": show, "aria-label": show ? "비밀번호 숨기기" : "비밀번호 보기"});
     });
 });
 

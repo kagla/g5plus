@@ -192,7 +192,7 @@
 #char_cnt {display:block;padding:8px 14px 0;color:var(--text-3);font-size:13px;font-weight:400}
 .bo_vc_w_info {display:flex;flex-wrap:wrap;gap:8px;padding:8px}
 .bo_vc_w_info:not(:has(input, fieldset, li)) {display:none}
-.bo_vc_w_info .frm_input {width:180px}
+.bo_vc_w_info .frm_input, .bo_vc_w_info .pw_box {width:180px}
 .bo_vc_w_info #captcha {flex:1 1 100%}
 #bo_vc_sns {display:flex;flex-wrap:wrap;gap:6px}
 #bo_vc_sns li {padding:0 10px;border-radius:3px;line-height:40px}
@@ -362,7 +362,7 @@
     #bo_vc header time {display:inline;margin-left:4px}
     .cmt_act {grid-column:2;grid-row:1}
     .cmt_contents {grid-column:1 / -1}
-    .bo_vc_w_info .frm_input {width:calc(50% - 4px)}
+    .bo_vc_w_info .frm_input, .bo_vc_w_info .pw_box {width:calc(50% - 4px)}
 
     /* 쓰기 */
     #bo_w .wr_content textarea {height:260px;padding:14px}

@@ -54,9 +54,6 @@
 #fregisterform .btn_confirm {text-align:center}
 #fregisterform .form_01 div {margin:0 0 20px}
 #fregisterform .captcha {display:block;margin:5px 0 0}
-#fregisterform .reg_pw {position:relative}
-#fregisterform .reg_pw .frm_input {padding-right:76px}
-#reg_pw_show {position:absolute;right:1px;bottom:1px;height:calc(var(--reg-input-h, 40px) - 2px);padding:0 14px;border:0;background:none;color:var(--link);font-size:1em;cursor:pointer}
 #fregisterform .reg_agree {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
 #fregisterform .reg_agree:after {content:none}
 #fregisterform .reg_agree label {flex:1;margin:0;padding:11px 0 11px 25px;line-height:22px;cursor:pointer}
