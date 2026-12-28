@@ -173,7 +173,7 @@ function get_session($session_name)
 
 
 // 쿠키변수 생성
-function set_cookie($cookie_name, $value, $expire, $path='/', $domain=G5_COOKIE_DOMAIN, $secure=false, $httponly=true)
+function set_cookie($cookie_name, $value, $expire, $path=G5_COOKIE_PATH, $domain=G5_COOKIE_DOMAIN, $secure=false, $httponly=true)
 {
     global $g5;
     

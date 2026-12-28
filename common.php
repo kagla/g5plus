@@ -53,6 +53,14 @@ function g5_path()
     if(isset($_SERVER['HTTP_HOST']) && preg_match('/:[0-9]+$/', $host)) 
         $host = preg_replace('/:[0-9]+$/', '', $host); 
     $host = preg_replace("/[\<\>\'\"\\\'\\\"\%\=\(\)\/\^\*]/", '', $host); 
+
+    // 웹 서버의 Alias 처럼 주소와 폴더의 이름이 다른 자리에 이어 놓았으면, 지금 파일의 위치만큼 주소에서 빼서 앞부분을 구한다.
+    $file = stripos($server_script_filename, $result['path'].'/') === 0 ? substr($server_script_filename, strlen($result['path'])) : '';
+    if ($file !== '' && substr($server_script_name, -strlen($file)) === $file) {
+        $user = substr($server_script_name, 0, -strlen($file));
+        $root = '';
+    }
+
     $result['url'] = $http.$host.$port.$user.$root; 
     return $result;
 }
@@ -246,6 +254,10 @@ ini_set("session.gc_maxlifetime", 10800); // session data의 garbage collection 
 ini_set("session.gc_probability", 1); // session.gc_probability는 session.gc_divisor와 연계하여 gc(쓰레기 수거) 루틴의 시작 확률을 관리합니다. 기본값은 1입니다. 자세한 내용은 session.gc_divisor를 참고하십시오.
 ini_set("session.gc_divisor", 100); // session.gc_divisor는 session.gc_probability와 결합하여 각 세션 초기화 시에 gc(쓰레기 수거) 프로세스를 시작할 확률을 정의합니다. 확률은 gc_probability/gc_divisor를 사용하여 계산합니다. 즉, 1/100은 각 요청시에 GC 프로세스를 시작할 확률이 1%입니다. session.gc_divisor의 기본값은 100입니다.
 
+// 쿠키를 쓰는 주소의 앞부분. 한 도메인의 여러 폴더에 사이트를 따로 두면 data/dbconfig.php에 define('G5_COOKIE_PATH', '/폴더');
+// 로 적어 로그인, 장바구니, 화면 색상이 서로 섞이지 않게 한다.
+if (!defined('G5_COOKIE_PATH')) define('G5_COOKIE_PATH', '/');
+
 // 세션 쿠키의 SameSite 값. 기본 Lax는 다른 사이트에서 보낸 폼(POST)·이미지·iframe 요청에 로그인 세션을 싣지 않는다.
 // 결제·본인인증 업체가 POST로 돌아오는 페이지는 아래 XenoPostToForm이 같은 사이트 요청으로 한 번 더 보내 세션을 이어 준다.
 // 이전 동작(HTTPS에서 SameSite=None)이 필요하면 data/dbconfig.php 또는 config.php에 define('G5_SESSION_COOKIE_SAMESITE', 'None');
@@ -255,9 +267,9 @@ $g5_session_cookie_secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'o
 
 if ($g5_session_cookie_samesite === 'Lax' && PHP_VERSION_ID < 70300) {
     // PHP 7.3 미만은 SameSite 설정이 없어 쿠키 경로 뒤에 붙인다. 세션 ID를 새로 만들 때도 같은 값이 쓰인다.
-    session_set_cookie_params(0, '/; SameSite=Lax', null, $g5_session_cookie_secure, true);
+    session_set_cookie_params(0, G5_COOKIE_PATH.'; SameSite=Lax', null, $g5_session_cookie_secure, true);
 } else {
-    session_set_cookie_params(0, '/', null, $g5_session_cookie_secure, true);
+    session_set_cookie_params(0, G5_COOKIE_PATH, null, $g5_session_cookie_secure, true);
     if ($g5_session_cookie_samesite === 'Lax')
         ini_set('session.cookie_samesite', 'Lax');
 }
