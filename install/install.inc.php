@@ -24,7 +24,7 @@ if (file_exists($dbconfig_file)) {
 // data 폴더에 파일을 저장할 수 있는가? $data_problem 이 비어 있으면 쓸 수 있다.
 $data_problem = '';
 if (!is_dir($data_path)) {
-    $data_problem = 'config.php가 있는 곳에 '.G5_DATA_DIR.' 폴더를 만들고 권한을 707로 바꾸세요.';
+    $data_problem = 'common.php가 있는 곳에 '.G5_DATA_DIR.' 폴더를 만들고 권한을 707로 바꾸세요.';
 } else if (strtoupper(substr(PHP_OS, 0, 3)) !== 'WIN') {
     if (substr(php_sapi_name(), 0, 3) == 'cgi') {
         if (!(is_readable($data_path) && is_executable($data_path))) {

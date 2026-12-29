@@ -43,7 +43,13 @@ $install_library_checks = array(
         'name' => 'cURL',
         'required' => false,
         'ok' => function_exists('curl_init'),
-        'message' => '결제(PG) 연동, 소셜 로그인, reCAPTCHA 등 외부 API 사용 시 권장됩니다.'
+        'message' => '버전 업데이트, 결제(PG) 연동, 소셜 로그인, reCAPTCHA 등 외부 API 사용 시 필요합니다.'
+    ),
+    array(
+        'name' => 'zip',
+        'required' => false,
+        'ok' => class_exists('ZipArchive'),
+        'message' => '관리자 화면의 버전 업데이트에 필요합니다.'
     )
 );
 

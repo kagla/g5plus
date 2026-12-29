@@ -35,6 +35,16 @@ h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
 .ins_rows li {display:flex;justify-content:space-between;gap:16px;padding:9px 0}
 .ins_rows b {color:var(--ok);font-weight:600;white-space:nowrap}
 .ins_rows .bad {color:var(--bad)}
+.ins_rows .warn {color:var(--warn)}
+.ins_rows small {display:block;color:var(--text-3);font-size:14px}
+.ins_rows em {color:var(--text-3);font-size:14px;font-style:normal}
+.ins_rows .ins_more {display:block;padding:0}
+.ins_more details {margin:0}
+.ins_more summary {display:flex;justify-content:space-between;gap:16px;list-style:none}
+.ins_more summary::-webkit-details-marker {display:none}
+.ins_more summary span::after {content:'';display:inline-block;width:7px;height:7px;margin-left:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.ins_more details[open] summary span::after {transform:translateY(1px) rotate(225deg)}
+.ins_more ul {margin:0 0 8px;padding:6px 14px;border-radius:10px;background:var(--soft);list-style:none}
 .ins_todo li {padding:9px 0}
 .ins_todo small {display:block;color:var(--text-3);font-size:14px}
 

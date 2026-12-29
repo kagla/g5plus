@@ -25,25 +25,21 @@ install_page_head($ready ? '확인' : '서버 설정이 필요합니다', 0);
     <h2>서버 확인</h2>
     <ul class="ins_rows">
         <li><span>PHP <?php echo install_html_escape(PHP_VERSION); ?></span><b>사용 가능</b></li>
-        <li><span>필요한 PHP 기능</span><?php echo $missing ? '<b class="bad">꺼진 것 있음</b>' : '<b>모두 켜짐</b>'; ?></li>
-        <li><span>파일을 저장할 <?php echo G5_DATA_DIR; ?> 폴더</span><?php echo $data_problem !== '' ? '<b class="bad">쓸 수 없음</b>' : '<b>쓸 수 있음</b>'; ?></li>
+        <li class="ins_more"><details<?php echo $missing ? ' open' : ''; ?>>
+            <summary><span>PHP 기능 <?php echo count($install_library_checks); ?>개</span><?php if ($missing) { ?><b class="bad"><?php echo count($missing); ?>개 켜야 함</b><?php } elseif ($recommended) { ?><b class="warn"><?php echo count($recommended); ?>개 꺼짐</b><?php } else { ?><b>모두 켜짐</b><?php } ?></summary>
+            <ul>
+                <?php foreach ($install_library_checks as $check) { ?>
+                <li><span><strong><?php echo $check['name']; ?></strong> <em><?php echo $check['required'] ? '필수' : '권장'; ?></em><small><?php echo $check['message']; ?></small></span><?php echo $check['ok'] ? '<b>켜짐</b>' : '<b class="'.($check['required'] ? 'bad' : 'warn').'">꺼짐</b>'; ?></li>
+                <?php } ?>
+            </ul>
+        </details></li>
+        <li><span><?php echo G5_DATA_DIR; ?> 폴더<small>common.php와 같은 위치에 둡니다. 올린 파일과 DB 접속 정보가 저장됩니다.</small></span><?php echo $data_problem !== '' ? '<b class="bad">쓸 수 없음</b>' : '<b>쓸 수 있음</b>'; ?></li>
     </ul>
     <?php if ($data_problem !== '') { ?>
     <p class="ins_hint"><?php echo install_html_escape($data_problem); ?></p>
     <?php } ?>
-    <?php if ($missing) { ?>
-    <p class="ins_hint">호스팅 관리 화면에서 아래 PHP 확장을 켜거나, 호스팅 업체에 요청하세요.</p>
-    <?php } ?>
-    <?php foreach ($missing as $check) { ?>
-    <p class="ins_hint"><strong><?php echo $check['name']; ?></strong> <?php echo $check['message']; ?></p>
-    <?php } ?>
-    <?php if ($recommended) { ?>
-    <details>
-        <summary>꺼져 있지만 설치할 수 있는 기능 <?php echo count($recommended); ?>개</summary>
-        <?php foreach ($recommended as $check) { ?>
-        <p class="ins_hint"><strong><?php echo $check['name']; ?></strong> <?php echo $check['message']; ?></p>
-        <?php } ?>
-    </details>
+    <?php if ($missing || $recommended) { ?>
+    <p class="ins_hint">꺼진 기능은 호스팅 관리 화면에서 켜거나 호스팅 업체에 요청하세요.<?php echo $missing ? '' : ' 권장 기능은 꺼져 있어도 설치할 수 있습니다.'; ?></p>
     <?php } ?>
 </div>
 
@@ -52,7 +48,7 @@ install_page_head($ready ? '확인' : '서버 설정이 필요합니다', 0);
 <div class="ins_card">
     <h2 id="ins_license_title">MIT 라이선스</h2>
     <p class="ins_license_sum">저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다. 보증은 하지 않습니다.</p>
-    <div class="ins_license" tabindex="0" role="region" aria-labelledby="ins_license_title"><?php echo htmlspecialchars((string) file_get_contents('../LICENSE.txt'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+    <div class="ins_license" tabindex="0" role="region" aria-labelledby="ins_license_title"><?php echo htmlspecialchars(preg_replace('/(?<!\n)\n(?!\n)/', ' ', str_replace("\r", '', (string) file_get_contents('../LICENSE.txt'))), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
     <label class="ins_chk"><input type="checkbox" name="agree" value="동의함" id="agree" required><span>라이선스에 동의합니다</span></label>
     <p class="ins_hint">함께 들어 있는 외부 프로그램은 각자의 라이선스를 따릅니다. 목록은 THIRD-PARTY-LICENSES.md 파일에 있습니다.</p>
 </div>
