@@ -1,6 +1,18 @@
 <?php
 if (!defined('_GNUBOARD_')) exit;
 
+// 결제사가 승인한 결제수단이 주문서에서 고른 결제수단과 같은 종류인지 확인한다.
+// 카드·간편결제·전용 간편결제는 결제창에서 서로 바뀔 수 있어 한 종류로 본다.
+function shop_pg_method_matches($settle_case, $paid_method)
+{
+    $card = array('신용카드', '카드', '간편결제', '삼성페이', 'lpay', 'inicis_kakaopay');
+    $kind = function ($method) use ($card) {
+        if (!is_string($method)) return '';
+        return in_array($method, $card, true) ? '카드' : $method;
+    };
+    return $kind($settle_case) !== '' && $kind($settle_case) === $kind($paid_method);
+}
+
 // 승인 응답 중 검증에 필요한 카드 정보만 보존한다. 인증 토큰과 카드번호는 저장하지 않는다.
 function shop_pg_approval_card_fields($pg)
 {

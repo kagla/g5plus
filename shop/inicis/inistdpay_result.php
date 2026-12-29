@@ -154,6 +154,7 @@ try {
                 $app_time   = $resultMap['applDate'].$resultMap['applTime'];
                 $pay_method = $resultMap['payMethod'];
                 $pay_type   = $PAY_METHOD[$pay_method];
+                $pg_paid_method = $pay_type;
                 $depositor  = isset($resultMap['VACT_InputName']) ? $resultMap['VACT_InputName'] : '';
                 $commid     = '';
                 $mobile_no  = isset($resultMap['HPP_Num']) ? $resultMap['HPP_Num'] : '';

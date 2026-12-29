@@ -20,6 +20,11 @@ if( !$orderNumber ){
     alert("주문번호가 없습니다.");
 }
 
+// 다른 사람이나 다른 주문의 임시 주문정보를 불러오지 않는다.
+if ((string) $orderNumber !== (string) get_session('ss_order_id') && (string) $orderNumber !== (string) get_session('ss_personalpay_id')) {
+    alert('주문 정보가 일치하지 않습니다. 주문서에서 다시 결제해 주십시오.', G5_SHOP_URL);
+}
+
 $sql = " select * from {$g5['g5_shop_order_data_table']} where od_id = '$orderNumber' ";
 $row = sql_fetch($sql);
 

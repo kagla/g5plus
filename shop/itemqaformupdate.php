@@ -98,6 +98,8 @@ else if ($w == "d")
     // 에디터로 첨부된 썸네일 이미지만 삭제
     $sql = " select iq_question, iq_answer from {$g5['g5_shop_item_qa_table']} where iq_id = '$iq_id' and md5(concat(iq_id,iq_time,iq_ip)) = '{$hash}' ";
     $row = sql_fetch($sql);
+    if (!$row)
+        alert("상품문의 정보가 올바르지 않습니다.");
 
     $imgs = get_editor_image($row['iq_question'], $get_editor_img_mode);
 

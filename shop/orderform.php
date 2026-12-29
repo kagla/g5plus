@@ -348,7 +348,7 @@ $point_unit = 0;
 $use_point = $is_member && $config['cf_use_point'] && $member['mb_point'] >= $default['de_settle_min_point'];
 if ($use_point) {
     $temp_point = min((int)$default['de_settle_max_point'], (int)$tot_sell_price, (int)$member['mb_point']);
-    $point_unit = (int)$default['de_settle_point_unit'];
+    $point_unit = max(1, (int)$default['de_settle_point_unit']);
     $temp_point = (int)((int)($temp_point / $point_unit) * $point_unit);
 }
 

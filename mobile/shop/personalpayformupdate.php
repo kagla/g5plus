@@ -61,6 +61,10 @@ if($pp['pp_tno']){
 if($pp_id !== get_session('ss_personalpay_id') || $hash_data !== get_session('ss_personalpay_hash'))
     die('개인결제 정보가 올바르지 않습니다.');
 
+// 결제 결과는 요청값을 쓰지 않고 결제사 응답으로만 채운다.
+$tno = $amount = $pg_price = $app_no = $escw_yn = '';
+$pg_paid_method = null;
+
 if ($pp_settle_case == "계좌이체")
 {
     switch($default['de_pg_service']) {
@@ -189,9 +193,14 @@ else
     die("od_settle_case Error!!!");
 }
 
-// 주문금액과 결제금액이 일치하는지 체크
-if((int)$pp['pp_price'] !== (int)$pg_price) {
-    $cancel_msg = '결제금액 불일치';
+if((string)$tno === '')
+    alert('결제 결과를 확인하지 못했습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id']);
+
+// 결제금액과 고른 결제수단이 실제 결제와 일치하는지 체크
+require_once(G5_LIB_PATH.'/shop_pg_approval.lib.php');
+$pg_method_error = $pg_paid_method !== null && !shop_pg_method_matches($pp_settle_case, $pg_paid_method);
+if($pg_method_error || (int)$pp['pp_price'] !== (int)$pg_price) {
+    $cancel_msg = $pg_method_error ? '결제수단 불일치' : '결제금액 불일치';
     switch($default['de_pg_service']) {
         case 'lg':
             include G5_SHOP_PATH.'/lg/xpay_cancel.php';

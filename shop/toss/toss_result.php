@@ -46,7 +46,8 @@ if ($result) {
         // 공통 DB처리 변수 설정
         $tno = isset($toss->responseData['paymentKey']) ? $toss->responseData['paymentKey'] : '';
         $amount = isset($toss->responseData['totalAmount']) ? $toss->responseData['totalAmount'] : 0;
-        $escw_yn = $toss->responseData['useEscrow'] === true ? 'Y' : 'N';
+        $escw_yn = !empty($toss->responseData['useEscrow']) ? 'Y' : 'N';
+        $pg_paid_method = $method;
         $app_time = isset($toss->responseData['approvedAt']) ? date('Y-m-d H:i:s', strtotime($toss->responseData['approvedAt'])) : '';
         
         // 결제수단별 데이터 처리 (카드, 가상계좌, 계좌이체, 휴대폰, 간편결제 순)

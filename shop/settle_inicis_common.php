@@ -60,7 +60,7 @@ if (in_array($_SERVER['REMOTE_ADDR'], $allowed_ips)) {   //PG에서 보냈는지
         $no_cshr_tid  = $no_cshr_tid;   //현금영수증 발급TID
 
         // 입금결과 처리
-        $sql = " select pp_id, od_id from {$g5['g5_shop_personalpay_table']} where pp_id = '$no_oid' and pp_app_no = '$no_vacct' ";
+        $sql = " select pp_id, od_id, pp_receipt_price from {$g5['g5_shop_personalpay_table']} where pp_id = '$no_oid' and pp_app_no = '$no_vacct' ";
         $row = sql_fetch($sql);
 
         $result = false;
@@ -75,7 +75,8 @@ if (in_array($_SERVER['REMOTE_ADDR'], $allowed_ips)) {   //PG에서 보냈는지
                           and pp_app_no = '$no_vacct' ";
             $result = sql_query($sql, false);
 
-            if($row['od_id']) {
+            // 같은 입금 통보가 다시 오면 주문의 입금액을 또 더하지 않는다.
+            if($row['od_id'] && !(int)$row['pp_receipt_price']) {
                 // 주문서 UPDATE
                 $receipt_time    = preg_replace("/([0-9]{4})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/", "\\1-\\2-\\3 \\4:\\5:\\6", $receipt_time);
                 $sql = " update {$g5['g5_shop_order_table']}

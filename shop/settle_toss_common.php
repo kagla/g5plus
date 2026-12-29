@@ -160,7 +160,7 @@ $result = false;
 if($TOSS_STATUS == "DONE"){
     
     // 입금결과 처리
-    $sql = " select pp_id, od_id from {$g5['g5_shop_personalpay_table']} where pp_id = '{$TOSS_ORDERID}' and pp_tno = '{$paymentKey_sql}'";
+    $sql = " select pp_id, od_id, pp_receipt_price from {$g5['g5_shop_personalpay_table']} where pp_id = '{$TOSS_ORDERID}' and pp_tno = '{$paymentKey_sql}'";
     $row = sql_fetch($sql);
 
     if($row['pp_id']) {
@@ -184,7 +184,8 @@ if($TOSS_STATUS == "DONE"){
                     where pp_id = '$TOSS_ORDERID'";
         $result = sql_query($sql, false);
 
-        if($row['od_id']) {
+        // 같은 입금 통보가 다시 오면 주문의 입금액을 또 더하지 않는다.
+        if($row['od_id'] && !(int)$row['pp_receipt_price']) {
             // 주문서 UPDATE
             $sql = " update {$g5['g5_shop_order_table']}
                         set od_receipt_price = od_receipt_price + '$totalAmount',

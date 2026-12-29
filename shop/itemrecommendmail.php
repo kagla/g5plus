@@ -9,9 +9,10 @@ $it_id = isset($_REQUEST['it_id']) ? safe_replace_regex($_REQUEST['it_id'], 'it_
 
 // 스팸으로 인한 코드 수정 060809
 //if (substr_count($to_email, "@") > 3) alert("최대 3명까지만 메일을 발송할 수 있습니다.");
-if (substr_count($to_email, "@") > 1) alert('메일 주소는 하나씩만 입력해 주십시오.');
+$to_email = isset($_POST['to_email']) && is_string($_POST['to_email']) ? get_email_address(trim($_POST['to_email'])) : '';
+if (!$to_email) alert('메일 주소는 하나씩만 바르게 입력해 주십시오.');
 
-if ($_SESSION["ss_recommend_datetime"] >= (G5_SERVER_TIME - 120))
+if ((int)get_session("ss_recommend_datetime") >= (G5_SERVER_TIME - 120))
     alert("너무 빠른 시간내에 메일을 연속해서 보낼 수 없습니다.");
 set_session("ss_recommend_datetime", G5_SERVER_TIME);
 
@@ -29,13 +30,18 @@ if (isset($_POST["token"]) && get_session("ss_token") === $_POST["token"]) {
     exit;
 }
 
+// 다시 로그인해도 이어서 센다. 한꺼번에 5통, 그 뒤 10분에 한 통.
+include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
+if (g5_abuse_rate_allow_many(array(array('scope' => 'recommend_mail', 'identity' => $member['mb_id'], 'interval' => 600, 'burst' => 5))) === false)
+    alert_close('메일을 너무 많이 보냈습니다. 잠시 뒤 다시 시도해 주십시오.');
+
 // 상품
 $it = get_shop_item($it_id, true);
 if (! (isset($it['it_id']) && $it['it_id']))
     alert("등록된 상품이 아닙니다.");
 
-$subject = isset($_POST['subject']) ? stripslashes($_POST['subject']) : '';
-$content = isset($_POST['content']) ? nl2br(stripslashes($_POST['content'])) : '';
+$subject = isset($_POST['subject']) && is_string($_POST['subject']) ? get_text(stripslashes($_POST['subject'])) : '';
+$content = isset($_POST['content']) && is_string($_POST['content']) ? nl2br(get_text(stripslashes($_POST['content']))) : '';
 
 $from_name = get_text(get_member_name($member));
 $from_email = $member['mb_email'];

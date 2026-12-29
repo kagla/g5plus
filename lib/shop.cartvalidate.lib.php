@@ -6,7 +6,7 @@ if (!defined('_GNUBOARD_')) exit;
 function shop_validate_cart_rows($item, $options, $rows, $check_price = false)
 {
     $error = '상품 또는 옵션 정보가 올바르지 않습니다. 장바구니에서 삭제한 뒤 다시 담아 주십시오.';
-    if (empty($item['it_id']) || empty($item['it_use']) || !empty($item['it_tel_inq']) || !$rows) {
+    if (empty($item['it_id']) || empty($item['it_use']) || !empty($item['it_soldout']) || !empty($item['it_tel_inq']) || !$rows) {
         return array('error' => $error);
     }
 
@@ -99,11 +99,34 @@ function shop_validate_cart_rows($item, $options, $rows, $check_price = false)
     return array('error' => '', 'rows' => $validated, 'total' => $total);
 }
 
+// 장바구니에 적을 옵션 이름을 서버의 상품·옵션 정보로 만든다. 화면(shop.js)이 만드는 모양과 같다.
+// $io_id 는 shop_validate_cart_rows() 를 통과한 값이어야 한다.
+function shop_cart_option_text($item, $io_id, $io_type)
+{
+    if ((string) $io_id === '') return strip_tags($item['it_name']);
+    $values = explode(chr(30), $io_id);
+    if ((int) $io_type === 1) {
+        return strip_tags($values[0].':'.(isset($values[1]) ? $values[1] : ''));
+    }
+    $subjects = explode(',', (string) $item['it_option_subject']);
+    $texts = array();
+    foreach ($values as $i => $value) {
+        $subject = isset($subjects[$i]) ? trim($subjects[$i]) : '';
+        $texts[] = ($subject !== '' ? $subject.':' : '').$value;
+    }
+    return strip_tags(implode(' / ', $texts));
+}
+
 function shop_cart_option_data($it_id)
 {
     global $g5;
     $id = sql_escape_string($it_id);
     $item = sql_fetch(" select * from {$g5['g5_shop_item_table']} where it_id = '$id' ");
+    // 판매하지 않는 분류의 상품은 상품 화면과 같이 살 수 없게 한다.
+    if (!empty($item['ca_id'])) {
+        $category = sql_fetch(" select ca_use from {$g5['g5_shop_category_table']} where ca_id = '".sql_escape_string($item['ca_id'])."' ");
+        if (isset($category['ca_use']) && !$category['ca_use']) $item['it_use'] = 0;
+    }
     $result = sql_query(" select * from {$g5['g5_shop_item_option_table']} where it_id = '$id' ");
     $options = array();
     while ($row = sql_fetch_array($result)) {

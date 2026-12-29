@@ -250,7 +250,7 @@ if($PGIP == "211.219.96.165" || $PGIP == "118.129.210.25" || $PGIP == "183.109.7
        }
 
        // 입금결과 처리
-        $sql = " select pp_id, od_id from {$g5['g5_shop_personalpay_table']} where pp_id = '$P_OID' and pp_tno = '$P_TID' ";
+        $sql = " select pp_id, od_id, pp_receipt_price from {$g5['g5_shop_personalpay_table']} where pp_id = '$P_OID' and pp_tno = '$P_TID' ";
         $row = sql_fetch($sql);
 
         $result = false;
@@ -265,7 +265,8 @@ if($PGIP == "211.219.96.165" || $PGIP == "118.129.210.25" || $PGIP == "183.109.7
                           and pp_tno = '$P_TID' ";
             sql_query($sql, false);
 
-            if($row['od_id']) {
+            // 같은 입금 통보가 다시 오면 주문의 입금액을 또 더하지 않는다.
+            if($row['od_id'] && !(int)$row['pp_receipt_price']) {
                 // 주문서 UPDATE
                 $receipt_time    = preg_replace("/([0-9]{4})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/", "\\1-\\2-\\3 \\4:\\5:\\6", $receipt_time);
                 $sql = " update {$g5['g5_shop_order_table']}

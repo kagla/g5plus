@@ -24,7 +24,7 @@ check_itemuse_write($it_id, $member['mb_id']);
 
 if ($w == "" || $w == "u") {
     $is_name     = addslashes(strip_tags(get_member_name($member)));
-    $is_password = $member['mb_password'];
+    $is_password = ''; // 회원 비밀번호를 후기에 복사하지 않는다.
 
     if (!$is_subject) alert("제목을 입력하여 주십시오.");
     if (!$is_content) alert("내용을 입력하여 주십시오.");
@@ -71,11 +71,9 @@ if ($w == "")
 }
 else if ($w == "u")
 {
-    $sql = " select is_password from {$g5['g5_shop_item_use_table']} where is_id = '$is_id' ";
-
-    $row = sql_fetch($sql);
-    if ($row['is_password'] != $is_password)
-        alert("비밀번호가 틀리므로 수정하실 수 없습니다.");
+    $row = sql_fetch(" select mb_id from {$g5['g5_shop_item_use_table']} where is_id = '$is_id' ");
+    if (empty($row['mb_id']) || ($is_admin !== 'super' && (string)$row['mb_id'] !== (string)$member['mb_id']))
+        alert("자신의 사용후기만 수정하실 수 있습니다.");
 
     $sql = " update {$g5['g5_shop_item_use_table']}
                 set is_subject = '$is_subject',
@@ -100,6 +98,8 @@ else if ($w == "d")
     // 에디터로 첨부된 썸네일 이미지 삭제
     $sql = " select is_content from {$g5['g5_shop_item_use_table']} where is_id = '$is_id' and md5(concat(is_id,is_time,is_ip)) = '{$hash}' ";
     $row = sql_fetch($sql);
+    if (!$row)
+        alert("사용후기 정보가 올바르지 않습니다.");
 
     $imgs = get_editor_image($row['is_content'], $get_editor_img_mode);
 

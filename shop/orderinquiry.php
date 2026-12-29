@@ -4,9 +4,9 @@ include_once('./_common.php');
 define("_ORDERINQUIRY_", true);
 
 $order_info = array();
-$request_pwd = isset($_POST['od_pwd']) ? $_POST['od_pwd'] : '';
-$od_pwd = get_encrypt_string($request_pwd);
-$od_id = isset($_POST['od_id']) ? safe_replace_regex($_POST['od_id'], 'od_id') : '';
+$request_pwd = isset($_POST['od_pwd']) && is_string($_POST['od_pwd']) ? $_POST['od_pwd'] : '';
+$od_pwd = $request_pwd !== '' ? get_encrypt_string($request_pwd) : '';
+$od_id = isset($_POST['od_id']) && is_string($_POST['od_id']) ? safe_replace_regex($_POST['od_id'], 'od_id') : '';
 
 // 회원인 경우
 if ($is_member)
@@ -15,13 +15,17 @@ if ($is_member)
 }
 else if ($od_id && $od_pwd) // 비회원인 경우 주문서번호와 비밀번호가 넘어왔다면
 {
+    include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
+    g5_password_try_check('order:'.$od_id);
+
+    // 회원 주문은 로그인해서 본다. 주문 비밀번호 칸으로 회원의 로그인 비밀번호를 확인하지 않는다.
     if( defined('G5_MYSQL_PASSWORD_LENGTH') && strlen($od_pwd) === G5_MYSQL_PASSWORD_LENGTH ) {
-        $sql_common = " from {$g5['g5_shop_order_table']} where od_id = '$od_id' and od_pwd = '$od_pwd' ";
+        $sql_common = " from {$g5['g5_shop_order_table']} where od_id = '$od_id' and od_pwd = '$od_pwd' and mb_id = '' ";
     } else {
-        $sql_common = " from {$g5['g5_shop_order_table']} where od_id = '$od_id' ";
+        $sql_common = " from {$g5['g5_shop_order_table']} where od_id = '$od_id' and mb_id = '' ";
 
         $order_info = get_shop_order_data($od_id);
-        if (!check_password($request_pwd, $order_info['od_pwd'])) {
+        if (empty($order_info['od_id']) || !empty($order_info['mb_id']) || !check_password($request_pwd, $order_info['od_pwd'])) {
             run_event('password_is_wrong', 'shop', $order_info);
             alert('주문이 존재하지 않습니다.');
             exit;
@@ -59,7 +63,7 @@ $from_record = ($page - 1) * $rows; // 시작 열을 구함
 if (!$is_member)
 {
     if( defined('G5_MYSQL_PASSWORD_LENGTH') && strlen($od_pwd) === G5_MYSQL_PASSWORD_LENGTH ) {
-        $sql = " select od_id, od_time, od_ip from {$g5['g5_shop_order_table']} where od_id = '$od_id' and od_pwd = '$od_pwd' ";
+        $sql = " select od_id, od_time, od_ip from {$g5['g5_shop_order_table']} where od_id = '$od_id' and od_pwd = '$od_pwd' and mb_id = '' ";
         $row = sql_fetch($sql);
     } else if( $order_info ){
         if (check_password($request_pwd, $order_info['od_pwd'])) {

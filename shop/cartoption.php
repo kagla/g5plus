@@ -96,7 +96,7 @@ if($option_2) {
         <li class="sit_<?php echo $cls; ?>_list">
             <input type="hidden" name="io_type[<?php echo $it['it_id']; ?>][]" value="<?php echo $row['io_type']; ?>">
             <input type="hidden" name="io_id[<?php echo $it['it_id']; ?>][]" value="<?php echo $row['io_id']; ?>">
-            <input type="hidden" name="io_value[<?php echo $it['it_id']; ?>][]" value="<?php echo $row['ct_option']; ?>">
+            <input type="hidden" name="io_value[<?php echo $it['it_id']; ?>][]" value="<?php echo get_text($row['ct_option']); ?>">
             <input type="hidden" class="io_price" value="<?php echo $row['io_price']; ?>">
             <input type="hidden" class="io_stock" value="<?php echo $it_stock_qty; ?>">
             <div class="opt_name">

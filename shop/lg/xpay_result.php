@@ -91,6 +91,8 @@ if ($xpay->TX()) {
         $app_no = $od_app_no = $xpay->Response('LGD_FINANCEAUTHNUM',0);
         $card_name       = $xpay->Response('LGD_FINANCENAME',0);
         $pay_type        = $xpay->Response('LGD_PAYTYPE',0);
+        $lg_pay_methods  = array('SC0010'=>'신용카드', 'SC0030'=>'계좌이체', 'SC0040'=>'가상계좌', 'SC0060'=>'휴대폰');
+        $pg_paid_method  = isset($lg_pay_methods[$pay_type]) ? $lg_pay_methods[$pay_type] : (string) $pay_type;
         $escw_yn         = $xpay->Response('LGD_ESCROWYN',0);
     } else {
         //최종결제요청 결과 실패 DB처리

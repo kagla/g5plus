@@ -154,7 +154,7 @@ switch ($action) {
             for($k=0; $k<$opt_count; $k++) {
                 $io_id = $cart_validation['products'][$it_id]['rows'][$k]['io_id'];
                 $io_type = $cart_validation['products'][$it_id]['rows'][$k]['io_type'];
-                $io_value = isset($_POST['io_value'][$it_id][$k]) ? $_POST['io_value'][$it_id][$k] : '';
+                $io_value = shop_cart_option_text($cart_validation['products'][$it_id]['item'], $io_id, $io_type);
 
                 $io_price = $cart_validation['products'][$it_id]['rows'][$k]['io_price'];
                 $ct_qty = isset($_POST['ct_qty'][$it_id][$k]) ? (int) $_POST['ct_qty'][$it_id][$k] : 0;
@@ -220,7 +220,7 @@ switch ($action) {
                 else if($it['it_sc_type'] > 1 && $it['it_sc_method'] == 1)
                     $ct_send_cost = 1; // 착불
 
-                $io_value = sql_real_escape_string(strip_tags($io_value));
+                $io_value = sql_real_escape_string($io_value);
 
                 $sql .= $comma."( '$tmp_cart_id', '{$member['mb_id']}', '{$it['it_id']}', '".addslashes($it['it_name'])."', '{$it['it_sc_type']}', '{$it['it_sc_method']}', '{$it['it_sc_price']}', '{$it['it_sc_minimum']}', '{$it['it_sc_qty']}', '쇼핑', '{$it['it_price']}', '$point', '0', '0', '$io_value', '$ct_qty', '{$it['it_notax']}', '$io_id', '$io_type', '$io_price', '".G5_TIME_YMDHIS."', '".$_SERVER['REMOTE_ADDR']."', '$ct_send_cost', '$sw_direct', '$ct_select', '$ct_select_time' )";
                 $comma = ' , ';

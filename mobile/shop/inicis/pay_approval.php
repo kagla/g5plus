@@ -15,7 +15,7 @@ set_session('P_TID',  '');
 set_session('P_AMT',  '');
 set_session('P_HASH', '');
 
-$oid  = isset($_REQUEST['P_NOTI']) ? trim($_REQUEST['P_NOTI']) : '';
+$oid  = isset($_REQUEST['P_NOTI']) && is_string($_REQUEST['P_NOTI']) ? preg_replace('/[^A-Za-z0-9\-_]/', '', $_REQUEST['P_NOTI']) : '';
 require_once(G5_SHOP_PATH.'/inicis/libs/properties.php');
 $prop = new properties();
 $idc_name = isset($_REQUEST['idc_name']) && is_string($_REQUEST['idc_name']) ? $_REQUEST['idc_name'] : '';
@@ -27,6 +27,10 @@ $p_rmesg1 = isset($_REQUEST['P_RMESG1']) ? trim($_REQUEST['P_RMESG1']) : '';
 if ($p_req_url === '' || !isset($_REQUEST['P_REQ_URL']) || $p_req_url !== $_REQUEST['P_REQ_URL']) {
     alert("잘못된 요청 URL 입니다.");
 }
+
+// 다른 사람이나 다른 주문의 임시 주문정보를 불러오지 않는다.
+if ($oid === '' || ($oid !== (string) get_session('ss_order_id') && $oid !== (string) get_session('ss_personalpay_id')))
+    alert('주문 정보가 일치하지 않습니다. 주문서에서 다시 결제해 주십시오.', G5_SHOP_URL);
 
 $sql = " select * from {$g5['g5_shop_order_data_table']} where od_id = '$oid' ";
 $row = sql_fetch($sql);
@@ -136,6 +140,7 @@ if($p_status !== '00') {
     set_session('P_TID',  $PAY['P_TID']);
     set_session('P_AMT',  $PAY['P_AMT']);
     set_session('P_HASH', $hash);
+    set_session('P_TYPE', isset($PAY['P_TYPE']) ? $PAY['P_TYPE'] : '');
 }
 
 $params = array();

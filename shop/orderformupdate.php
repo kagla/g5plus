@@ -3,6 +3,7 @@ include_once('./_common.php');
 include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 shop_order_state_prepare(false);
 // PG 호출 전에 저장된 비회원 비밀번호 해시의 주문 소유권을 확인한다.
+$od_settle_case = isset($od_settle_case) && is_string($od_settle_case) ? $od_settle_case : '';
 $saved_order_password = ($is_member || $od_settle_case === '무통장') ? null : shop_order_access_password((string)get_session('ss_order_id'));
 
 
@@ -331,12 +332,13 @@ if ($is_member && $config['cf_use_point'])
         if($temp_point > (int)$member['mb_point'])
             $temp_point = (int)$member['mb_point'];
 
-        $point_unit = (int)$default['de_settle_point_unit'];
+        $point_unit = max(1, (int)$default['de_settle_point_unit']);
         $temp_point = (int)((int)($temp_point / $point_unit) * $point_unit);
     }
 }
 
-if (($i_temp_point > (int)$temp_point || $i_temp_point < 0) && $config['cf_use_point']) {
+// 화면에서 확인한 사용 단위와 최대 금액을 서버에서도 확인한다. 포인트를 쓰지 않는 쇼핑몰이면 0만 받는다.
+if ($i_temp_point > (int)$temp_point || $i_temp_point < 0 || ($i_temp_point && $i_temp_point % max(1, (int)$default['de_settle_point_unit']))) {
     if(function_exists('add_order_post_log')) add_order_post_log('포인트 최종 계산 Error....');
     alert('사용 포인트가 맞지 않아 주문이 접수되지 않았습니다.\n사용 포인트를 다시 입력한 뒤 주문해 주세요.', $page_return_url);
 }
@@ -365,6 +367,9 @@ $od_tno    = '';
 // 무통장 요청에 넣은 tno·pg_price·od[od_id]로 자동취소가 실행되지 않게 한다. (KVE-2026-3784)
 $tno = $pg_price = $app_no = $od_app_no = $od_receipt_time = '';
 $od = $pp = array();
+$amount = $escw_yn = '';
+// 결제사가 돌려준 결제수단. 결제사 요청 단계에서 이미 대조한 경우에는 null 로 둔다.
+$pg_paid_method = null;
 
 if (function_exists('check_payment_method')) {
     check_payment_method($od_settle_case);
@@ -372,6 +377,14 @@ if (function_exists('check_payment_method')) {
 
 if ($od_settle_case == "무통장")
 {
+    // 입금 계좌는 쇼핑몰설정에 등록한 계좌만 쓴다.
+    $bank_accounts = array_map('trim', explode("\n", trim((string)$default['de_bank_account'])));
+    $od_bank_account = isset($_POST['od_bank_account']) && is_string($_POST['od_bank_account']) ? trim(stripslashes($_POST['od_bank_account'])) : '';
+    if (count($bank_accounts) === 1) $od_bank_account = $bank_accounts[0];
+    if (!in_array($od_bank_account, $bank_accounts, true))
+        alert('입금 계좌를 선택해 주십시오.', G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+    $od_bank_account = addslashes($od_bank_account);
+
     $od_receipt_point   = $i_temp_point;
     $od_receipt_price   = 0;
     $od_misu            = $i_price - $od_receipt_price;
@@ -572,8 +585,21 @@ $tno = isset($tno) ? $tno : '';
 $od_receipt_time = isset($od_receipt_time) ? $od_receipt_time : '';
 $od_app_no = isset($od_app_no) ? $od_app_no : '';
 
-// 주문금액과 결제금액이 일치하는지 체크
+// 무통장이 아닌데 결제사 거래번호가 없으면 결제되지 않은 것이다.
+if($od_settle_case !== '무통장' && (string)$tno === '') {
+    alert('결제 결과를 확인하지 못해 주문이 접수되지 않았습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+}
+
+// 주문금액과 결제금액, 고른 결제수단과 실제 결제수단이 일치하는지 체크
 if($tno) {
+    require_once(G5_LIB_PATH.'/shop_pg_approval.lib.php');
+    if($pg_paid_method !== null && !shop_pg_method_matches($od_settle_case, $pg_paid_method)) {
+        $cancel_msg = '결제수단 불일치';
+        include G5_SHOP_PATH.'/cancel_pg.inc.php';
+
+        if(function_exists('add_order_post_log')) add_order_post_log($cancel_msg);
+        alert('고른 결제수단과 실제 결제수단이 달라 결제를 취소했습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+    }
     if((int)$order_price !== (int)$pg_price) {
         $cancel_msg = '결제금액 불일치';
         include G5_SHOP_PATH.'/cancel_pg.inc.php';
@@ -604,7 +630,17 @@ if($default['de_tax_flag_use']) {
     $od_tax_mny = isset($_POST['comm_tax_mny']) ? (int) $_POST['comm_tax_mny'] : 0;
     $od_vat_mny = isset($_POST['comm_vat_mny']) ? (int) $_POST['comm_vat_mny'] : 0;
     $od_free_mny = isset($_POST['comm_free_mny']) ? (int) $_POST['comm_free_mny'] : 0;
+    // 화면에서 나눈 금액의 합이 결제할 금액과 다르면 전액 과세로 계산한다.
+    if ($od_tax_mny < 0 || $od_vat_mny < 0 || $od_free_mny < 0 || $od_tax_mny + $od_vat_mny + $od_free_mny !== (int) $i_price) {
+        $od_tax_mny = round($i_price / 1.1);
+        $od_vat_mny = $i_price - $od_tax_mny;
+        $od_free_mny = 0;
+    }
 }
+
+// 배송비는 화면에서 보낸 값이 아니라 서버가 계산한 값을 저장한다.
+$od_send_cost  = (int) $send_cost;
+$od_send_cost2 = (int) $send_cost2;
 
 $od_email         = get_email_address($od_email);
 $od_name          = addslashes(clean_xss_tags(stripslashes($od_name)));
