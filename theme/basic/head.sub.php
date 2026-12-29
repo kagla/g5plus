@@ -53,12 +53,6 @@ if (defined('G5_THEME_FONT_URL') && G5_THEME_FONT_URL) {
 foreach (defined('_SHOP_') ? array('default', 'default_shop') : array('default') as $head_css) {
     echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', get_theme_url('css/'.$head_css.'.css'), G5_THEME_URL)).'">'.PHP_EOL;
 }
-// 테마들이 함께 쓰는 부품(parts 폴더)의 모양. theme.config.php 에서 G5_THEME_PARTS 를 켠 테마만 불러온다.
-if (defined('G5_THEME_PARTS') && G5_THEME_PARTS)
-    echo '<link rel="stylesheet" href="'.get_versioned_asset_url(get_theme_url('css/parts.css')).'">'.PHP_EOL;
-// 업종 테마(theme.config.php 의 G5_THEME_PARTS 가 biz)가 함께 쓰는 모양
-if (defined('G5_THEME_PARTS') && G5_THEME_PARTS === 'biz')
-    echo '<link rel="stylesheet" href="'.get_versioned_asset_url(get_theme_url('css/biz.css')).'">'.PHP_EOL;
 // 기본 테마의 모양에서 이 테마만 다르게 하는 것. add_stylesheet() 로 넣은 css 는 <title> 바로 뒤에 들어가므로 여기에 두면 맨 나중이 된다.
 if (is_file(get_theme_path('css/theme.css')))
     echo '<link rel="stylesheet" href="'.get_versioned_asset_url(get_theme_url('css/theme.css')).'">'.PHP_EOL;

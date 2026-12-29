@@ -1,13 +1,6 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
-// 화면 맨 아래. parts/tail.php 와 parts/shop.tail.php 가 불러온다. 회사 정보는 쇼핑몰설정의 사업자정보를 쓴다.
-
-// 업종 테마는 site.php 의 업체 정보를 쓴다.
-if (function_exists('get_site')) {
-    include get_theme_path('biz/foot.php');
-    if ($config['cf_analytics']) echo $config['cf_analytics'];
-    return;
-}
+// 화면 맨 아래. tail.php 와 shop/shop.tail.php 가 불러온다. 회사 정보는 쇼핑몰설정의 사업자정보를 쓴다.
 
 $company = defined('G5_USE_SHOP') && G5_USE_SHOP ? array(
     $default['de_admin_company_name'],

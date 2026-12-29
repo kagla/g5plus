@@ -7,11 +7,6 @@ if ($is_admin != 'super')
 
 // 테마 필드 추가
 
-include_once(G5_LIB_PATH.'/theme_site.lib.php');
-
-$sample = get_theme_sample(); // 넣어 둔 예시 자료
-$sample_name = $sample ? get_text(get_theme_info($sample['theme'])['theme_name']) : '';
-
 $theme = get_theme_dir();
 if($config['cf_theme'] && in_array($config['cf_theme'], $theme))
     array_unshift($theme, $config['cf_theme']);
@@ -48,13 +43,9 @@ include_once('./admin.head.php');
             $btn_active = '<span class="theme_sl theme_sl_use">사용중</span>';
             // 기본 테마는 화면 파일이 모두 들어 있는 바탕이라 해제할 수 없다.
             if($theme[$i] !== G5_DEFAULT_THEME)
-                $btn_active .= '<button type="button" class="theme_sl theme_deactive" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'"'.($sample ? ' data-sample="'.$sample_name.'"' : '').'>사용안함</button>';
-            if($sample && $sample['theme'] === $theme[$i])
-                $btn_active .= '<button type="button" class="theme_sl theme_sample_remove" data-name="'.$name.'">예시 자료 빼기</button>';
-            else if(is_theme_site($theme[$i]))
-                $btn_active .= '<button type="button" class="theme_sl theme_active" data-theme="'.$theme[$i].'" data-name="'.$name.'" data-site="1" data-now="1"'.($sample ? ' data-sample="'.$sample_name.'"' : '').'>예시 자료 넣기</button>';
+                $btn_active .= '<button type="button" class="theme_sl theme_deactive" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'">사용안함</button>';
         } else {
-            $btn_active = '<button type="button" class="theme_sl theme_active" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'"'.(is_theme_site($theme[$i]) ? ' data-site="1"' : '').($sample ? ' data-sample="'.$sample_name.'"' : '').'>테마적용</button>';
+            $btn_active = '<button type="button" class="theme_sl theme_active" data-theme="'.$theme[$i].'" '.'data-name="'.$name.'">테마적용</button>';
         }
     ?>
     <li>

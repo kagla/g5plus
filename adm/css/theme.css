@@ -1,5 +1,4 @@
 @charset "utf-8";
-#preview_item .note{padding:0 8px;color:var(--text-2)}
 #preview_item{height:50px}
 #preview_item ul{margin:0;padding:0;top:0;width:100%;margin:0 auto;text-align:center;background:var(--surface);border-bottom:1px solid var(--line);position:fixed;top:0;z-index:999999}
 #preview_item ul li{list-style:none;display:inline-block;height:50px;line-height:50px;padding:0 2px;*display:inline; zoom:1;}
@@ -11,15 +10,3 @@
 @media (max-width: 768px) {
     #preview_item ul{text-align:left;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 }
-
-/* 테마 적용 창 */
-#theme_apply {position:fixed;top:50%;left:50%;z-index:1000000;width:520px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);padding:22px;transform:translate(-50%, -50%);background:var(--surface);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 8px 24px var(--shadow, rgba(0, 0, 0, 0.2));color:var(--text);font-size:14px;line-height:1.6;text-align:left;overflow:auto}
-#theme_apply h2 {margin:0 0 8px;font-size:18px;font-weight:600}
-#theme_apply label {display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-#theme_apply input {flex:none;width:18px;height:18px;margin:2px 0 0}
-#theme_apply b, #theme_apply small {display:block}
-#theme_apply b {font-weight:600}
-#theme_apply small {color:var(--text-2);font-size:13px}
-#theme_apply .btns {display:flex;gap:6px;margin-top:18px}
-#theme_apply .btns button {height:40px;padding:0 18px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);color:var(--text);font-size:14px}
-#theme_apply .btns .btn_submit {border-color:var(--primary);background:var(--primary);color:var(--on-primary)}

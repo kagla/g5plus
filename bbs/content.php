@@ -21,10 +21,6 @@ if( ! (isset($co['co_seo_title']) && $co['co_seo_title']) && isset($co['co_id'])
     seo_title_update($g5['content_table'], $co['co_id'], 'content');
 }
 
-// 내용관리에 없는 아이디는 업종 테마의 site.php 에 있는 화면에서 찾는다.
-if (empty($co['co_id']) && is_file(G5_THEME_PATH.'/site.php') && include(get_theme_path('biz/page.php')))
-    return;
-
 if (! (isset($co['co_id']) && $co['co_id']))
     alert('등록된 내용이 없습니다.');
 
