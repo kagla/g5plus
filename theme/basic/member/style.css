@@ -312,6 +312,10 @@
 #pw_confirm fieldset {padding:50px;text-align:center}
 #pw_confirm fieldset .frm_input {background-color:var(--surface) !important}
 #pw_confirm .captcha {display:block;margin:12px 0 15px;padding:0;text-align:left}
+#pw_confirm .frm_input + .sound_only + .frm_input, #pw_confirm .pw_box + .sound_only + .pw_box {margin-top:10px}
+#pw_confirm.pw_order {margin:10px auto 0;padding:0 0 24px;box-shadow:none;background:none}
+#pw_confirm .pw_back, #mb_login_odinfo a {display:inline-block;margin-top:14px;color:var(--text-2);text-decoration:underline}
+#mb_login_odinfo a {margin:12px 0 20px}
 #pw_confirm label {letter-spacing:-0.1em}
 #pw_confirm_id {display:inline-block;margin-right:20px;font-weight:bold}
 #mb_confirm_id {}

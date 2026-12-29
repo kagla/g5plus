@@ -110,6 +110,9 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
 
         <section id="mb_login_odinfo">
             <p>메일로 발송해드린 주문서의 <strong>주문번호</strong> 및 주문 시 입력하신 <strong>비밀번호</strong>를 정확히 입력해주십시오.</p>
+            <?php if ($config['cf_email_use']) { ?>
+            <a href="<?php echo G5_SHOP_URL ?>/orderpassword.php">비밀번호를 잊으셨나요?</a>
+            <?php } ?>
         </section>
 
     </div>
