@@ -76,6 +76,11 @@ $(function(){
     }).css('cursor', 'pointer');
 
     $("#captcha_reload").trigger("click");
+
+    // 뒤로 가기로 돌아온 화면에는 이미 쓴 글자가 남아 있으므로 새로 만든다.
+    $(window).on("pageshow", function(e) {
+        if (e.originalEvent && e.originalEvent.persisted) $("#captcha_reload").trigger("click");
+    });
 });
 
 // 출력된 캡챠이미지의 키값과 입력한 키값이 같은지 비교한다.

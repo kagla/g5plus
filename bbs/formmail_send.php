@@ -38,6 +38,7 @@ if (!get_email_address($to) || !preg_match("/([0-9a-zA-Z_-]+)@([0-9a-zA-Z_-]+)\.
 }
 
 $file = array();
+$attach = isset($_POST['attach']) ? max(0, min(2, (int) $_POST['attach'])) : 0; // 화면에 있는 첨부 칸은 두 개다.
 
 // 첨부파일을 이동하기 전에 모든 파일명을 먼저 확인한다.
 for ($i=1; $i<=$attach; $i++) {

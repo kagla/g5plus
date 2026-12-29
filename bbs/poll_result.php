@@ -6,7 +6,7 @@ $po_id   = isset($_REQUEST['po_id']) ? (int) $_REQUEST['po_id'] : '';
 $form = get_theme_form('poll', isset($_REQUEST['form']) && is_string($_REQUEST['form']) ? $_REQUEST['form'] : '');
 
 $po = sql_fetch(" select * from {$g5['poll_table']} where po_id = '{$po_id}' ");
-if (!$po['po_id'])
+if (empty($po['po_id']))
     alert('설문조사 정보가 없습니다.');
 
 if ($member['mb_level'] < $po['po_level'])
@@ -53,6 +53,10 @@ for ($i=1; $i<=$poll_max_count; $i++) {
 
 $list2 = array();
 
+// 기타의견 삭제 주소에 넣을 값
+$poll_token = get_session('ss_poll_etc_token');
+if (!$poll_token) set_session('ss_poll_etc_token', $poll_token = get_random_token_string(16));
+
 // 기타의견 리스트
 $sql = " select a.*, b.mb_open
            from {$g5['poll_etc_table']} a
@@ -67,7 +71,7 @@ for ($i=0; $row=sql_fetch_array($result); $i++) {
 
     $list2[$i]['del'] = '';
     if ($is_admin == 'super' || ((string)$row['mb_id'] === (string)$member['mb_id'] && $row['mb_id']))
-        $list2[$i]['del'] = '<a href="'.G5_BBS_URL.'/poll_etc_update.php?w=d&amp;pc_id='.$row['pc_id'].'&amp;po_id='.$po_id.'&amp;form='.$form.'" class="poll_delete">';
+        $list2[$i]['del'] = '<a href="'.G5_BBS_URL.'/poll_etc_update.php?w=d&amp;pc_id='.$row['pc_id'].'&amp;po_id='.$po_id.'&amp;form='.$form.'&amp;token='.$poll_token.'" class="poll_delete">';
 }
 
 // 기타의견 입력

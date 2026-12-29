@@ -73,10 +73,9 @@ if ($w == "") {
     }
 
     if (isset($_POST['mb_password'])) {
-        // 수정된 정보를 업데이트후 되돌아 온것이라면 비밀번호가 암호화 된채로 넘어온것임
+        // 수정된 정보를 업데이트후 되돌아 온것이라면 비밀번호 대신 한 번만 쓰는 값이 넘어온다.
         if (isset($_POST['is_update']) && $_POST['is_update']) {
-            $tmp_password = $_POST['mb_password'];
-            $pass_check = ($member['mb_password'] === $tmp_password);
+            $pass_check = g5_check_form_token('member_return', $member['mb_id'], $_POST['mb_password']);
         } else {
             $pass_check = check_password($_POST['mb_password'], $member['mb_password']);
         }
@@ -85,7 +84,7 @@ if ($w == "") {
             alert('비밀번호가 틀립니다.');
 
         // 이번 요청에서 현재 비밀번호를 확인한 경우에만 비밀번호·이메일 변경용 재확인 증표를 남긴다. (KVE-2026-3252)
-        // 수정 후 되돌아온 요청(is_update)은 저장된 해시 비교이므로 증표를 새로 만들지 않는다.
+        // 수정 후 되돌아온 요청(is_update)은 비밀번호를 확인한 것이 아니므로 증표를 새로 만들지 않는다.
         if (!(isset($_POST['is_update']) && $_POST['is_update']))
             g5_set_member_reconfirm($member['mb_id']);
     } else if ($is_social_login_modify) {

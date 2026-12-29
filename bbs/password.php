@@ -3,6 +3,9 @@ include_once('./_common.php');
 
 $g5['title'] = '비밀번호 입력';
 
+if (empty($board['bo_table'])) alert('존재하지 않는 게시판입니다.', G5_URL);
+g5_require_board_access($board, true);
+
 $comment_id = isset($_REQUEST['comment_id']) ? preg_replace('/[^0-9]/', '', $_REQUEST['comment_id']) : 0;
 
 switch ($w) {

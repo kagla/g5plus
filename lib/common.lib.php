@@ -388,7 +388,7 @@ function url_auto_link($str)
         $patterns[] = "(?P<url_prefix>[^(href=\"?'?)|(src=\"?'?)]|\(|^)(?P<url>(?:http|https|ftp|telnet|news|mms):\/\/[a-zA-Z0-9\.-]+\.[가-힣\xA1-\xFEa-zA-Z0-9\.:&#!=_\?\/~\+%@;\-\|\,\(\)]+)";
     }
     if ($has_www) {
-        $patterns[] = "(?P<www_prefix>^|[\"'\s(])(?P<www>www\.[^\"'\s()]+)";
+        $patterns[] = "(?P<www_prefix>^|[\"'\s(])(?P<www>www\.[^\"'\s()\\\\]+)";
     }
     if ($has_at) {
         $patterns[] = "(?P<email>[0-9a-z_-]+@[a-z0-9._-]{4,})";
@@ -1028,7 +1028,7 @@ function get_sql_search($search_ca_name, $search_field, $search_text, $search_op
                     break;
                 // 번호는 해당 검색어에 -1 을 곱함
                 case "wr_num" :
-                    $str .= "$field[$k] = ".((-1)*$s[$i]);
+                    $str .= "$field[$k] = ".((-1)*(int)$s[$i]);
                     break;
                 case "wr_ip" :
                 case "wr_password" :
@@ -4412,6 +4412,9 @@ function get_search_string($stx)
 // XSS 관련 태그 제거
 function clean_xss_tags($str, $check_entities=0, $is_remove_tags=0, $cur_str_len=0, $is_trim_both=1)
 {
+    // 글자 하나를 받는 칸에 배열이 넘어오면 빈 값으로 본다.
+    if (is_array($str)) return '';
+
     if( $is_trim_both ) {
         // tab('\t'), formfeed('\f'), vertical tab('\v'), newline('\n'), carriage return('\r') 를 제거한다.
         $str = preg_replace("#[\t\f\v\n\r]#", '', $str);

@@ -71,8 +71,8 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
                 }
             }
 
-            f.url.value = "<?php echo $url; ?>";
-            f.action = "<?php echo $url; ?>";
+            f.url.value = <?php echo json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
+            f.action = f.url.value;
             f.submit();
         }
         </script>
@@ -85,7 +85,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <fieldset id="mb_login_od">
             <legend>비회원 주문조회</legend>
 
-            <form name="forderinquiry" method="post" action="<?php echo urldecode($url); ?>" autocomplete="off">
+            <form name="forderinquiry" method="post" action="<?php echo htmlspecialchars($url, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
 
             <label for="od_id" class="od_id sound_only">주문서번호<strong class="sound_only"> 필수</strong></label>
             <input type="text" name="od_id" value="<?php echo get_text($od_id); ?>" id="od_id" required class="frm_input required" size="20" placeholder="주문서번호">

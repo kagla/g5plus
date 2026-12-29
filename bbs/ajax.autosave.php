@@ -8,6 +8,10 @@ $subject = isset($_REQUEST['subject']) ? preg_replace("#[\\\]+$#", "", substr(tr
 $content = isset($_REQUEST['content']) ? preg_replace("#[\\\]+$#", "", substr(trim($_POST['content']),0,65536)) : '';
 
 if ($subject && $content) {
+    // 다른 회원이 저장한 글을 덮어쓰지 않는다.
+    $row = sql_fetch(" select mb_id from {$g5['autosave_table']} where as_uid = '{$uid}' ");
+    if (isset($row['mb_id']) && (string)$row['mb_id'] !== (string)$member['mb_id']) die('0');
+
     $sql = " select count(*) as cnt from {$g5['autosave_table']} where mb_id = '{$member['mb_id']}' and as_subject = '$subject' and as_content = '$content' ";
     $row = sql_fetch($sql);
     if (!$row['cnt']) {

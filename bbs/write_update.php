@@ -707,7 +707,7 @@ sql_query(" update {$write_table} set wr_file = '{$row['cnt']}' where wr_id = '{
 set_saved_uid($uid);
 
 // 자동저장된 레코드를 삭제한다.
-sql_query(" delete from {$g5['autosave_table']} where as_uid = '{$uid}' ");
+sql_query(" delete from {$g5['autosave_table']} where as_uid = '{$uid}' and mb_id = '{$member['mb_id']}' ");
 //------------------------------------------------------------------------------
 
 // 저장한 게시물만 인증한다. 답글 작성으로 원글 인증을 부여하지 않는다.

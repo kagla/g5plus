@@ -258,6 +258,9 @@ if ($w == '') {
 
     if (!$is_admin) {
         if (!($is_member && $member['mb_id'] === $write['mb_id'])) {
+            $wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
+            include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
+            g5_password_try_check($bo_table.':'.$wr_id);
             if (!check_password($wr_password, $write['wr_password'])) {
                 $is_wrong = run_replace('invalid_password', false, 'write', $write);
                 if(!$is_wrong) alert('비밀번호가 틀립니다.');

@@ -43,7 +43,7 @@ if ($sendmail_count > 3)
 $g5['title'] = '메일 쓰기';
 include_once(G5_PATH.'/head.sub.php');
 
-if (!$name || !is_string($name))
+if (empty($name) || !is_string($name))
     $name = $recipient_name !== '' ? $recipient_name : '글쓴이';
 else
     $name = get_text(stripslashes($name), true);

@@ -3,13 +3,13 @@ include_once('./_common.php');
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
 include_once(G5_LIB_PATH.'/mailer.lib.php');
 
-// 로그인 검증
-if (!$is_member) {
+// 메일 인증 전에는 로그인할 수 없다. 로그인 화면에서 비밀번호를 맞힌 회원(세션)만 수정할 수 있다.
+// POST mb_id 는 쓰지 않는다.
+$mb_id = $is_member ? $member['mb_id'] : (string) get_session('ss_email_certify_mb_id');
+$certify_member = $mb_id !== '' ? get_member($mb_id) : array();
+if (empty($certify_member['mb_id'])) {
     alert('로그인 후 이용해 주십시오.', G5_BBS_URL.'/login.php');
 }
-
-// 본인 계정만 수정 가능 (POST mb_id 무시, 세션 회원 ID 사용)
-$mb_id = $member['mb_id'];
 $mb_email = isset($_POST['mb_email']) ? get_email_address(trim($_POST['mb_email'])) : '';
 
 if(!$mb_id || !$mb_email)
@@ -17,7 +17,7 @@ if(!$mb_id || !$mb_email)
 
 // ckey 검증 (register_email.php 폼에서 전달받은 인증키)
 $ckey = isset($_POST['ckey']) ? trim($_POST['ckey']) : '';
-$key = get_email_cert_key($mb_id, $member['mb_datetime']);
+$key = get_email_cert_key($mb_id, $certify_member['mb_datetime']);
 if (!$ckey || $ckey !== $key) {
     alert('올바른 방법으로 이용해 주십시오.', G5_URL);
 }

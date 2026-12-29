@@ -13,12 +13,16 @@ if ($w === 'sc') {
     g5_require_board_read($board, get_write($write_table, $wr['wr_parent']));
 }
 
-// 회원 비밀번호 대체 검증은 원본 게시물의 인증 서명을 변경하지 않는다.
+// 회원이 쓴 글은 로그인해야 볼 수 있다. 글 비밀번호 칸으로 회원의 로그인 비밀번호를 확인하지 않는다.
+// 관리자가 비회원 글에 단 비밀 답변처럼 글 비밀번호가 따로 있으면 그 비밀번호로 볼 수 있다.
 $password_hash = $wr['wr_password'];
 if (!$password_hash && $wr['mb_id']) {
-    $mb = get_member($wr['mb_id']);
-    $password_hash = $mb['mb_password'] ?? '';
+    alert('회원이 쓴 비밀글입니다. 글을 쓴 회원으로 로그인해 주십시오.', G5_BBS_URL.'/login.php?url='.urlencode(get_pretty_url($bo_table, $w === 'sc' ? $wr['wr_parent'] : $wr['wr_id'])));
 }
+
+$wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
+include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
+g5_password_try_check($bo_table.':'.$wr['wr_id']);
 if (!$password_hash || !check_password($wr_password, $password_hash)) {
     $password_write = $wr;
     $password_write['wr_password'] = $password_hash;

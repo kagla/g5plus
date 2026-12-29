@@ -8,6 +8,13 @@ if ($w == '')
 {
     $po_id   = isset($_POST['po_id']) ? (int) $_POST['po_id'] : '';
 
+    // 비회원은 화면에 있는 자동등록방지를 서버에서도 확인한다.
+    if (!$is_member) {
+        include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+        if (!chk_captcha())
+            alert('자동등록방지 숫자가 틀렸습니다.');
+    }
+
     $po = sql_fetch(" select * from {$g5['poll_table']} where po_id = '{$po_id}' ");
     if (!$po['po_id'])
         alert('po_id 값이 제대로 넘어오지 않았습니다.');
@@ -58,6 +65,13 @@ if ($w == '')
 }
 else if ($w == 'd')
 {
+    // 다른 사이트의 링크로 지워지지 않게 이 화면에서 만든 값이 있을 때만 지운다.
+    $pc_id = isset($_REQUEST['pc_id']) ? (int) $_REQUEST['pc_id'] : 0;
+    $po_id = isset($_REQUEST['po_id']) ? (int) $_REQUEST['po_id'] : 0;
+    $poll_token = get_session('ss_poll_etc_token');
+    if (!$poll_token || !isset($_REQUEST['token']) || !is_string($_REQUEST['token']) || !hash_equals($poll_token, $_REQUEST['token']))
+        alert('잘못된 요청입니다. 투표 결과 화면에서 다시 시도해 주십시오.');
+
     if ($member['mb_id'] || $is_admin == 'super')
     {
         $sql = " delete from {$g5['poll_etc_table']} where pc_id = '{$pc_id}' ";

@@ -319,6 +319,8 @@ else if ($w == 'cu') // 댓글 수정
         if ($member['mb_id'] !== $comment['mb_id'])
             alert('자신의 글이 아니므로 수정할 수 없습니다.');
     } else {
+        include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
+        g5_password_try_check($bo_table.':'.$comment_id);
         if( !($comment['mb_id'] === '' && $comment['wr_password'] && check_password($post_wr_password, $comment['wr_password'])) )
             alert('댓글을 수정할 권한이 없습니다.');
     }

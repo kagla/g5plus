@@ -781,8 +781,8 @@ run_event('register_form_update_after', $mb_id, $w);
 if ($w == '') {
     goto_url(G5_HTTP_BBS_URL.'/register_result.php');
 } else if ($w == 'u') {
-    $row  = sql_fetch(" select mb_password from {$g5['member_table']} where mb_id = '{$member['mb_id']}' ");
-    $tmp_password = $row['mb_password'];
+    // 저장한 뒤 수정 화면으로 한 번 돌아갈 때 쓰는 값. 비밀번호 암호화 값을 화면에 내보내지 않는다.
+    $tmp_password = g5_get_form_token('member_return', $member['mb_id']);
 
     if ($old_email != $mb_email && $config['cf_use_email_certify']) {
         set_session('ss_mb_id', '');

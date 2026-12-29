@@ -288,5 +288,7 @@ function chk_captcha()
         $_SESSION['ss_captcha_count'] = $captcha_count + 1;
         return false;
     }
+    // 맞힌 글자는 한 번만 쓸 수 있다.
+    set_session('ss_captcha_key', '');
     return true;
 }

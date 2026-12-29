@@ -471,6 +471,21 @@ define('G5_CAPTCHA_PATH',   G5_PLUGIN_PATH.'/'.G5_CAPTCHA_DIR);
 // 4.00.03 : [보안관련] PHPSESSID 가 틀리면 로그아웃한다. php5.2 버전 이하에서만 해당되는 코드이며, 오히려 무한리다이렉트 오류가 일어날수 있으므로 주석처리합니다.
 // if( method_exists('XenoPostToForm', 'php52_request_check') ) XenoPostToForm::php52_request_check();
 
+// 값 하나만 받는 공통 변수에 배열이 넘어오면 넘어오지 않은 것으로 본다.
+$g5_scalar_keys = array('sca', 'sfl', 'stx', 'sst', 'sod', 'sop', 'spt', 'page', 'w', 'url');
+if (preg_match('#/'.G5_BBS_DIR.'/[^/]+$#', $_SERVER['SCRIPT_NAME'])) {
+    $g5_scalar_keys = array_merge($g5_scalar_keys, array('mb_id', 'mb_password', 'mb_password_re', 'mb_name', 'mb_nick', 'mb_email', 'mb_hp',
+        'reg_mb_id', 'reg_mb_nick', 'reg_mb_email', 'reg_mb_hp', 'reg_mb_recommend', 'captcha_key', 'token', 'uid', 'od_id', 'od_pwd',
+        'wr_name', 'wr_password', 'wr_email', 'wr_subject', 'wr_content', 'ca_name', 'form', 'type'));
+}
+foreach ($g5_scalar_keys as $g5_key) {
+    if (isset($_REQUEST[$g5_key]) && !is_scalar($_REQUEST[$g5_key])) {
+        unset($_REQUEST[$g5_key], $_GET[$g5_key], $_POST[$g5_key]);
+        $$g5_key = '';
+    }
+}
+unset($g5_key, $g5_scalar_keys);
+
 // QUERY_STRING
 $qstr = '';
 
@@ -578,6 +593,7 @@ if (isset($_REQUEST['url'])) {
 }
 
 if (isset($_REQUEST['gr_id'])) {
+    // 관리자 목록은 gr_id 를 배열로 보내므로 그대로 두고, 값 하나일 때만 정리한다.
     if (!is_array($_REQUEST['gr_id'])) {
         $gr_id = preg_replace('/[^a-z0-9_]/i', '', trim($_REQUEST['gr_id']));
     }
@@ -755,7 +771,7 @@ if (isset($member['mb_id']) && $member['mb_id']) {
 
 // 테마경로
 if(defined('_THEME_PREVIEW_') && _THEME_PREVIEW_ === true)
-    $config['cf_theme'] = isset($_GET['theme']) ? trim($_GET['theme']) : '';
+    $config['cf_theme'] = isset($_GET['theme']) && is_string($_GET['theme']) && preg_match('/^[\w\-]+$/', $_GET['theme']) ? $_GET['theme'] : '';
 
 // 사용자 화면은 모두 테마에 있으므로 테마가 없거나 잘못 지정되면 기본 테마를 쓴다.
 $config['cf_theme'] = isset($config['cf_theme']) ? trim($config['cf_theme']) : '';

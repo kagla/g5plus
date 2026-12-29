@@ -84,7 +84,7 @@ if ($is_scrap_comment)
 
         $mb_id = $member['mb_id'];
         $wr_name = addslashes(clean_xss_tags($board['bo_use_name'] ? get_member_name($member) : $member['mb_nick']));
-        $wr_password = $member['mb_password'];
+        $wr_password = ''; // 회원 글에는 비밀번호를 저장하지 않는다.
         $wr_email = addslashes($member['mb_email']);
         $wr_homepage = addslashes(clean_xss_tags($member['mb_homepage']));
 
