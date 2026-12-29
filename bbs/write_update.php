@@ -264,8 +264,7 @@ if ((($w == '' || $w == 'r') && $is_guest) || ($w == 'u' && $wr_password)) {
 // 비회원이 새로 쓰는 글은 비밀번호를 메일로 다시 정할 수 있게 이메일을 받는다.
 if ($is_guest) {
     $guest_email = isset($_POST['wr_email']) && is_string($_POST['wr_email']) ? trim($_POST['wr_email']) : '';
-    if ($guest_email === '' ? ($w != 'u' && $config['cf_email_use']) : (get_email_address($guest_email) !== $guest_email || strlen($guest_email) > 100))
-        alert('이메일을 바르게 입력해 주십시오. 비밀번호를 잊었을 때 씁니다.');
+    if ($msg = valid_guest_email($guest_email, $w != 'u' && $config['cf_email_use'])) alert($msg);
     $_POST['wr_email'] = $guest_email;
 }
 

@@ -5332,6 +5332,15 @@ function valid_guest_password($password)
     return '';
 }
 
+// 비회원이 글이나 댓글에 적은 이메일을 확인한다. 비밀번호를 잊었을 때 다시 정하는 링크를 받는 주소이다.
+function valid_guest_email($email, $is_required)
+{
+    if ($email === '' ? $is_required : (get_email_address($email) !== $email || strlen($email) > 100))
+        return '이메일을 바르게 입력해 주십시오. 비밀번호를 잊었을 때 씁니다.';
+
+    return '';
+}
+
 // 비회원의 기존 비밀번호 확인 이력을 게시판과 게시물에 결합한다.
 function g5_write_edit_auth_key($bo_table, $wr_id)
 {

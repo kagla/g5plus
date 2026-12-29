@@ -12,6 +12,9 @@ $c_wr_content = '';
 
 @include_once($board_theme_path.'/view_comment.head.php');
 
+// 비회원이 새로 쓰는 댓글은 비밀번호를 메일로 다시 정할 수 있게 이메일을 받는다.
+$email_required = $is_guest && $config['cf_email_use'] ? 'required' : '';
+
 $list = array();
 
 $is_comment_write = false;

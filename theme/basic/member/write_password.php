@@ -23,14 +23,14 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
     </fieldset>
     </form>
     <?php } else { ?>
-    <p>글을 쓸 때 적은 이메일로 새 비밀번호를 정할 링크를 보냅니다.</p>
+    <p><?php echo $write_kind; ?>을 쓸 때 적은 이메일로 새 비밀번호를 정할 링크를 보냅니다.</p>
 
     <form name="fwritepassword" action="<?php echo $action_url; ?>" onsubmit="return fwritepassword_submit(this);" method="post" autocomplete="off">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table; ?>">
     <input type="hidden" name="wr_id" value="<?php echo (int)$write['wr_id']; ?>">
     <fieldset>
         <label for="wr_email" class="sound_only">이메일<strong> 필수</strong></label>
-        <input type="email" name="wr_email" id="wr_email" required maxlength="100" class="frm_input required" placeholder="글을 쓸 때 적은 이메일">
+        <input type="email" name="wr_email" id="wr_email" required maxlength="100" class="frm_input required" placeholder="<?php echo $write_kind; ?>을 쓸 때 적은 이메일">
         <?php echo $captcha_html; ?>
         <button type="submit" class="btn_submit">메일 받기</button>
         <a href="<?php echo $return_url; ?>" class="pw_back">글로 돌아가기</a>

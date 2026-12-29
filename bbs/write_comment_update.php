@@ -41,7 +41,7 @@ $wr_facebook_user = isset($_POST['wr_facebook_user']) ? addslashes(clean_xss_tag
 $wr_twitter_user = isset($_POST['wr_twitter_user']) ? addslashes(clean_xss_tags(stripslashes($_POST['wr_twitter_user']), 1, 1)) : '';
 $wr_homepage = isset($_POST['wr_homepage']) ? addslashes(clean_xss_tags(stripslashes($_POST['wr_homepage']), 1, 1)) : '';
 
-if (!empty($_POST['wr_email']))
+if (!empty($_POST['wr_email']) && is_string($_POST['wr_email']))
     $wr_email = get_email_address(trim($_POST['wr_email']));
 
 @include_once($board_theme_path.'/write_comment_update.head.php');
@@ -53,6 +53,11 @@ if ($is_guest) {
     // 댓글을 고칠 때 넣는 비밀번호는 전에 정한 것이라 길이를 보지 않는다.
     if ($w == 'c' && ($msg = valid_guest_password($wr_password)))
         alert($msg);
+    // 이메일 칸이 없는 테마에서도 댓글을 쓸 수 있게, 칸이 있을 때만 확인한다.
+    if ($w == 'c' && isset($_POST['wr_email'])) {
+        $guest_email = is_string($_POST['wr_email']) ? trim($_POST['wr_email']) : '';
+        if ($msg = valid_guest_email($guest_email, $config['cf_email_use'])) alert($msg);
+    }
     if(!chk_captcha())
         alert('자동등록방지 숫자가 틀렸습니다.');
 }
@@ -258,7 +263,8 @@ if ($w == 'c') // 댓글 입력
         if ($config['cf_email_wr_comment_all']) {
             $sql = " select distinct wr_email from {$write_table}
                         where wr_email not in ( '{$wr['wr_email']}', '{$member['mb_email']}', '' )
-                        and wr_parent = '$wr_id' ";
+                        and wr_parent = '$wr_id'
+                        and (wr_is_comment = 0 or mb_id <> '') "; // 비회원이 댓글에 적은 이메일은 비밀번호를 찾을 때만 쓴다.
             $result = sql_query($sql);
             while ($row=sql_fetch_array($result))
                 $array_email[] = $row['wr_email'];

@@ -1,14 +1,14 @@
 <?php
 if (!defined('_GNUBOARD_')) exit;
 
-// 비회원 글의 비밀번호를 메일로 받은 링크에서 다시 정한다. (주문은 lib/shop_order_password.lib.php)
+// 비회원 글과 댓글의 비밀번호를 메일로 받은 링크에서 다시 정한다. (주문은 lib/shop_order_password.lib.php)
 // 링크의 서명에 지금 비밀번호의 해시가 들어가므로, 비밀번호를 바꾸면 전에 받은 링크는 쓸 수 없다.
 define('G5_WRITE_PASSWORD_TTL', 1800);
 
-// 비밀번호를 다시 정할 수 있는 글인지. 댓글은 이메일을 받지 않으므로 넣지 않는다.
+// 비밀번호를 다시 정할 수 있는 글이나 댓글인지.
 function g5_write_password_usable($write)
 {
-    return !empty($write['wr_id']) && empty($write['wr_is_comment'])
+    return !empty($write['wr_id'])
         && isset($write['mb_id'], $write['wr_password'], $write['wr_email'])
         && $write['mb_id'] === '' && $write['wr_password'] !== '' && $write['wr_email'] !== '';
 }
@@ -16,9 +16,9 @@ function g5_write_password_usable($write)
 // 비밀번호 화면에서 연 글의 비밀번호가 정해진 글의 번호. 관리자가 답한 비밀글은 원글의 비밀번호로 열므로 원글을 돌려준다.
 function g5_write_password_target($write_table, $write)
 {
-    if (empty($write['wr_id']) || !empty($write['wr_is_comment'])) return 0;
+    if (empty($write['wr_id'])) return 0;
     if (g5_write_password_usable($write)) return (int)$write['wr_id'];
-    if ($write['wr_reply'] === '' || $write['wr_password'] === '') return 0;
+    if (!empty($write['wr_is_comment']) || $write['wr_reply'] === '' || $write['wr_password'] === '') return 0;
 
     $root = sql_fetch(" select wr_id, mb_id, wr_password, wr_email, wr_is_comment from {$write_table}
                             where wr_num = '".(int)$write['wr_num']."' and wr_reply = '' and wr_is_comment = 0 ");
@@ -57,10 +57,10 @@ function g5_write_password_change($write_table, $write, $new_password)
     $reply = sql_escape_string($write['wr_reply']);
 
     sql_query(" update {$write_table} set wr_password = '{$new}'
-                    where wr_id = '".(int)$write['wr_id']."' and mb_id = '' and wr_is_comment = 0 and wr_password = '{$old}' ");
+                    where wr_id = '".(int)$write['wr_id']."' and mb_id = '' and wr_password = '{$old}' ");
     if (get_sql_affected_rows() < 1) return false;
 
-    sql_query(" update {$write_table} set wr_password = '{$new}'
+    if (empty($write['wr_is_comment'])) sql_query(" update {$write_table} set wr_password = '{$new}'
                     where wr_num = '".(int)$write['wr_num']."' and wr_is_comment = 0 and wr_password = '{$old}'
                         and wr_reply <> '{$reply}' and left(wr_reply, ".strlen($write['wr_reply']).") = '{$reply}' ");
 

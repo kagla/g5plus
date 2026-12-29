@@ -7,10 +7,12 @@ check_request_origin(G5_BBS_URL);
 
 if (empty($board['bo_table'])) alert('존재하지 않는 게시판입니다.', G5_URL);
 g5_require_board_access($board, true);
-if (!g5_write_password_usable($write)) alert('이메일을 적은 비회원 글만 비밀번호를 다시 정할 수 있습니다. 관리자에게 문의해 주십시오.', G5_URL);
+if (!g5_write_password_usable($write)) alert('이메일을 적은 비회원 글과 댓글만 비밀번호를 다시 정할 수 있습니다. 관리자에게 문의해 주십시오.', G5_URL);
 
+$write_kind = empty($write['wr_is_comment']) ? '글' : '댓글';
+$comment_hash = empty($write['wr_is_comment']) ? '' : '#c_'.(int)$write['wr_id'];
 $form_url = G5_BBS_URL.'/write_password.php?bo_table='.$bo_table.'&wr_id='.(int)$write['wr_id'];
-$return_url = short_url_clean(G5_HTTP_BBS_URL.'/board.php?bo_table='.$bo_table.'&amp;wr_id='.(int)$write['wr_id']);
+$return_url = short_url_clean(G5_HTTP_BBS_URL.'/board.php?bo_table='.$bo_table.'&amp;wr_id='.(int)$write['wr_parent']).$comment_hash;
 
 // 메일로 받은 링크에서 새 비밀번호를 정한다.
 if (isset($_POST['token'])) {
@@ -28,6 +30,8 @@ if (isset($_POST['token'])) {
     g5_grant_secret_auth($bo_table, $changed);
     alert('비밀번호를 바꾸었습니다.', $return_url, false);
 }
+
+if ($comment_hash) g5_require_board_read($board, get_write($write_table, $write['wr_parent']));
 
 // 링크를 메일로 보낸다. 요청 횟수는 회원 비밀번호 찾기와 같은 설정으로 제한한다.
 include_once(G5_LIB_PATH.'/mailer.lib.php');
@@ -48,7 +52,7 @@ $email = isset($_POST['wr_email']) && is_string($_POST['wr_email']) ? get_email_
 if (!$email) alert('이메일을 바르게 입력해 주십시오.');
 
 // 이메일이 맞는지 알 수 없게 언제나 같은 안내를 한다.
-$done_message = '입력하신 이메일이 글을 쓸 때 적은 것과 같으면 비밀번호를 다시 정하는 링크를 메일로 보냅니다.\\n메일함과 스팸함을 확인하고, 메일이 없으면 5분쯤 뒤에 다시 요청해 주십시오.';
+$done_message = '입력하신 이메일이 '.$write_kind.'을 쓸 때 적은 것과 같으면 비밀번호를 다시 정하는 링크를 메일로 보냅니다.\\n메일함과 스팸함을 확인하고, 메일이 없으면 5분쯤 뒤에 다시 요청해 주십시오.';
 
 if (strcasecmp(trim($write['wr_email']), $email) !== 0) alert($done_message, $return_url, false);
 
@@ -62,7 +66,7 @@ ob_start();
 include G5_BBS_PATH.'/write_password_mail.php';
 $content = ob_get_clean();
 
-$sent = mailer($config['cf_admin_email_name'], $config['cf_admin_email'], $write['wr_email'], '['.$config['cf_title'].'] 글 비밀번호를 다시 정해 주세요', $content, 1);
+$sent = mailer($config['cf_admin_email_name'], $config['cf_admin_email'], $write['wr_email'], '['.$config['cf_title'].'] '.$write_kind.' 비밀번호를 다시 정해 주세요', $content, 1);
 if (!$sent) {
     g5_password_lost_mail_failed($reservation);
     error_log('[g5 write password] Mail could not be sent.');
