@@ -118,7 +118,9 @@ if (admin_is_post_request()) {
     goto_url($page_url);
 }
 
-$state = $can_save ? g5_update_check_if_old() : g5_update_state();
+// 버전 목록은 새 버전을 보려고 여는 화면이라 5분만 지나도 다시 확인한다. 확인 화면과 결과 화면은 보던 내용이 바뀌지 않게 둔다.
+$is_list = !isset($_GET['version']) && !isset($_GET['result']);
+$state = $can_save ? g5_update_check_if_old($is_list ? 300 : 43200) : g5_update_state();
 $latest = g5_update_latest();
 $newer = $latest ? g5_update_newer($latest) : array();
 

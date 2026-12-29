@@ -311,11 +311,11 @@ function g5_update_check($seconds)
     return $state;
 }
 
-// 마지막 확인에서 12시간(실패했으면 1시간)이 지났을 때만 다시 확인한다.
-function g5_update_check_if_old()
+// 마지막 확인에서 $wait 초(실패했으면 길어도 1시간)가 지났을 때만 다시 확인한다.
+function g5_update_check_if_old($wait = 43200)
 {
     $state = g5_update_state();
-    $wait = $state['error'] === '' ? 43200 : 3600;
+    if ($state['error'] !== '') $wait = min($wait, 3600);
     if ($state['checked_at'] > time() || $state['checked_at'] + $wait < time()) $state = g5_update_check(3);
     return $state;
 }
