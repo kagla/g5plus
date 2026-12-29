@@ -6,7 +6,7 @@
 
 그누보드5는 PHP와 MySQL 또는 MariaDB 기반의 오픈소스 CMS입니다. 게시판과 회원 관리 기능을 제공하며 쇼핑몰 솔루션 영카트를 포함합니다.
 
-[`version.php`](version.php)의 버전은 이 소스에 합친 공식 그누보드5의 버전입니다.
+[`version.php`](version.php)의 `G5_GNUBOARD_VER`는 이 소스에 합친 공식 그누보드5의 버전이고, `G5_RESPONSIVE_VER`는 이 반응형의 버전입니다.
 
 ## 요구사항
 
