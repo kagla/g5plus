@@ -339,7 +339,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 #find_info .new_win_con {margin:8px 0 0;padding:22px;border-radius:14px}
 #find_info .find_btn .btn_submit {width:auto;min-width:150px;margin-top:14px}
 #captcha #captcha_img {border:0;border-radius:var(--field)}
-#captcha #captcha_reload, #captcha.m_captcha #captcha_reload {width:40px;height:40px;border-radius:var(--field);background:var(--surface-3);color:var(--text-2);font-size:0;text-indent:0}
+#captcha #captcha_reload {border-radius:var(--field);background:var(--surface-3);color:var(--text-2);font-size:0;text-indent:0}
 #captcha #captcha_reload:before {font:17px/40px FontAwesome;content:"\f021"}
 #captcha #captcha_info {color:var(--text-3);font-size:13px;letter-spacing:0}
 .tooltip {border-radius:8px}
@@ -570,7 +570,6 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
     #sch_res_detail .sch_wr, #new_sch .sch_wr {flex:1 0 100%}
     #sch_res_ov {padding:0 4px}
     #faq_con .con_inner {padding-right:20px}
-    #captcha #captcha_key {width:92px}
     .sct_btn .sct_cart {border:0;border-radius:10px;background:var(--surface-2);font-weight:600}
     #sit_tab .tab_tit li button {padding:8px 13px}
     #sod_bsk #sod_bsk_tot {padding:8px 0}

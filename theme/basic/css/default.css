@@ -339,13 +339,6 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 #captcha #captcha_key {margin:0 0 0 3px;padding:0 5px;width:90px;height:40px;border:1px solid var(--line-strong);background:var(--surface);font-size:1.333em;font-weight:bold;text-align:center;border-radius:3px;vertical-align:top}
 #captcha #captcha_info {display:block;margin:5px 0 0;font-size:0.95em;letter-spacing:-0.1em}
 
-/* 캡챠 자동등록(입력)방지 기본 - mobile */
-#captcha.m_captcha #captcha_img {width:160px;height:60px;border:1px solid var(--line);margin-bottom:3px;margin-top:5px;display:block}
-#captcha.m_captcha #captcha_reload {position:static;margin:0;padding:0;width:40px;height:40px;border:0;background:transparent;vertical-align:middle;overflow:hidden;cursor:pointer;background:url('../../../img/captcha2.png') no-repeat 0 -40px;text-indent:-999px}
-#captcha.m_captcha #captcha_reload span {display:none}
-#captcha.m_captcha #captcha_key {margin:0;padding:0 5px;width:115px;height:29px;border:1px solid var(--line);background:var(--surface-2);font-size:1.333em;font-weight:bold;text-align:center;line-height:29px;margin-left:3px}
-#captcha.m_captcha #captcha_info {display:block;margin:5px 0 0;font-size:0.95em;letter-spacing:-0.1em}
-
 /* ckeditor 단축키 */
 .cke_sc {margin:0 0 5px;text-align:right}
 .btn_cke_sc {display:inline-block;padding:0 10px;height:23px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);text-decoration:none;line-height:1.9em;vertical-align:middle;cursor:pointer}
@@ -595,6 +588,9 @@ html[data-color="dark"] .is_light_bg {color:#16191d}
     .cke_sc_def dt, .cke_sc_def dd {width:50%}
 }
 
-@media (max-width:768px) {
-    #captcha #captcha_key {width:120px;height:42px;vertical-align:middle}
+/* 아주 좁은 폰에서도 그림, 입력칸, 새로고침이 한 줄에 들어가게 한다. */
+@media (max-width:340px) {
+    #captcha #captcha_img {height:36px}
+    #captcha #captcha_key {width:70px;height:36px;margin:0;padding:0 !important}
+    #captcha #captcha_reload {width:36px;height:36px}
 }
