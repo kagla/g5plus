@@ -723,6 +723,7 @@ if ($install_file_write_error || !$install_file_closed) {
 
 // 짧은 주소 설정. 앞 단계에서 이 서버의 주소 규칙이 동작하는 것을 확인했을 때만 적용한다.
 install_remove_rewrite_check($data_path);
+$login_url = '../'.G5_BBS_DIR.'/login.php';
 
 if (!empty($_POST['use_rewrite'])) {
     if ($g5_shop_install) {
@@ -733,6 +734,7 @@ if (!empty($_POST['use_rewrite'])) {
 
     if (update_rewrite_rules(install_site_url())) {
         install_query_or_fail(" update `{$table_prefix}config` set cf_bbs_rewrite = '1' ", $dblink, '짧은 주소를 설정하지 못했습니다.', $install_table_prefixes);
+        $login_url = '../'.G5_BBS_DIR.'/login';
     }
 }
 
@@ -755,7 +757,7 @@ install_page_head('설치가 완료되었습니다', 3);
     <?php } ?>
 </div>
 <?php } ?>
-<a class="ins_btn" href="../<?php echo G5_BBS_DIR; ?>/login.php?url=<?php echo urlencode('../'.G5_ADMIN_DIR.'/'); ?>">관리자로 로그인</a>
+<a class="ins_btn" href="<?php echo $login_url; ?>?url=<?php echo urlencode('../'.G5_ADMIN_DIR.'/'); ?>">관리자로 로그인</a>
 <a class="ins_btn sub" href="../">사이트 보기</a>
 <?php
 install_page_tail();

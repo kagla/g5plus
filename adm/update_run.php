@@ -20,6 +20,9 @@ header('Referrer-Policy: same-origin');
 
 require __DIR__ . '/../lib/update_run.lib.php';
 
+// 주소창에 보이는 주소의 확장자. common.php 의 g5_use_clean_url() 과 같은 검사이다.
+$ext = empty($_SERVER['G5_CLEAN_URL']) && empty($_SERVER['REDIRECT_G5_CLEAN_URL']) ? '.php' : '';
+
 function run_json($state)
 {
     header('Content-Type: application/json; charset=utf-8');
@@ -37,7 +40,7 @@ if (!$state) {
         http_response_code(409);
         exit;
     }
-    header('Location: ./update.php' . (is_file(G5_DATA_PATH . '/update/result.php') ? '?result=1' : ''));
+    header('Location: ./update' . $ext . (is_file(G5_DATA_PATH . '/update/result.php') ? '?result=1' : ''));
     exit;
 }
 date_default_timezone_set($state['tz']);
@@ -58,7 +61,7 @@ if ($do === 'login') {
         g5_update_run_save($state);
         // 점검 화면이 이 관리자를 통과시키던 단계였으면 새 키로 바꾼다.
         if (in_array($state['step'], array('migrate', 'check'), true) || ($state['step'] === 'stopped' && $state['retry'] !== 'rollback')) g5_update_maintenance_on($state, $state['key_hash']);
-        header('Location: ./update_run.php');
+        header('Location: ./update_run' . $ext);
         exit;
     } else {
         $state['tries']++;
@@ -144,7 +147,7 @@ button:disabled {opacity:.5;cursor:default}
 <h1>끝나지 않은 업데이트가 있습니다</h1>
 <p><?php echo $h($state['from']); ?>에서 <?php echo $h($state['to']); ?> 버전으로 올리는 중이었습니다. 이어가려면 업데이트를 시작할 때 쓴 최고관리자 비밀번호를 넣어 주세요.</p>
 <?php if ($login_error !== '') { ?><p class="bad" role="alert"><?php echo $h($login_error); ?></p><?php } ?>
-<form method="post" action="./update_run.php">
+<form method="post" action="./update_run<?php echo $ext; ?>">
     <input type="hidden" name="do" value="login">
     <label for="pass">최고관리자 비밀번호</label>
     <input type="password" name="pass" id="pass" autocomplete="current-password" required autofocus><br>
@@ -220,9 +223,9 @@ button:disabled {opacity:.5;cursor:default}
     function handle(state) {
         fails = 0;
         if (state.step === 'done' || state.step === 'reverted' || state.step === 'cancelled') {
-            location.replace('./update.php?result=1');
+            location.replace('./update<?php echo $ext; ?>?result=1');
         } else if (state.step === 'stopped') {
-            location.replace('./update_run.php'); // 멈춘 이유와 할 수 있는 일을 다시 읽는다.
+            location.replace('./update_run<?php echo $ext; ?>'); // 멈춘 이유와 할 수 있는 일을 다시 읽는다.
         } else {
             show(state);
             next(state);
@@ -230,8 +233,8 @@ button:disabled {opacity:.5;cursor:default}
     }
 
     function answer(res) {
-        if (res.status === 409) { location.replace('./update.php?result=1'); return; }
-        if (res.status === 403) { location.replace('./update_run.php'); return; }
+        if (res.status === 409) { location.replace('./update<?php echo $ext; ?>?result=1'); return; }
+        if (res.status === 403) { location.replace('./update_run<?php echo $ext; ?>'); return; }
         if (res.status === 423) { setTimeout(function () { next({step: 'step'}); }, 1500); return; }
         if (!res.ok) throw new Error(res.status);
         return res.json().then(handle);
@@ -247,7 +250,7 @@ button:disabled {opacity:.5;cursor:default}
         if (state.step === 'migrate') {
             send('./update_migrate.php', {}).then(answer).catch(function () {
                 // 새 버전이나 DB 변경이 오류로 끝나 답이 없다. 서버에 적힌 상태를 다시 읽는다.
-                send('./update_migrate.php', {failed: 1}).then(answer).catch(function () { location.replace('./update_run.php?broken=1'); });
+                send('./update_migrate.php', {failed: 1}).then(answer).catch(function () { location.replace('./update_run<?php echo $ext; ?>?broken=1'); });
             });
             return;
         }

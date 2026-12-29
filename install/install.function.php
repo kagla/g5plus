@@ -270,7 +270,8 @@ if( ! function_exists('install_fail_page') ){
     </details>
 </div>
 <?php } ?>
-<form method="post" action="./install_config.php">
+<form method="post" action="./">
+    <input type="hidden" name="step" value="config">
     <input type="hidden" name="agree" value="동의함">
     <button type="submit" class="ins_btn">정보 다시 입력</button>
 </form>

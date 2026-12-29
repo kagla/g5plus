@@ -28,7 +28,8 @@ $eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="curr
 
 install_page_head('정보 입력', 1, 'wide');
 ?>
-<form id="frm_install" method="post" action="./install_db.php" autocomplete="off">
+<form id="frm_install" method="post" action="./" autocomplete="off">
+<input type="hidden" name="step" value="install">
 <input type="hidden" name="use_rewrite" value="" id="use_rewrite">
 <input type="hidden" name="reset_key" value="" id="reset_key">
 <input type="hidden" name="ajax_token" value="<?php echo $ajax_token; ?>">
