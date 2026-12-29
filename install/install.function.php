@@ -121,14 +121,14 @@ if( ! function_exists('install_db_connect') ){
         $link = @mysqli_connect($host, $user, $pass);
         if (!$link) {
             $result['error'] = install_db_error();
-            $result['message'] = 'MySQL Host, User, Password 정보를 확인해 주십시오.';
+            $result['message'] = 'DB에 접속하지 못했습니다. DB 아이디, 비밀번호, 주소를 확인해 주세요.';
             return $result;
         }
 
         if (!@mysqli_select_db($link, $db)) {
             $result['link'] = $link;
             $result['error'] = install_db_error($link);
-            $result['message'] = 'MySQL DB 정보를 확인해 주십시오.';
+            $result['message'] = 'DB를 찾지 못했습니다. DB 이름을 확인해 주세요.';
             return $result;
         }
 
@@ -137,99 +137,115 @@ if( ! function_exists('install_db_connect') ){
     }
 }
 
-if( ! function_exists('install_sql_like_escape') ){
-    function install_sql_like_escape($str) {
-        return str_replace(array('\\', '%', '_'), array('\\\\', '\%', '\_'), $str);
+// 설치 화면의 위쪽. $step 은 지금 단계(0 확인, 1 정보 입력, 2 설치, 3 모두 끝남)이고, 단계가 없는 안내 화면은 -1 이다.
+if( ! function_exists('install_page_head') ){
+    function install_page_head($title, $step=-1) {
+?>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title><?php echo install_html_escape($title.' - '.G5_RESPONSIVE_NAME.' 설치'); ?></title>
+<link rel="stylesheet" href="install.css?ver=<?php echo G5_RESPONSIVE_VER; ?>">
+</head>
+<body>
+<div class="ins_wrap">
+<header class="ins_head">
+    <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>O<small>2</small></b></strong>
+    <span><?php echo G5_RESPONSIVE_VER; ?></span>
+</header>
+<?php if ($step >= 0) { ?>
+<ol class="ins_steps">
+    <?php foreach (array('확인', '정보 입력', '설치') as $i => $name) { ?>
+    <li<?php echo $i < $step ? ' class="done"' : ($i === $step ? ' class="on" aria-current="step"' : ''); ?>><?php echo $name; ?></li>
+    <?php } ?>
+</ol>
+<?php } ?>
+<main>
+<?php
     }
 }
 
-if( ! function_exists('install_sql_escape') ){
-    function install_sql_escape($str, $link) {
-        return mysqli_real_escape_string($link, $str);
+if( ! function_exists('install_page_tail') ){
+    function install_page_tail() {
+?>
+</main>
+</div>
+</body>
+</html>
+<?php
     }
 }
 
-if( ! function_exists('install_table_exists') ){
-    function install_table_exists($link, $table, &$error='') {
-        $error = '';
-        $table_like = install_sql_escape(install_sql_like_escape($table), $link);
-        $result = install_db_query("SHOW TABLES LIKE '{$table_like}'", $link);
-
+// 접두사로 시작하는 테이블. 다른 사이트의 자료를 덮어쓰지 않도록 설치하기 전에 확인한다.
+// 조회하지 못하면 false 를 돌려준다. DB 서버에 따라 대소문자를 가리지 않으므로 여기서도 가리지 않는다.
+if( ! function_exists('install_find_tables') ){
+    function install_find_tables($link, $prefixes) {
+        $result = install_db_query('SHOW TABLES', $link);
         if (!$result) {
-            $error = install_db_error($link);
-            install_error_log('table exists check failed: '.$error.' | table: '.$table);
+            install_error_log('table list failed: '.install_db_error($link));
             return false;
         }
 
-        return install_db_num_rows($result) > 0;
-    }
-}
-
-if( ! function_exists('install_get_existing_tables') ){
-    function install_get_existing_tables($link, $prefixes) {
         $tables = array();
-
-        foreach ($prefixes as $prefix) {
-            if (!$prefix) {
-                continue;
-            }
-
-            $table_like = install_sql_escape(install_sql_like_escape($prefix).'%', $link);
-            $result = install_db_query("SHOW TABLES LIKE '{$table_like}'", $link);
-
-            while ($row = install_db_fetch_row($result)) {
-                if (isset($row[0])) {
-                    $tables[$row[0]] = $row[0];
+        while ($row = install_db_fetch_row($result)) {
+            foreach ($prefixes as $prefix) {
+                if ($prefix !== '' && stripos($row[0], $prefix) === 0) {
+                    $tables[] = $row[0];
+                    break;
                 }
             }
         }
 
-        ksort($tables);
+        return $tables;
+    }
+}
 
-        return array_values($tables);
+// 아직 아무 테이블도 쓰지 않는 접두사를 고른다. g5b_, g5c_ ... 순서이다.
+if( ! function_exists('install_suggest_prefix') ){
+    function install_suggest_prefix($link) {
+        foreach (range('b', 'z') as $char) {
+            if (install_find_tables($link, array('g5'.$char.'_')) === array()) {
+                return 'g5'.$char.'_';
+            }
+        }
+
+        return 'g5'.substr(md5(uniqid('', true)), 0, 6).'_';
     }
 }
 
 if( ! function_exists('install_fail_page') ){
     function install_fail_page($message, $link=null, $prefixes=array()) {
-        global $install_progress_started;
+        global $install_tables_started;
 
         install_error_log($message);
 
-        if (!empty($install_progress_started)) {
-            $install_progress_started = false;
+        // 만들기 시작한 뒤에만 알린다. 그 전에 있던 테이블은 다른 사이트의 것이다.
+        $tables = ($link && !empty($install_tables_started)) ? install_find_tables($link, $prefixes) : array();
+
+        install_page_head('설치하지 못했습니다', 2);
 ?>
-    </ol>
+<h1>설치하지 못했습니다</h1>
+<div class="ins_card">
+    <p role="alert"><?php echo nl2br(install_html_escape($message)); ?></p>
 </div>
-<?php
-        }
-?>
-<div class="ins_inner">
-    <h2>설치를 계속할 수 없습니다.</h2>
-    <p><?php echo nl2br(install_html_escape($message)); ?></p>
-<?php
-        if ($link && $prefixes) {
-            $tables = install_get_existing_tables($link, $prefixes);
-            if ($tables) {
-?>
-    <p>설치가 중간에 멈춘 경우 아래 테이블이 일부 생성되었을 수 있습니다. 다시 설치하려면 DB에서 해당 테이블을 정리하거나, 재설치 옵션을 선택한 뒤 진행해 주십시오.</p>
-    <ul>
-<?php
-                for ($i=0; $i<count($tables); $i++) {
-?>
-        <li><?php echo install_html_escape($tables[$i]); ?></li>
-<?php
-                }
-?>
-    </ul>
-<?php
-            }
-        }
-?>
-    <div class="inner_btn"><a href="./install_config.php">뒤로가기</a></div>
+<?php if ($tables) { ?>
+<div class="ins_card">
+    <p>이번에 만들던 테이블 <?php echo count($tables); ?>개가 DB에 남아 있습니다. 다시 설치할 때는 겹치지 않는 다른 이름을 권해 드립니다.</p>
+    <details>
+        <summary>남아 있는 테이블 보기</summary>
+        <p class="ins_hint"><?php echo install_html_escape(implode(', ', $tables)); ?></p>
+    </details>
 </div>
+<?php } ?>
+<form method="post" action="./install_config.php">
+    <input type="hidden" name="agree" value="동의함">
+    <button type="submit" class="ins_btn">정보 다시 입력</button>
+</form>
 <?php
-        include_once('./install.inc2.php');
+        install_page_tail();
         exit;
     }
 }

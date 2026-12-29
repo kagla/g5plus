@@ -1,39 +1,76 @@
 @charset "utf-8";
-/* SIR 지운아빠 */
 
-/* 공통 */
-body {margin:0;padding:0;background:url('img/pat01.png') #edf0f4;font-size:0.75em;font-family:dotum,helvetica}
-input, img, select, button {font-size:1em;vertical-align:middle}
-label {vertical-align:middle}
+/* 설치 화면. 사이트의 테마와 상관없이 혼자 쓰는 파일이다. */
+:root {--bg:#f2f4f7;--card:#fff;--soft:#f4f6f8;--text:#191f28;--text-2:#4a5462;--text-3:#646f7d;--line:#d3dae2;--box:#8b95a2;--primary:#1560d4;--primary-hover:#1251b2;--link:#1560d4;--point:#2f80ff;--ok:#1a7b39;--warn:#8a5a00;--warn-soft:#fff6dc;--bad:#c81e1e}
+@media (prefers-color-scheme:dark) {
+    :root {--bg:#111317;--card:#1c1f26;--soft:#262a32;--text:#f0f2f5;--text-2:#c5cbd4;--text-3:#a3abb7;--line:#363c47;--box:#6d7685;--primary:#1c65d5;--primary-hover:#1857b7;--link:#6da6ff;--ok:#6fd391;--warn:#e6bd62;--warn-soft:#3a3019;--bad:#ff8f88}
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0;background:var(--bg);color:var(--text);font:16px/1.6 'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+p {margin:0}
+:focus-visible {outline:3px solid var(--point);outline-offset:2px}
+h1:focus, .ins_error:focus {outline:0}
 
-#ins_bar {margin:0 0 50px;padding:20px 30px;background:#383838;color:#a1a4a7;font-family:tahoma,helvetica;font-size:1.500em;zoom:1}
-#ins_bar:after {display:block;visibility:hidden;clear:both;content:""}
-#ins_bar #bar_img {float:left}
-#ins_bar #bar_txt {float:right}
+.ins_wrap {max-width:560px;margin:0 auto;padding:40px 20px 64px}
+.ins_head {display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px}
+.ins_head span {color:var(--text-3);font-size:14px;font-variant-numeric:tabular-nums}
+.ins_logo {font-size:26px;font-weight:800;letter-spacing:-.03em}
+.ins_logo b {color:var(--link);font-weight:800}
+.ins_logo small {font-size:.62em;vertical-align:-.22em}
 
-h1 {margin:0 0 30px;text-align:center}
+.ins_steps {display:flex;gap:8px;margin:0 0 28px;padding:0;color:var(--text-3);font-size:14px;list-style:none}
+.ins_steps li {flex:1;padding-top:8px;border-top:3px solid var(--line)}
+.ins_steps .done, .ins_steps .on {border-color:var(--point)}
+.ins_steps .on {color:var(--text);font-weight:600}
 
-.ins_inner {margin:0 30px 50px;padding:20px 30px;border-right:1px solid #dde4e9;border-bottom:1px solid #dde4e9;background:#fff}
-.ins_inner ul {margin:20px 0;padding:0 0 0 13px}
-.ins_inner ol {margin:20px 0;padding:0 0 0 18px}
-.ins_inner ol li {margin:0 0 5px}
-.ins_inner p strong {color:red}
-.ins_inner .inner_btn {margin:30px 0 0;text-align:right}
-.ins_inner .inner_btn a, .ins_inner .inner_btn input {display:inline-block;padding:10px 20px;background:#ff347d;color:#fff;text-decoration:none}
-.ins_inner .inner_btn input {border:0;cursor:pointer}
+h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
+.ins_lead {margin-bottom:24px;color:var(--text-2)}
+.ins_card {margin-bottom:12px;padding:22px;border-radius:16px;background:var(--card)}
+.ins_card h2 {margin:0 0 14px;font-size:17px}
+.ins_card p + p, .ins_card p + details {margin-top:10px}
+.ins_hint {margin-top:6px;color:var(--text-3);font-size:14px}
 
-.ins_frm {margin:0 0 30px;width:100%;border:0;border-collapse:collapse}
-.ins_frm caption {padding:10px 0;font-weight:bold;text-align:left}
-.ins_frm th, .ins_frm td {padding:5px 3px;border-top:1px solid #dde4e9;border-bottom:1px solid #dde4e9}
-.ins_frm th {width:25%;background:#f2f5f9}
-.ins_frm td span {display:block;margin:5px 0 0;font-size:0.917em;letter-spacing:-0.1em}
+.ins_rows, .ins_todo {margin:0;padding:0;color:var(--text-2);font-size:15px;list-style:none}
+.ins_rows li {display:flex;justify-content:space-between;gap:16px;padding:9px 0}
+.ins_rows b {color:var(--ok);font-weight:600;white-space:nowrap}
+.ins_rows .bad {color:var(--bad)}
+.ins_todo li {padding:9px 0}
+.ins_todo small {display:block;color:var(--text-3);font-size:14px}
 
-.ins_ta {padding:5px 0;border:1px solid #dde4e9;text-align:center}
-.ins_ta textarea {border:0;padding:0;width:99%;height:250px;background:transparent}
-.ins_license {background:#f2f5f9}
+.ins_license {height:170px;margin-bottom:8px;padding:14px;overflow:auto;border-radius:10px;background:var(--soft);color:var(--text-2);font-size:14px;white-space:pre-wrap}
 
-#ins_ft {color:#a1a4a7;font-family:tahoma,helvetica;text-align:center}
-#ins_ft strong {font-size:1.500em;font-weight:normal}
+.ins_field {margin-top:16px}
+.ins_card h2 + .ins_field {margin-top:0}
+.ins_field label {display:block;margin-bottom:6px;font-size:15px;font-weight:600}
+.ins_field input {width:100%;height:48px;padding:0 14px;border:1px solid var(--box);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+.ins_field input::placeholder {color:var(--text-3);opacity:1}
+.ins_pw {position:relative}
+.ins_pw input {padding-right:76px}
+.ins_pw button {position:absolute;top:2px;right:2px;height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--link);font:inherit;font-size:14px;cursor:pointer}
 
-/* 라이센스 확인 1/3 */
-#ins_agree {padding:10px 0 0;text-align:right}
+.ins_chk {display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.ins_chk input {flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--primary)}
+.ins_chk small {display:block;color:var(--text-3);font-size:14px}
+details {margin-top:8px}
+summary {min-height:44px;padding:10px 0;color:var(--text-2);font-size:15px;cursor:pointer}
+
+.ins_note {padding:16px 18px;border-radius:12px;background:var(--warn-soft);font-size:15px}
+.ins_note strong {display:block;color:var(--warn)}
+.ins_error {margin:16px 0 0;color:var(--bad)}
+
+.ins_btn {display:block;width:100%;min-height:54px;margin-top:20px;padding:13px 16px;border:0;border-radius:12px;background:var(--primary);color:#fff;font:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.ins_btn:hover {background:var(--primary-hover)}
+.ins_btn:disabled {opacity:.6;cursor:default}
+.ins_btn.sub {margin-top:8px;background:none;color:var(--text-2);font-weight:500}
+
+.ins_bar {height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.ins_bar i {display:block;width:40%;height:100%;border-radius:4px;background:var(--point);animation:ins_bar 1.4s ease-in-out infinite alternate}
+@keyframes ins_bar {to {transform:translateX(150%)}}
+@media (prefers-reduced-motion:reduce) {.ins_bar i {width:100%;animation:none}}
+
+@media (max-width:480px) {
+    .ins_wrap {padding:24px 16px 48px}
+    .ins_card {padding:18px}
+    h1 {font-size:22px}
+}

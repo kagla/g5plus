@@ -53,22 +53,3 @@ foreach ($install_library_checks as $check) {
         break;
     }
 }
-?>
-<div class="ins_inner">
-    <h2>서버 환경 점검</h2>
-    <ul>
-<?php for ($i=0; $i<count($install_library_checks); $i++) { ?>
-        <li>
-            <strong><?php echo $install_library_checks[$i]['ok'] ? '확인' : ($install_library_checks[$i]['required'] ? '필수 누락' : '권장 누락'); ?></strong>
-            - <?php echo $install_library_checks[$i]['name']; ?>
-            (<?php echo $install_library_checks[$i]['required'] ? '필수' : '권장'; ?>)
-            : <?php echo $install_library_checks[$i]['message']; ?>
-        </li>
-<?php } ?>
-    </ul>
-<?php if ($install_library_required_missing) { ?>
-    <p>필수 서버 환경이 준비되지 않아 설치를 진행할 수 없습니다. 누락된 PHP 확장을 설치한 뒤 새로고침해 주십시오.</p>
-<?php } else { ?>
-    <p>필수 서버 환경을 확인했습니다. 권장 항목은 설치 후 일부 기능 사용에 영향을 줄 수 있습니다.</p>
-<?php } ?>
-</div>

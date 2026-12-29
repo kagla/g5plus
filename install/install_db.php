@@ -20,8 +20,10 @@ include_once('../lib/get_data.lib.php');
 include_once('../lib/uri.lib.php');    // URL 함수 파일
 include_once('../lib/cache.lib.php');
 
-$title = G5_VERSION." 설치 완료 3/3";
 include_once('./install.inc.php');
+
+// 설치가 끝난 화면에 함께 보여 줄 안내
+$install_notices = array();
 
 $tmp_bo_table   = array ("notice", "qa", "free", "gallery");
 
@@ -37,11 +39,11 @@ $admin_pass  = isset($_POST['admin_pass']) && is_string($_POST['admin_pass']) ? 
 $admin_name  = isset($_POST['admin_name']) ? $_POST['admin_name'] : '';
 $admin_email = isset($_POST['admin_email']) ? $_POST['admin_email'] : '';
 
-if (preg_match("/[^0-9a-z_]+/i", $table_prefix) ) {
-    install_fail_page('TABLE명 접두사는 영문자, 숫자, _ 만 입력하세요.');
+if (!preg_match('/^[0-9a-z_]{1,20}$/iD', $table_prefix)) {
+    install_fail_page('테이블 이름 앞에 붙일 글자는 영문자, 숫자, _ 로 20자까지 입력하세요.');
 }
 
-if (preg_match("/[^0-9a-z_]+/i", $admin_id)) {
+if (!preg_match('/^[0-9a-z_]+$/iD', $admin_id)) {
     install_fail_page('관리자 아이디는 영문자, 숫자, _ 만 입력하세요.');
 }
 
@@ -55,11 +57,10 @@ if (!$admin_email || !filter_var($admin_email, FILTER_VALIDATE_EMAIL)) {
     install_fail_page('올바른 관리자 E-mail 주소를 입력하세요.');
 }
 
-$g5_install = isset($_POST['g5_install']) ? (int) $_POST['g5_install'] : 0;
-$g5_shop_prefix = isset($_POST['g5_shop_prefix']) ? safe_install_string_check($_POST['g5_shop_prefix']) : 'yc5_';
+$g5_shop_prefix = isset($_POST['g5_shop_prefix']) ? safe_install_string_check($_POST['g5_shop_prefix']) : $table_prefix.'shop_';
 $g5_shop_install = isset($_POST['g5_shop_install']) ? (int) $_POST['g5_shop_install'] : 0;
 
-if (preg_match("/[^0-9a-z_]+/i", $g5_shop_prefix)) {
+if (!preg_match('/^[0-9a-z_]+$/iD', $g5_shop_prefix)) {
     install_fail_page('쇼핑몰 TABLE명 접두사는 영문자, 숫자, _ 만 입력하세요.');
 }
 
@@ -99,44 +100,29 @@ if($row['mode']) {
 }
 unset($result);
 unset($row);
-?>
 
-<?php $install_progress_started = true; ?>
-<div class="ins_inner">
-    <h2><?php echo G5_VERSION ?> 설치가 시작되었습니다.</h2>
-
-    <ol>
-<?php
-$table_check_error = '';
-$is_install = install_table_exists($dblink, $table_prefix.'config', $table_check_error);
-if ($table_check_error) {
-    install_fail_page('기존 테이블 존재 여부를 확인하지 못했습니다. DB 계정 권한을 확인해 주십시오.', $dblink, $install_table_prefixes);
+// 같은 이름의 테이블이 있으면 아무것도 바꾸지 않고 멈춘다. 설치용 SQL은 기존 테이블을 지우고 새로 만든다.
+$existing_tables = install_find_tables($dblink, $install_table_prefixes);
+if ($existing_tables === false) {
+    install_fail_page('기존 테이블 존재 여부를 확인하지 못했습니다. DB 계정 권한을 확인해 주십시오.');
+}
+if ($existing_tables) {
+    install_fail_page($table_prefix.' 로 시작하는 테이블이 DB에 이미 '.count($existing_tables)."개 있어 설치하지 않았습니다. 기존 자료는 그대로입니다.\n테이블 이름 앞에 붙일 글자를 ".install_suggest_prefix($dblink).' 처럼 다르게 입력해 주십시오.');
 }
 
-// 기존 테이블을 보존하거나 재사용하는 설치는 DB 업그레이드에서 실제 상태를 검사한다.
-$install_record_baseline = $is_install === false;
-$existing_tables = install_query_or_fail('SHOW TABLES', $dblink, '신규 설치 여부를 확인하지 못했습니다.', $install_table_prefixes);
-while ($existing_table = sql_fetch_array($existing_tables)) {
-    $existing_table_name = reset($existing_table);
-    foreach (array($table_prefix, $g5_shop_prefix, $table_prefix . 'shop_') as $existing_prefix) {
-        if (strpos($existing_table_name, $existing_prefix) === 0) {
-            $install_record_baseline = false;
-        }
-    }
+// 쇼핑몰을 설치하지 않지만 쇼핑몰 테이블이 남아 있으면, 이력을 등록하지 않고 DB 업그레이드에서 실제 상태를 검사한다.
+$install_record_baseline = install_find_tables($dblink, array($g5_shop_prefix)) === array();
+
+// 테이블 생성 ------------------------------------
+$install_tables_started = true;
+$queries = install_load_sql_file('./gnuboard5.sql', 'g5_', $table_prefix);
+if ($queries === false) {
+    install_fail_page('gnuboard5.sql 파일을 읽을 수 없습니다.', $dblink, $install_table_prefixes);
 }
 
-// 그누보드5 재설치에 체크하였거나 그누보드5가 설치되어 있지 않다면
-if ($g5_install || $is_install === false) {
-    // 테이블 생성 ------------------------------------
-    $queries = install_load_sql_file('./gnuboard5.sql', 'g5_', $table_prefix);
-    if ($queries === false) {
-        install_fail_page('gnuboard5.sql 파일을 읽을 수 없습니다.', $dblink, $install_table_prefixes);
-    }
-
-    for ($i=0; $i<count($queries); $i++) {
-        $sql = get_db_create_replace($queries[$i]);
-        install_query_or_fail($sql, $dblink, '그누보드 기본 테이블 생성 중 오류가 발생했습니다.', $install_table_prefixes);
-    }
+for ($i=0; $i<count($queries); $i++) {
+    $sql = get_db_create_replace($queries[$i]);
+    install_query_or_fail($sql, $dblink, '기본 테이블 생성 중 오류가 발생했습니다.', $install_table_prefixes);
 }
 
 // 쇼핑몰 테이블 생성 -----------------------------
@@ -152,25 +138,15 @@ if($g5_shop_install) {
     }
 }
 // 테이블 생성 ------------------------------------
-?>
 
-        <li>전체 테이블 생성 완료</li>
-
-<?php
 // InnoDB를 쓸 수 없는 DB는 요청 제한 저장소가 기본 엔진(MyISAM·Aria)으로 대체된다.
 // 두 엔진은 이름 잠금 방식으로 동작하므로 설치는 계속하고 동작 방식만 알린다.
-if ($g5_install || $is_install === false) {
-    $abuse_rate_status = sql_fetch(" SHOW TABLE STATUS LIKE '".str_replace('_', '\\_', $table_prefix)."abuse\\_rate' ", false, $dblink);
-    $abuse_rate_engine = isset($abuse_rate_status['Engine']) ? strtolower($abuse_rate_status['Engine']) : '';
-    if ($abuse_rate_engine === 'myisam' || $abuse_rate_engine === 'aria') {
-?>
-        <li>비밀번호 찾기 요청 제한 저장소: DB 서버에서 InnoDB를 사용할 수 없어 <?php echo htmlspecialchars($abuse_rate_status['Engine'], ENT_QUOTES, 'UTF-8'); ?>(으)로 생성했습니다. 이름 잠금 방식으로 정상 동작합니다.</li>
-<?php
-    } elseif ($abuse_rate_engine !== 'innodb') {
-?>
-        <li>비밀번호 찾기 요청 제한 저장소의 저장 엔진을 확인하지 못했습니다. 설치 후 관리자 &gt; 환경설정 &gt; DB 업그레이드의 저장소 점검을 확인해 주세요.</li>
-<?php
-    }
+$abuse_rate_status = sql_fetch(" SHOW TABLE STATUS LIKE '".str_replace('_', '\\_', $table_prefix)."abuse\\_rate' ", false, $dblink);
+$abuse_rate_engine = isset($abuse_rate_status['Engine']) ? strtolower($abuse_rate_status['Engine']) : '';
+if ($abuse_rate_engine === 'myisam' || $abuse_rate_engine === 'aria') {
+    $install_notices[] = '비밀번호 찾기 요청 제한 저장소: DB 서버에서 InnoDB를 사용할 수 없어 '.$abuse_rate_status['Engine'].'(으)로 생성했습니다. 이름 잠금 방식으로 정상 동작합니다.';
+} else if ($abuse_rate_engine !== 'innodb') {
+    $install_notices[] = '비밀번호 찾기 요청 제한 저장소의 저장 엔진을 확인하지 못했습니다. 관리자 > 환경설정 > DB업그레이드의 저장소 점검을 확인해 주세요.';
 }
 $read_point = 0;
 $write_point = 0;
@@ -179,225 +155,223 @@ $download_point = 0;
 
 //-------------------------------------------------------------------------------------------------
 // config 테이블 설정
-if ($g5_install || $is_install === false) {
-    // 기본 이미지 확장자를 설정하고
-    $image_extension = "gif|jpg|jpeg|png";
-    // 서버에서 webp 를 지원하면 확장자를 추가한다.
-    if (function_exists("imagewebp")) {
-        $image_extension .= "|webp";
+// 기본 이미지 확장자를 설정하고
+$image_extension = "gif|jpg|jpeg|png";
+// 서버에서 webp 를 지원하면 확장자를 추가한다.
+if (function_exists("imagewebp")) {
+    $image_extension .= "|webp";
+}
+
+$sql = " insert into `{$table_prefix}config`
+            set cf_title = '".G5_RESPONSIVE_NAME."',
+                cf_theme = 'basic',
+                cf_admin = '$admin_id',
+                cf_admin_email = '$admin_email',
+                cf_admin_email_name = '".G5_RESPONSIVE_NAME.'_'.substr(base_convert(mt_rand(), 10, 36), 0, 6)."',
+                cf_use_point = '1',
+                cf_use_copy_log = '1',
+                cf_login_point = '100',
+                cf_memo_send_point = '500',
+                cf_cut_name = '15',
+                cf_nick_modify = '60',
+                cf_new_skin = 'basic',
+                cf_new_rows = '15',
+                cf_search_skin = 'basic',
+                cf_connect_skin = 'basic',
+                cf_read_point = '$read_point',
+                cf_write_point = '$write_point',
+                cf_comment_point = '$comment_point',
+                cf_download_point = '$download_point',
+                cf_write_pages = '10',
+                cf_mobile_pages = '5',
+                cf_link_target = '_blank',
+                cf_delay_sec = '30',
+                cf_filter = '18아,18놈,18새끼,18뇬,18노,18것,18넘,개년,개놈,개뇬,개새,개색끼,개세끼,개세이,개쉐이,개쉑,개쉽,개시키,개자식,개좆,게색기,게색끼,광뇬,뇬,눈깔,뉘미럴,니귀미,니기미,니미,도촬,되질래,뒈져라,뒈진다,디져라,디진다,디질래,병쉰,병신,뻐큐,뻑큐,뽁큐,삐리넷,새꺄,쉬발,쉬밸,쉬팔,쉽알,스패킹,스팽,시벌,시부랄,시부럴,시부리,시불,시브랄,시팍,시팔,시펄,실밸,십8,십쌔,십창,싶알,쌉년,썅놈,쌔끼,쌩쑈,썅,써벌,썩을년,쎄꺄,쎄엑,쓰바,쓰발,쓰벌,쓰팔,씨8,씨댕,씨바,씨발,씨뱅,씨봉알,씨부랄,씨부럴,씨부렁,씨부리,씨불,씨브랄,씨빠,씨빨,씨뽀랄,씨팍,씨팔,씨펄,씹,아가리,아갈이,엄창,접년,잡놈,재랄,저주글,조까,조빠,조쟁이,조지냐,조진다,조질래,존나,존니,좀물,좁년,좃,좆,좇,쥐랄,쥐롤,쥬디,지랄,지럴,지롤,지미랄,쫍빱,凸,퍽큐,뻑큐,빠큐,ㅅㅂㄹㅁ',
+                cf_possible_ip = '',
+                cf_intercept_ip = '',
+                cf_member_skin = 'basic',
+                cf_mobile_new_skin = 'basic',
+                cf_mobile_search_skin = 'basic',
+                cf_mobile_connect_skin = 'basic',
+                cf_mobile_member_skin = 'basic',
+                cf_faq_skin = 'basic',
+                cf_mobile_faq_skin = 'basic',
+                cf_editor = 'smarteditor2',
+                cf_captcha_mp3 = 'basic',
+                cf_register_level = '2',
+                cf_register_point = '1000',
+                cf_icon_level = '2',
+                cf_leave_day = '30',
+                cf_search_part = '10000',
+                cf_email_use = '1',
+                cf_prohibit_id = 'admin,administrator,관리자,운영자,어드민,주인장,webmaster,웹마스터,sysop,시삽,시샵,manager,매니저,메니저,root,루트,su,guest,방문객',
+                cf_prohibit_email = '',
+                cf_new_del = '30',
+                cf_memo_del = '180',
+                cf_visit_del = '180',
+                cf_popular_del = '180',
+                cf_use_member_icon = '2',
+                cf_member_icon_size = '5000',
+                cf_member_icon_width = '22',
+                cf_member_icon_height = '22',
+                cf_member_img_size = '50000',
+                cf_member_img_width = '60',
+                cf_member_img_height = '60',
+                cf_login_minutes = '10',
+                cf_image_extension = '{$image_extension}',
+                cf_flash_extension = 'swf',
+                cf_movie_extension = 'asx|asf|wmv|wma|mpg|mpeg|mov|avi|mp3',
+                cf_formmail_is_member = '1',
+                cf_page_rows = '15',
+                cf_mobile_page_rows = '15',
+                cf_cert_limit = '2',
+                cf_stipulation = '해당 홈페이지에 맞는 회원가입약관을 입력합니다.',
+                cf_privacy = '해당 홈페이지에 맞는 개인정보처리방침을 입력합니다.'
+                ";
+install_query_or_fail($sql, $dblink, '기본 환경설정을 저장하지 못했습니다.', $install_table_prefixes);
+
+// 1:1문의 설정
+$sql = " insert into `{$table_prefix}qa_config`
+            ( qa_title, qa_category, qa_skin, qa_mobile_skin, qa_use_email, qa_req_email, qa_use_hp, qa_req_hp, qa_use_editor, qa_subject_len, qa_mobile_subject_len, qa_page_rows, qa_mobile_page_rows, qa_image_width, qa_upload_size, qa_insert_content )
+          values
+            ( '1:1문의', '회원|포인트', 'basic', 'basic', '1', '0', '1', '0', '1', '60', '30', '15', '15', '600', '1048576', '' ) ";
+install_query_or_fail($sql, $dblink, '1:1문의 설정을 저장하지 못했습니다.', $install_table_prefixes);
+
+// 관리자 회원가입
+$sql = " insert into `{$table_prefix}member`
+            set mb_id = '$admin_id',
+                 mb_password = '".get_encrypt_string($admin_pass)."',
+                 mb_name = '$admin_name',
+                 mb_nick = '$admin_name',
+                 mb_email = '$admin_email',
+                 mb_level = '10',
+                 mb_mailling = '1',
+                 mb_open = '1',
+                 mb_nick_date = '".G5_TIME_YMDHIS."',
+                 mb_email_certify = '".G5_TIME_YMDHIS."',
+                 mb_datetime = '".G5_TIME_YMDHIS."',
+                 mb_ip = '{$_SERVER['REMOTE_ADDR']}'
+                 ";
+install_query_or_fail($sql, $dblink, '관리자 회원 정보를 저장하지 못했습니다.', $install_table_prefixes);
+
+// 내용관리 생성
+install_query_or_fail(" insert into `{$table_prefix}content` set co_id = 'company', co_html = '1', co_subject = '회사소개', co_content= '<p align=center><b>회사소개에 대한 내용을 입력하십시오.</b></p>', co_skin = 'basic', co_mobile_skin = 'basic' ", $dblink, '회사소개 기본 내용을 저장하지 못했습니다.', $install_table_prefixes);
+install_query_or_fail(" insert into `{$table_prefix}content` set co_id = 'privacy', co_html = '1', co_subject = '개인정보 처리방침', co_content= '<p align=center><b>개인정보 처리방침에 대한 내용을 입력하십시오.</b></p>', co_skin = 'basic', co_mobile_skin = 'basic' ", $dblink, '개인정보 처리방침 기본 내용을 저장하지 못했습니다.', $install_table_prefixes);
+install_query_or_fail(" insert into `{$table_prefix}content` set co_id = 'provision', co_html = '1', co_subject = '서비스 이용약관', co_content= '<p align=center><b>서비스 이용약관에 대한 내용을 입력하십시오.</b></p>', co_skin = 'basic', co_mobile_skin = 'basic' ", $dblink, '서비스 이용약관 기본 내용을 저장하지 못했습니다.', $install_table_prefixes);
+
+// FAQ Master
+install_query_or_fail(" insert into `{$table_prefix}faq_master` set fm_id = '1', fm_subject = '자주하시는 질문' ", $dblink, 'FAQ 기본 정보를 저장하지 못했습니다.', $install_table_prefixes);
+
+// 그누보드, 영카트 통합으로 인하여 게시판그룹을 커뮤니티(community)로 생성 (NaviGator님,210624)
+// $tmp_gr_id = defined('G5_YOUNGCART_VER') ? 'shop' : 'community';
+// $tmp_gr_subject = defined('G5_YOUNGCART_VER') ? '쇼핑몰' : '커뮤니티';
+$tmp_gr_id = 'community';
+$tmp_gr_subject = '커뮤니티';
+
+// 게시판 그룹 생성
+install_query_or_fail(" insert into `{$table_prefix}group` set gr_id = '$tmp_gr_id', gr_subject = '$tmp_gr_subject' ", $dblink, '게시판 그룹을 생성하지 못했습니다.', $install_table_prefixes);
+
+// 게시판 생성
+$tmp_bo_subject = array ("공지사항", "질문답변", "자유게시판", "갤러리");
+for ($i=0; $i<count($tmp_bo_table); $i++)
+{
+
+    $bo_skin = ($tmp_bo_table[$i] === 'gallery') ? 'gallery' : 'basic';
+
+    if (in_array($tmp_bo_table[$i], array('gallery', 'qa'))) {
+        $read_bo_point = 0;
+        $write_bo_point = 5;
+        $comment_bo_point = 1;
+        $download_bo_point = 0;
+    } else {
+        $read_bo_point = $read_point;
+        $write_bo_point = $write_point;
+        $comment_bo_point = $comment_point;
+        $download_bo_point = $download_point;
     }
 
-    $sql = " insert into `{$table_prefix}config`
-                set cf_title = '".G5_VERSION."',
-                    cf_theme = 'basic',
-                    cf_admin = '$admin_id',
-                    cf_admin_email = '$admin_email',
-                    cf_admin_email_name = '".G5_VERSION.'_'.substr(base_convert(mt_rand(), 10, 36), 0, 6)."',
-                    cf_use_point = '1',
-                    cf_use_copy_log = '1',
-                    cf_login_point = '100',
-                    cf_memo_send_point = '500',
-                    cf_cut_name = '15',
-                    cf_nick_modify = '60',
-                    cf_new_skin = 'basic',
-                    cf_new_rows = '15',
-                    cf_search_skin = 'basic',
-                    cf_connect_skin = 'basic',
-                    cf_read_point = '$read_point',
-                    cf_write_point = '$write_point',
-                    cf_comment_point = '$comment_point',
-                    cf_download_point = '$download_point',
-                    cf_write_pages = '10',
-                    cf_mobile_pages = '5',
-                    cf_link_target = '_blank',
-                    cf_delay_sec = '30',
-                    cf_filter = '18아,18놈,18새끼,18뇬,18노,18것,18넘,개년,개놈,개뇬,개새,개색끼,개세끼,개세이,개쉐이,개쉑,개쉽,개시키,개자식,개좆,게색기,게색끼,광뇬,뇬,눈깔,뉘미럴,니귀미,니기미,니미,도촬,되질래,뒈져라,뒈진다,디져라,디진다,디질래,병쉰,병신,뻐큐,뻑큐,뽁큐,삐리넷,새꺄,쉬발,쉬밸,쉬팔,쉽알,스패킹,스팽,시벌,시부랄,시부럴,시부리,시불,시브랄,시팍,시팔,시펄,실밸,십8,십쌔,십창,싶알,쌉년,썅놈,쌔끼,쌩쑈,썅,써벌,썩을년,쎄꺄,쎄엑,쓰바,쓰발,쓰벌,쓰팔,씨8,씨댕,씨바,씨발,씨뱅,씨봉알,씨부랄,씨부럴,씨부렁,씨부리,씨불,씨브랄,씨빠,씨빨,씨뽀랄,씨팍,씨팔,씨펄,씹,아가리,아갈이,엄창,접년,잡놈,재랄,저주글,조까,조빠,조쟁이,조지냐,조진다,조질래,존나,존니,좀물,좁년,좃,좆,좇,쥐랄,쥐롤,쥬디,지랄,지럴,지롤,지미랄,쫍빱,凸,퍽큐,뻑큐,빠큐,ㅅㅂㄹㅁ',
-                    cf_possible_ip = '',
-                    cf_intercept_ip = '',
-                    cf_member_skin = 'basic',
-                    cf_mobile_new_skin = 'basic',
-                    cf_mobile_search_skin = 'basic',
-                    cf_mobile_connect_skin = 'basic',
-                    cf_mobile_member_skin = 'basic',
-                    cf_faq_skin = 'basic',
-                    cf_mobile_faq_skin = 'basic',
-                    cf_editor = 'smarteditor2',
-                    cf_captcha_mp3 = 'basic',
-                    cf_register_level = '2',
-                    cf_register_point = '1000',
-                    cf_icon_level = '2',
-                    cf_leave_day = '30',
-                    cf_search_part = '10000',
-                    cf_email_use = '1',
-                    cf_prohibit_id = 'admin,administrator,관리자,운영자,어드민,주인장,webmaster,웹마스터,sysop,시삽,시샵,manager,매니저,메니저,root,루트,su,guest,방문객',
-                    cf_prohibit_email = '',
-                    cf_new_del = '30',
-                    cf_memo_del = '180',
-                    cf_visit_del = '180',
-                    cf_popular_del = '180',
-                    cf_use_member_icon = '2',
-                    cf_member_icon_size = '5000',
-                    cf_member_icon_width = '22',
-                    cf_member_icon_height = '22',
-                    cf_member_img_size = '50000',
-                    cf_member_img_width = '60',
-                    cf_member_img_height = '60',
-                    cf_login_minutes = '10',
-                    cf_image_extension = '{$image_extension}',
-                    cf_flash_extension = 'swf',
-                    cf_movie_extension = 'asx|asf|wmv|wma|mpg|mpeg|mov|avi|mp3',
-                    cf_formmail_is_member = '1',
-                    cf_page_rows = '15',
-                    cf_mobile_page_rows = '15',
-                    cf_cert_limit = '2',
-                    cf_stipulation = '해당 홈페이지에 맞는 회원가입약관을 입력합니다.',
-                    cf_privacy = '해당 홈페이지에 맞는 개인정보처리방침을 입력합니다.'
+    $sql = " insert into `{$table_prefix}board`
+                set bo_table = '$tmp_bo_table[$i]',
+                    gr_id = '$tmp_gr_id',
+                    bo_subject = '$tmp_bo_subject[$i]',
+                    bo_device           = 'both',
+                    bo_admin            = '',
+                    bo_list_level       = '1',
+                    bo_read_level       = '1',
+                    bo_write_level      = '1',
+                    bo_reply_level      = '1',
+                    bo_comment_level    = '1',
+                    bo_html_level       = '1',
+                    bo_link_level       = '1',
+                    bo_count_modify     = '1',
+                    bo_count_delete     = '1',
+                    bo_upload_level     = '1',
+                    bo_download_level   = '1',
+                    bo_read_point       = '$read_bo_point',
+                    bo_write_point      = '$write_bo_point',
+                    bo_comment_point    = '$comment_bo_point',
+                    bo_download_point   = '$download_bo_point',
+                    bo_use_category     = '0',
+                    bo_category_list    = '',
+                    bo_use_sideview     = '0',
+                    bo_use_file_content = '0',
+                    bo_use_secret       = '0',
+                    bo_use_dhtml_editor = '0',
+                    bo_use_rss_view     = '0',
+                    bo_use_good         = '0',
+                    bo_use_nogood       = '0',
+                    bo_use_name         = '0',
+                    bo_use_signature    = '0',
+                    bo_use_ip_view      = '0',
+                    bo_use_list_view    = '0',
+                    bo_use_list_content = '0',
+                    bo_use_email        = '0',
+                    bo_table_width      = '100',
+                    bo_subject_len      = '60',
+                    bo_mobile_subject_len      = '30',
+                    bo_page_rows        = '15',
+                    bo_mobile_page_rows = '15',
+                    bo_new              = '24',
+                    bo_hot              = '100',
+                    bo_image_width      = '835',
+                    bo_skin             = '$bo_skin',
+                    bo_mobile_skin      = '$bo_skin',
+                    bo_include_head     = '_head.php',
+                    bo_include_tail     = '_tail.php',
+                    bo_content_head     = '',
+                    bo_content_tail     = '',
+                    bo_mobile_content_head     = '',
+                    bo_mobile_content_tail     = '',
+                    bo_insert_content   = '',
+                    bo_gallery_cols     = '4',
+                    bo_gallery_width    = '202',
+                    bo_gallery_height   = '150',
+                    bo_mobile_gallery_width = '125',
+                    bo_mobile_gallery_height= '100',
+                    bo_upload_count     = '2',
+                    bo_upload_size      = '1048576',
+                    bo_reply_order      = '1',
+                    bo_use_search       = '0',
+                    bo_order            = '0'
                     ";
-    install_query_or_fail($sql, $dblink, '기본 환경설정을 저장하지 못했습니다.', $install_table_prefixes);
+    install_query_or_fail($sql, $dblink, '게시판 기본 설정을 저장하지 못했습니다.', $install_table_prefixes);
 
-    // 1:1문의 설정
-    $sql = " insert into `{$table_prefix}qa_config`
-                ( qa_title, qa_category, qa_skin, qa_mobile_skin, qa_use_email, qa_req_email, qa_use_hp, qa_req_hp, qa_use_editor, qa_subject_len, qa_mobile_subject_len, qa_page_rows, qa_mobile_page_rows, qa_image_width, qa_upload_size, qa_insert_content )
-              values
-                ( '1:1문의', '회원|포인트', 'basic', 'basic', '1', '0', '1', '0', '1', '60', '30', '15', '15', '600', '1048576', '' ) ";
-    install_query_or_fail($sql, $dblink, '1:1문의 설정을 저장하지 못했습니다.', $install_table_prefixes);
-
-    // 관리자 회원가입
-    $sql = " insert into `{$table_prefix}member`
-                set mb_id = '$admin_id',
-                     mb_password = '".get_encrypt_string($admin_pass)."',
-                     mb_name = '$admin_name',
-                     mb_nick = '$admin_name',
-                     mb_email = '$admin_email',
-                     mb_level = '10',
-                     mb_mailling = '1',
-                     mb_open = '1',
-                     mb_nick_date = '".G5_TIME_YMDHIS."',
-                     mb_email_certify = '".G5_TIME_YMDHIS."',
-                     mb_datetime = '".G5_TIME_YMDHIS."',
-                     mb_ip = '{$_SERVER['REMOTE_ADDR']}'
-                     ";
-    install_query_or_fail($sql, $dblink, '관리자 회원 정보를 저장하지 못했습니다.', $install_table_prefixes);
-
-    // 내용관리 생성
-    install_query_or_fail(" insert into `{$table_prefix}content` set co_id = 'company', co_html = '1', co_subject = '회사소개', co_content= '<p align=center><b>회사소개에 대한 내용을 입력하십시오.</b></p>', co_skin = 'basic', co_mobile_skin = 'basic' ", $dblink, '회사소개 기본 내용을 저장하지 못했습니다.', $install_table_prefixes);
-    install_query_or_fail(" insert into `{$table_prefix}content` set co_id = 'privacy', co_html = '1', co_subject = '개인정보 처리방침', co_content= '<p align=center><b>개인정보 처리방침에 대한 내용을 입력하십시오.</b></p>', co_skin = 'basic', co_mobile_skin = 'basic' ", $dblink, '개인정보 처리방침 기본 내용을 저장하지 못했습니다.', $install_table_prefixes);
-    install_query_or_fail(" insert into `{$table_prefix}content` set co_id = 'provision', co_html = '1', co_subject = '서비스 이용약관', co_content= '<p align=center><b>서비스 이용약관에 대한 내용을 입력하십시오.</b></p>', co_skin = 'basic', co_mobile_skin = 'basic' ", $dblink, '서비스 이용약관 기본 내용을 저장하지 못했습니다.', $install_table_prefixes);
-
-    // FAQ Master
-    install_query_or_fail(" insert into `{$table_prefix}faq_master` set fm_id = '1', fm_subject = '자주하시는 질문' ", $dblink, 'FAQ 기본 정보를 저장하지 못했습니다.', $install_table_prefixes);
-
-    // 그누보드, 영카트 통합으로 인하여 게시판그룹을 커뮤니티(community)로 생성 (NaviGator님,210624)
-    // $tmp_gr_id = defined('G5_YOUNGCART_VER') ? 'shop' : 'community';
-    // $tmp_gr_subject = defined('G5_YOUNGCART_VER') ? '쇼핑몰' : '커뮤니티';
-    $tmp_gr_id = 'community';
-    $tmp_gr_subject = '커뮤니티';
-
-    // 게시판 그룹 생성
-    install_query_or_fail(" insert into `{$table_prefix}group` set gr_id = '$tmp_gr_id', gr_subject = '$tmp_gr_subject' ", $dblink, '게시판 그룹을 생성하지 못했습니다.', $install_table_prefixes);
-
-    // 게시판 생성
-    $tmp_bo_subject = array ("공지사항", "질문답변", "자유게시판", "갤러리");
-    for ($i=0; $i<count($tmp_bo_table); $i++)
-    {
-
-        $bo_skin = ($tmp_bo_table[$i] === 'gallery') ? 'gallery' : 'basic';
-
-        if (in_array($tmp_bo_table[$i], array('gallery', 'qa'))) {
-            $read_bo_point = 0;
-            $write_bo_point = 5;
-            $comment_bo_point = 1;
-            $download_bo_point = 0;
-        } else {
-            $read_bo_point = $read_point;
-            $write_bo_point = $write_point;
-            $comment_bo_point = $comment_point;
-            $download_bo_point = $download_point;
-        }
-
-        $sql = " insert into `{$table_prefix}board`
-                    set bo_table = '$tmp_bo_table[$i]',
-                        gr_id = '$tmp_gr_id',
-                        bo_subject = '$tmp_bo_subject[$i]',
-                        bo_device           = 'both',
-                        bo_admin            = '',
-                        bo_list_level       = '1',
-                        bo_read_level       = '1',
-                        bo_write_level      = '1',
-                        bo_reply_level      = '1',
-                        bo_comment_level    = '1',
-                        bo_html_level       = '1',
-                        bo_link_level       = '1',
-                        bo_count_modify     = '1',
-                        bo_count_delete     = '1',
-                        bo_upload_level     = '1',
-                        bo_download_level   = '1',
-                        bo_read_point       = '$read_bo_point',
-                        bo_write_point      = '$write_bo_point',
-                        bo_comment_point    = '$comment_bo_point',
-                        bo_download_point   = '$download_bo_point',
-                        bo_use_category     = '0',
-                        bo_category_list    = '',
-                        bo_use_sideview     = '0',
-                        bo_use_file_content = '0',
-                        bo_use_secret       = '0',
-                        bo_use_dhtml_editor = '0',
-                        bo_use_rss_view     = '0',
-                        bo_use_good         = '0',
-                        bo_use_nogood       = '0',
-                        bo_use_name         = '0',
-                        bo_use_signature    = '0',
-                        bo_use_ip_view      = '0',
-                        bo_use_list_view    = '0',
-                        bo_use_list_content = '0',
-                        bo_use_email        = '0',
-                        bo_table_width      = '100',
-                        bo_subject_len      = '60',
-                        bo_mobile_subject_len      = '30',
-                        bo_page_rows        = '15',
-                        bo_mobile_page_rows = '15',
-                        bo_new              = '24',
-                        bo_hot              = '100',
-                        bo_image_width      = '835',
-                        bo_skin             = '$bo_skin',
-                        bo_mobile_skin      = '$bo_skin',
-                        bo_include_head     = '_head.php',
-                        bo_include_tail     = '_tail.php',
-                        bo_content_head     = '',
-                        bo_content_tail     = '',
-                        bo_mobile_content_head     = '',
-                        bo_mobile_content_tail     = '',
-                        bo_insert_content   = '',
-                        bo_gallery_cols     = '4',
-                        bo_gallery_width    = '202',
-                        bo_gallery_height   = '150',
-                        bo_mobile_gallery_width = '125',
-                        bo_mobile_gallery_height= '100',
-                        bo_upload_count     = '2',
-                        bo_upload_size      = '1048576',
-                        bo_reply_order      = '1',
-                        bo_use_search       = '0',
-                        bo_order            = '0'
-                        ";
-        install_query_or_fail($sql, $dblink, '게시판 기본 설정을 저장하지 못했습니다.', $install_table_prefixes);
-
-        // 게시판 테이블 생성
-        $file = @file("../".G5_ADMIN_DIR."/sql_write.sql");
-        if ($file === false) {
-            install_fail_page(G5_ADMIN_DIR."/sql_write.sql 파일을 읽을 수 없습니다.", $dblink, $install_table_prefixes);
-        }
-
-        $file = get_db_create_replace($file);
-        $sql = implode("\n", $file);
-
-        $create_table = $table_prefix.'write_' . $tmp_bo_table[$i];
-
-        // sql_board.sql 파일의 테이블명을 변환
-        $source = array("/__TABLE_NAME__/", "/;/");
-        $target = array($create_table, "");
-        $sql = preg_replace($source, $target, $sql);
-        install_query_or_fail($sql, $dblink, '게시판 글쓰기 테이블을 생성하지 못했습니다.', $install_table_prefixes);
+    // 게시판 테이블 생성
+    $file = @file("../".G5_ADMIN_DIR."/sql_write.sql");
+    if ($file === false) {
+        install_fail_page(G5_ADMIN_DIR."/sql_write.sql 파일을 읽을 수 없습니다.", $dblink, $install_table_prefixes);
     }
+
+    $file = get_db_create_replace($file);
+    $sql = implode("\n", $file);
+
+    $create_table = $table_prefix.'write_' . $tmp_bo_table[$i];
+
+    // sql_board.sql 파일의 테이블명을 변환
+    $source = array("/__TABLE_NAME__/", "/;/");
+    $target = array($create_table, "");
+    $sql = preg_replace($source, $target, $sql);
+    install_query_or_fail($sql, $dblink, '게시판 글쓰기 테이블을 생성하지 못했습니다.', $install_table_prefixes);
 }
 
 if($g5_shop_install) {
@@ -556,11 +530,6 @@ if($g5_shop_install) {
                     ";
     install_query_or_fail($sql, $dblink, '쇼핑몰 기본 설정을 저장하지 못했습니다.', $install_table_prefixes);
 }
-?>
-
-        <li>DB설정 완료</li>
-
-<?php
 //-------------------------------------------------------------------------------------------------
 
 // 디렉토리 생성
@@ -605,11 +574,6 @@ if($g5_shop_install) {
         }
     }
 }
-?>
-
-        <li>데이터 디렉토리 생성 완료</li>
-
-<?php
 //-------------------------------------------------------------------------------------------------
 
 // 최신 기본 스키마를 생성한 설치에서만 배포 시점의 이력을 등록한다.
@@ -718,11 +682,7 @@ if ($install_file_write_error || !$install_file_closed) {
     install_fail_page($file." 파일에 DB 설정을 저장하지 못했습니다.\ndata 디렉토리 용량과 쓰기 권한을 확인해 주십시오.", $dblink, $install_table_prefixes);
 }
 @chmod($file, G5_FILE_PERMISSION);
-?>
 
-        <li>DB설정 파일 생성 완료 (<?php echo $file ?>)</li>
-
-<?php
 // data 디렉토리 및 하위 디렉토리에서는 .htaccess .htpasswd .php .phtml .html .htm .inc .cgi .pl .phar 파일을 실행할수 없게함.
 // 확장자 없는 업로드 파일을 브라우저가 문서로 추측하지 않도록 nosniff 헤더를 붙인다(mod_headers 사용 시, KVE-2026-3495).
 $htaccess_file = $data_path.'/.htaccess';
@@ -762,34 +722,29 @@ if (!empty($_POST['use_rewrite'])) {
 
     if (update_rewrite_rules(install_site_url())) {
         install_query_or_fail(" update `{$table_prefix}config` set cf_bbs_rewrite = '1' ", $dblink, '짧은 주소를 설정하지 못했습니다.', $install_table_prefixes);
-        echo '<li>짧은 주소 설정 완료</li>'.PHP_EOL;
     }
 }
 
-//-------------------------------------------------------------------------------------------------
+install_page_head('설치가 완료되었습니다', 3);
 ?>
-    </ol>
-
-    <p>축하합니다. <?php echo G5_VERSION ?> 설치가 완료되었습니다.</p>
-
+<h1>설치가 완료되었습니다</h1>
+<p class="ins_lead">관리자 아이디 <strong><?php echo install_html_escape($admin_id); ?></strong> 로 로그인하세요.</p>
+<div class="ins_card">
+    <h2>먼저 해 두면 좋은 것</h2>
+    <ul class="ins_todo">
+        <li>환경설정에서 사이트 이름과 색상 정하기</li>
+        <li>메뉴와 게시판 만들기</li>
+        <li>config.php의 G5_DOMAIN에 사이트 주소 적기<small>비밀번호 찾기 메일을 보내려면 필요합니다.</small></li>
+    </ul>
 </div>
-
-<div class="ins_inner">
-
-    <h2>환경설정 변경은 다음의 과정을 따르십시오.</h2>
-
-    <ol>
-        <li>메인화면으로 이동</li>
-        <li>관리자 로그인</li>
-        <li>관리자 모드 접속</li>
-        <li>환경설정 메뉴의 기본환경설정 페이지로 이동</li>
-    </ol>
-
-    <div class="inner_btn">
-        <a href="../index.php">새로운 그누보드5로 이동</a>
-    </div>
-
+<?php if ($install_notices) { ?>
+<div class="ins_card">
+    <?php foreach ($install_notices as $notice) { ?>
+    <p><?php echo install_html_escape($notice); ?></p>
+    <?php } ?>
 </div>
-
+<?php } ?>
+<a class="ins_btn" href="../<?php echo G5_BBS_DIR; ?>/login.php?url=<?php echo urlencode('../'.G5_ADMIN_DIR.'/'); ?>">관리자로 로그인</a>
+<a class="ins_btn sub" href="../">사이트 보기</a>
 <?php
-include_once ('./install.inc2.php');
+install_page_tail();

@@ -204,39 +204,30 @@ if (file_exists($dbconfig_file)) {
     }
 } else {
 ?>
-
 <!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>오류! <?php echo G5_VERSION ?> 설치하기</title>
-<link rel="stylesheet" href="install/install.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title><?php echo G5_RESPONSIVE_NAME; ?> 설치하기</title>
+<link rel="stylesheet" href="<?php echo G5_URL; ?>/install/install.css?ver=<?php echo G5_RESPONSIVE_VER; ?>">
 </head>
 <body>
-
-<div id="ins_bar">
-    <span id="bar_img">GNUBOARD5</span>
-    <span id="bar_txt">Message</span>
+<div class="ins_wrap">
+<header class="ins_head">
+    <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>O<small>2</small></b></strong>
+    <span><?php echo G5_RESPONSIVE_VER; ?></span>
+</header>
+<main>
+<h1>설치를 시작해 주세요</h1>
+<p class="ins_lead">아직 설치하지 않은 사이트입니다.</p>
+<div class="ins_card"><p>이미 설치한 사이트라면 <strong><?php echo G5_DATA_DIR.'/'.G5_DBCONFIG_FILE; ?></strong> 파일이 있는지 확인해 주세요.</p></div>
+<a class="ins_btn" href="<?php echo G5_URL; ?>/install/">설치하기</a>
+</main>
 </div>
-<h1>그누보드5를 먼저 설치해주십시오.</h1>
-<div class="ins_inner">
-    <p>다음 파일을 찾을 수 없습니다.</p>
-    <ul>
-        <li><strong><?php echo G5_DATA_DIR.'/'.G5_DBCONFIG_FILE ?></strong></li>
-    </ul>
-    <p>그누보드 설치 후 다시 실행하시기 바랍니다.</p>
-    <div class="inner_btn">
-        <a href="<?php echo G5_URL; ?>/install/"><?php echo G5_VERSION ?> 설치하기</a>
-    </div>
-</div>
-<div id="ins_ft">
-    <strong>GNUBOARD5</strong>
-    <p>GPL! OPEN SOURCE GNUBOARD</p>
-</div>
-
 </body>
 </html>
-
 <?php
     exit;
 }

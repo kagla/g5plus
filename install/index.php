@@ -4,54 +4,60 @@
 $g5_path['path'] = '..';
 include_once('install_common.php');
 include_once ('../config.php');
-$title = G5_VERSION." 라이센스 확인 1/3";
 include_once ('./install.inc.php');
+require_once('./library.check.php');
+
+$missing = array();
+$recommended = array();
+foreach ($install_library_checks as $check) {
+    if ($check['ok']) continue;
+    if ($check['required']) $missing[] = $check;
+    else $recommended[] = $check;
+}
+$ready = !$missing && $data_problem === '';
+
+install_page_head($ready ? '확인' : '서버 설정이 필요합니다', 0);
 ?>
+<h1><?php echo $ready ? '설치할 준비가 됐습니다' : '서버 설정이 필요합니다'; ?></h1>
+<p class="ins_lead"><?php echo $ready ? '설치에 필요한 것이 모두 있습니다.' : '아래를 고친 뒤 다시 확인해 주세요.'; ?></p>
 
-<?php
-if ($exists_data_dir && $write_data_dir) {
-    // 필수 모듈 체크
-    require_once('./library.check.php');
-    if (empty($install_library_required_missing)) {
-?>
-<form action="./install_config.php" method="post" onsubmit="return frm_submit(this);">
-
-<div class="ins_inner">
-    <p>
-        <strong class="st_strong">라이센스(License) 내용을 반드시 확인하십시오.</strong><br>
-        라이센스에 동의하시는 경우에만 설치가 진행됩니다.
-    </p>
-
-    <div class="ins_ta ins_license">
-        <textarea id="ins_license" readonly><?php echo implode('', file('../LICENSE.txt')); ?></textarea>
-    </div>
-
-    <div id="ins_agree">
-        <label for="agree">동의합니다.</label>
-        <input type="checkbox" name="agree" value="동의함" id="agree">
-    </div>
-
-    <div class="inner_btn">
-        <input type="submit" value="다음">
-    </div>
+<div class="ins_card">
+    <h2>서버 확인</h2>
+    <ul class="ins_rows">
+        <li><span>PHP <?php echo install_html_escape(PHP_VERSION); ?></span><b>사용 가능</b></li>
+        <li><span>필요한 PHP 기능</span><?php echo $missing ? '<b class="bad">꺼진 것 있음</b>' : '<b>모두 켜짐</b>'; ?></li>
+        <li><span>파일을 저장할 <?php echo G5_DATA_DIR; ?> 폴더</span><?php echo $data_problem !== '' ? '<b class="bad">쓸 수 없음</b>' : '<b>쓸 수 있음</b>'; ?></li>
+    </ul>
+    <?php if ($data_problem !== '') { ?>
+    <p class="ins_hint"><?php echo install_html_escape($data_problem); ?></p>
+    <?php } ?>
+    <?php if ($missing) { ?>
+    <p class="ins_hint">호스팅 관리 화면에서 아래 PHP 확장을 켜거나, 호스팅 업체에 요청하세요.</p>
+    <?php } ?>
+    <?php foreach ($missing as $check) { ?>
+    <p class="ins_hint"><strong><?php echo $check['name']; ?></strong> <?php echo $check['message']; ?></p>
+    <?php } ?>
+    <?php if ($recommended) { ?>
+    <details>
+        <summary>꺼져 있지만 설치할 수 있는 기능 <?php echo count($recommended); ?>개</summary>
+        <?php foreach ($recommended as $check) { ?>
+        <p class="ins_hint"><strong><?php echo $check['name']; ?></strong> <?php echo $check['message']; ?></p>
+        <?php } ?>
+    </details>
+    <?php } ?>
 </div>
 
+<?php if ($ready) { ?>
+<form action="./install_config.php" method="post">
+<div class="ins_card">
+    <h2 id="ins_license_title">라이선스</h2>
+    <div class="ins_license" tabindex="0" role="region" aria-labelledby="ins_license_title"><?php echo htmlspecialchars((string) file_get_contents('../LICENSE.txt'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+    <label class="ins_chk"><input type="checkbox" name="agree" value="동의함" id="agree" required><span>라이선스에 동의합니다</span></label>
+</div>
+<button type="submit" class="ins_btn">다음</button>
 </form>
-
-<script>
-function frm_submit(f)
-{
-    if (!f.agree.checked) {
-        alert("라이센스 내용에 동의하셔야 설치가 가능합니다.");
-        return false;
-    }
-    return true;
-}
-</script>
+<?php } else { ?>
+<a class="ins_btn" href="./">다시 확인</a>
+<?php } ?>
 <?php
-    }
-} // if
-?>
-
-<?php
-include_once ('./install.inc2.php');
+install_page_tail();

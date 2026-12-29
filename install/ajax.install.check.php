@@ -51,14 +51,14 @@ if (!$db_check[0]) {
     die(install_json_msg($db_check[1]));
 }
 
-$table_check_error = '';
-$table_exists = install_table_exists($dblink, $table_prefix.'config', $table_check_error);
-if ($table_check_error) {
+// 쇼핑몰 테이블도 같은 접두사로 시작하므로 함께 찾는다.
+$tables = install_find_tables($dblink, array($table_prefix));
+if ($tables === false) {
     die(install_json_msg('테이블 존재 여부를 확인하지 못했습니다. DB 계정 권한을 확인해 주십시오.'));
 }
 
-if ($table_exists) {
-    die(install_json_msg('주의! 이미 테이블이 존재하므로, 기존 DB 자료가 망실됩니다. 계속 진행하겠습니까?', 'exists'));
+if ($tables) {
+    die(json_encode(array('error' => '', 'success' => '', 'exists' => '1', 'count' => count($tables), 'suggest' => install_suggest_prefix($dblink))));
 }
 
 die(install_json_msg('ok', 'success'));
