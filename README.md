@@ -118,4 +118,6 @@
 
 ## 라이선스
 
-라이선스 전문과 적용 조건은 [`LICENSE.txt`](LICENSE.txt)를 확인하십시오.
+그누O2는 [MIT 라이선스](LICENSE.txt)로 배포합니다. 저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다.
+
+PHPExcel, PHPMailer, SmartEditor2, 결제 모듈처럼 함께 들어 있는 외부 프로그램은 각자의 라이선스를 따릅니다. [외부 프로그램 목록](THIRD-PARTY-LICENSES.md)을 확인하십시오. 0.9.0은 LGPL 2.1로 배포했습니다.

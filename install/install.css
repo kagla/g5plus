@@ -38,7 +38,8 @@ h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
 .ins_todo li {padding:9px 0}
 .ins_todo small {display:block;color:var(--text-3);font-size:14px}
 
-.ins_license {height:170px;margin-bottom:8px;padding:14px;overflow:auto;border-radius:10px;background:var(--soft);color:var(--text-2);font-size:14px;white-space:pre-wrap}
+.ins_license_sum {margin-bottom:12px;color:var(--text-2);font-size:15px}
+.ins_license {height:170px;margin-bottom:8px;padding:14px;overflow:auto;border-radius:10px;background:var(--soft);color:var(--text-2);font-size:14px;white-space:pre-line}
 
 .ins_field {margin-top:16px}
 .ins_card h2 + .ins_field {margin-top:0}

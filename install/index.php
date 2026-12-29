@@ -50,9 +50,11 @@ install_page_head($ready ? '확인' : '서버 설정이 필요합니다', 0);
 <?php if ($ready) { ?>
 <form action="./install_config.php" method="post">
 <div class="ins_card">
-    <h2 id="ins_license_title">라이선스</h2>
+    <h2 id="ins_license_title">MIT 라이선스</h2>
+    <p class="ins_license_sum">저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다. 보증은 하지 않습니다.</p>
     <div class="ins_license" tabindex="0" role="region" aria-labelledby="ins_license_title"><?php echo htmlspecialchars((string) file_get_contents('../LICENSE.txt'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
     <label class="ins_chk"><input type="checkbox" name="agree" value="동의함" id="agree" required><span>라이선스에 동의합니다</span></label>
+    <p class="ins_hint">함께 들어 있는 외부 프로그램은 각자의 라이선스를 따릅니다. 목록은 THIRD-PARTY-LICENSES.md 파일에 있습니다.</p>
 </div>
 <button type="submit" class="ins_btn">다음</button>
 </form>
