@@ -163,6 +163,7 @@ button:disabled {opacity:.5;cursor:default}
     <button type="button" class="main" data-do="retry">다시 시도</button>
     <button type="button" data-do="rollback">이전 파일로 되돌리기</button>
     <button type="button" data-do="finish">그대로 마치기</button>
+    <p class="sub">쇼핑몰을 쓰면 끝난 뒤 가상계좌 입금 내역을 결제사 관리자 화면에서 확인해 주세요. 오래 멈춰 있으면 결제사가 입금 통보를 다시 보내지 않을 수 있습니다.</p>
 </div>
 <script>
 (function () {

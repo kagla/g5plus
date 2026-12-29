@@ -164,6 +164,14 @@ if ($version !== '') {
     $review = g5_update_review($version, $latest);
 }
 
+// 점검하는 동안 결제사의 입금 통보를 받지 못한 시간. 쇼핑몰을 쓸 때만 안내한다.
+$deposit_check = '';
+if ($result && in_array($result['step'], array('done', 'reverted'), true) && defined('G5_USE_SHOP') && G5_USE_SHOP) {
+    $from = strtotime($result['started_at']);
+    $to = strtotime($result['ended_at']) + 59; // 분까지만 보이므로 올려서 적는다.
+    $deposit_check = date('Y-m-d H:i', $from) . '부터 ' . date(date('Ymd', $from) === date('Ymd', $to) ? 'H:i' : 'Y-m-d H:i', $to) . '까지 들어온 가상계좌 입금이 주문에 반영됐는지 결제사 관리자 화면과 비교해 주세요. 결제사가 통보를 다시 보내므로 늦게 반영될 수 있습니다.';
+}
+
 $g5['title'] = '버전 업데이트';
 require_once './admin.head.php';
 ?>
@@ -191,9 +199,11 @@ require_once './admin.head.php';
         <?php foreach ($latest && $latest['version'] === $result['to'] ? $latest['notices'] : array() as $notice) { ?><div class="upd_row"><b>할 일</b><div><?php echo update_h($notice); ?></div></div><?php } ?>
     </div>
     <p class="upd_note">회원가입, 글쓰기, 주문 화면이 잘 열리는지 확인해 주세요.<?php if ($result['theme'] !== '' && $result['theme'] !== 'basic') { ?> 쓰는 테마(<?php echo update_h($result['theme']); ?>)의 화면도 확인해 주세요.<?php } ?></p>
+    <?php if ($deposit_check !== '') { ?><p class="upd_note"><?php echo update_h($deposit_check); ?></p><?php } ?>
     <?php } elseif ($result['step'] === 'reverted') { ?>
     <h2 class="upd_title upd_fail">업데이트하지 못해 이전 파일로 되돌렸습니다</h2>
     <p class="upd_note">사이트는 <?php echo update_h($result['from']); ?> 버전으로 열려 있습니다.<?php if ($result['migrate_started'] && $result['pending']) { ?> DB에는 새 버전의 변경이 남아 있을 수 있지만 이전 버전이 그대로 동작합니다.<?php } ?><?php if ($result['error'] !== '') { ?><br>이유: <?php echo update_h($result['error']); ?><?php } ?></p>
+    <?php if ($deposit_check !== '') { ?><p class="upd_note"><?php echo update_h($deposit_check); ?></p><?php } ?>
     <?php } else { ?>
     <h2 class="upd_title upd_fail">업데이트를 시작하지 못했습니다</h2>
     <p class="upd_note">사이트는 바뀌지 않았습니다.<br>이유: <?php echo update_h($result['error']); ?></p>
@@ -372,7 +382,7 @@ $release = $review['release'];
     <?php } ?>
     <label for="upd_pass">최고관리자 비밀번호</label>
     <input type="password" name="pass" id="upd_pass" class="frm_input" autocomplete="current-password" required>
-    <p class="upd_sub">업데이트하는 동안 방문자에게 점검 안내가 나오고, 결제사의 입금 통보도 받지 못합니다. 주문이 적은 시간에 해 주세요.<br>관리자 화면이 열리지 않으면 <?php echo update_h((string) parse_url(G5_ADMIN_URL, PHP_URL_PATH)); ?>/update_run.php 에서 같은 비밀번호로 이어갑니다.</p>
+    <p class="upd_sub">업데이트하는 동안 방문자에게 점검 안내가 나옵니다.<?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?> 결제사의 가상계좌 입금 통보도 받지 못하므로 주문이 적은 시간에 해 주세요. 받지 못한 통보는 결제사가 나중에 다시 보냅니다.<?php if ($default['de_pg_service'] === 'nicepay') { ?> 나이스페이는 가맹점관리자의 가맹점정보에서 재전송 간격을 10분, 횟수를 10회로 정해 두세요.<?php } ?><?php } ?><br>관리자 화면이 열리지 않으면 <?php echo update_h((string) parse_url(G5_ADMIN_URL, PHP_URL_PATH)); ?>/update_run.php 에서 같은 비밀번호로 이어갑니다.</p>
 </div>
 <div class="btn_save">
     <p class="upd_msg">아직 사이트는 바뀌지 않았습니다.</p>
