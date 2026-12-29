@@ -309,7 +309,7 @@ if ($w == '' || $w == 'r') {
             alert('이름은 필히 입력하셔야 합니다.');
         $wr_password = get_encrypt_string($wr_password);
         $wr_email = get_email_address(trim($_POST['wr_email']));
-        $wr_homepage = addslashes(clean_xss_tags(stripslashes($wr_homepage)));
+        $wr_homepage = ''; // 비회원에게는 홈페이지를 받지 않는다.
     }
 
     if ($w == 'r') {
@@ -421,6 +421,7 @@ if ($w == '' || $w == 'r') {
         $wr_name = addslashes(clean_xss_tags(stripslashes(trim($_POST['wr_name']))));
         $wr_name = preg_replace("#[\\\]+$#", "", $wr_name);
         $wr_email = get_email_address(trim($_POST['wr_email']));
+        $wr_homepage = addslashes(clean_xss_tags($wr['wr_homepage']));
     }
 
     $sql_password = $wr_password ? " , wr_password = '".get_encrypt_string($wr_password)."' " : "";

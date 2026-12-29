@@ -203,7 +203,7 @@ if ($is_guest || ($is_admin && $w == 'u' && $member['mb_id'] !== $write['mb_id']
     $is_name = true;
     $is_password = true;
     $is_email = true;
-    $is_homepage = true;
+    $is_homepage = !$is_guest; // 비회원에게는 받지 않고, 관리자는 전에 적힌 것을 고칠 수 있다.
 }
 
 $is_category = false;
