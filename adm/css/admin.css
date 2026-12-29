@@ -798,6 +798,10 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
 .upd_row > b {flex:none;min-width:56px}
 .upd_row > div {flex:1 1 200px;min-width:0}
 .upd_check {display:flex;align-items:center;gap:10px}
+/* 버전 번호: 지금 쓰는 버전은 회색, 최신 버전은 초록, 배포가 취소된 버전은 빨강 */
+.upd_ver {display:inline-block;margin-right:4px;padding:1px 10px;border-radius:4px;background:var(--surface-3);color:var(--text-2);font-weight:600}
+.upd_ver.is_new {background:var(--ok-soft);color:var(--ok)}
+.upd_ver.is_bad {background:var(--danger-soft);color:var(--danger)}
 .upd_sub {color:var(--text-3);font-size:13px}
 .upd_ok {color:var(--ok)}
 .upd_warn {color:var(--warn)}

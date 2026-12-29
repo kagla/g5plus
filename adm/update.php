@@ -96,11 +96,13 @@ $current = null;
 foreach ($latest ? $latest['history'] : array() as $row) {
     if ($row['version'] === G5_RESPONSIVE_VER) $current = $row;
 }
+// 지금 버전의 색: 취소된 버전은 빨강, 새 버전이 있으면 회색, 최신이면 최신 버전과 같은 초록
+$current_class = $current && $current['withdrawn'] ? ' is_bad' : ($latest && !$newer ? ' is_new' : '');
 ?>
 <div class="upd_list">
-    <div class="upd_row"><b>지금 버전</b><div><?php echo G5_RESPONSIVE_VER; ?> <span class="upd_sub">공식 <?php echo G5_GNUBOARD_VER; ?></span></div></div>
+    <div class="upd_row"><b>지금 버전</b><div><span class="upd_ver<?php echo $current_class; ?>"><?php echo G5_RESPONSIVE_VER; ?></span> <span class="upd_sub">공식 <?php echo G5_GNUBOARD_VER; ?></span></div></div>
     <div class="upd_row"><b>최신 버전</b>
-        <div><?php if ($latest) { echo $latest['version']; ?> <span class="upd_sub">공식 <?php echo $latest['gnuboard_version']; ?></span><?php } else { echo $state['none'] ? '아직 나온 버전이 없습니다' : '확인하지 못했습니다'; } ?></div>
+        <div><?php if ($latest) { ?><span class="upd_ver is_new"><?php echo $latest['version']; ?></span> <span class="upd_sub">공식 <?php echo $latest['gnuboard_version']; ?></span><?php } else { echo $state['none'] ? '아직 나온 버전이 없습니다' : '확인하지 못했습니다'; } ?></div>
         <form method="post" action="<?php echo $page_url; ?>" class="upd_check">
             <input type="hidden" name="token" value="<?php echo get_admin_token(); ?>">
             <span class="upd_sub"><?php echo $state['checked_at'] ? '마지막 확인 ' . date('m-d H:i', $state['checked_at']) : ''; ?></span>
