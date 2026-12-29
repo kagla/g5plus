@@ -2004,7 +2004,7 @@ function view_file_link($file, $width, $height, $content='')
 // {img:0} ... {img:n} 과 같은 형식
 function view_image($view, $number, $attribute)
 {
-    if ($view['file'][$number]['view'])
+    if (!empty($view['file'][$number]['view']))
         return preg_replace("/>$/", " $attribute>", $view['file'][$number]['view']);
     else
         //return "{".$number."번 이미지 없음}";

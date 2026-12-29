@@ -9,11 +9,16 @@ auth_check_menu($auth, $sub_menu, "d");
 check_admin_token();
 
 $msg = "";
+$chk = isset($_POST['chk']) && is_array($_POST['chk']) ? array_values($_POST['chk']) : array();
+if (!$chk || !isset($_POST['mb_id']) || !is_array($_POST['mb_id'])) {
+    alert('삭제할 회원을 하나 이상 선택해 주십시오.');
+}
 for ($i = 0; $i < count($chk); $i++) {
     // 실제 번호를 넘김
-    $k = $_POST['chk'][$i];
+    $k = is_scalar($chk[$i]) ? (int) $chk[$i] : -1;
 
-    $mb = get_member($_POST['mb_id'][$k]);
+    $mb = isset($_POST['mb_id'][$k]) && is_string($_POST['mb_id'][$k]) ? get_member($_POST['mb_id'][$k]) : array();
+    if (!isset($mb['mb_id'])) $mb['mb_id'] = '';
 
     if (!$mb['mb_id']) {
         $msg .= "{$mb['mb_id']} : 회원자료가 존재하지 않습니다.\\n";

@@ -4,6 +4,9 @@ global $lo_url;
 
 include_once('./_common.php');
 
+$error = isset($error) ? $error : '';
+$post = isset($post) ? $post : '';
+
 if($error) {
     $g5['title'] = "오류안내 페이지";
 } else {

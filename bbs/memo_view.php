@@ -35,6 +35,9 @@ $sql = " select * from {$g5['memo_table']}
             where me_id = '$me_id'
             and me_{$kind}_mb_id = '{$member['mb_id']}' ";
 $memo = sql_fetch($sql);
+if (empty($memo['me_id'])) {
+    alert('쪽지가 없거나 이미 삭제되었습니다.', G5_BBS_URL.'/memo.php?kind='.$kind);
+}
 
 $token = g5_get_form_token('memo_delete', $member['mb_id']);
 $del_link = 'memo_delete.php?me_id='.$memo['me_id'].'&amp;token='.$token.'&amp;kind='.$kind;

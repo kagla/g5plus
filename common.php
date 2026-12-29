@@ -478,6 +478,10 @@ if (preg_match('#/'.G5_BBS_DIR.'/[^/]+$#', $_SERVER['SCRIPT_NAME'])) {
         'reg_mb_id', 'reg_mb_nick', 'reg_mb_email', 'reg_mb_hp', 'reg_mb_recommend', 'captcha_key', 'token', 'uid', 'od_id', 'od_pwd',
         'wr_name', 'wr_password', 'wr_email', 'wr_subject', 'wr_content', 'ca_name', 'form', 'type'));
 }
+// 주소로 받는 번호·날짜에 배열이 넘어오면 오류 화면(500) 대신 값이 없는 것으로 본다.
+foreach (array('it_id', 'od_id', 'mb_id', 'gr_id', 'is_id', 'iq_id', 'fr_date', 'to_date', 'fn', 'info', 'mb_md5', 'mb_no', 'mb_nonce', 'provider') as $g5_key) {
+    if (isset($_GET[$g5_key]) && !is_scalar($_GET[$g5_key])) $g5_scalar_keys[] = $g5_key;
+}
 foreach ($g5_scalar_keys as $g5_key) {
     if (isset($_REQUEST[$g5_key]) && !is_scalar($_REQUEST[$g5_key])) {
         unset($_REQUEST[$g5_key], $_GET[$g5_key], $_POST[$g5_key]);

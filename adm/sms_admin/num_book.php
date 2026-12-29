@@ -97,7 +97,7 @@ function book_all_checked(chk)
 
 function no_hp_click(val)
 {
-    var url = './num_book.php?bg_no=<?php echo $bg_no?>&st=<?php echo $st?>&sv=<?php echo $sv?>';
+    var url = './num_book.php?bg_no=<?php echo $bg_no?>&st=<?php echo $st?>&sv=<?php echo urlencode(stripslashes($sv))?>';
 
     if (val == true)
         location.href = url + '&no_hp=yes';

@@ -116,7 +116,7 @@ function main_member_export($params)
     }
     
     member_export_write_log($params, array('success' => true, 'total' => $total, 'files' => $fileList, 'zip' => isset($zipFileName) ? $zipFileName : null));
-    member_export_send_progress("done", "", 2, $total, $total, $pages, $pages, $fileList, $zipFileName);                
+    member_export_send_progress("done", "", 2, $total, $total, isset($pages) ? $pages : 1, isset($pages) ? $pages : 1, $fileList, isset($zipFileName) ? $zipFileName : null);                
 }
 
 /**

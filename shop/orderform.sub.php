@@ -1,6 +1,6 @@
 <?php
-include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
+include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
 include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 
 // 화면은 theme/테마명/shop/orderform.php 한 벌을 PC와 모바일이 함께 쓰고,

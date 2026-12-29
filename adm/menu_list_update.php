@@ -10,6 +10,11 @@ if ($is_admin != 'super') {
 
 check_admin_token();
 
+// 잘못된 요청이면 기존 메뉴를 지우기 전에 멈춘다.
+if (isset($_POST['code']) && !is_array($_POST['code'])) {
+    alert('올바른 방법으로 이용해 주십시오.');
+}
+
 // 이전 메뉴정보 삭제
 $sql = " delete from {$g5['menu_table']} ";
 sql_query($sql);
