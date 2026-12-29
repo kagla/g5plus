@@ -80,28 +80,8 @@ html[data-color="dark"] {
 /* 강조색
    link 는 글자, primary 는 흰 글자를 올리는 바탕, point 는 테두리와 막대처럼 글자가 없는 곳에 쓴다. */
 
-/* 빨강 (기본) */
+/* 파랑 (기본) */
 :root {
-    --link:#c4203a;
-    --primary:#c4203a;
-    --primary-hover:#a51b31;
-    --primary-soft:#fdecee;
-    --primary-line:#f8aeb9;
-    --point:#ee3f58;
-    --focus:#f9b6c0;
-}
-html[data-color="dark"] {
-    --link:#f3798a;
-    --primary:#c82d46;
-    --primary-hover:#ac273c;
-    --primary-soft:#391d21;
-    --primary-line:#832b38;
-    --point:#ee3f58;
-    --focus:#982f3e;
-}
-
-/* 파랑 */
-html[data-accent="blue"] {
     --link:#1560d4;
     --primary:#1560d4;
     --primary-hover:#1251b2;
@@ -110,7 +90,7 @@ html[data-accent="blue"] {
     --point:#2f80ff;
     --focus:#b0cfff;
 }
-html[data-accent="blue"][data-color="dark"] {
+html[data-color="dark"] {
     --link:#6da6ff;
     --primary:#1c65d5;
     --primary-hover:#1857b7;
@@ -118,6 +98,26 @@ html[data-accent="blue"][data-color="dark"] {
     --primary-line:#234c8b;
     --point:#2f80ff;
     --focus:#2556a2;
+}
+
+/* 빨강 */
+html[data-accent="red"] {
+    --link:#c4203a;
+    --primary:#c4203a;
+    --primary-hover:#a51b31;
+    --primary-soft:#fdecee;
+    --primary-line:#f8aeb9;
+    --point:#ee3f58;
+    --focus:#f9b6c0;
+}
+html[data-accent="red"][data-color="dark"] {
+    --link:#f3798a;
+    --primary:#c82d46;
+    --primary-hover:#ac273c;
+    --primary-soft:#391d21;
+    --primary-line:#832b38;
+    --point:#ee3f58;
+    --focus:#982f3e;
 }
 
 /* 초록 */

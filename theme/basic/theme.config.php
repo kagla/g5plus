@@ -18,8 +18,8 @@ if(! defined('G5_THEME_FONT_URL')) define('G5_THEME_FONT_URL', 'https://cdn.jsde
 // 관리자화면 > 환경설정 > 테마설정에서 고를 수 있는 강조색. 맨 위의 색이 기본값이다.
 // 실제 색은 css/color.css 의 html[data-accent="이름"] 에 있다. 색을 더하려면 두 곳에 같은 이름으로 추가한다.
 $theme_colors = array(
-    'red'    => array('빨강', '#c4203a', '#ee3f58'),
     'blue'   => array('파랑', '#1560d4', '#2f80ff'),
+    'red'    => array('빨강', '#c4203a', '#ee3f58'),
     'green'  => array('초록', '#0f7a3d', '#1fae59'),
     'violet' => array('보라', '#6a35c9', '#8b5cf6'),
     'orange' => array('주황', '#b83a05', '#ff6a13'),

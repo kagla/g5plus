@@ -111,7 +111,7 @@ $steps = array('download' => '새 버전 내려받기', 'backup' => '바뀔 파�
 <meta name="color-scheme" content="light dark">
 <title>버전 업데이트</title>
 <style>
-:root {--bg:#fff;--text:#1b1b1b;--sub:#666;--line:#e4e4e4;--ink:#1b1b1b;--soft:#f6f6f6;--btn:#ebebeb;--btn-line:#d2d2d2;--primary:#c4203a;--ok:#1a7b39;--danger:#c81e1e}
+:root {--bg:#fff;--text:#1b1b1b;--sub:#666;--line:#e4e4e4;--ink:#1b1b1b;--soft:#f6f6f6;--btn:#ebebeb;--btn-line:#d2d2d2;--primary:#1560d4;--ok:#1a7b39;--danger:#c81e1e}
 @media (prefers-color-scheme:dark) {:root {--bg:#171717;--text:#f0f0f0;--sub:#ababab;--line:#333;--ink:#d6d6d6;--soft:#222;--btn:#333;--btn-line:#4a4a4a;--ok:#6fd391;--danger:#ff8f88}}
 :root[data-color="light"] {color-scheme:light;--bg:#fff;--text:#1b1b1b;--sub:#666;--line:#e4e4e4;--ink:#1b1b1b;--soft:#f6f6f6;--btn:#ebebeb;--btn-line:#d2d2d2;--ok:#1a7b39;--danger:#c81e1e}
 :root[data-color="dark"] {color-scheme:dark;--bg:#171717;--text:#f0f0f0;--sub:#ababab;--line:#333;--ink:#d6d6d6;--soft:#222;--btn:#333;--btn-line:#4a4a4a;--ok:#6fd391;--danger:#ff8f88}
@@ -134,7 +134,7 @@ input {width:100%;max-width:280px;height:44px;padding:0 12px;border:1px solid va
 button {height:44px;margin:12px 6px 0 0;padding:0 18px;border:1px solid var(--btn-line);border-radius:4px;background:var(--btn);color:var(--text);font:inherit;cursor:pointer}
 button.main {border-color:var(--primary);background:var(--primary);color:#fff;font-weight:600}
 button:disabled {opacity:.5;cursor:default}
-:focus-visible {outline:2px solid #ee3f58;outline-offset:2px}
+:focus-visible {outline:2px solid #2f80ff;outline-offset:2px}
 [hidden] {display:none !important}
 </style>
 </head>
