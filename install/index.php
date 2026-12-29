@@ -1,11 +1,4 @@
 <?php
-// 설치하는 동안 주소가 /install/ 로만 보이도록 다음 단계도 이 파일에서 연다.
-$install_steps = array('config' => './install_config.php', 'install' => './install_db.php');
-if (isset($_POST['step']) && is_string($_POST['step']) && isset($install_steps[$_POST['step']])) {
-    include $install_steps[$_POST['step']];
-    exit;
-}
-
 @header('Content-Type: text/html; charset=utf-8');
 @header('X-Robots-Tag: noindex');
 $g5_path['path'] = '..';
@@ -51,8 +44,7 @@ install_page_head($ready ? '확인' : '서버 설정이 필요합니다', 0);
 </div>
 
 <?php if ($ready) { ?>
-<form action="./" method="post">
-<input type="hidden" name="step" value="config">
+<form action="info/" method="post">
 <div class="ins_card">
     <h2 id="ins_license_title">MIT 라이선스</h2>
     <p class="ins_license_sum">저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다. 보증은 하지 않습니다.</p>

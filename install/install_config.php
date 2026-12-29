@@ -15,7 +15,7 @@ include_once ('./install.inc.php');
 
 // 라이선스에 동의하지 않았거나 서버 설정이 남아 있으면 첫 화면으로 보낸다.
 if (!isset($_POST['agree']) || $_POST['agree'] !== '동의함' || $data_problem !== '') {
-    header('Location: ./');
+    header('Location: '.(defined('G5_INSTALL_STEP_DIR') ? '../' : './'));
     exit;
 }
 
@@ -28,8 +28,7 @@ $eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="curr
 
 install_page_head('정보 입력', 1, 'wide');
 ?>
-<form id="frm_install" method="post" action="./" autocomplete="off">
-<input type="hidden" name="step" value="install">
+<form id="frm_install" method="post" action="run/" autocomplete="off">
 <input type="hidden" name="use_rewrite" value="" id="use_rewrite">
 <input type="hidden" name="reset_key" value="" id="reset_key">
 <input type="hidden" name="ajax_token" value="<?php echo $ajax_token; ?>">
@@ -154,6 +153,27 @@ install_page_head('정보 입력', 1, 'wide');
         if (h.hasAttribute('tabindex')) h.focus();
     }
 
+    // 확인 화면마다 주소를 다르게 하고, 뒤로 가기를 누르면 앞 화면을 보여 준다.
+    function go(id) {
+        show(id);
+        history.pushState(null, '', location.pathname + (id === 'ins_input' ? '' : '#' + id.replace('ins_', '')));
+    }
+
+    window.addEventListener('popstate', function() {
+        var id = 'ins_' + location.hash.slice(1);
+        if ((id !== 'ins_exists' && id !== 'ins_reset') || !reset_key) id = 'ins_input';
+        error('');
+        if (id === 'ins_reset') show_reset(true);
+        else show(id);
+    });
+
+    // 설치를 시작한 뒤 뒤로 가기로 돌아오면 입력 화면부터 다시 보여 준다.
+    window.addEventListener('pageshow', function(e) {
+        if (!e.persisted || el('ins_input').hidden === false) return;
+        history.replaceState(null, '', location.pathname);
+        show('ins_input');
+    });
+
     function error(message) {
         var box = el(el('ins_exists').hidden ? 'ins_error' : 'ins_exists_error');
         box.textContent = message;
@@ -199,7 +219,7 @@ install_page_head('정보 입력', 1, 'wide');
                 el('ins_reset_go').textContent = r.count + '개 지우고 새로 설치';
                 reset_key = r.key;
                 if (el('want_reset').checked) show_reset();
-                else show('ins_exists');
+                else go('ins_exists');
             } else {
                 el('reset_key').value = '';
                 show('ins_running');
@@ -214,16 +234,17 @@ install_page_head('정보 입력', 1, 'wide');
     }
 
     // 지울 테이블을 보여 주고 다시 동의를 받는다.
-    function show_reset() {
+    function show_reset(back) {
         error('');
         el('reset_agree').checked = false;
         el('ins_reset_go').disabled = true;
-        show('ins_reset');
+        if (back === true) show('ins_reset');
+        else go('ins_reset');
     }
 
     function back() {
         error('');
-        show('ins_input');
+        go('ins_input');
     }
 
     f.addEventListener('submit', function(e) {
@@ -249,7 +270,7 @@ install_page_head('정보 입력', 1, 'wide');
     el('ins_reset_back').addEventListener('click', back);
     el('ins_reset_other').addEventListener('click', function() {
         el('want_reset').checked = false;
-        show('ins_exists');
+        go('ins_exists');
     });
     el('reset_agree').addEventListener('change', function() { el('ins_reset_go').disabled = !this.checked; });
     el('ins_reset_go').addEventListener('click', function() {

@@ -145,6 +145,9 @@ if( ! function_exists('install_page_head') ){
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<?php if (defined('G5_INSTALL_STEP_DIR')) { ?>
+<base href="../">
+<?php } ?>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title><?php echo install_html_escape($title.' - '.G5_RESPONSIVE_NAME.' 설치'); ?></title>
@@ -270,8 +273,7 @@ if( ! function_exists('install_fail_page') ){
     </details>
 </div>
 <?php } ?>
-<form method="post" action="./">
-    <input type="hidden" name="step" value="config">
+<form method="post" action="info/">
     <input type="hidden" name="agree" value="동의함">
     <button type="submit" class="ins_btn">정보 다시 입력</button>
 </form>
@@ -506,7 +508,9 @@ if( ! function_exists('install_remove_rewrite_check') ){
 // 설치하는 사이트의 주소. (예: http://example.com/g5)
 if( ! function_exists('install_site_url') ){
     function install_site_url() {
-        $base = str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME'])));
+        $base = dirname(dirname($_SERVER['SCRIPT_NAME']));
+        if (defined('G5_INSTALL_STEP_DIR')) $base = dirname($base);
+        $base = str_replace('\\', '/', $base);
 
         return 'http://localhost'.rtrim($base, '/');
     }
