@@ -226,6 +226,10 @@ if ($de_pg_service === 'inicis' && $de_inicis_pro_use) {
         alert('INIpay PRO 자동 거래대사를 사용하려면 INIAPI KEY를 입력해 주십시오.');
 }
 
+foreach (array('de_search' => '검색 상품출력', 'de_listtype' => '유형별 상품리스트') as $key => $label) {
+    if ((int) ${$key . '_list_mod'} < 1 || (int) ${$key . '_list_row'} < 1) alert($label . '의 1줄당 이미지 수와 출력할 줄 수는 1 이상으로 입력해 주십시오.');
+}
+
 $warning_msg = '';
 
 // 누락된 이전 관리자 폼은 현재 설정을 보존하고, 허용된 방식만 저장한다.

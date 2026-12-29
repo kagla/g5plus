@@ -30,6 +30,9 @@ $ev_img_width = isset($_POST['ev_img_width']) ? (int) $_POST['ev_img_width'] : 0
 $ev_img_height = isset($_POST['ev_img_height']) ? (int) $_POST['ev_img_height'] : 0;
 $ev_list_mod = isset($_POST['ev_list_mod']) ? (int) $_POST['ev_list_mod'] : 0;
 $ev_list_row = isset($_POST['ev_list_row']) ? (int) $_POST['ev_list_row'] : 0;
+if ($w != 'd' && ($ev_list_mod < 1 || $ev_list_row < 1)) {
+    alert('1줄당 이미지 수와 이미지 줄 수는 1 이상으로 입력해 주십시오.');
+}
 $ev_use = isset($_POST['ev_use']) ? (int) $_POST['ev_use'] : 0;
 $ev_subject_strong = isset($_POST['ev_subject_strong']) ? (int) $_POST['ev_subject_strong'] : 0;
 

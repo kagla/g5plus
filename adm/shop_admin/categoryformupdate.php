@@ -113,6 +113,10 @@ if($ca_include_tail && function_exists('is_content_include_allowed') && !is_cont
     alert('하단 파일 경로로 사용할 수 없는 위치입니다.');
 }
 
+if ($w != 'd' && ($ca_list_mod < 1 || $ca_list_row < 1)) {
+    alert('1줄당 이미지 수와 이미지 줄 수는 1 이상으로 입력해 주십시오.');
+}
+
 if( preg_match('#\.+(\/|\\\)#', $ca_skin) ){
     alert('상품 목록 형태에 포함시킬수 없는 문자열이 있습니다.');
 }

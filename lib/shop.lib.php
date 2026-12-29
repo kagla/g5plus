@@ -311,7 +311,7 @@ class item_list
     function set_list_row($list_row) {
         global $default;
         $this->list_row = $list_row ? $list_row : $default['de_type'.$this->type.'_list_row'];
-        if (!$this->list_row)
+        if ((int) $this->list_row < 1)
             $this->list_row = 1;
     }
 
@@ -463,6 +463,7 @@ class item_list
             return get_text(get_shop_theme_form($this->list_skin))." 파일을 찾을 수 없습니다.";
         } else {
             ob_start();
+            if ((int) $this->list_mod < 1) list($this->list_mod) = shop_list_size(0, 0); // 스킨이 이 값으로 줄을 나눈다.
             $list_mod = $this->list_mod;
             include($file);
             $content = ob_get_contents();
@@ -470,6 +471,12 @@ class item_list
             return $content;
         }
     }
+}
+
+// 상품 목록의 한 줄 상품 수와 줄 수. 1보다 작게 저장된 값은 관리자 등록 화면의 처음 값(3개, 5줄)으로 본다.
+function shop_list_size($list_mod, $list_row)
+{
+    return array((int) $list_mod < 1 ? 3 : (int) $list_mod, (int) $list_row < 1 ? 5 : (int) $list_row);
 }
 
 // 장바구니 건수 검사
@@ -941,6 +948,7 @@ function display_type($type, $list_skin='', $list_mod='', $list_row='', $img_wid
     $img_height = $img_height ? $img_height : $default["de_type{$type}_img_height"];
 
     // 상품수
+    list($list_mod, $list_row) = shop_list_size($list_mod, $list_row);
     $items = $list_mod * $list_row;
 
     // 1.02.00
@@ -976,6 +984,7 @@ function display_category($no, $list_mod, $list_row, $img_width, $img_height, $c
     global $member, $g5;
 
     // 상품수
+    list($list_mod, $list_row) = shop_list_size($list_mod, $list_row);
     $items = $list_mod * $list_row;
 
     $sql = " select * from {$g5['g5_shop_item_table']} where it_use = '1'";
@@ -1360,6 +1369,7 @@ function display_event($no, $event, $list_mod, $list_row, $img_width, $img_heigh
     global $member, $g5;
 
     // 상품수
+    list($list_mod, $list_row) = shop_list_size($list_mod, $list_row);
     $items = $list_mod * $list_row;
 
     // 1.02.00

@@ -19,6 +19,11 @@ if ($is_admin != 'super') {
     }
 }
 
+for ($i=0; $i<$post_ca_id_count; $i++) {
+    if (empty($_POST['ca_list_mod'][$i]) || (int) $_POST['ca_list_mod'][$i] < 1 || empty($_POST['ca_list_row'][$i]) || (int) $_POST['ca_list_row'][$i] < 1)
+        alert('1줄당 이미지 수와 이미지 줄 수는 1 이상으로 입력해 주십시오.', "./categorylist.php?$qstr");
+}
+
 for ($i=0; $i<$post_ca_id_count; $i++)
 {
     $str_ca_mb_id = isset($_POST['ca_mb_id'][$i]) ? strip_tags(clean_xss_attributes($_POST['ca_mb_id'][$i])) : '';

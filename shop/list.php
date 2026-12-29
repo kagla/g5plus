@@ -73,6 +73,7 @@ var itemlist_ca_id = "<?php echo $ca_id; ?>";
         echo '</div>';
 
         // 총몇개 = 한줄에 몇개 * 몇줄
+        list($ca['ca_list_mod'], $ca['ca_list_row']) = shop_list_size($ca['ca_list_mod'], $ca['ca_list_row']);
         $items = $ca['ca_list_mod'] * $ca['ca_list_row'];
         // 페이지가 없으면 첫 페이지 (1 페이지)
         if ($page < 1) $page = 1;

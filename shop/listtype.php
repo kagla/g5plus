@@ -31,6 +31,7 @@ else
 $list_file = get_shop_theme_file($default['de_listtype_list_skin'], 'list.10.php');
 if ($list_file) {
     // 총몇개 = 한줄에 몇개 * 몇줄
+    list($list_mod, $list_row) = shop_list_size($list_mod, $list_row);
     $items = $list_mod * $list_row;
     // 페이지가 없으면 첫 페이지 (1 페이지)
     if ($page < 1) $page = 1;
