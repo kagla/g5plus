@@ -4,7 +4,7 @@ require_once './_common.php';
 
 auth_check_menu($auth, $sub_menu, 'w');
 
-$mb = get_member($mb_id);
+$mb = get_member(isset($mb_id) ? $mb_id : '');
 $token = isset($token) ? $token : '';
 
 if (!(isset($mb['mb_id']) && $mb['mb_id'])) {

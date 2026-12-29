@@ -18,11 +18,17 @@ if ($atype == 'del') {
 
 for ($i=0; $i<count($post_bk_no); $i++) 
 {
-    $bk_no = $post_bk_no[$i];
-    if (!trim($bk_no)) continue;
+    $bk_no = (int) $post_bk_no[$i];
+    if (!$bk_no) continue;
 
     $res = sql_fetch("select * from {$g5['sms5_book_table']} where bk_no='$bk_no'");
     if (!$res) continue;
+
+    // 회원의 수신 여부도 함께 바뀌므로 회원관리와 같은 권한을 확인한다.
+    if (in_array($atype, array('reject', 'receipt'), true) && $res['mb_id'] && $is_admin !== 'super') {
+        $book_mb = get_member($res['mb_id']);
+        if (!empty($book_mb['mb_id']) && ($book_mb['mb_level'] >= $member['mb_level'] || is_admin($book_mb['mb_id']) === 'super')) continue;
+    }
 
     if ($atype == 'reject') // 수신거부
     {

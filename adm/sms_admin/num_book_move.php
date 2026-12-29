@@ -2,6 +2,7 @@
 $sub_menu = "900600";
 include_once('./_common.php');
 
+$sw = isset($_REQUEST['sw']) && is_string($_REQUEST['sw']) ? $_REQUEST['sw'] : '';
 $inputbox_type="checkbox";
 if ($sw == 'move'){
     $act = '이동';

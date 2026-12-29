@@ -112,7 +112,7 @@ $result = sql_query($sql);
                 </td>
                 <?php } ?>
                 <td class="td_itopt_tl">
-                    <?php echo $opt['ct_option']; ?>
+                    <?php echo get_text($opt['ct_option']); ?>
                 </td>
                 <td class="td_mngsmall"><?php echo $opt['ct_status']; ?></td>
                 <td class="td_cntsmall"><?php echo $opt['ct_qty']; ?></td>

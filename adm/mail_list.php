@@ -20,6 +20,10 @@ $g5['title'] = '회원메일발송';
 require_once './admin.head.php';
 
 $colspan = 7;
+
+// 테스트 메일 주소에 넣을 값
+$mail_test_token = get_session('ss_mail_test_token');
+if (!$mail_test_token) set_session('ss_mail_test_token', $mail_test_token = get_random_token_string(16));
 ?>
 
 <div class="local_desc01 local_desc">
@@ -73,7 +77,7 @@ $colspan = 7;
                         <td class="td_num_c"><?php echo $num ?></td>
                         <td class="td_left"><a href="./mail_form.php?w=u&amp;ma_id=<?php echo $row['ma_id'] ?>"><?php echo $row['ma_subject'] ?></a></td>
                         <td class="td_datetime"><?php echo $row['ma_time'] ?></td>
-                        <td class="td_test"><a href="./mail_test.php?ma_id=<?php echo $row['ma_id'] ?>">테스트</a></td>
+                        <td class="td_test"><a href="./mail_test.php?ma_id=<?php echo $row['ma_id'] ?>&amp;token=<?php echo $mail_test_token; ?>">테스트</a></td>
                         <td class="td_send"><a href="./mail_select_form.php?ma_id=<?php echo $row['ma_id'] ?>">보내기</a></td>
                         <td class="td_mng"><?php echo $s_vie ?></td>
                     </tr>

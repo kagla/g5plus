@@ -13,7 +13,7 @@ $expire = isset($_POST['po_expire_term']) ? preg_replace('/[^0-9]/', '', $_POST[
 
 $mb = get_member($mb_id);
 
-if (!$mb['mb_id']) {
+if (empty($mb['mb_id'])) {
     alert('존재하는 회원아이디가 아닙니다.', './point_list.php?' . $qstr);
 }
 

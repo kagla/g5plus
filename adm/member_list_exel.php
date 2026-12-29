@@ -17,6 +17,10 @@ try {
     $total_error = $e->getMessage(); // 메서드 호출 괄호 필수
 }
 
+// 엑셀 만들기 주소에 넣을 값
+$member_export_token = get_session('ss_member_export_token');
+if (!$member_export_token) set_session('ss_member_export_token', $member_export_token = get_random_token_string(16));
+
 $g5['title'] = '회원관리파일';
 require_once './admin.head.php';
 $colspan = 14;
@@ -274,6 +278,7 @@ function buildDownloadParams() {
     const params = new URLSearchParams(formData);
 
     params.append('mode', 'start');
+    params.append('token', '<?php echo $member_export_token; ?>');
 
     return params.toString();
 }

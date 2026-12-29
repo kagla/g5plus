@@ -3,6 +3,9 @@ $sub_menu = "100280";
 define('_THEME_PREVIEW_', true);
 include_once('./_common.php');
 
+auth_check_menu($auth, $sub_menu, 'r');
+
+$theme = isset($_GET['theme']) && is_string($_GET['theme']) ? $_GET['theme'] : '';
 $theme_dir = get_theme_dir();
 
 if(!$theme || !in_array($theme, $theme_dir))

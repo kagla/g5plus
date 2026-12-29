@@ -41,6 +41,13 @@ if ($w=='u') // 업데이트
     if (!$res)
         alert('존재하지 않는 데이터 입니다.');
 
+    // 회원 전화번호를 고치면 회원정보도 바뀌므로 회원관리와 같은 권한을 확인한다.
+    if ($res['mb_id'] && $is_admin !== 'super') {
+        $book_mb = get_member($res['mb_id']);
+        if (!empty($book_mb['mb_id']) && ($book_mb['mb_level'] >= $member['mb_level'] || is_admin($book_mb['mb_id']) === 'super'))
+            alert('자신보다 권한이 높거나 같은 회원은 수정할 수 없습니다.');
+    }
+
     if ($bg_no != $res['bg_no']) {
         if ($res['mb_id']) $mem = "bg_member"; else $mem = "bg_nomember";
         if ($res['bk_receipt'] == 1) $sms = "bg_receipt"; else $sms = "bg_reject";

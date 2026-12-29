@@ -14,7 +14,7 @@ include_once(G5_ADMIN_PATH.'/admin.head.php');
 //------------------------------------------------------------------------------
 $sql = " select * from {$g5['g5_shop_order_data_table']} where od_id = '$od_id' ";
 $od = sql_fetch($sql);
-if (!$od['od_id']) {
+if (empty($od['od_id'])) {
     alert("해당 주문번호로 미완료 주문서가 존재하지 않습니다.");
 }
 
@@ -274,7 +274,7 @@ $pg_anchor = '<ul class="anchor">
                     <?php if(isset($od['od_tax_flag']) && $od['od_tax_flag'] && $row['ct_notax']) echo '[비과세상품]'; ?>
                 </td>
                 <?php } ?>
-                <td><?php echo $opt['ct_option']; ?></td>
+                <td><?php echo get_text($opt['ct_option']); ?></td>
                 <td class="td_mngsmall"><?php echo $opt['ct_status']; ?></td>
                 <td class="td_num"><?php echo number_format($opt['ct_qty']); ?></td>
                 <td class="td_num"><?php echo number_format($opt_price); ?></td>

@@ -12,6 +12,12 @@ auth_check_menu($auth, $sub_menu, 'w');
 
 check_demo();
 
+// 메일 목록 화면에서 누른 요청인지 확인한다.
+$mail_test_token = get_session('ss_mail_test_token');
+if (!$mail_test_token || !isset($_GET['token']) || !is_string($_GET['token']) || !hash_equals($mail_test_token, $_GET['token'])) {
+    alert('회원메일 목록에서 다시 눌러 주십시오.', './mail_list.php');
+}
+
 $security_mail_url = g5_require_security_mail_url();
 
 $g5['title'] = '회원메일 테스트';
@@ -24,6 +30,10 @@ $ma_id = isset($_REQUEST['ma_id']) ? (int) $_REQUEST['ma_id'] : 0;
 
 $sql = "select ma_subject, ma_content from {$g5['mail_table']} where ma_id = '{$ma_id}' ";
 $ma = sql_fetch($sql);
+
+if (!$ma) {
+    alert('등록된 메일이 없습니다.', './mail_list.php');
+}
 
 $subject = $ma['ma_subject'];
 

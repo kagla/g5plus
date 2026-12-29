@@ -28,6 +28,13 @@ if ($is_admin != 'super') {
     }
 }
 
+// 포함할 파일 경로는 최고관리자만 바꾼다. (board_form_update.php 와 같은 정책)
+if ($is_admin != 'super') {
+    $ca_saved = $w == 'u' ? sql_fetch(" select ca_include_head, ca_include_tail from {$g5['g5_shop_category_table']} where ca_id = '$ca_id' ") : array();
+    $ca_include_head = isset($ca_saved['ca_include_head']) ? $ca_saved['ca_include_head'] : '';
+    $ca_include_tail = isset($ca_saved['ca_include_tail']) ? $ca_saved['ca_include_tail'] : '';
+}
+
 if ($file = $ca_include_head) {
     $file_ext = pathinfo($file, PATHINFO_EXTENSION);
 

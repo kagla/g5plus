@@ -11,6 +11,9 @@ $fa_id = isset($_GET['fa_id']) ? (int) $_GET['fa_id'] : 0;
 $sql = " select * from {$g5['faq_master_table']} where fm_id = '$fm_id' ";
 $fm = sql_fetch($sql);
 
+if (!$fm)
+    alert('FAQ 분류가 없습니다.', './faqmasterlist.php');
+
 $html_title = 'FAQ '.$fm['fm_subject'];
 
 $fa = array('fa_id'=>0, 'fm_id'=>0, 'fa_subject'=>'', 'fa_content'=>'', 'fa_order'=>0);

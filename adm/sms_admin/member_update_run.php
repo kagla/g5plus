@@ -49,6 +49,7 @@ while ($res = sql_fetch_array($qry))
         $hp_no++;
 
     $hp = get_hp($res['mb_hp']);
+    $res['mb_id'] = addslashes($res['mb_id']);
 
     if ($hp == '') $bk_receipt = 0; else $bk_receipt = $res['mb_sms'];
 

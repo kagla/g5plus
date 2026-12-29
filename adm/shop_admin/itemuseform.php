@@ -14,7 +14,7 @@ $sql = " select *
           where is_id = '$is_id' ";
 $is = sql_fetch($sql);
 
-if (!$is['is_id'])
+if (empty($is['is_id']))
     alert('등록된 자료가 없습니다.');
 
 // 사용후기 의 답변 필드 추가

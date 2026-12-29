@@ -50,6 +50,8 @@ $spage_start = $spage_size * ( $spage - 1 );
 $vnum = $total_count - (($spage-1) * $spage_size);
 
 $write = sql_fetch("select * from {$g5['sms5_write_table']} where wr_no='$wr_no' $sql_renum");
+if (!$write)
+    alert('문자 전송 내역이 없습니다.', './history_list.php');
 if ($write['wr_booking'] == '0000-00-00 00:00:00')
     $write['wr_booking'] = '즉시전송';
 

@@ -7,6 +7,14 @@ include_once(G5_LIB_PATH.'/PHPExcel.php');
 check_demo();
 auth_check_menu($auth, $sub_menu, 'w');
 
+// 회원 엑셀 화면에서 누른 요청인지 확인한다.
+$member_export_token = get_session('ss_member_export_token');
+if (!$member_export_token || !isset($_GET['token']) || !is_string($_GET['token']) || !hash_equals($member_export_token, $_GET['token'])) {
+    member_export_set_sse_headers();
+    member_export_send_progress("error", "화면을 새로 고친 뒤 다시 시도해 주세요.");
+    exit;
+}
+
 ini_set('memory_limit', '-1');
 session_write_close(); // 세션 종료 및 잠금 해제 (백그라운드 작업을 위해 필요)
 
@@ -373,7 +381,11 @@ function member_export_ensure_directory($dir)
         }
         @chmod($dir, G5_DIR_PERMISSION);
     }
-    
+    // 폴더 안의 파일 이름이 주소로 보이지 않게 한다.
+    foreach (array(dirname($dir), $dir) as $index_dir) {
+        if (!is_file($index_dir.'/index.php')) @file_put_contents($index_dir.'/index.php', '');
+    }
+
     if (!is_writable($dir)) {
         throw new Exception("디렉토리 쓰기 권한 없음");
     }
@@ -443,6 +455,7 @@ function member_export_write_log($params, $result = array())
         @mkdir(MEMBER_LOG_DIR, G5_DIR_PERMISSION, true);
         @chmod(MEMBER_LOG_DIR, G5_DIR_PERMISSION);
     }
+    if (!is_file(MEMBER_LOG_DIR.'/.htaccess')) @file_put_contents(MEMBER_LOG_DIR.'/.htaccess', "Order allow,deny\nDeny from all\n");
 
     $logFiles = glob(MEMBER_LOG_DIR . "/export_log_*.log");
     if (!$logFiles) {

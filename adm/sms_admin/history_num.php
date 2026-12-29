@@ -89,14 +89,14 @@ include_once(G5_ADMIN_PATH.'/admin.head.php');
     ?>
     <tr class="<?php echo $bg; ?>">
         <td class="td_num"><?php echo $vnum--; ?></td>
-        <td class="td_mbname"><?php echo $bg_name; ?></td>
-        <td class="td_mbname"><a href="./num_book_write.php?w=u&amp;bk_no=<?php echo $res['bk_no']; ?>"><?php echo $res['hs_name']; ?></a></td>
+        <td class="td_mbname"><?php echo get_text($bg_name); ?></td>
+        <td class="td_mbname"><a href="./num_book_write.php?w=u&amp;bk_no=<?php echo $res['bk_no']; ?>"><?php echo get_text($res['hs_name']); ?></a></td>
         <td class="td_mbid"><?php echo $mb_id; ?></td>
         <td class="td_numbig"><?php echo $res['hs_hp']; ?></td>
         <td class="td_datetime"><?php echo date('Y-m-d H:i', strtotime($write['wr_datetime']))?></td>
         <td class="td_boolean"><?php echo $write['wr_booking']!='0000-00-00 00:00:00'?"<span title='{$write['wr_booking']}'>예약</span>":'';?></td>
         <td class="td_boolean"><?php echo $res['hs_flag']?'성공':'실패'?></td>
-        <td class="td_left"><span title="<?php echo $write['wr_message']?>"><?php echo $write['wr_message']?></span></td>
+        <td class="td_left"><span title="<?php echo get_text($write['wr_message']); ?>"><?php echo get_text($write['wr_message']); ?></span></td>
         <td class="td_mng td_mng_s">
             <a href="./history_view.php?page=<?php echo $page; ?>&amp;st=<?php echo $st; ?>&amp;sv=<?php echo $sv; ?>&amp;wr_no=<?php echo $res['wr_no']; ?>" class="btn btn_03">수정</a>
         </td>

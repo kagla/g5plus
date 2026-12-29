@@ -14,6 +14,10 @@ $tot_tot_price = 0;
 
 auth_check_menu($auth, $sub_menu, "r");
 
+foreach (array('case', 'ct_status', 'fr_date', 'to_date', 'fr_od_id', 'to_od_id') as $key) {
+    if (!isset($$key)) $$key = '';
+}
+
 //print_r2($_GET); exit;
 
 /*

@@ -2,7 +2,7 @@
 $sub_menu = "900600";
 include_once('./_common.php');
 
-if ($sw != 'move'){
+if (!isset($sw) || $sw != 'move'){
     alert('sw 값이 제대로 넘어오지 않았습니다.');
 }
 

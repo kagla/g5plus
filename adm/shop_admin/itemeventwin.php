@@ -4,8 +4,12 @@ include_once('./_common.php');
 
 auth_check_menu($auth, $sub_menu, "r");
 
+$ev_id = isset($_REQUEST['ev_id']) ? preg_replace('/[^0-9]/', '', (string) $_REQUEST['ev_id']) : '';
 $sql = " select ev_subject from {$g5['g5_shop_event_table']} where ev_id = '$ev_id' ";
 $ev = sql_fetch($sql);
+
+if (!$ev)
+    alert_close('이벤트 정보가 없습니다.');
 
 $g5['title'] = $ev['ev_subject'].' 이벤트상품';
 include_once(G5_PATH.'/head.sub.php');

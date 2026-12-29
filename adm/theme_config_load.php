@@ -20,7 +20,7 @@ if(!in_array($config['cf_theme'], $theme_dir)) {
     die(json_encode($data));
 }
 
-$type = $_POST['type'];
+$type = isset($_POST['type']) ? $_POST['type'] : '';
 $arr_type = array('board', 'shop_pc_index', 'shop_etc', 'shop_event', 'shop_category');
 if(!in_array($type, $arr_type)) {
     $data['error'] = '올바른 방법으로 이용해 주십시오.';

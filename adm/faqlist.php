@@ -41,7 +41,7 @@ $result = sql_query($sql);
 
 <div class="btn_fixed_top">
     <a href="./faqmasterlist.php" class="btn btn_02">FAQ 관리</a>
-    <a href="./faqform.php?fm_id=<?php echo $fm['fm_id']; ?>" class="btn btn_01">FAQ 상세내용 추가</a>
+    <a href="./faqform.php?fm_id=<?php echo $fm_id; ?>" class="btn btn_01">FAQ 상세내용 추가</a>
 </div>
 
 <div class="tbl_head01 tbl_wrap">
