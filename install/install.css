@@ -91,7 +91,7 @@ summary {min-height:44px;padding:10px 0;color:var(--text-2);font-size:15px;curso
 .ins_note strong {display:block;color:var(--warn)}
 .ins_note.bad {background:var(--bad-soft)}
 .ins_note.bad strong {color:var(--bad)}
-.ins_card .ins_tables {max-height:150px;margin:12px 0 4px;padding:12px 14px;overflow:auto;border-radius:10px;background:var(--soft);color:var(--text-2);font-size:14px}
+.ins_card .ins_tables {max-height:236px;white-space:pre-line;margin:12px 0 4px;padding:12px 14px;overflow:auto;border-radius:10px;background:var(--soft);color:var(--text-2);font-size:14px}
 .ins_error {margin:16px 0 0;color:var(--bad)}
 
 .ins_btn {display:block;width:100%;min-height:54px;margin-top:20px;padding:13px 16px;border:0;border-radius:12px;background:var(--primary);color:#fff;font:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}

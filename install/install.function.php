@@ -266,7 +266,7 @@ if( ! function_exists('install_fail_page') ){
     <p>이번에 만들던 테이블 <?php echo count($tables); ?>개가 DB에 남아 있습니다. 다시 설치할 때는 겹치지 않는 다른 이름을 권해 드립니다.</p>
     <details>
         <summary>남아 있는 테이블 보기</summary>
-        <p class="ins_hint"><?php echo install_html_escape(implode(', ', $tables)); ?></p>
+        <p class="ins_tables"><?php echo install_html_escape(implode("\n", $tables)); ?></p>
     </details>
 </div>
 <?php } ?>

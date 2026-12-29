@@ -194,7 +194,7 @@ install_page_head('정보 입력', 1, 'wide');
                 el('new_prefix').value = r.suggest;
                 label();
                 el('ins_reset_count').textContent = f.table_prefix.value + ' 로 시작하는 테이블 ' + r.count + '개를 지웁니다';
-                el('ins_reset_tables').textContent = r.tables.join(', ');
+                el('ins_reset_tables').textContent = r.tables.join('\n');
                 el('ins_reset_go').textContent = r.count + '개 지우고 새로 설치';
                 reset_key = r.key;
                 if (el('want_reset').checked) show_reset();
