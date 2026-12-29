@@ -40,6 +40,9 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <input type="password" name="wr_password" id="password_wr_password" required class="frm_input required" size="15" placeholder="비밀번호">
         <?php echo $captcha_html; ?>
         <input type="submit" value="확인" class="btn_submit">
+        <?php if (!empty($write_password_url)) { ?>
+        <a href="<?php echo $write_password_url; ?>" class="pw_back">비밀번호를 잊으셨나요?</a>
+        <?php } ?>
     </fieldset>
     </form>
     <script>

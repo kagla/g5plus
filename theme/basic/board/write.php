@@ -86,8 +86,8 @@ $file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size'])
         <?php } ?>
         <?php if ($is_email) { ?>
         <div>
-            <label for="wr_email" class="bo_w_lb">이메일</label>
-            <input type="text" name="wr_email" value="<?php echo $email ?>" id="wr_email" class="frm_input full_input email">
+            <label for="wr_email" class="bo_w_lb">이메일<?php if ($email_required) { ?><strong class="sound_only"> 필수</strong><?php } ?></label>
+            <input type="email" name="wr_email" value="<?php echo $email ?>" id="wr_email" maxlength="100" <?php echo $email_required ?> class="frm_input full_input email <?php echo $email_required ?>" placeholder="비밀번호 찾기용">
         </div>
         <?php } ?>
         <?php if ($is_homepage) { ?>

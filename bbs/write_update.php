@@ -261,6 +261,14 @@ if ((($w == '' || $w == 'r') && $is_guest) || ($w == 'u' && $wr_password)) {
     if ($msg = valid_guest_password($wr_password)) alert($msg);
 }
 
+// 비회원이 새로 쓰는 글은 비밀번호를 메일로 다시 정할 수 있게 이메일을 받는다.
+if ($is_guest) {
+    $guest_email = isset($_POST['wr_email']) && is_string($_POST['wr_email']) ? trim($_POST['wr_email']) : '';
+    if ($guest_email === '' ? ($w != 'u' && $config['cf_email_use']) : (get_email_address($guest_email) !== $guest_email || strlen($guest_email) > 100))
+        alert('이메일을 바르게 입력해 주십시오. 비밀번호를 잊었을 때 씁니다.');
+    $_POST['wr_email'] = $guest_email;
+}
+
 $is_use_captcha = ((($board['bo_use_captcha'] && $w !== 'u') || $is_guest) && !$is_admin) ? 1 : 0;
 
 if ($is_use_captcha && !chk_captcha()) {
@@ -779,8 +787,10 @@ if (!($w == 'u' || $w == 'cu') && $config['cf_email_use'] && $board['bo_use_emai
     $unique_email = run_replace('write_update_mail_list', array_values($unique_email), $board, $wr_id);
 
     $unique_email_cnt = count($unique_email);
+    // 비회원이 적은 이메일은 받는 사람에게 보이지 않게 한다.
+    $from_email = $is_member ? $wr_email : $config['cf_admin_email'];
     for ($i=0; $i<$unique_email_cnt; $i++) {
-        mailer($wr_name, $wr_email, $unique_email[$i], $subject, $content, 1);
+        mailer($wr_name, $from_email, $unique_email[$i], $subject, $content, 1);
     }
 }
 

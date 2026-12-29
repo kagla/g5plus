@@ -246,6 +246,9 @@ if ($w == "" || $w == "r") {
     }
 }
 
+// 비회원이 새로 쓰는 글은 비밀번호를 메일로 다시 정할 수 있게 이메일을 받는다.
+$email_required = $is_guest && $w != 'u' && $config['cf_email_use'] ? 'required' : '';
+
 $html_checked   = "";
 $html_value     = "";
 $secret_checked = "";

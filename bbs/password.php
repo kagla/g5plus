@@ -67,6 +67,14 @@ include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
 $captcha_html = captcha_html();
 $captcha_js   = chk_captcha_js();
 
+// 글을 쓸 때 이메일을 적은 비회원은 비밀번호를 메일로 다시 정할 수 있다.
+$write_password_url = '';
+if ($w != 'x' && $config['cf_email_use']) {
+    include_once(G5_LIB_PATH.'/board_password.lib.php');
+    if ($target_id = g5_write_password_target($write_table, $write))
+        $write_password_url = G5_BBS_URL.'/write_password.php?bo_table='.$bo_table.'&amp;wr_id='.$target_id;
+}
+
 include_once($member_theme_path.'/password.php');
 
 //if ($board['bo_content_tail']) { echo html_purifier(stripslashes($board['bo_content_tail'])); }

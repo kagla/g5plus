@@ -268,8 +268,10 @@ if ($w == 'c') // 댓글 입력
         $unique_email = array_unique($array_email);
         $unique_email = array_values($unique_email);
         $unique_email_cnt = count($unique_email);
+        // 비회원이 적은 이메일은 받는 사람에게 보이지 않게 한다.
+        $from_email = $is_member ? $wr_email : $config['cf_admin_email'];
         for ($i=0; $i<$unique_email_cnt; $i++) {
-            mailer($wr_name, $wr_email, $unique_email[$i], $subject, $content, 1);
+            mailer($wr_name, $from_email, $unique_email[$i], $subject, $content, 1);
         }
     }
 
