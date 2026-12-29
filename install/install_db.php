@@ -684,6 +684,7 @@ if($g5_shop_install) {
     install_file_write($f, "\$g5['g5_shop_inicis_pay_table'] = G5_SHOP_TABLE_PREFIX.'inicis_pay'; // 이니시스 결제 처리 현황 테이블\n");
     install_file_write($f, "\$g5['g5_shop_inicis_pay_event_table'] = G5_SHOP_TABLE_PREFIX.'inicis_pay_event'; // 이니시스 결제 처리 이력 테이블\n");
     install_file_write($f, "\$g5['g5_shop_order_cancel_log_table'] = G5_SHOP_TABLE_PREFIX.'order_cancel_log'; // 주문 취소·환불 이력 테이블\n");
+    install_file_write($f, "\$g5['g5_shop_claim_table'] = G5_SHOP_TABLE_PREFIX.'claim'; // 고객의 취소·반품·교환 신청 테이블\n");
 }
 
 install_file_write($f, "?>");

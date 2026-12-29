@@ -227,6 +227,14 @@ if ($is_nicepay_vbank_pg_cancel) {
             |
             주문총액 <strong><?php echo number_format($od['od_cart_price'] + $od['od_send_cost'] + $od['od_send_cost2']); ?></strong>원
         </p>
+        <?php
+        require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+        foreach (shop_claim_list($od['od_id']) as $claim) {
+            if (!shop_claim_is_open($claim)) continue;
+            $claim_types = shop_claim_types();
+            $claim_label = shop_claim_label($claim); ?>
+        <p><strong>고객이 <?php echo $claim_types[$claim['cm_type']]; ?>을 신청했습니다</strong> (<?php echo $claim_label[0]; ?>). <a href="./claimform.php?cm_id=<?php echo $claim['cm_id']; ?>">신청 보기</a></p>
+        <?php } ?>
         <?php if ($default['de_hope_date_use']) { ?><p>희망배송일은 <?php echo $od['od_hope_date']; ?> (<?php echo get_yoil($od['od_hope_date']); ?>) 입니다.</p><?php } ?>
         <?php if($od['od_mobile']) { ?>
         <p>모바일 쇼핑몰의 주문입니다.</p>

@@ -13,7 +13,7 @@ function g5_shop_install_table_names($prefix)
         'event', 'event_item', 'item', 'item_option', 'item_use', 'item_qa', 'item_relation',
         'order', 'order_address', 'order_data', 'order_delete', 'personalpay', 'sendcost',
         'wish', 'item_stocksms', 'order_post_log', 'inicis_log', 'order_cancel_log',
-        'inicis_pay', 'inicis_pay_event'
+        'inicis_pay', 'inicis_pay_event', 'claim'
     );
 }
 
@@ -46,7 +46,7 @@ function g5_shop_install_config_block($prefix)
         'item_option', 'item_use', 'item_qa', 'item_relation', 'order', 'order_delete',
         'wish', 'coupon', 'coupon_zone', 'coupon_log', 'sendcost', 'personalpay',
         'order_address', 'item_stocksms', 'post_log' => 'order_post_log',
-        'order_data', 'inicis_log', 'inicis_pay', 'inicis_pay_event', 'order_cancel_log'
+        'order_data', 'inicis_log', 'inicis_pay', 'inicis_pay_event', 'order_cancel_log', 'claim'
     );
     $block = "\n\ndefine('G5_USE_SHOP', true);\n\ndefine('G5_SHOP_TABLE_PREFIX', '" . addcslashes($prefix, "\\'") . "');\n\n";
     foreach ($map as $key => $value) {

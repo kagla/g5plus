@@ -1,0 +1,64 @@
+/* 취소·반품·교환 신청 관리 */
+.claim_tag {display:inline-block;padding:2px 9px;border-radius:4px;background:var(--surface-2);color:var(--text-2);font-size:13px;font-weight:600;white-space:nowrap}
+.claim_tag.claim_new {background:var(--primary-soft);color:var(--link)}
+.claim_tag.claim_good {background:light-dark(#dff7e8, #1d3527);color:light-dark(#1a7b39, #6fd391)}
+.claim_tag.claim_warn {background:light-dark(#fff3cd, #3a3019);color:light-dark(#7a5000, #e6bd62)}
+.claim_tag.claim_stop {background:light-dark(#fdf0ef, #3a2221);color:var(--danger)}
+html:not([data-color="dark"]) .claim_tag, html:not([data-color="dark"]) .claim_two {color-scheme:light}
+html[data-color="dark"] .claim_tag, html[data-color="dark"] .claim_two {color-scheme:dark}
+#claim_list .td_left {min-width:180px;text-align:left}
+#claim_list .td_left a {color:var(--link);font-weight:600}
+
+.claim_up {margin:0 0 10px}
+.claim_two {display:grid;grid-template-columns:minmax(0, 1fr) 340px;gap:28px;align-items:start;max-width:1120px;line-height:1.55}
+.claim_two p {margin:0}
+.claim_two [hidden] {display:none !important}
+.claim_steps {display:flex;margin:4px 0 14px;padding:0;list-style:none}
+.claim_steps li {position:relative;flex:1;padding-top:26px;color:var(--text-3);font-size:14px;text-align:center}
+.claim_steps li:before {content:"";position:absolute;top:5px;left:50%;z-index:1;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--line)}
+.claim_steps li + li:after {content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:var(--line)}
+.claim_steps .on {color:var(--text)}
+.claim_steps .on:before, .claim_steps .on + .on:after {background:var(--primary)}
+.claim_steps .now {font-weight:600}
+.claim_steps .now:before {box-shadow:0 0 0 4px var(--primary-soft)}
+.claim_sec {padding:16px 0;border-top:1px solid var(--line)}
+.claim_sec h2, .claim_act h2 {margin:0 0 10px;padding:0;border:0;background:none;font-size:16px;font-weight:600}
+.claim_sec p + p {margin-top:4px}
+.claim_item {display:flex;align-items:center;gap:14px;padding:8px 0}
+.claim_item strong {display:block;font-weight:600}
+.claim_item small {display:block;color:var(--text-3);font-size:14px}
+.claim_img {flex:none;width:60px;height:60px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.claim_img img {display:block;width:60px;height:60px;object-fit:cover}
+.claim_photos {display:flex;flex-wrap:wrap;gap:8px}
+.claim_photos img {display:block;width:96px;height:96px;border-radius:6px;object-fit:cover}
+.claim_kv {display:grid;grid-template-columns:96px minmax(0, 1fr);gap:7px 12px;margin:0}
+.claim_kv dt {color:var(--text-3)}
+.claim_kv dd {margin:0;overflow-wrap:anywhere}
+.claim_log {color:var(--text-3);font-size:14px;overflow-wrap:anywhere}
+
+.claim_act {position:sticky;top:calc(var(--hd) + 16px);padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.claim_act form, .claim_box {display:grid;gap:12px}
+.claim_act h2 {margin:0;font-size:18px}
+.claim_act .btn {width:100%;height:40px}
+.claim_act label {display:block;margin-bottom:4px}
+.claim_act .frm_input, .claim_act select {width:100%}
+.claim_box label {margin:0 0 -8px}
+.claim_red, .btn.claim_red {border-color:var(--danger);background:var(--surface);color:var(--danger)}
+.claim_note {padding:12px 14px;border-radius:5px;background:var(--surface-2);color:var(--text-2);word-break:keep-all;overflow-wrap:anywhere}
+.claim_note b {color:var(--text);font-weight:600}
+.claim_note a {text-decoration:underline;text-underline-offset:2px}
+.claim_note.claim_stop {background:light-dark(#fdf0ef, #3a2221)}
+.claim_note.claim_good {background:light-dark(#dff7e8, #1d3527);color:var(--text)}
+.claim_tip {color:var(--text-3);font-size:14px;word-break:keep-all}
+.claim_unit {display:flex;align-items:center;gap:8px}
+.claim_act .claim_unit .frm_input {width:110px;text-align:right}
+.claim_act .claim_check {display:flex;align-items:center;gap:8px;margin:0}
+.claim_sum {display:grid;gap:6px;margin:0}
+.claim_sum div {display:flex;justify-content:space-between;gap:12px;color:var(--text-2)}
+.claim_sum dd {margin:0;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.claim_sum .total {align-items:baseline;padding-top:12px;border-top:1px solid var(--line);color:var(--text);font-weight:600}
+.claim_sum .total dd {color:var(--link);font-size:20px}
+@media (max-width:900px) {
+    .claim_two {grid-template-columns:minmax(0, 1fr);gap:14px}
+    .claim_act {position:static;order:-1}
+}

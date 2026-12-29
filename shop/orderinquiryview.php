@@ -34,6 +34,12 @@ if ($od['od_pg'] === 'nicepay' && $od['od_settle_case'] === '가상계좌' && $o
     $od['od_deposit_name'] .= '_NICE';
 }
 
+// 취소·반품·교환 신청
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+$claim_list = shop_claim_list($od['od_id']);
+$claim_lines = shop_claim_lines($od);
+$claim_kinds = shop_claim_available($od, $claim_lines);
+
 // 결제방법
 $settle_case = $od['od_settle_case'];
 

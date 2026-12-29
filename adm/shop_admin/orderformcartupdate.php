@@ -427,6 +427,11 @@ if($cancel_change) {
 
 $sql .= " where od_id = '$od_id' ";
 sql_query($sql);
+
+// 신청이 들어온 상품을 주문서에서 바로 처리했으면 그 신청을 닫는다.
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+shop_claim_sync($od_id);
+
 $qstr = "sort1=$sort1&amp;sort2=$sort2&amp;sel_field=$sel_field&amp;search=$search&amp;page=$page";
 
 $url = "./orderform.php?od_id=$od_id&amp;$qstr";

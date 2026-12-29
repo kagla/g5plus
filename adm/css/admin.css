@@ -103,6 +103,7 @@ hr {height:1px;border:0;background:var(--line)}
 #gnb .gnb_2da {display:block;padding:5px 14px 5px 47px;line-height:22px;color:var(--text-3)}
 #gnb .gnb_2da:hover {color:var(--text)}
 #gnb .gnb_2da.on {color:var(--link);font-weight:600}
+#gnb .gnb_cnt {margin-left:4px;padding:0 7px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:12px;font-style:normal;font-weight:600}
 .gnb_util {display:none}
 #gnb_back {display:none}
 

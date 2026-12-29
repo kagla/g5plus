@@ -14,6 +14,7 @@ if($od['od_pg'] == 'lg') {
 <!-- 주문상세내역 시작 { -->
 <div id="sod_fin">
     <div id="sod_fin_no">주문번호 <strong><?php echo $od_id; ?></strong></div>
+    <?php include(get_theme_path('shop/orderclaim.php')); ?>
     <section id="sod_fin_list">
         <h2>주문하신 상품</h2>
 
@@ -129,6 +130,7 @@ if($od['od_pg'] == 'lg') {
             </table>
         </div>
         
+        <?php include(get_theme_path('shop/orderclaimbtn.php')); ?>
         <div id="sod_sts_wrap">
             <span class="sound_only">상품 상태 설명</span>
             <button type="button" id="sod_sts_explan_open" class="btn_frmline">상태설명보기</button>
@@ -391,6 +393,9 @@ if($od['od_pg'] == 'lg') {
                 </div>
                 <?php } ?>
             </li>
+            <?php if ($od['od_refund_price'] > 0) { ?>
+            <li class="sod_fin_tot"><span>환불한 금액</span><strong><?php echo number_format($od['od_refund_price']); ?> 원</strong></li>
+            <?php } ?>
         </ul>
         
         <section id="sod_fin_pay">

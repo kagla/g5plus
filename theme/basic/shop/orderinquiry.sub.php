@@ -29,6 +29,14 @@ if (!defined("_ORDERINQUIRY_")) exit; // 개별 페이지 접근 불가
               order by od_id desc
               $limit ";
     $result = sql_query($sql);
+
+    // 진행 중인 취소·반품·교환 신청
+    require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+    $claim_open = array();
+    if (shop_claim_ready()) {
+        $claim_result = sql_query(" select od_id, cm_type from {$g5['g5_shop_claim_table']} where mb_id = '{$member['mb_id']}' and cm_status in ('request', 'approve', 'receive', 'check') ");
+        while ($claim_row = sql_fetch_array($claim_result)) $claim_open[$claim_row['od_id']][$claim_row['cm_type']] = true;
+    }
     for ($i=0; $row=sql_fetch_array($result); $i++)
     {
         $uid = function_exists('get_shop_uid') ? get_shop_uid('order', $row['od_id'], $row['od_time'], $row['od_ip']) : md5($row['od_id'].$row['od_time'].$row['od_ip']);
@@ -52,6 +60,10 @@ if (!defined("_ORDERINQUIRY_")) exit; // 개별 페이지 접근 불가
             default:
                 $od_status = '<span class="status_06">주문취소</span>';
                 break;
+        }
+        if (isset($claim_open[$row['od_id']])) {
+            $claim_names = array_intersect_key(shop_claim_types(), $claim_open[$row['od_id']]);
+            $od_status = '<span class="status_03">'.implode('·', $claim_names).' 신청 중</span>';
         }
     ?>
 

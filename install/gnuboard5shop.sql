@@ -1104,3 +1104,45 @@ CREATE TABLE `g5_shop_pg_approval_log` (
   PRIMARY KEY (`id`),
   KEY `oid` (`oid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
+-- Table structure for table `g5_shop_claim`
+--
+
+DROP TABLE IF EXISTS `g5_shop_claim`;
+CREATE TABLE IF NOT EXISTS `g5_shop_claim` (
+  `cm_id` int(11) NOT NULL AUTO_INCREMENT,
+  `od_id` bigint(20) unsigned NOT NULL,
+  `mb_id` varchar(255) NOT NULL DEFAULT '',
+  `cm_type` varchar(20) NOT NULL DEFAULT '',
+  `cm_status` varchar(20) NOT NULL DEFAULT '',
+  `cm_items` mediumtext NOT NULL,
+  `cm_reason` varchar(20) NOT NULL DEFAULT '',
+  `cm_text` text NOT NULL,
+  `cm_photos` text NOT NULL,
+  `cm_bank` varchar(50) NOT NULL DEFAULT '',
+  `cm_bank_account` varchar(50) NOT NULL DEFAULT '',
+  `cm_bank_holder` varchar(50) NOT NULL DEFAULT '',
+  `cm_address` varchar(255) NOT NULL DEFAULT '',
+  `cm_company` varchar(50) NOT NULL DEFAULT '',
+  `cm_invoice` varchar(50) NOT NULL DEFAULT '',
+  `cm_out_company` varchar(50) NOT NULL DEFAULT '',
+  `cm_out_invoice` varchar(50) NOT NULL DEFAULT '',
+  `cm_answer` text NOT NULL,
+  `cm_soldout` varchar(255) NOT NULL DEFAULT '',
+  `cm_fee` int(11) NOT NULL DEFAULT '0',
+  `cm_refund` int(11) NOT NULL DEFAULT '0',
+  `cm_refund_point` int(11) NOT NULL DEFAULT '0',
+  `cm_base` text NOT NULL,
+  `cm_undo` mediumtext NOT NULL,
+  `cm_history` text NOT NULL,
+  `cm_ip` varchar(45) NOT NULL DEFAULT '',
+  `cm_time` datetime NOT NULL,
+  `cm_ok_time` datetime DEFAULT NULL,
+  `cm_invoice_time` datetime DEFAULT NULL,
+  `cm_got_time` datetime DEFAULT NULL,
+  `cm_end_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`cm_id`),
+  KEY `od_id` (`od_id`),
+  KEY `cm_status` (`cm_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;

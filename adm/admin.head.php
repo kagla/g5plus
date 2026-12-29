@@ -64,7 +64,7 @@ function print_menu2($key, $no = '')
             $current_class = ' on';
         }
 
-        $str .= '<li data-menu="' . $menu[$key][$i][0] . '"><a href="' . $menu[$key][$i][2] . '" class="gnb_2da ' . $gnb_grp_style . ' ' . $gnb_grp_div . $current_class . '">' . $menu[$key][$i][1] . '</a></li>';
+        $str .= '<li data-menu="' . $menu[$key][$i][0] . '"><a href="' . $menu[$key][$i][2] . '" class="gnb_2da ' . $gnb_grp_style . ' ' . $gnb_grp_div . $current_class . '">' . $menu[$key][$i][1] . (!empty($menu[$key][$i][5]) ? ' <i class="gnb_cnt" title="처리할 신청">' . number_format($menu[$key][$i][5]) . '</i>' : '') . '</a></li>';
 
         $auth_menu[$menu[$key][$i][0]] = $menu[$key][$i][1];
     }

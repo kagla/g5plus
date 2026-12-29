@@ -5,11 +5,17 @@ if (!defined('G5_USE_SHOP') || !G5_USE_SHOP) {
 
 global $default;
 
+// 처리를 기다리는 취소·반품·교환 신청 수. 메뉴 옆에 보인다.
+require_once G5_LIB_PATH . '/shop_claim.lib.php';
+$claim_todo = shop_claim_count('todo');
+
 $menu['menu400'] = array(
     array('400000', '쇼핑몰관리', G5_ADMIN_URL . '/shop_admin/', 'shop_config'),
     array('400010', '쇼핑몰현황', G5_ADMIN_URL . '/shop_admin/', 'shop_index'),
     array('400100', '쇼핑몰설정', G5_ADMIN_URL . '/shop_admin/configform.php', 'scf_config'),
     array('400400', '주문내역', G5_ADMIN_URL . '/shop_admin/orderlist.php', 'scf_order', 1),
+    array('400430', '취소·반품·교환', G5_ADMIN_URL . '/shop_admin/claimlist.php', 'scf_claim', 1, $claim_todo),
+    array('400435', '신청 설정', G5_ADMIN_URL . '/shop_admin/claimconfig.php', 'scf_claim_config', 1),
     array('400440', '개인결제관리', G5_ADMIN_URL . '/shop_admin/personalpaylist.php', 'scf_personalpay', 1),
     array('400200', '분류관리', G5_ADMIN_URL . '/shop_admin/categorylist.php', 'scf_cate'),
     array('400300', '상품관리', G5_ADMIN_URL . '/shop_admin/itemlist.php', 'scf_item'),
