@@ -87,6 +87,15 @@ if( ! function_exists('install_db_query') ){
     }
 }
 
+// 긴 색인을 받지 않는 저장 방식(MyISAM 등)에서 테이블을 만들지 못했을 때 쓸 SQL. 바꿀 것이 없으면 빈 문자열
+if( ! function_exists('install_short_index_sql') ){
+    function install_short_index_sql($sql, $errno) {
+        if ($errno != 1071 && $errno != 1709) return '';
+        $short = str_replace('`ct_status`,`io_type`,`io_id`,`ct_qty`)', '`ct_status`(10))', $sql);
+        return $short === $sql ? '' : $short;
+    }
+}
+
 if( ! function_exists('install_db_fetch_row') ){
     function install_db_fetch_row($result) {
         if (!$result) {

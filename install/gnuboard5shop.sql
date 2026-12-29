@@ -62,7 +62,8 @@ CREATE TABLE IF NOT EXISTS `g5_shop_cart` (
   PRIMARY KEY (`ct_id`),
   KEY `od_id` (`od_id`),
   KEY `it_id` (`it_id`),
-  KEY `ct_status` (`ct_status`)
+  KEY `ct_status` (`ct_status`),
+  KEY `stock_wait` (`it_id`,`ct_stock_use`,`ct_status`,`io_type`,`io_id`,`ct_qty`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------

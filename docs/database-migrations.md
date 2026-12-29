@@ -16,6 +16,7 @@
 - 파일명은 한 번 배포한 뒤 변경하거나 재사용하지 않는다.
 - `-- @description`에 관리자에게 표시할 설명을 작성한다.
 - 각 SQL 문 바로 앞에 `-- @if-table-missing`, `-- @if-table-exists`, `-- @if-column-missing`, `-- @if-index-missing` 조건을 둘 수 있다. 조건이 여러 개면 모두 만족할 때만 실행한다.
+- `-- @allow-key-too-long`을 둔 문은 저장 방식의 색인 길이 제한(1071·1709 오류)에 걸려도 실패로 보지 않는다. 바로 뒤에 `@if-index-missing` 조건으로 짧은 색인을 넣는 문을 둔다.
 - 게시판별 글 테이블은 `-- @foreach-write-table-if-column-missing column_name`과 `{{write_table}}`을 사용한다.
 - SQL에는 실제 접두어 대신 실행기가 지원하는 테이블 자리표시자를 사용한다.
 - 한 파일은 가능한 한 하나의 목적만 포함한다.

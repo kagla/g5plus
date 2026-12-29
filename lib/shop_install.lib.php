@@ -158,7 +158,12 @@ function g5_shop_install_run($options = array())
     $created = array();
     foreach ($queries as $sql) {
         $sql = get_db_create_replace($sql);
-        if (!sql_query($sql, false)) {
+        $created_ok = sql_query($sql, false);
+        if (!$created_ok) {
+            $short_sql = install_short_index_sql($sql, (int) sql_error_info());
+            if ($short_sql !== '') $created_ok = sql_query($short_sql, false);
+        }
+        if (!$created_ok) {
             $error = sql_error_info();
             foreach (array_reverse($created) as $table) {
                 sql_query("DROP TABLE IF EXISTS `" . str_replace('`', '``', $table) . "`", false);

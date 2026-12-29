@@ -25,7 +25,7 @@ foreach (array('get_it_stock_qty', 'get_option_stock_qty', '&shop_soldout_state'
 $sql = str_replace("\r\n", "\n", file_get_contents(dirname(__DIR__).'/install/gnuboard5shop.sql'));
 foreach (array('g5_shop_cart', 'g5_shop_item', 'g5_shop_item_option') as $table) {
     if (!preg_match('/CREATE TABLE IF NOT EXISTS `'.$table.'` \(.*?\n\)[^;]*;/s', $sql, $m)) exit("테이블 없음 $table\n");
-    $db->query("set sql_mode=''"); $db->query($m[0]);
+    $db->query("set sql_mode=''"); $db->query(str_replace('ENGINE=MyISAM', 'ENGINE=InnoDB', $m[0]));
 }
 
 mt_srand(7);

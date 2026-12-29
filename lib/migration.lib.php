@@ -144,6 +144,7 @@ function g5_migration_parse_file($file)
     $foreach_write_column = '';
     $foreach_write_table = false;
     $foreach_content_seo = false;
+    $allow_key_too_long = false;
     $buffer = '';
     foreach (preg_split('/\r?\n/', $contents) as $line) {
         if (preg_match('/^\s*--\s*@skip-if-column\s+/i', $line)) {
@@ -160,6 +161,10 @@ function g5_migration_parse_file($file)
         }
         if (preg_match('/^\s*--\s*@foreach-content-missing-seo\s*$/i', $line)) {
             $foreach_content_seo = true;
+            continue;
+        }
+        if (preg_match('/^\s*--\s*@allow-key-too-long\s*$/i', $line)) {
+            $allow_key_too_long = true;
             continue;
         }
         if (preg_match('/^\s*--\s*@(if|skip-if)-/i', $line)) {
@@ -188,11 +193,12 @@ function g5_migration_parse_file($file)
             if ((strpos($statement, '{{') !== false || strpos($statement, '}}') !== false) && !$allowed_dynamic_placeholder) {
                 return array('error' => '지원하지 않는 테이블 자리표시자가 있습니다: ' . basename($file));
             }
-            $migration['statements'][] = array('sql' => $statement, 'shop_statement' => $shop_statement, 'conditions' => $conditions, 'foreach_write_column' => $foreach_write_column, 'foreach_write_table' => $foreach_write_table, 'foreach_content_seo' => $foreach_content_seo);
+            $migration['statements'][] = array('sql' => $statement, 'shop_statement' => $shop_statement, 'conditions' => $conditions, 'foreach_write_column' => $foreach_write_column, 'foreach_write_table' => $foreach_write_table, 'foreach_content_seo' => $foreach_content_seo, 'allow_key_too_long' => $allow_key_too_long);
             $conditions = array();
             $foreach_write_column = '';
             $foreach_write_table = false;
             $foreach_content_seo = false;
+            $allow_key_too_long = false;
         }
     }
     if (trim($buffer) !== '') {
@@ -307,7 +313,11 @@ function g5_migration_execute_statement($statement)
     }
 
     if (!$statement['foreach_write_table']) {
-        return array('error' => sql_query($statement['sql'], false) ? '' : sql_error_info(), 'executed' => true);
+        if (sql_query($statement['sql'], false)) return array('error' => '', 'executed' => true);
+        $error = sql_error_info();
+        // 1071·1709: 저장 방식이 허용하는 색인 길이를 넘음. 바로 뒤의 문에서 짧은 색인을 넣는다.
+        if (!empty($statement['allow_key_too_long']) && preg_match('/^(1071|1709)\b/', $error)) return array('error' => '', 'executed' => false);
+        return array('error' => $error, 'executed' => true);
     }
 
     $result = sql_query("SELECT bo_table FROM `{$g5['board_table']}`", false);

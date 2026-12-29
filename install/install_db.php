@@ -145,7 +145,9 @@ if($g5_shop_install) {
 
     for ($i=0; $i<count($queries); $i++) {
         $sql = get_db_create_replace($queries[$i]);
-        install_query_or_fail($sql, $dblink, '쇼핑몰 테이블 생성 중 오류가 발생했습니다.', $install_table_prefixes);
+        if (install_db_query($sql, $dblink)) continue;
+        $short_sql = install_short_index_sql($sql, mysqli_errno($dblink));
+        install_query_or_fail($short_sql !== '' ? $short_sql : $sql, $dblink, '쇼핑몰 테이블 생성 중 오류가 발생했습니다.', $install_table_prefixes);
     }
 }
 // 테이블 생성 ------------------------------------
