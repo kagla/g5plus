@@ -1839,8 +1839,9 @@ function get_sideview($mb_id, $name='', $email='', $homepage='')
     // KVE-2026-3787: 메일보내기 링크에 이메일(복호화 가능한 암호문 포함)을 넣지 않는다.
     // 회원은 아이디만 넣고 수신 주소는 formmail.php가 DB에서 조회한다.
     // 비회원 글쓴이·주문자는 서버 비밀키로 인증한 일회 암호문(무작위 IV)만 넣는다.
+    // 비회원이 적은 이메일은 비밀번호를 찾을 때 쓰는 것이라 관리자에게만 메일보내기를 보인다.
     $email_link = '';
-    if ($email) {
+    if ($email && ($mb_id || $is_admin)) {
         $email_link = $mb_id ? 'mb_id=' . urlencode($mb_id) : g5_formmail_recipient_encode('e', $email);
         $email_link = $email_link === '' ? '' : ($mb_id ? $email_link : 'email=' . $email_link);
     }

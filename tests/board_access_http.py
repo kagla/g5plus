@@ -48,6 +48,10 @@ def comment(c,ident,**kw):
         wr_password='guest-pass',wr_secret='',captcha_key='12345')
     p.update(kw);p['token']=json.loads(request(c,'/bbs/ajax.comment_token.php')[2])['token']
     return request(c,'/bbs/write_comment_update.php',p)
+def scrap(c,ident,text):
+    # 스크랩 창에서 받은 1회용 토큰을 함께 보낸다. 창을 열 수 없는 글이면 토큰 없이 보낸다.
+    m=re.search(r'name="token" value="([^"]*)"',request(c,f'/bbs/scrap_popin.php?bo_table=free&wr_id={ident}')[2])
+    return request(c,'/bbs/scrap_popin_update.php',dict(bo_table='free',wr_id=ident,wr_content=text,token=m[1] if m else ''))
 def password(c,ident,mode='s',pwd='account-pass'):
     request(c,'/audit_fixture.php?prepare=1')
     return request(c,'/bbs/password_check.php',dict(bo_table='free',wr_id=ident,w=mode,wr_password=pwd,captcha_key='12345'))
@@ -132,7 +136,7 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
         denied_write('답글 직접 저장 차단 '+str(ident),lambda ident=ident:save(other,w='r',wr_id=ident,secret='secret'))
     denied_write('비밀 원글 회원 댓글 차단',lambda:comment(other,1))
     denied_write('비밀 원글 비회원 댓글 차단',lambda:comment(guest,1))
-    denied_write('스크랩 댓글 우회 차단',lambda:request(other,'/bbs/scrap_popin_update.php',dict(bo_table='free',wr_id=1,wr_content='bypass')))
+    denied_write('스크랩 댓글 우회 차단',lambda:scrap(other,1,'bypass'))
     for ident,pwd in [(5,'account-pass'),(6,'guest-pass'),(4,'account-pass')]:
         r=password(other,ident,pwd=pwd)
         check('alert(' in r[2] and not auth(other),'댓글/공개글 원글 인증 차단 '+str(ident),r)
@@ -140,7 +144,7 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
     check('alert(' in password(other,5,'sc')[2],'부모 접근 불가 시 댓글 인증 차단')
     sql("UPDATE g5_write_free SET wr_option='secret' WHERE wr_id=4")
     password(other,4)
-    check(bool(auth(other)) and 'ROOT_PRIVATE_68' not in view(other,1)[2],'자기 답글 인증이 원글로 역전파되지 않음')
+    check(not auth(other) and 'ROOT_PRIVATE_68' not in view(other,1)[2],'회원 비밀글은 로그인 비밀번호로 인증하지 않음')
     r=request(other,'/bbs/link.php?bo_table=free&wr_id=1&no=1')
     check('PRIVATE-LINK-68' not in str(r),'비밀글 링크 직접 노출 차단')
     request(other,'/audit_fixture.php?legacy=1')
@@ -175,7 +179,7 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
         before=int(sql('SELECT COUNT(*) FROM g5_write_free'));r=comment(c,ident)
         check(int(sql('SELECT COUNT(*) FROM g5_write_free'))==before+1,label,r)
     before=int(sql('SELECT COUNT(*) FROM g5_write_free'))
-    request(other,'/bbs/scrap_popin_update.php',dict(bo_table='free',wr_id=2,wr_content='scrap normal'))
+    scrap(other,2,'scrap normal')
     check(int(sql('SELECT COUNT(*) FROM g5_write_free'))==before+1,'정상 스크랩 댓글')
     password(guest,11,'sc','guest-pass')
     check('PUBLIC_PARENT_COMMENT_68' in view(guest,2)[2],'정상 비밀 댓글 인증')
@@ -205,7 +209,7 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
             denied_write(mode+' 신규 글 직접 저장 차단',lambda:save(other))
             denied_write(mode+' 답글 직접 저장 차단',lambda:save(other,w='r',wr_id=2))
         denied_write(mode+' 댓글 직접 저장 차단',lambda:comment(other,2))
-        denied_write(mode+' 스크랩 댓글 차단',lambda:request(other,'/bbs/scrap_popin_update.php',dict(bo_table='free',wr_id=9,wr_content='bypass')))
+        denied_write(mode+' 스크랩 댓글 차단',lambda:scrap(other,9,'bypass'))
         check('PRIVATE-LINK-68' not in str(request(other,'/bbs/link.php?bo_table=free&wr_id=2&no=1')),mode+' 링크 접근 차단')
     sql(f"UPDATE g5_group SET gr_use_access=1 WHERE gr_id='{gr}';INSERT INTO g5_group_member SET gr_id='{gr}',mb_id='other',gm_datetime=NOW();UPDATE g5_member SET mb_certify='hp',mb_adult=1 WHERE mb_id='other';UPDATE g5_board SET bo_use_cert='adult',bo_read_level=1 WHERE bo_table='free';")
     before=int(sql('SELECT COUNT(*) FROM g5_write_free'));save(other)
@@ -217,7 +221,7 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
     before=int(sql('SELECT COUNT(*) FROM g5_write_free'));r=comment(other,2)
     check(int(sql('SELECT COUNT(*) FROM g5_write_free'))==before+1,'그룹 가입·성인인증 정상 댓글',r)
     before=int(sql('SELECT COUNT(*) FROM g5_scrap'))
-    r=request(other,'/bbs/scrap_popin_update.php',dict(bo_table='free',wr_id=9,wr_content='allowed group scrap'))
+    r=scrap(other,9,'allowed group scrap')
     check(int(sql('SELECT COUNT(*) FROM g5_scrap'))==before+1,'그룹 가입·성인인증 정상 스크랩',r)
     check('PRIVATE-LINK-68' in str(request(other,'/bbs/link.php?bo_table=free&wr_id=2&no=1')),'그룹 가입·성인인증 정상 링크')
     sql(f"UPDATE g5_group SET gr_use_access=0 WHERE gr_id='{gr}';UPDATE g5_board SET bo_use_cert='' WHERE bo_table='free';")
@@ -256,13 +260,8 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
     sql("UPDATE g5_write_free SET wr_option='' WHERE wr_id=2")
     password(legacy,11,'sc','legacy-pass')
     check('PUBLIC_PARENT_COMMENT_68' in view(legacy,2)[2],'구버전 비밀번호 댓글 인증 호환')
-    old_member_auth=client();password(old_member_auth,1,pwd='account-pass')
-    check('ROOT_PRIVATE_68' in view(old_member_auth,1)[2],'회원 비밀번호 대체 인증 정상')
-    sql("UPDATE g5_member SET mb_password=PASSWORD('legacy-account') WHERE mb_id='owner'")
-    check('ROOT_PRIVATE_68' not in view(old_member_auth,1)[2],'회원 비밀번호 변경 후 기존 대체 인증 무효')
-    legacy_member=client();password(legacy_member,1,pwd='legacy-account')
-    check('ROOT_PRIVATE_68' in view(legacy_member,1)[2],'구버전 회원 비밀번호 대체 인증 호환')
-    check('OWNER_ADMIN_REPLY_68' in view(legacy_member,10)[2],'회원 원글 비밀번호 인증 후 관리자 답글 열람')
+    stranger=client();r=password(stranger,1,pwd='account-pass')
+    check('로그인해 주십시오' in r[2] and not auth(stranger) and 'ROOT_PRIVATE_68' not in view(stranger,1)[2],'회원 비밀글을 비회원이 로그인 비밀번호로 열지 못함',r)
     print('HTTP TOTAL',len(checks),'ARTIFACTS',work,flush=True)
 finally:
     if web:

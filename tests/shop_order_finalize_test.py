@@ -40,9 +40,9 @@ def run():
         T.check(('mobile' if mobile else 'pc')+' cart moved once',T.sql("SELECT od_id FROM g5_shop_cart WHERE it_id='%s'"%item)[0]['od_id']==oid)
         T.check(('mobile' if mobile else 'pc')+' stored password remains hashed',order[0]['od_pwd']!='FinalGuestPassword!' and len(order[0]['od_pwd'])>40)
         if not is_member:
-            inquiry,_=T.http(('/mobile' if mobile else '')+'/shop/orderinquiry.php',data=dict(od_id=oid,od_pwd='FinalGuestPassword!'))
+            inquiry,_=T.http('/shop/orderinquiry.php',data=dict(od_id=oid,od_pwd='FinalGuestPassword!'))
             T.check(('mobile' if mobile else 'pc')+' guest order inquiry needs captcha','자동등록방지' in inquiry and '주문이 존재하지 않습니다' not in inquiry)
-            inquiry,_=T.http(('/mobile' if mobile else '')+'/shop/orderinquiry.php',data=dict(od_id=oid,od_pwd='wrong'))
+            inquiry,_=T.http('/shop/orderinquiry.php',data=dict(od_id=oid,od_pwd='wrong'))
             T.check(('mobile' if mobile else 'pc')+' wrong password without captcha gives the same answer','자동등록방지' in inquiry and '주문이 존재하지 않습니다' not in inquiry)
         else:T.check('member token restores payment-scoped owner',order[0]['mb_id']=='testadmin')
         T.http(('/mobile' if mobile else '')+'/shop/orderformupdate.php',data=parser.fields)

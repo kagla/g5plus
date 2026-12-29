@@ -31,7 +31,7 @@ function chk_captcha(){
 
     $resp = null;
 
-    if ( isset($_POST["g-recaptcha-response"]) && !empty($_POST["g-recaptcha-response"]) ) {
+    if ( isset($_POST["g-recaptcha-response"]) && is_string($_POST["g-recaptcha-response"]) && !empty($_POST["g-recaptcha-response"]) ) {
 
         $reCaptcha = new ReCaptcha_GNU( $config['cf_recaptcha_secret_key'] );
 

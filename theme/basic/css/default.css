@@ -590,6 +590,7 @@ html[data-color="dark"] .is_light_bg {color:#16191d}
 
 /* 아주 좁은 폰에서도 그림, 입력칸, 새로고침이 한 줄에 들어가게 한다. */
 @media (max-width:340px) {
+    .g-recaptcha {zoom:.78} /* 구글 캡챠는 가로 304px로 정해져 있다. */
     #captcha #captcha_img {height:36px}
     #captcha #captcha_key {width:70px;height:36px;margin:0;padding:0 !important}
     #captcha #captcha_reload {width:36px;height:36px}

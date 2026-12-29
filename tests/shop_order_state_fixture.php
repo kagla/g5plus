@@ -11,7 +11,7 @@ $_SERVER['DOCUMENT_ROOT']=$test_config['root'];
 $_SERVER['SCRIPT_FILENAME']=$test_config['root'].'/tests/shop_order_state_fixture.php';
 $_SERVER['SCRIPT_NAME']='/tests/shop_order_state_fixture.php';
 $_SERVER['PHP_SELF']=$_SERVER['SCRIPT_NAME'];
-$_SERVER['HTTP_HOST']='127.0.0.1';$_SERVER['REMOTE_ADDR']='127.0.0.1';
+$_SERVER['HTTP_HOST']='127.0.0.1';$_SERVER['SERVER_PORT']=$test_config['port'];$_SERVER['REMOTE_ADDR']='127.0.0.1';
 $_SERVER['REQUEST_URI']=$_SERVER['SCRIPT_NAME'];
 if (isset($test_input['sid'])) { session_id($test_input['sid']); $_COOKIE['PHPSESSID']=$test_input['sid']; }
 $_REQUEST=isset($test_input['request'])?$test_input['request']:array();

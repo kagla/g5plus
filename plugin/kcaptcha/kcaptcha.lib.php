@@ -274,7 +274,7 @@ function chk_captcha()
         return false;
     }
 
-    $post_captcha_key = (isset($_POST['captcha_key']) && $_POST['captcha_key']) ? trim($_POST['captcha_key']) : '';
+    $post_captcha_key = (isset($_POST['captcha_key']) && is_string($_POST['captcha_key'])) ? trim($_POST['captcha_key']) : '';
     if (!trim($post_captcha_key)) return false;
 
     if( $post_captcha_key && function_exists('get_string_encrypt') ){

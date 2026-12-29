@@ -22,6 +22,7 @@ switch ($w) {
         set_session('ss_delete_comment_'.$comment_id.'_token', $token = uniqid(time()));
         $action = https_url(G5_BBS_DIR).'/delete_comment.php?token='.$token;
         $row = sql_fetch(" select wr_parent from $write_table where wr_id = '$comment_id' ");
+        if (empty($row['wr_parent'])) alert('댓글이 없습니다. 이미 삭제되었을 수 있습니다.', short_url_clean(G5_HTTP_BBS_URL.'/board.php?bo_table='.$bo_table));
         $return_url = short_url_clean(G5_HTTP_BBS_URL.'/board.php?bo_table='.$bo_table.'&amp;wr_id='.$row['wr_parent']);
         break;
     case 's' :

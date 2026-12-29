@@ -1,6 +1,7 @@
 <?php
 include_once('./_common.php');
 
+$token = isset($_REQUEST['token']) && is_string($_REQUEST['token']) ? $_REQUEST['token'] : '';
 $delete_token = get_session('ss_delete_token');
 set_session('ss_delete_token', '');
 
