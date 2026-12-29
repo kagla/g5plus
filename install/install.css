@@ -55,8 +55,7 @@ h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
 .ins_grid .ins_field {margin:0}
 .ins_grid .ins_field label {margin-bottom:4px;font-size:14px}
 .ins_grid .ins_field input {height:44px;padding:0 12px}
-.ins_grid .ins_pw input {padding-right:54px}
-.ins_grid .ins_pw button {height:40px;padding:0 10px}
+.ins_grid .ins_pw input {padding-right:46px}
 .ins_options {display:flex;flex-wrap:wrap;gap:0 28px;padding:0 4px}
 .ins_actions {display:flex;gap:12px}
 .ins_actions .ins_btn {margin-top:8px}
@@ -76,8 +75,10 @@ h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
 .ins_field input {width:100%;height:48px;padding:0 14px;border:1px solid var(--box);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
 .ins_field input::placeholder {color:var(--text-3);opacity:1}
 .ins_pw {position:relative}
-.ins_pw input {padding-right:76px}
-.ins_pw button {position:absolute;top:2px;right:2px;height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--link);font:inherit;font-size:14px;cursor:pointer}
+.ins_pw button {display:flex;position:absolute;top:0;right:0;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--text-3);cursor:pointer}
+.ins_pw button:hover, .ins_pw .on {color:var(--link)}
+.ins_pw button:not(.on) .off {display:none}
+.ins_pw input::-ms-reveal {display:none}
 
 .ins_chk {display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
 .ins_chk input {flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--primary)}

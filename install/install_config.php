@@ -23,6 +23,9 @@ $tmp_str = isset($_SERVER['SERVER_SOFTWARE']) ? $_SERVER['SERVER_SOFTWARE'] : ''
 $ajax_token = md5($tmp_str.$_SERVER['REMOTE_ADDR'].dirname(dirname(__FILE__).'/'));
 $is_rewrite_check = stripos($tmp_str, 'apache') !== false && install_make_rewrite_check('../'.G5_DATA_DIR);
 
+// 로그인 화면(js/password_eye.js)과 같은 눈 모양
+$eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="off" d="M4.5 4.5l15 15"/></svg>';
+
 install_page_head('정보 입력', 1, 'wide');
 ?>
 <form id="frm_install" method="post" action="./install_db.php" autocomplete="off">
@@ -43,7 +46,7 @@ install_page_head('정보 입력', 1, 'wide');
             </div>
             <div class="ins_field">
                 <label for="mysql_pass">DB 비밀번호</label>
-                <div class="ins_pw"><input name="mysql_pass" type="password" id="mysql_pass" autocomplete="off"><button type="button" aria-controls="mysql_pass" aria-label="DB 비밀번호 보기">보기</button></div>
+                <div class="ins_pw"><input name="mysql_pass" type="password" id="mysql_pass" autocomplete="off"><button type="button" aria-controls="mysql_pass" aria-label="DB 비밀번호 보기"><?php echo $eye; ?></button></div>
             </div>
             <div class="ins_field">
                 <label for="mysql_db">DB 이름</label>
@@ -69,7 +72,7 @@ install_page_head('정보 입력', 1, 'wide');
             </div>
             <div class="ins_field">
                 <label for="admin_pass">비밀번호</label>
-                <div class="ins_pw"><input name="admin_pass" type="password" id="admin_pass" autocomplete="new-password" required><button type="button" aria-controls="admin_pass" aria-label="관리자 비밀번호 보기">보기</button></div>
+                <div class="ins_pw"><input name="admin_pass" type="password" id="admin_pass" autocomplete="new-password" required><button type="button" aria-controls="admin_pass" aria-label="관리자 비밀번호 보기"><?php echo $eye; ?></button></div>
             </div>
             <div class="ins_field">
                 <label for="admin_name">이름</label>
@@ -261,8 +264,8 @@ install_page_head('정보 입력', 1, 'wide');
         eyes[i].addEventListener('click', function() {
             var input = this.previousElementSibling, hide = input.type === 'text';
             input.type = hide ? 'password' : 'text';
-            this.textContent = hide ? '보기' : '숨기기';
-            this.setAttribute('aria-label', this.getAttribute('aria-label').replace(/(보기|숨기기)$/, this.textContent));
+            this.className = hide ? '' : 'on';
+            this.setAttribute('aria-label', this.getAttribute('aria-label').replace(/(보기|가리기)$/, hide ? '보기' : '가리기'));
         });
     }
 <?php if ($is_rewrite_check) { ?>
