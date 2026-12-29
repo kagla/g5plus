@@ -172,6 +172,10 @@ foreach ($check_keys as $k => $v) {
     }
 }
 
+if ($_POST['cf_page_rows'] < 1 || $_POST['cf_new_rows'] < 1) {
+    alert('한페이지당 라인수와 최근게시물 라인수는 1 이상으로 입력해 주십시오.');
+}
+
 $_POST['cf_email_certify_minutes'] = max(0, $_POST['cf_email_certify_minutes']);
 
 // KCB 휴대폰·아이핀 본인확인은 제거했으므로 저장하지 않는다.

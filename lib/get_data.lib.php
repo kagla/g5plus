@@ -1,6 +1,15 @@
 <?php
 if (!defined('_GNUBOARD_')) exit;
 
+// 한 페이지에 보여줄 줄 수가 1보다 작게 저장되어 있으면 설치할 때의 값(15)으로 본다. 0으로 나누어 목록이 멈추는 것을 막는다.
+function g5_fix_page_rows($row, $keys)
+{
+    foreach ($keys as $key) {
+        if (is_array($row) && isset($row[$key]) && (int) $row[$key] < 1) $row[$key] = 15;
+    }
+    return $row;
+}
+
 function get_config($is_cache=false){
     global $g5;
 
@@ -13,7 +22,7 @@ function get_config($is_cache=false){
     }
 
     $sql = " select * from {$g5['config_table']} ";
-    $row = g5_remove_unsupported_cert_config(sql_fetch($sql));
+    $row = g5_fix_page_rows(g5_remove_unsupported_cert_config(sql_fetch($sql)), array('cf_page_rows', 'cf_new_rows'));
 
     // 새 설정은 g5_config 에 필드를 늘리지 않고 g5_config_extra 에 한 줄씩 넣는다. 이름이 같으면 g5_config 의 값을 쓴다.
     $extra = get_config_extra();
@@ -140,7 +149,7 @@ function get_board_db($bo_table, $is_cache=false){
         
         $board_defaults = array('bo_table'=>'', 'bo_skin'=>'', 'bo_mobile_skin'=>'', 'bo_upload_count' => 0, 'bo_use_dhtml_editor'=>'', 'bo_subject'=>'', 'bo_image_width'=>0);
 
-        $cache[$key] = array_merge($board_defaults, (array) $board);
+        $cache[$key] = array_merge($board_defaults, g5_fix_page_rows((array) $board, array('bo_page_rows')));
     }
 
     return $cache[$key];

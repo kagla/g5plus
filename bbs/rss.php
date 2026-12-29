@@ -26,7 +26,7 @@ if (!isset($bo_table) || !$bo_table) {
 }
 
 $sql = " select * from {$g5['board_table']} where bo_table = '$bo_table' ";
-$rss_board = sql_fetch($sql);
+$rss_board = g5_fix_page_rows(sql_fetch($sql), array('bo_page_rows'));
 if (!isset($rss_board['gr_id']) || !$rss_board['gr_id']) {
     echo '존재하지 않는 게시판입니다.';
     exit;

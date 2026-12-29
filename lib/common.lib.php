@@ -4199,7 +4199,7 @@ function get_qa_config($fld='*', $is_cache=false)
     }
 
     $sql = " select * from {$g5['qa_config_table']} ";
-    $cache = run_replace('get_qa_config', sql_fetch($sql));
+    $cache = run_replace('get_qa_config', g5_fix_page_rows(sql_fetch($sql), array('qa_page_rows')));
 
     return $cache;
 }
