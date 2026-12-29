@@ -5,3 +5,6 @@
 /tests export-ignore
 /bin export-ignore
 /extend/demo_pg.extend.php export-ignore
+/AGENTS.md export-ignore
+/tools/make_release.php export-ignore
+/release/info.json export-ignore

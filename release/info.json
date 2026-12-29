@@ -1,0 +1,21 @@
+{
+  "requires": {
+    "php": "7.0.0",
+    "mysql": "5.5.0",
+    "extensions": ["mysqli", "json", "iconv", "gd"],
+    "update_from": "0.9.0"
+  },
+  "baseline_migration": "20261228_001_move_sms_config",
+  "old_code_ok": {},
+  "server_settings": [],
+  "notices": [],
+  "history": [
+    {
+      "version": "0.9.0",
+      "released_at": "2026-12-29T10:00:00+09:00",
+      "security": false,
+      "withdrawn": false,
+      "summary": ["첫 시험용 배포본"]
+    }
+  ]
+}
