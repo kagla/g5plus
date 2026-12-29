@@ -230,6 +230,9 @@ if ($od['od_receipt_point'] > 0 && $affected) {
     insert_point($member['mb_id'], $od['od_receipt_point'], "주문번호 $od_id 본인 취소", '@shop_order', $od_id, 'cancel');
 }
 
+// 쓴 쿠폰을 다시 쓸 수 있게 한다.
+if ($affected) shop_order_coupon_sync($od_id);
+
 if ($inicis_pro_order_lock !== '')
     inicis_pro_unlock($inicis_pro_order_lock);
 

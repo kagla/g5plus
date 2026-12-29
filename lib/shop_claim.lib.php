@@ -576,10 +576,11 @@ function shop_claim_finish($claim, $log)
     $od_id = $claim['od_id'];
     $od = shop_claim_order($od_id);
 
+    $coupon_count = shop_order_coupon_sync($od_id);
     // 결제사별 코드가 이미 기록했더라도 같은 값이 되도록 처음 금액에 더해 저장한다.
     $refunded = (int)$undo['refund_before'] + (int)$calc['cash'];
     $line = G5_TIME_YMDHIS.' '.$member['mb_id'].' '.($claim['cm_type'] === 'cancel' ? '취소' : '반품').' 신청 '.$claim['cm_id'].'번 환불 '.number_format($calc['refund']).'원'
-        .($calc['point'] ? ' (포인트 '.number_format($calc['point']).'점)' : '').($calc['fee'] ? ', 배송비 '.number_format($calc['fee']).'원 뺌' : '')."\n";
+        .($calc['point'] ? ' (포인트 '.number_format($calc['point']).'점)' : '').($calc['fee'] ? ', 배송비 '.number_format($calc['fee']).'원 뺌' : '').($coupon_count ? ", 쿠폰 {$coupon_count}장 돌려줌" : '')."\n";
     sql_query(" update {$g5['g5_shop_order_table']} set od_refund_price = '$refunded', od_mod_history = concat(od_mod_history, '".sql_real_escape_string($line)."') where od_id = '$od_id' ");
     shop_claim_order_save($od_id);
 
@@ -600,7 +601,7 @@ function shop_claim_finish($claim, $log)
     shop_claim_save($claim['cm_id'], array(
         'cm_status' => 'done', 'cm_refund' => $calc['refund'], 'cm_refund_point' => $calc['point'], 'cm_fee' => $calc['fee'],
         'cm_base' => $calc['base'], 'cm_undo' => '', 'cm_end_time' => G5_TIME_YMDHIS,
-    ), $log);
+    ), $log.($coupon_count ? ", 쿠폰 {$coupon_count}장 돌려줌" : ''));
 }
 
 // 교환품을 보낸다. 주문 상품의 옵션을 바꾸고 재고를 맞춘다.

@@ -2090,6 +2090,50 @@ function is_used_coupon($mb_id, $cp_id)
     return $used;
 }
 
+/**
+ * 주문을 모두 취소하면 쓴 쿠폰을 다시 쓸 수 있게 하고, 취소한 주문을 되살리면 다시 쓴 것으로 돌린다.
+ *
+ * 사용 기록을 지우면 주문을 되살릴 때 어떤 쿠폰이었는지 알 수 없으므로, 쿠폰번호 앞에 'cancel:주문번호:' 를 붙여 남긴다.
+ * 배송 뒤 반품한 상품이 하나라도 있으면 돌려주지 않는다. 돌려준 쿠폰 수를 돌려준다.
+ */
+function shop_order_coupon_sync($od_id)
+{
+    global $g5;
+
+    $od_id = preg_replace('/[^0-9]/', '', (string)$od_id);
+    if ($od_id === '') return 0;
+
+    $row = sql_fetch(" select count(*) as total, sum(if(ct_status in ('취소', '품절'), 1, 0)) as canceled, sum(if(ct_status in ('취소', '반품', '품절'), 0, 1)) as live
+                         from {$g5['g5_shop_cart_table']} where od_id = '$od_id' ");
+    $mark = "cancel:$od_id:";
+
+    if ((int)$row['total'] > 0 && (int)$row['total'] === (int)$row['canceled']) {
+        sql_query(" update {$g5['g5_shop_coupon_log_table']} set cp_id = concat('$mark', cp_id) where od_id = '$od_id' and mb_id <> '' and cp_id not like 'cancel:%' ", false);
+        return max(0, (int)get_sql_affected_rows());
+    }
+    if ((int)$row['live'] > 0)
+        sql_query(" update {$g5['g5_shop_coupon_log_table']} set cp_id = substring(cp_id, ".(strlen($mark) + 1).") where od_id = '$od_id' and cp_id like '$mark%' ", false);
+
+    return 0;
+}
+
+// 취소하면서 돌려준 쿠폰을 고객이 이미 다른 주문에 썼는지 확인한다.
+function shop_order_coupon_is_reused($od_id)
+{
+    global $g5;
+
+    $od_id = preg_replace('/[^0-9]/', '', (string)$od_id);
+    if ($od_id === '') return false;
+
+    $mark = "cancel:$od_id:";
+    $result = sql_query(" select mb_id, cp_id from {$g5['g5_shop_coupon_log_table']} where od_id = '$od_id' and cp_id like '$mark%' ");
+    while ($row = sql_fetch_array($result)) {
+        if (is_used_coupon(sql_real_escape_string($row['mb_id']), sql_real_escape_string(substr($row['cp_id'], strlen($mark))))) return true;
+    }
+
+    return false;
+}
+
 // 품절상품인지 체크
 function is_soldout($it_id, $is_cache=false)
 {

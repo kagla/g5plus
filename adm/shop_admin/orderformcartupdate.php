@@ -29,6 +29,10 @@ if (in_array($ct_status, $status_normal) || in_array($ct_status, $status_cancel)
     alert('변경할 상태가 올바르지 않습니다.');
 }
 
+// 취소하면서 돌려준 쿠폰을 고객이 다른 주문에 썼으면 같은 할인을 두 번 줄 수 없으므로 되살리지 않는다.
+if (in_array($ct_status, $status_normal, true) && shop_order_coupon_is_reused($od_id))
+    alert('이 주문을 취소하면서 돌려준 쿠폰을 고객이 이미 다른 주문에 썼습니다.\\n\\n취소한 주문을 되살릴 수 없습니다. 고객에게 새로 주문해 달라고 알려 주십시오.');
+
 // SIRK 주문은 PG 취소를 호출하지 않고, 실제 취소를 확인한 운영자만 로컬 상태를 정리한다.
 if (in_array($ct_status, $status_cancel, true)) {
     $sirk_order = sql_fetch(" select od_pg from {$g5['g5_shop_order_table']} where od_id = '" . sql_escape_string($od_id) . "' ");
@@ -395,6 +399,10 @@ if (in_array($ct_status, $status_cancel)) {
         $mod_history .= G5_TIME_YMDHIS.' '.$member['mb_id'].' 주문'.$ct_status.' 처리'.$pg_cancel_log."\n";
     }
 }
+
+// 모두 취소했으면 쓴 쿠폰을 돌려주고, 되살렸으면 다시 쓴 것으로 돌린다. 할인 금액을 계산하기 전에 해야 한다.
+if ($coupon_count = shop_order_coupon_sync($od_id))
+    $mod_history .= G5_TIME_YMDHIS.' '.$member['mb_id'].' 쿠폰 '.$coupon_count."장 돌려줌\n";
 
 // 미수금 등의 정보
 $info = get_order_info($od_id);
