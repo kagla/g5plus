@@ -291,7 +291,8 @@ function shop_order_state_prepare($personal)
         shop_order_state_lock('cart', $s[$id]['cart']);
         $cart = sql_escape_string($s[$id]['cart']);
         $busy = sql_fetch("select od_id from ".shop_order_state_table()." where cart_id='$cart' and od_id<>'$id' and status in ('approving','approved','finalizing','unknown','cancel_pending') limit 1");
-        if ($busy) shop_order_access_fail();
+        // 앞선 결제가 실패로 확정됐으면 풀어 주고, 결과를 모르면 두 번 결제되지 않게 계속 막는다.
+        if ($busy && !shop_order_toss_release($busy['od_id'])) shop_order_access_fail();
     }
 }
 
@@ -339,6 +340,43 @@ function shop_order_state_cancel($status)
     if ($r['active'] !== '') shop_order_state_write($r['active'], array('status'=>$status));
 }
 
+// 토스에 조회해 결제가 되지 않은 것이 확정된 주문만 끝낸다. 답이 없거나 진행 중이면 false 를 돌려준다.
+function shop_order_toss_closed($toss, $id, $key)
+{
+    $error = $toss->responseData;
+    $closed = $toss->getPaymentByOrderId($id) && isset($toss->responseData['orderId'], $toss->responseData['paymentKey'], $toss->responseData['status']) &&
+        $toss->responseData['orderId'] === (string)$id && $toss->responseData['paymentKey'] === (string)$key &&
+        in_array($toss->responseData['status'], array('ABORTED', 'EXPIRED'), true);
+    $toss->responseData = $error;
+    if ($closed) shop_order_state_write($id, array('status'=>'failed'));
+    return $closed;
+}
+
+// 같은 장바구니를 막고 있는 앞선 토스 결제를 다시 확인한다.
+function shop_order_toss_release($id)
+{
+    global $config;
+    shop_order_state_lock('order', $id);
+    $row = shop_order_state_row($id);
+    if (!$row || $row['pg'] !== 'toss' || $row['status'] !== 'approving' || $row['payment_key'] === '') return false;
+    require_once(G5_SHOP_PATH.'/toss/toss.inc.php');
+    $toss = new TossPayments($config['cf_toss_client_key'], $config['cf_toss_secret_key'], $config['cf_lg_mid']);
+    $toss->setPaymentHeader();
+    return shop_order_toss_closed($toss, $id, $row['payment_key']);
+}
+
+// 결제가 되지 않았을 때 이유를 알리고 주문서로 돌려보낸다.
+function shop_order_state_return($id, $message)
+{
+    $states = get_session('ss_order_data_access');
+    $state = isset($states[$id]) && is_array($states[$id]) ? $states[$id] : array();
+    $url = G5_SHOP_URL.'/orderform.php'.(!empty($state['direct']) ? '?sw_direct=1' : '');
+    if (!empty($state['personal'])) $url = G5_SHOP_URL.'/personalpayform.php?pp_id='.$id;
+    header('Cache-Control: no-store, private');
+    header('Referrer-Policy: no-referrer');
+    alert($message, $url);
+}
+
 function shop_order_toss_approve($toss, $id, $key, $expected)
 {
     $row = shop_order_state_begin($id, $key, $expected);
@@ -362,6 +400,8 @@ function shop_order_toss_approve($toss, $id, $key, $expected)
     } else {
         if (!$toss->approvePayment()) {
             // 네트워크 오류를 결제 실패로 단정하지 않는다. 다음 시도는 조회부터 시작한다.
+            $reason = isset($toss->responseData['message']) && is_string($toss->responseData['message']) ? trim(strip_tags($toss->responseData['message'])) : '';
+            if (shop_order_toss_closed($toss, $id, $key)) shop_order_state_return($id, ($reason !== '' ? $reason : '결제에 실패했습니다.').'\\n\\n결제되지 않았습니다. 주문서에서 다시 결제해 주십시오.');
             shop_order_access_fail();
         }
         $response = $toss->responseData;
@@ -388,6 +428,7 @@ function shop_order_state_abort_pending()
     $row = shop_order_state_meta($m[1]);
     if (!$row || !shop_order_equals($row['token_hash'], hash('sha256', $token))) shop_order_access_fail();
     // PG 승인 여부가 불명확한 상태에는 실패 복귀가 와도 데이터를 지우지 않는다.
-    if ($row['status'] === 'pending') shop_order_state_write($m[1], array('status'=>'failed'));
-    shop_order_access_fail();
+    if ($row['status'] !== 'pending') shop_order_access_fail();
+    shop_order_state_write($m[1], array('status'=>'failed'));
+    shop_order_state_return($m[1], '결제를 마치지 않았습니다. 주문서에서 다시 결제해 주십시오.');
 }

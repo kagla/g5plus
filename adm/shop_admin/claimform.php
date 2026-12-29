@@ -244,12 +244,19 @@ if ($is_open && !$can_write) { ?>
             if (open && first) first.focus();
         }
     });
+    // 빠진 칸 옆에 무엇이 필요한지 보여 준다.
+    function stop(e, field, text) {
+        e.preventDefault();
+        field.setCustomValidity(text);
+        field.reportValidity();
+        field.addEventListener('input', function () { field.setCustomValidity(''); }, { once: true });
+    }
     form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
     form.addEventListener('submit', function (e) {
         var b = e.submitter, need = { reject: 'why', ship: 'invoice' }[b && b.value];
         if (done || !b) return e.preventDefault();
-        if (need && !form.elements[need].value.trim()) { e.preventDefault(); form.elements[need].focus(); return; }
-        if (b.value === 'ship' && !form.elements.company.value) { e.preventDefault(); form.elements.company.focus(); return; }
+        if (need && !form.elements[need].value.trim()) return stop(e, form.elements[need], need === 'why' ? '거절하는 이유를 적어 주십시오.' : '송장 번호를 적어 주십시오.');
+        if (b.value === 'ship' && !form.elements.company.value) return stop(e, form.elements.company, '택배사를 골라 주십시오.');
         if (b.dataset.ask && !confirm(b.dataset.ask)) return e.preventDefault();
         // 누른 단추의 값은 단추를 막으면 보내지지 않으므로 따로 넣는다.
         var act = document.createElement('input');

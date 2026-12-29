@@ -139,10 +139,12 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
         ?>
         </tbody>
         </table>
+        <?php if ($i > 0) { ?>
         <div class="btn_cart_del">
             <button type="button" onclick="return form_check('seldelete');">선택삭제</button>
             <button type="button" onclick="return form_check('alldelete');">비우기</button>
         </div>
+        <?php } ?>
     </div>
 
     <?php

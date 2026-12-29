@@ -103,7 +103,7 @@ def main():
     oid,sid,token,cart=make()
     first=approve('timeout');second=approve()
     ledger=sql("SELECT approvals,queries FROM g5_order_test_pg WHERE od_id='%s'"%oid)[0]
-    check('lost approval response recovered by query without reapproval',first.get('denied') and second is True and int(ledger['approvals'])==1 and int(ledger['queries'])==1)
+    check('lost approval response recovered by query without reapproval',first.get('denied') and second is True and int(ledger['approvals'])==1 and int(ledger['queries'])==2)
     reconciled=call('reconcile-toss',id=oid)
     check('operator Toss reconciliation resumes verified approval',reconciled['status']=='approved')
     sql("UPDATE g5_shop_order_access SET status='finalizing' WHERE od_id='%s'"%oid)
@@ -119,6 +119,9 @@ def main():
     pending=dict(orderId=oid,paymentKey='test_key',totalAmount=1000,status='IN_PROGRESS',method='카드')
     sql("UPDATE g5_order_test_pg SET data='%s' WHERE od_id='%s'"%(json.dumps(pending),oid))
     check('PG-confirmed unapproved request retries with stable identity',approve() is True)
+    oid,sid,token,cart=make();rejected=approve('reject')
+    check('declined payment is explained and released','카드사에서 거절했습니다.' in rejected.get('body','') and sql("SELECT status FROM g5_shop_order_access WHERE od_id='%s'"%oid)[0]['status']=='failed')
+    check('declined order cannot be approved again',approve().get('denied') is True)
     oid,sid,token,cart=make();approve('timeout')
     sql("DELETE FROM g5_order_test_pg WHERE od_id='%s'"%oid)
     check('failed PG lookup does not blindly confirm',approve().get('denied') is True and not sql("SELECT od_id FROM g5_order_test_pg WHERE od_id='%s'"%oid))

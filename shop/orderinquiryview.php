@@ -24,8 +24,11 @@ if($is_member && $is_admin !== 'super')
     $sql .= " and mb_id = '{$member['mb_id']}' ";
 $od = sql_fetch($sql);
 
+if (empty($od['od_id'])) {
+    alert("조회하실 주문서가 없습니다.", G5_SHOP_URL);
+}
 $uid = function_exists('get_shop_uid') ? get_shop_uid('order', $od['od_id'], $od['od_time'], $od['od_ip']) : md5($od['od_id'].$od['od_time'].$od['od_ip']);
-if (! (isset($od['od_id']) && $od['od_id']) || (!$is_member && $uid != get_session('ss_orderview_uid'))) {
+if (!$is_member && $uid != get_session('ss_orderview_uid')) {
     alert("조회하실 주문서가 없습니다.", G5_SHOP_URL);
 }
 

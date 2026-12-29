@@ -27,11 +27,12 @@ class OrderStateFakeToss {
     public function __construct($id,$key,$expected,$mode) { $this->id=$id; $this->key=$key; $this->expected=$expected; $this->mode=$mode; }
     public function approvePayment() {
         if (count(preg_grep('/^Idempotency-Key: g5-confirm-[a-f0-9]{64}$/',$this->headers)) !== 1) throw new RuntimeException('멱등 키가 없습니다.');
-        $this->responseData=array('orderId'=>$this->id,'paymentKey'=>$this->key,'totalAmount'=>$this->expected,'status'=>'DONE','method'=>'카드');
+        $this->responseData=array('orderId'=>$this->id,'paymentKey'=>$this->key,'totalAmount'=>$this->expected,'status'=>$this->mode === 'reject' ? 'ABORTED' : 'DONE','method'=>'카드');
         $data=sql_escape_string(json_encode($this->responseData));
         sql_query("insert into g5_order_test_pg set od_id='{$this->id}',approvals=1,queries=0,data='$data' on duplicate key update approvals=approvals+1,data='$data'");
         usleep(250000);
-        return $this->mode !== 'timeout';
+        if ($this->mode === 'reject') $this->responseData=array('code'=>'REJECT_CARD_COMPANY','message'=>'카드사에서 거절했습니다.');
+        return !in_array($this->mode, array('timeout', 'reject'), true);
     }
     public function getPaymentByOrderId($id) {
         sql_query("update g5_order_test_pg set queries=queries+1 where od_id='$id'");

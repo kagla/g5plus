@@ -50,7 +50,12 @@ if (!$toss->cancelPayment()) {
     }
     if (isset($toss->responseData['code'])) {
         $msg .= '코드 : ' . $toss->responseData['code'];
+    } else {
+        // 답이 끊긴 것은 실패가 아니다. 이미 취소됐을 수 있다.
+        $msg .= '통신 결과를 확인할 수 없습니다. 토스 상점관리자에서 취소됐는지 확인해 주십시오.';
     }
-    alert($msg);
+    // 답은 못 받았어도 토스에 취소된 것으로 남아 있으면 끝난 것이다.
+    if (!$toss->getPaymentByOrderId($cancel_order_id) || !isset($toss->responseData['status'], $toss->responseData['paymentKey']) ||
+        $toss->responseData['status'] !== 'CANCELED' || $toss->responseData['paymentKey'] !== $toss->cancelData['paymentKey']) alert($msg);
 }
 if (function_exists('shop_order_state_cancel')) shop_order_state_cancel('cancelled');
