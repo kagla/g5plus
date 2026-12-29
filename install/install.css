@@ -106,10 +106,10 @@ summary {min-height:44px;padding:10px 0;color:var(--text-2);font-size:15px;curso
 
 @media (min-width:700px) {
     .ins_grid {grid-template-columns:repeat(3, minmax(0, 1fr))}
-    .ins_grid.admin {grid-template-columns:1fr 1.2fr 1fr 1.5fr}
+    .ins_grid .ins_email {grid-column:span 2}
 }
 @media (min-width:860px) {
-    .ins_grid.db {grid-template-columns:1fr 1.2fr 1fr 1fr .8fr}
+    .ins_grid {grid-template-columns:1fr 1.2fr 1fr 1fr .8fr}
 }
 @media (max-width:480px) {
     .ins_wrap {padding:24px 16px 48px}

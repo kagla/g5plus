@@ -39,7 +39,7 @@ install_page_head('정보 입력', 1, 'wide');
 
     <div class="ins_card">
         <h2>DB 연결</h2>
-        <div class="ins_grid db">
+        <div class="ins_grid">
             <div class="ins_field">
                 <label for="mysql_user">DB 아이디</label>
                 <input name="mysql_user" type="text" id="mysql_user" autocapitalize="none" spellcheck="false" required>
@@ -65,7 +65,7 @@ install_page_head('정보 입력', 1, 'wide');
 
     <div class="ins_card">
         <h2>관리자 계정</h2>
-        <div class="ins_grid admin">
+        <div class="ins_grid">
             <div class="ins_field">
                 <label for="admin_id">아이디</label>
                 <input name="admin_id" type="text" value="admin" id="admin_id" maxlength="20" pattern="[A-Za-z][0-9A-Za-z]{2,19}" title="영문자로 시작하는 영문자와 숫자 3~20자입니다." autocapitalize="none" spellcheck="false" required>
@@ -78,7 +78,7 @@ install_page_head('정보 입력', 1, 'wide');
                 <label for="admin_name">이름</label>
                 <input name="admin_name" type="text" value="최고관리자" id="admin_name" required>
             </div>
-            <div class="ins_field">
+            <div class="ins_field ins_email">
                 <label for="admin_email">이메일</label>
                 <input name="admin_email" type="email" id="admin_email" placeholder="name@example.com" required>
             </div>
