@@ -57,9 +57,10 @@ h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
 .ins_grid .ins_field input {height:44px;padding:0 12px}
 .ins_grid .ins_pw input {padding-right:46px}
 .ins_options {display:flex;flex-wrap:wrap;gap:0 28px;padding:0 4px}
-.ins_actions {display:flex;gap:12px}
+.ins_actions {display:grid;grid-template-columns:1fr 3fr;gap:12px}
 .ins_actions .ins_btn {margin-top:8px}
-.ins_actions .sub {flex:none;width:auto;padding:13px 24px}
+.ins_actions .ins_btn.sub {border:1px solid var(--box);background:var(--card);color:var(--text)}
+.ins_actions .ins_btn.sub:hover {background:var(--soft)}
 
 .wide {max-width:900px;padding-top:24px;padding-bottom:16px}
 .wide .ins_head {margin-bottom:14px}
