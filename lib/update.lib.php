@@ -3,7 +3,7 @@ if (!defined('_GNUBOARD_')) exit;
 
 /**
  * 버전 업데이트: 새 버전 확인, 서버 검사, 고친 파일 찾기.
- * 사이트의 원래 파일은 바꾸지 않는다. data/update/ 에 내려받은 정보를 두고,
+ * 여기에서는 사이트의 원래 파일을 바꾸지 않는다. 바꾸는 일은 update_run.lib.php 가 한다. data/update/ 에 내려받은 정보를 두고,
  * 확인 화면에서 쓰기 시험 파일을 잠깐 만들었다 지우기만 한다. 설계는 docs/update-design.md 에 있다.
  */
 
@@ -46,21 +46,53 @@ function g5_update_is_asset($asset)
  */
 function g5_update_download($url, $max_bytes, $seconds)
 {
+    $body = '';
+    g5_update_request($url, $seconds, 0, $max_bytes, function ($chunk) use (&$body) {
+        $body .= $chunk;
+        return true;
+    });
+    return $body;
+}
+
+// 큰 파일을 $file 의 뒤에 이어 받는다. 시간이 다 되어 끊기면 받은 데까지 남기고 조용히 끝낸다.
+function g5_update_download_part($url, $file, $size, $seconds)
+{
+    $have = is_file($file) ? filesize($file) : 0;
+    $handle = @fopen($file, 'ab');
+    if (!$handle) throw new Exception('data/update 폴더에 저장하지 못했습니다.');
+    $full = false;
+    try {
+        g5_update_request($url, $seconds, $have, $size - $have, function ($chunk) use ($handle, &$full) {
+            $full = fwrite($handle, $chunk) !== strlen($chunk);
+            return !$full;
+        });
+    } catch (Exception $e) {
+        fclose($handle);
+        if ($full) throw new Exception('내려받은 것을 저장하지 못했습니다. 남은 용량을 확인해 주세요.');
+        if ($e->getCode() >= 400 || $e->getCode() < 0) throw $e;
+        return;
+    }
+    fclose($handle);
+}
+
+// 주소가 넘어가는 것을 직접 따라가며 받는다. $from 이 있으면 그 뒤부터 받는다. 다시 해도 소용없는 오류의 코드는 음수이다.
+function g5_update_request($url, $seconds, $from, $max_bytes, $write)
+{
     $hosts = array('github.com', 'release-assets.githubusercontent.com', 'raw.githubusercontent.com');
     $deadline = microtime(true) + $seconds;
 
-    if (!function_exists('curl_init')) throw new Exception('PHP의 curl 확장이 꺼져 있습니다.');
+    if (!function_exists('curl_init')) throw new Exception('PHP의 curl 확장이 꺼져 있습니다.', -1);
 
     for ($i = 0; $i < 4; $i++) {
         $part = parse_url($url);
         if (!is_array($part) || !isset($part['scheme'], $part['host']) || $part['scheme'] !== 'https' || isset($part['port']) || isset($part['user'])
             || !in_array(strtolower($part['host']), $hosts, true)) {
-            throw new Exception('허용하지 않은 주소로 넘어가려고 해서 멈췄습니다.');
+            throw new Exception('허용하지 않은 주소로 넘어가려고 해서 멈췄습니다.', -1);
         }
         $left = (int) (($deadline - microtime(true)) * 1000);
         if ($left < 1) throw new Exception('GitHub의 응답이 늦습니다.');
 
-        $body = '';
+        $got = 0;
         $over = false;
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
@@ -69,13 +101,16 @@ function g5_update_download($url, $max_bytes, $seconds)
         curl_setopt($ch, CURLOPT_TIMEOUT_MS, $left);
         curl_setopt($ch, CURLOPT_NOSIGNAL, true);
         curl_setopt($ch, CURLOPT_USERAGENT, G5_UPDATE_PRODUCT);
-        curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($ch, $chunk) use (&$body, &$over, $max_bytes) {
-            if (strlen($body) + strlen($chunk) > $max_bytes) {
+        if ($from > 0) curl_setopt($ch, CURLOPT_RANGE, $from . '-');
+        curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($ch, $chunk) use (&$got, &$over, $from, $max_bytes, $write) {
+            // 넘어가는 응답과 오류 응답의 내용은 버린다.
+            if ((int) curl_getinfo($ch, CURLINFO_HTTP_CODE) !== ($from > 0 ? 206 : 200)) return strlen($chunk);
+            $got += strlen($chunk);
+            if ($got > $max_bytes) {
                 $over = true;
                 return 0;
             }
-            $body .= $chunk;
-            return strlen($chunk);
+            return $write($chunk) ? strlen($chunk) : 0;
         });
         g5_curl_tls_verify($ch);
         $ok = curl_exec($ch);
@@ -84,14 +119,14 @@ function g5_update_download($url, $max_bytes, $seconds)
         $next = (string) curl_getinfo($ch, CURLINFO_REDIRECT_URL);
         unset($ch);
 
-        if ($over) throw new Exception('받은 파일이 정해진 크기보다 큽니다.');
+        if ($over) throw new Exception('받은 파일이 정해진 크기보다 큽니다.', -1);
         if (!$ok) throw new Exception($error === 28 ? 'GitHub의 응답이 늦습니다.' : 'GitHub에 연결하지 못했습니다. (cURL ' . $error . ')');
         if ($status >= 300 && $status < 400 && $next !== '') {
             $url = $next;
             continue;
         }
-        if ($status !== 200) throw new Exception('GitHub에서 파일을 받지 못했습니다. (' . $status . ')', $status);
-        return $body;
+        if ($status !== ($from > 0 ? 206 : 200)) throw new Exception('GitHub에서 파일을 받지 못했습니다. (' . $status . ')', $status < 400 ? -1 : $status);
+        return;
     }
     throw new Exception('주소가 너무 여러 번 넘어갑니다.');
 }
@@ -408,24 +443,33 @@ function g5_update_move_config($old_code, $my_code, $new_code)
 {
     $old = g5_update_defines($old_code);
     $mine = g5_update_defines($my_code);
-    $new = g5_update_defines($new_code);
     if ($old['parts'] !== $mine['parts']) return null;
 
-    $where = array();
-    foreach ($new['values'] as $i => $row) $where[$row['name']][] = $i;
     $values = array();
     foreach ($mine['values'] as $i => $row) {
         if ($row['value'] === $old['values'][$i]['value']) continue;
-        if (isset($values[$row['name']]) || !isset($where[$row['name']]) || count($where[$row['name']]) !== 1) return null;
+        if (isset($values[$row['name']])) return null;
         $values[$row['name']] = $row['value'];
-        $new['values'][$where[$row['name']][0]]['value'] = $row['value'];
+    }
+    $code = $values ? g5_update_apply_values($new_code, $values) : null;
+    return $code === null ? null : array('values' => $values, 'code' => $code);
+}
+
+// 이름 => 값 을 파일의 define 에 넣는다. 같은 이름이 하나씩 있을 때만 넣고, 넣은 뒤 다시 읽어 확인한다. (줄바꿈은 LF)
+function g5_update_apply_values($code, $values)
+{
+    $new = g5_update_defines($code);
+    $where = array();
+    foreach ($new['values'] as $i => $row) $where[$row['name']][] = $i;
+    foreach ($values as $name => $value) {
+        if (!isset($where[$name]) || count($where[$name]) !== 1) return null;
+        $new['values'][$where[$name][0]]['value'] = $value;
     }
     $code = '';
     foreach ($new['parts'] as $i => $part) $code .= $part . (isset($new['values'][$i]) ? $new['values'][$i]['value'] : '');
 
     $again = g5_update_defines($code);
-    if (!$values || $again['values'] !== $new['values'] || $again['parts'] !== $new['parts']) return null;
-    return array('values' => $values, 'code' => $code);
+    return $again['values'] === $new['values'] && $again['parts'] === $new['parts'] ? $code : null;
 }
 
 /* ------------------------------------------------------------------ 차이 보기 */
@@ -553,7 +597,7 @@ function g5_update_write_problem($root, $plan)
     return '';
 }
 
-// 새 버전까지 가려면 실행해야 하는 DB 변경의 수. 알 수 없으면 null
+// 새 버전까지 가려면 실행해야 하는 DB 변경의 이름. 알 수 없으면 null
 function g5_update_pending_migrations($release)
 {
     include_once G5_LIB_PATH . '/migration.lib.php';
@@ -562,11 +606,11 @@ function g5_update_pending_migrations($release)
         if (isset($row['error'])) return null;
         $done[$row['id']] = !$row['checksum_changed'] && ($row['status'] === 'unrecorded' || g5_migration_status_complete($row['status']));
     }
-    $count = 0;
+    $ids = array();
     foreach ($release['migrations'] as $row) {
-        if (empty($done[$row['id']])) $count++;
+        if (empty($done[$row['id']])) $ids[] = $row['id'];
     }
-    return $count;
+    return $ids;
 }
 
 /**
@@ -577,11 +621,15 @@ function g5_update_pending_migrations($release)
 function g5_update_review($version, $latest, $path = '')
 {
     $checks = array();
-    $review = array('version' => $version, 'release' => null, 'checks' => &$checks, 'plan' => null, 'migrations' => null, 'configs' => array(), 'config_errors' => array(), 'old' => array(), 'new' => array());
+    $review = array('version' => $version, 'release' => null, 'checks' => &$checks, 'plan' => null, 'migrations' => null, 'json' => '', 'signature' => '', 'configs' => array(), 'config_errors' => array(), 'old' => array(), 'new' => array());
 
     // 1. 사이트
     if (file_exists(G5_PATH . '/.git')) {
         $checks[] = array('fail', 'Git으로 설치한 사이트입니다', '이 화면 대신 git pull로 업데이트해 주세요.');
+        return $review;
+    }
+    if (str_replace('\\', '/', G5_DATA_PATH) !== str_replace('\\', '/', G5_PATH) . '/data') {
+        $checks[] = array('fail', 'data 폴더의 이름을 바꾼 사이트입니다', '업데이트는 data 폴더를 쓰는 사이트에서만 됩니다.');
         return $review;
     }
     $file = G5_PATH . '/release/files.json';
@@ -598,11 +646,15 @@ function g5_update_review($version, $latest, $path = '')
         return $review;
     }
     try {
-        $release = $latest;
-        if ($latest['version'] !== $version) {
-            $release = g5_update_read_release(g5_update_get_asset($version, 'release.json', G5_UPDATE_MAX_INFO, 10), g5_update_get_asset($version, 'release.json.sig', 4096, 10), g5_update_public_keys());
-            if ($release['version'] !== $version) throw new Exception('고른 버전과 받은 버전이 다릅니다.');
+        if ($latest['version'] === $version) {
+            $review['json'] = (string) @file_get_contents(G5_DATA_PATH . '/update/release.json');
+            $review['signature'] = (string) @file_get_contents(G5_DATA_PATH . '/update/release.json.sig');
+        } else {
+            $review['json'] = g5_update_get_asset($version, 'release.json', G5_UPDATE_MAX_INFO, 10);
+            $review['signature'] = g5_update_get_asset($version, 'release.json.sig', 4096, 10);
         }
+        $release = g5_update_read_release($review['json'], $review['signature'], g5_update_public_keys());
+        if ($release['version'] !== $version) throw new Exception('고른 버전과 받은 버전이 다릅니다.');
         $json = g5_update_get_files_json($release);
         $review['new'] = g5_update_read_files($json, $version);
         $review['release'] = $release;

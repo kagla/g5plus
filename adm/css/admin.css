@@ -823,6 +823,14 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
 .upd_file {padding:12px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .upd_file b {margin-right:6px}
 .upd summary {cursor:pointer}
+body:has(#fstart) #top_btn {display:none} /* 업데이트 단추를 가린다 */
+.upd_file label, .upd_start label {display:flex;align-items:flex-start;gap:8px;padding:6px 0;cursor:pointer}
+.upd_file label input, .upd_start label input {flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--primary)}
+.upd_start {padding:0 8px}
+.upd_start .frm_input {width:260px}
+.upd_start .upd_sub {margin-top:12px}
+.upd_result {margin:0 0 32px}
+.upd_result .btn {display:inline-flex}
 .upd_passed, .upd_names {margin:8px 0 0;padding:10px 14px;background:var(--surface-2);line-height:1.8}
 .upd_diffs h3 {margin:14px 0 6px;font-size:13px}
 .upd_diffs p {margin:8px 0;color:var(--text-2)}
@@ -929,6 +937,8 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
     .upd_table th:nth-child(2), .upd_table td:nth-child(2) {display:none}
     .upd_table td:nth-child(1) {width:90px}
     .upd_table label, .upd summary {min-height:32px}
+    .upd_file label, .upd_start label {padding:10px 0}
+    .upd_start .frm_input {width:100%;font-size:16px}
     .upd_check {flex:1 1 100%;justify-content:space-between}
     .hm_todo b {font-size:17px}
     .hm_post li {grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px}

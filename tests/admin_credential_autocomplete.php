@@ -20,7 +20,7 @@ function input_tag($body, $name) {
 }
 
 // 관리자 본인 비밀번호를 확인하는 입력란은 저장된 비밀번호 사용을 허용한다.
-$own_password_inputs = array('adm/visit_delete.php:pass');
+$own_password_inputs = array('adm/visit_delete.php:pass', 'adm/update.php:pass', 'adm/update_run.php:pass');
 
 // 1. adm/ 아래 모든 비밀번호 입력란은 자동완성 정책을 명시해야 한다.
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/adm', FilesystemIterator::SKIP_DOTS));

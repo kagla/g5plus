@@ -1,7 +1,7 @@
 <?php
 $sub_menu = '100420';
 require_once './_common.php';
-require_once G5_LIB_PATH . '/update.lib.php';
+require_once G5_LIB_PATH . '/update_run.lib.php';
 
 auth_check_menu($auth, $sub_menu, 'r');
 
@@ -21,9 +21,99 @@ $page_url = G5_ADMIN_URL . '/update.php';
 $readme_url = 'https://github.com/' . G5_UPDATE_REPO . '#이-버전의-업데이트';
 $can_save = get_config_extra() !== false;
 
+// 끝나지 않은 업데이트가 있으면 진행 화면으로 보낸다.
+if (g5_update_run_load()) {
+    goto_url(G5_ADMIN_URL . '/update_run.php');
+}
+
+$result = isset($_GET['result']) ? g5_update_run_load('result.php') : null;
+
+// 바꾸기 전 파일 내려받기
+if (isset($_GET['backup'])) {
+    $result = g5_update_run_load('result.php');
+    $file = $result ? G5_DATA_PATH . '/update/' . basename($result['backup']) : '';
+    if ($file === '' || !is_file($file)) alert('남아 있는 백업이 없습니다.', $page_url);
+    while (ob_get_level()) ob_end_clean();
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . filesize($file));
+    header('Content-Disposition: attachment; filename="before-' . $result['to'] . '.zip"');
+    header('Cache-Control: no-store');
+    readfile($file);
+    exit;
+}
+
+/**
+ * 업데이트를 시작한다. 확인 화면에서 본 것과 지금이 같은지 다시 확인하고, 상태와 임시 키를 만든다.
+ */
+function update_start($version, $latest)
+{
+    global $member, $config;
+
+    $extra = get_config_extra();
+    $tries = isset($extra['update_tries']) ? json_decode($extra['update_tries'], true) : null;
+    $tries = is_array($tries) ? $tries : array('count' => 0, 'until' => 0);
+    if ($tries['until'] > time()) throw new Exception('비밀번호를 여러 번 틀려 잠시 막았습니다. ' . ceil(($tries['until'] - time()) / 60) . '분 뒤에 다시 해 주세요.');
+    $pass = isset($_POST['pass']) && is_string($_POST['pass']) ? trim($_POST['pass']) : '';
+    if ($pass === '' || !login_password_check($member, $pass, $member['mb_password'])) {
+        $tries['count']++;
+        if ($tries['count'] >= 5) $tries = array('count' => 0, 'until' => time() + 600);
+        set_config_extra(array('update_tries' => json_encode($tries)));
+        throw new Exception('최고관리자 비밀번호가 맞지 않습니다.');
+    }
+    set_config_extra(array('update_tries' => json_encode(array('count' => 0, 'until' => 0))));
+
+    $review = g5_update_review($version, $latest);
+    foreach ($review['checks'] as $check) {
+        if ($check[0] === 'fail') throw new Exception($check[1] . ' ' . $check[2]);
+    }
+    if (!isset($_POST['plan']) || $_POST['plan'] !== update_plan_hash($review)) throw new Exception('확인한 뒤에 파일이나 DB가 바뀌었습니다. 다시 확인해 주세요.');
+    if ($review['migrations'] === null) throw new Exception('DB 변경 상태를 확인하지 못했습니다. DB업그레이드 화면을 확인해 주세요.');
+    if ($review['migrations'] && empty($_POST['db_backup'])) throw new Exception('DB 백업을 확인해 주세요.');
+
+    $choices = array();
+    foreach ($review['plan']['choose'] as $path) {
+        $name = 'c' . md5($path);
+        if (isset($_POST[$name]) && is_string($_POST[$name])) $choices[$path] = $_POST[$name];
+    }
+
+    $lock = g5_update_lock();
+    if (!$lock || g5_update_run_load()) throw new Exception('다른 업데이트가 진행 중입니다.');
+    $base = (string) parse_url(G5_URL, PHP_URL_PATH);
+    $state = g5_update_run_begin($review, $choices, $review['json'], $review['signature'], $review['migrations'], array(
+        'admin' => $member['mb_id'], 'base' => rtrim($base, '/') . '/', 'theme' => (string) $config['cf_theme'], 'color' => (string) get_color_mode(),
+        'recover_hash' => password_hash(stripslashes($pass), PASSWORD_DEFAULT) // 진행 화면은 common.php 를 읽지 않아 POST 값에 역슬래시가 붙지 않는다.
+    ));
+    g5_update_new_key($state);
+    g5_update_run_save($state);
+    @unlink(G5_DATA_PATH . '/update/result.php');
+}
+
+// 확인 화면에서 본 내용의 지문
+function update_plan_hash($review)
+{
+    $files = array();
+    foreach (array('choose', 'keep') as $do) {
+        foreach ($review['plan'][$do] as $path) $files[$path] = (string) @hash_file('sha256', G5_PATH . '/' . $path);
+    }
+    return hash('sha256', json_encode(array($review['version'], $review['plan'], $review['migrations'], $review['configs'], $files)));
+}
+
 if (admin_is_post_request()) {
     check_demo();
     check_admin_token();
+    if (isset($_POST['action']) && $_POST['action'] === 'start') {
+        @set_time_limit(90);
+        $latest = g5_update_latest();
+        $newer = $latest ? g5_update_newer($latest) : array();
+        $version = isset($_POST['version']) && is_string($_POST['version']) ? $_POST['version'] : '';
+        if (!isset($newer[$version])) alert('고를 수 없는 버전입니다.', $page_url);
+        try {
+            update_start($version, $latest);
+        } catch (Exception $e) {
+            alert($e->getMessage(), $page_url . '?version=' . $version);
+        }
+        goto_url(G5_ADMIN_URL . '/update_run.php');
+    }
     if ($can_save) g5_update_check(10);
     goto_url($page_url);
 }
@@ -80,13 +170,36 @@ require_once './admin.head.php';
 
 <div class="upd">
 <ol class="upd_step">
-    <li<?php echo $review ? '' : ' class="on" aria-current="step"'; ?>>1 버전 고르기</li>
+    <li<?php echo $review || $result ? '' : ' class="on" aria-current="step"'; ?>>1 버전 고르기</li>
     <li<?php echo $review ? ' class="on" aria-current="step"' : ''; ?>>2 확인</li>
-    <li>3 업데이트</li>
+    <li<?php echo $result ? ' class="on" aria-current="step"' : ''; ?>>3 업데이트</li>
 </ol>
 
 <?php if (g5_update_source() !== '') { ?>
 <p class="upd_note">시험용 폴더의 배포본을 보고 있습니다. GitHub에는 접속하지 않습니다.</p>
+<?php } ?>
+
+<?php if ($result) { // 결과 ?>
+<div class="upd_result" role="status">
+    <?php if ($result['step'] === 'done') { ?>
+    <h2 class="upd_title upd_ok"><?php echo update_h($result['to']); ?> 버전으로 업데이트했습니다</h2>
+    <div class="upd_list">
+        <div class="upd_row"><b>파일</b><div><?php echo number_format($result['counts']['replace']); ?>개를 바꾸고 <?php echo number_format($result['counts']['add']); ?>개를 새로 만들고 <?php echo number_format($result['counts']['delete']); ?>개를 지웠습니다</div></div>
+        <div class="upd_row"><b>DB</b><div><?php echo $result['pending'] ? count($result['pending']) . '개를 바꿨습니다' : '바꾸지 않았습니다'; ?></div></div>
+        <?php if ($result['kept']) { ?><div class="upd_row"><b>그대로</b><div><details><summary>내가 고친 파일 <?php echo number_format(count($result['kept'])); ?>개를 그대로 두었습니다</summary><ul class="upd_names"><?php foreach ($result['kept'] as $path) { ?><li><?php echo update_h($path); ?></li><?php } ?></ul></details></div></div><?php } ?>
+        <?php if ($result['error'] !== '') { ?><div class="upd_row"><b class="upd_warn">확인</b><div><?php echo update_h($result['error']); ?></div></div><?php } ?>
+        <?php foreach ($latest && $latest['version'] === $result['to'] ? $latest['notices'] : array() as $notice) { ?><div class="upd_row"><b>할 일</b><div><?php echo update_h($notice); ?></div></div><?php } ?>
+    </div>
+    <p class="upd_note">회원가입, 글쓰기, 주문 화면이 잘 열리는지 확인해 주세요.<?php if ($result['theme'] !== '' && $result['theme'] !== 'basic') { ?> 쓰는 테마(<?php echo update_h($result['theme']); ?>)의 화면도 확인해 주세요.<?php } ?></p>
+    <?php } elseif ($result['step'] === 'reverted') { ?>
+    <h2 class="upd_title upd_fail">업데이트하지 못해 이전 파일로 되돌렸습니다</h2>
+    <p class="upd_note">사이트는 <?php echo update_h($result['from']); ?> 버전으로 열려 있습니다.<?php if ($result['migrate_started'] && $result['pending']) { ?> DB에는 새 버전의 변경이 남아 있을 수 있지만 이전 버전이 그대로 동작합니다.<?php } ?><?php if ($result['error'] !== '') { ?><br>이유: <?php echo update_h($result['error']); ?><?php } ?></p>
+    <?php } else { ?>
+    <h2 class="upd_title upd_fail">업데이트를 시작하지 못했습니다</h2>
+    <p class="upd_note">사이트는 바뀌지 않았습니다.<br>이유: <?php echo update_h($result['error']); ?></p>
+    <?php } ?>
+    <?php if (is_file(G5_DATA_PATH . '/update/' . basename($result['backup']))) { ?><p><a href="<?php echo $page_url; ?>?backup=1" class="btn">바꾸기 전 파일 내려받기</a></p><?php } ?>
+</div>
 <?php } ?>
 
 <?php if (!$review) { // 1. 버전 고르기 ?>
@@ -199,7 +312,7 @@ $release = $review['release'];
     ?></div></div>
     <div class="upd_row"><b>DB</b><div><?php
         if ($review['migrations'] === null) echo '확인하지 못했습니다 <span class="upd_sub"><a href="' . G5_ADMIN_URL . '/dbupgrade.php">DB업그레이드</a> 화면을 확인해 주세요</span>';
-        elseif ($review['migrations']) echo $review['migrations'] . '개를 바꿉니다 <span class="upd_sub">자동으로 되돌릴 수 없으므로 백업이 필요합니다</span>';
+        elseif ($review['migrations']) echo count($review['migrations']) . '개를 바꿉니다 <span class="upd_sub">자동으로 되돌릴 수 없으므로 백업이 필요합니다</span>';
         else echo '바꾸지 않습니다';
     ?></div></div>
     <div class="upd_row"><b>테마</b><div>기본 테마만 올립니다 <span class="upd_sub"><?php echo $config['cf_theme'] && $config['cf_theme'] !== 'basic' ? '쓰는 테마(' . update_h($config['cf_theme']) . ')는 그대로 두므로, 올린 뒤 화면을 확인해야 합니다' : '다른 테마와 직접 넣은 플러그인은 건드리지 않습니다'; ?></span></div></div>
@@ -213,6 +326,11 @@ $release = $review['release'];
 </div>
 
 <?php if (!$failed) { ?>
+<form method="post" action="<?php echo $page_url; ?>" id="fstart" autocomplete="off">
+<input type="hidden" name="token" value="<?php echo get_admin_token(); ?>">
+<input type="hidden" name="action" value="start">
+<input type="hidden" name="version" value="<?php echo $version; ?>">
+<input type="hidden" name="plan" value="<?php echo update_plan_hash($review); ?>">
 <h2>직접 고친 파일 <?php echo number_format(count($plan['choose']) + count($plan['keep'])); ?>개</h2>
 <?php if (!$plan['choose'] && !$plan['keep']) { ?>
 <p class="upd_note">설치한 뒤에 고친 파일이 없습니다.</p>
@@ -221,14 +339,18 @@ $release = $review['release'];
     <?php foreach ($plan['choose'] as $path) { ?>
     <?php if (isset($review['configs'][$path])) { ?>
     <div class="upd_file"><details><summary><b><?php echo update_h($path); ?></b> <span class="upd_sub">내 설정값 <?php echo count($review['configs'][$path]); ?>개를 새 파일로 옮깁니다</span></summary>
-        <div class="upd_diff" tabindex="0"><?php foreach ($review['configs'][$path] as $name => $value) { ?><div><?php echo update_h($name . '  ' . $value); ?></div><?php } ?></div></details></div>
+        <div class="upd_diff" tabindex="0"><?php foreach ($review['configs'][$path] as $name => $value) { ?><div><?php echo update_h($name . '  ' . $value); ?></div><?php } ?></div>
+        <label><input type="radio" name="c<?php echo md5($path); ?>" value="new" checked><span>새 파일에 내 설정값 옮기기</span></label>
+        <label><input type="radio" name="c<?php echo md5($path); ?>" value="mine"><span>내 파일 그대로 두기 <span class="upd_sub">새 버전의 수정이 이 파일에는 들어가지 않습니다</span></span></label></details></div>
     <?php } else { ?>
     <div class="upd_file"><details data-diff="<?php echo update_h($path); ?>"><summary><b><?php echo update_h($path); ?></b> <span class="upd_sub"><?php
-        if (!isset($review['new'][$path])) echo '새 버전에서 없어진 파일입니다. 지울지 고릅니다';
-        elseif (!isset($review['old'][$path])) echo '직접 만든 파일과 이름이 같은 새 파일이 있습니다. 어느 것을 쓸지 고릅니다';
-        else echo '새 버전에서도 바뀌었습니다. 새 파일을 쓸지 내 파일을 둘지 고릅니다';
+        if (!isset($review['new'][$path])) echo '새 버전에서 없어진 파일입니다';
+        elseif (!isset($review['old'][$path])) echo '직접 만든 파일과 이름이 같은 새 파일이 있습니다';
+        else echo '새 버전에서도 바뀌었습니다';
         if (isset($review['config_errors'][$path])) echo '<br>설정값을 옮길 수 있는지 확인하지 못했습니다. ' . update_h($review['config_errors'][$path]);
-    ?></span></summary><div class="upd_diffs" aria-live="polite"></div></details></div>
+    ?></span></summary><div class="upd_diffs" aria-live="polite"></div></details>
+        <label><input type="radio" name="c<?php echo md5($path); ?>" value="new" required><span><?php echo isset($review['new'][$path]) ? '새 파일 쓰기' : '지우기'; ?> <span class="upd_sub">내가 고친 파일은 백업에 남습니다</span></span></label>
+        <label><input type="radio" name="c<?php echo md5($path); ?>" value="mine"><span>내 파일 그대로 두기 <?php if (isset($review['new'][$path])) { ?><span class="upd_sub">새 버전의 수정이 이 파일에는 들어가지 않습니다</span><?php } ?></span></label></div>
     <?php } ?>
     <?php } ?>
     <?php if (count($plan['keep']) > 10) { ?>
@@ -243,16 +365,39 @@ $release = $review['release'];
 <div class="upd_file"><details><summary>없어진 파일 <?php echo number_format(count($plan['missing'])); ?>개 <span class="upd_sub">다시 만들지 않습니다</span></summary>
     <ul class="upd_names"><?php foreach ($plan['missing'] as $path) { ?><li><?php echo update_h($path); ?></li><?php } ?></ul></details></div>
 <?php } ?>
-<?php } ?>
-
-<p class="upd_note">이 화면에서 바로 업데이트하는 기능은 아직 없습니다. 지금은 <a href="<?php echo update_h($readme_url); ?>" target="_blank" rel="noopener">README의 방법</a>으로 업데이트해 주세요.</p>
-
+<h2>시작하기 전에</h2>
+<div class="upd_start">
+    <?php if ($review['migrations'] !== array()) { ?>
+    <label><input type="checkbox" name="db_backup" value="1" required><span>호스팅의 백업 기능으로 DB를 백업했습니다</span></label>
+    <?php } ?>
+    <label for="upd_pass">최고관리자 비밀번호</label>
+    <input type="password" name="pass" id="upd_pass" class="frm_input" autocomplete="current-password" required>
+    <p class="upd_sub">업데이트하는 동안 방문자에게 점검 안내가 나오고, 결제사의 입금 통보도 받지 못합니다. 주문이 적은 시간에 해 주세요.<br>관리자 화면이 열리지 않으면 <?php echo update_h((string) parse_url(G5_ADMIN_URL, PHP_URL_PATH)); ?>/update_run.php 에서 같은 비밀번호로 이어갑니다.</p>
+</div>
 <div class="btn_save">
-    <p class="upd_msg">확인만 했습니다. 사이트는 바뀌지 않았습니다.</p>
+    <p class="upd_msg">아직 사이트는 바뀌지 않았습니다.</p>
+    <a href="<?php echo $page_url; ?>" class="btn">이전</a>
+    <button type="submit" class="btn_submit"><?php echo $version; ?> 버전으로 업데이트</button>
+</div>
+</form>
+<?php } else { ?>
+<p class="upd_note">사이트는 바뀌지 않았습니다. 직접 올리는 방법은 <a href="<?php echo update_h($readme_url); ?>" target="_blank" rel="noopener">README</a>에 있습니다.</p>
+<div class="btn_save">
     <a href="<?php echo $page_url; ?>" class="btn">이전</a>
     <a href="<?php echo $page_url . '?version=' . $version; ?>" class="btn">다시 확인하기</a>
 </div>
+<?php } ?>
 <script>
+(function () {
+    var form = document.getElementById('fstart');
+    if (!form) return;
+    form.addEventListener('submit', function () {
+        var button = form.querySelector('.btn_submit');
+        button.disabled = true;
+        button.textContent = '시작하는 중';
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+}());
 document.querySelectorAll('.upd details[data-diff]').forEach(function (el) {
     var box = el.querySelector('.upd_diffs');
     el.addEventListener('toggle', function () {

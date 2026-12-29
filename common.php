@@ -2,6 +2,9 @@
 /*******************************************************************************
 ** 공통 변수, 상수, 코드
 *******************************************************************************/
+// 버전 업데이트로 파일을 바꾸는 동안에는 점검 안내를 보인다. 이 파일은 업데이트 중에만 있다. (lib/update_run.lib.php)
+if (is_file(dirname(__FILE__).'/data/update/maintenance.php')) include dirname(__FILE__).'/data/update/maintenance.php';
+
 error_reporting( E_CORE_ERROR | E_CORE_WARNING | E_COMPILE_ERROR | E_ERROR | E_WARNING | E_PARSE | E_USER_ERROR | E_USER_WARNING );
 
 // 보안설정이나 프레임이 달라도 쿠키가 통하도록 설정
