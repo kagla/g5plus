@@ -2,8 +2,8 @@
 /**
  * 배포본을 만든다. 만들기만 하고 GitHub에는 아무것도 올리지 않는다.
  *
- *   php tools/make_release.php --test                시험용 키로 지금 커밋을 묶는다
- *   php tools/make_release.php --key=<비밀 키 파일>   태그의 커밋을 진짜 키로 묶는다
+ *   php tools/make_release.php --test   지금 커밋을 시험용으로 묶는다. 사이트는 GitHub에서 받은 시험용 배포본을 거부한다
+ *   php tools/make_release.php          태그의 커밋을 공개할 배포본으로 묶는다
  *
  * 커밋된 파일만 읽는다. 저장하지 않은 작업은 들어가지 않는다.
  * 버전, 이력, 조건은 release/info.json에 적는다. 형식은 docs/update-design.md를 따른다.
@@ -12,7 +12,6 @@ if (PHP_SAPI !== 'cli') { header('HTTP/1.0 404 Not Found'); exit; }
 
 const PRODUCT = 'gnuboard5-responsive';
 const FILES_JSON = 'release/files.json';
-const KEYS_PHP = 'release/keys.php';
 const JSON_STYLE = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR;
 
 function fail($message) { throw new RuntimeException($message); }
@@ -177,52 +176,10 @@ function write_package($target, array $files, $time)
 
 function asset($file) { return array('name' => basename($file), 'size' => filesize($file), 'sha256' => hash_file('sha256', $file)); }
 
-function openssl_path()
-{
-    $names = PHP_OS_FAMILY === 'Windows'
-        ? array('C:\\Program Files\\Git\\mingw64\\bin\\openssl.exe', 'C:\\Program Files\\Git\\usr\\bin\\openssl.exe', 'C:\\xampp\\apache\\bin\\openssl.exe')
-        : array('/usr/bin/openssl', '/usr/local/bin/openssl', '/opt/homebrew/bin/openssl');
-    foreach ($names as $name) if (is_file($name)) return $name;
-    return 'openssl';
-}
-
-/** 암호는 openssl이 직접 묻는다. 이 도구는 암호를 받지도 적지도 않는다. */
-function sign_file($file, $key, $work)
-{
-    $signature = "$work/release.sig";
-    $process = proc_open(array(openssl_path(), 'dgst', '-sha256', '-sign', $key, '-out', $signature, $file), array(STDIN, STDOUT, STDERR), $pipes);
-    if (!$process || proc_close($process) !== 0 || !is_file($signature)) fail('서명하지 못했습니다.');
-    return base64_encode(file_get_contents($signature)) . "\n";
-}
-
-function make_test_key($file)
-{
-    if (is_file($file)) return;
-    run(array(openssl_path(), 'genpkey', '-quiet', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:3072', '-out', $file));
-}
-
-function read_keys($body, $work)
-{
-    $file = "$work/keys.php";
-    file_put_contents($file, $body);
-    $keys = include $file;
-    if (!is_array($keys) || !$keys) fail(KEYS_PHP . '에 공개 키가 없습니다. 진짜 키를 만들기 전에는 --test로만 만들 수 있습니다.');
-    foreach ($keys as $name => $pem) {
-        $key = openssl_pkey_get_public($pem);
-        $detail = $key ? openssl_pkey_get_details($key) : false;
-        if (!$detail || $detail['type'] !== OPENSSL_KEYTYPE_RSA || $detail['bits'] < 3072) fail(KEYS_PHP . "의 $name 은 3072비트 이상의 RSA 공개 키여야 합니다.");
-    }
-    return $keys;
-}
-
 /** 사이트가 확인하는 순서 그대로 결과물을 처음부터 다시 읽는다. */
-function verify_release($dir, $version, array $keys, $work)
+function verify_release($dir, $version)
 {
     $json = file_get_contents("$dir/release.json");
-    $signature = base64_decode(trim(file_get_contents("$dir/release.json.sig")), true);
-    $signed = false;
-    foreach ($keys as $pem) if ($signature !== false && openssl_verify($json, $signature, $pem, OPENSSL_ALGO_SHA256) === 1) $signed = true;
-    if (!$signed) fail('배포본에 든 공개 키로 서명이 확인되지 않습니다.');
     $release = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
     if ($release['version'] !== $version) fail('release.json의 버전이 다릅니다.');
     foreach (array('package', 'files') as $name) {
@@ -237,7 +194,6 @@ function verify_release($dir, $version, array $keys, $work)
         $body = $zip->getFromName($path);
         if ($body === false || strlen($body) !== $item['size'] || hash('sha256', $body) !== $item['sha256']) fail("압축 파일 안의 파일이 다릅니다: $path");
     }
-    if (read_keys($zip->getFromName(KEYS_PHP), $work) !== $keys) fail('배포본에 든 공개 키가 다릅니다.');
     $zip->close();
     return $release;
 }
@@ -254,10 +210,10 @@ function remove_dir($dir)
 function main()
 {
     if (PHP_VERSION_ID < 80000) fail('이 도구는 PHP 8.0 이상에서 실행합니다.');
-    foreach (array('zip', 'openssl', 'mbstring') as $name) if (!extension_loaded($name)) fail("PHP의 $name 확장이 꺼져 있습니다. php -d extension=$name 으로 실행해 보십시오.");
-    $options = getopt('', array('test', 'key:'), $rest);
-    if ($rest !== $GLOBALS['argc'] || isset($options['test']) === isset($options['key'])) fail("사용법:\n  php tools/make_release.php --test\n  php tools/make_release.php --key=<비밀 키 파일>");
-    $test = isset($options['test']);
+    foreach (array('zip', 'mbstring') as $name) if (!extension_loaded($name)) fail("PHP의 $name 확장이 꺼져 있습니다. php -d extension=$name 으로 실행해 보십시오.");
+    $arguments = array_slice($GLOBALS['argv'], 1);
+    if ($arguments && $arguments !== array('--test')) fail("사용법:\n  php tools/make_release.php --test\n  php tools/make_release.php");
+    $test = (bool) $arguments;
 
     $head = trim(git('rev-parse', 'HEAD'));
     if (!preg_match("/^define\\('G5_RESPONSIVE_VER', '([^']*)'\\);/m", git('show', "$head:version.php"), $m)) fail('version.php에 G5_RESPONSIVE_VER이 없습니다.');
@@ -267,9 +223,6 @@ function main()
         $tag = "responsive-v$version";
         try { $commit = trim(git('rev-parse', '--verify', "refs/tags/$tag^{commit}")); } catch (RuntimeException $e) { fail("태그 $tag 가 없습니다."); }
         if ($commit !== $head) fail("태그 $tag 와 지금 커밋이 다릅니다.");
-        if (!is_file($options['key'])) fail('비밀 키 파일이 없습니다.');
-        $root = str_replace('\\', '/', realpath(dirname(__DIR__))) . '/';
-        if (stripos(str_replace('\\', '/', realpath($options['key'])), $root) === 0) fail('비밀 키는 저장소 밖에 보관해야 합니다.');
     }
 
     $dist = dirname(__DIR__) . '/dist';
@@ -281,18 +234,10 @@ function main()
     try {
         $files = read_commit($commit, $work);
         $gnuboard = check_version(read_constant($files, 'G5_GNUBOARD_VER'), 'version.php의 공식');
-        if (!isset($files[KEYS_PHP], $files['release/.htaccess'])) fail('release/ 폴더의 파일이 빠졌습니다.');
+        if (!isset($files['release/.htaccess'])) fail('release/ 폴더의 파일이 빠졌습니다.');
         $info = json_decode(git('show', "$commit:release/info.json"), true, 32, JSON_THROW_ON_ERROR);
         $release = release_info($version, $gnuboard, $files, $info);
-
-        $key = $test ? "$dist/test-key.pem" : $options['key'];
-        if ($test) {
-            // 시험용 배포본에는 시험용 공개 키만 넣는다. 진짜 사이트는 이 서명을 받아들이지 않는다.
-            make_test_key($key);
-            $public = run(array(openssl_path(), 'pkey', '-in', $key, '-pubout'));
-            $files[KEYS_PHP]['body'] = "<?php\n// 시험용 배포본의 공개 키\nreturn " . var_export(array('test' => str_replace("\r\n", "\n", $public)), true) . ";\n";
-        }
-        $keys = read_keys($files[KEYS_PHP]['body'], $work);
+        if ($test) $release['test'] = true;
 
         ksort($files, SORT_STRING);
         $out = "$work/out";
@@ -305,12 +250,11 @@ function main()
         $release['package'] = asset($package);
         $release['files'] = asset("$out/files.json");
         file_put_contents("$out/release.json", json_encode($release, JSON_STYLE) . "\n");
-        file_put_contents("$out/release.json.sig", sign_file("$out/release.json", $key, $work));
         $sums = '';
-        foreach (array(basename($package), 'files.json', 'release.json', 'release.json.sig') as $name) $sums .= hash_file('sha256', "$out/$name") . "  $name\n";
+        foreach (array(basename($package), 'files.json', 'release.json') as $name) $sums .= hash_file('sha256', "$out/$name") . "  $name\n";
         file_put_contents("$out/SHA256SUMS", $sums);
 
-        verify_release($out, $version, $keys, $work);
+        verify_release($out, $version);
         if ($test && is_dir($target)) remove_dir($target);
         if (!rename($out, $target)) fail("결과를 옮기지 못했습니다: $target");
     } finally {

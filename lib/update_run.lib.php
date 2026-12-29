@@ -26,7 +26,7 @@ if (!function_exists('g5_curl_tls_verify')) {
 // 업데이트 화면이 스스로를 바꾸는 파일. 중간에 멈춘 사이트가 새 버전으로 보이지 않도록 이 차례로 마지막에 바꾼다.
 function g5_update_last_files()
 {
-    return array('adm/update.php', 'lib/update.lib.php', 'lib/update_run.lib.php', 'adm/update_migrate.php', 'adm/update_run.php', 'release/keys.php', 'version.php', 'release/files.json');
+    return array('adm/update.php', 'lib/update.lib.php', 'lib/update_run.lib.php', 'adm/update_migrate.php', 'adm/update_run.php', 'version.php', 'release/files.json');
 }
 
 /* ------------------------------------------------------------------ 상태 */
@@ -98,7 +98,7 @@ function g5_update_post_ok($state)
  * 확인 화면의 결과와 관리자가 고른 것으로 할 일을 정해 상태를 만든다. 사이트 파일은 아직 바꾸지 않는다.
  * $choices 는 경로 => 'new' 또는 'mine'
  */
-function g5_update_run_begin($review, $choices, $release_json, $release_signature, $pending, $info)
+function g5_update_run_begin($review, $choices, $release_json, $pending, $info)
 {
     $plan = $review['plan'];
     $actions = array();
@@ -148,7 +148,6 @@ function g5_update_run_begin($review, $choices, $release_json, $release_signatur
 
     $id = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
     g5_update_save('run-release.json', $release_json);
-    g5_update_save('run-release.json.sig', $release_signature);
     return array(
         'format' => 1, 'id' => $id, 'from' => G5_RESPONSIVE_VER, 'to' => $review['version'], 'step' => 'download', 'started_at' => date('c'),
         'admin' => $info['admin'], 'base' => $info['base'], 'theme' => $info['theme'], 'color' => $info['color'], 'source' => g5_update_source(), 'recover_hash' => $info['recover_hash'], 'key_hash' => '', 'key_at' => 0, 'tries' => 0, 'stalls' => 0, 'locked_until' => 0,
@@ -160,12 +159,12 @@ function g5_update_run_begin($review, $choices, $release_json, $release_signatur
 
 /* ------------------------------------------------------------------ 배포본 */
 
-// 진행에 쓸 배포본 정보. 파일을 바꾸기 전까지는 서명도 요청마다 다시 확인한다.
+// 진행에 쓸 배포본 정보. 시작할 때 적어 둔 지문과 같은지 요청마다 다시 확인한다.
 function g5_update_run_release($state)
 {
     $json = (string) @file_get_contents(G5_DATA_PATH . '/update/run-release.json');
     if (hash('sha256', $json) !== $state['release_sha256']) throw new Exception('배포본 정보가 도중에 바뀌었습니다.');
-    return g5_update_read_release($json, (string) @file_get_contents(G5_DATA_PATH . '/update/run-release.json.sig'), g5_update_public_keys());
+    return g5_update_read_release($json);
 }
 
 function g5_update_run_new_files($release)
@@ -300,7 +299,6 @@ function g5_update_run_close($state, $result)
     g5_update_run_save(array('step' => $result, 'counts' => $counts, 'ended_at' => date('c')) + $state, 'result.php');
     @unlink($dir . $state['package']);
     @unlink($dir . 'run-release.json');
-    @unlink($dir . 'run-release.json.sig');
     if (!$touched) @unlink($dir . $state['backup']);
     // 백업은 최근 두 개만 남긴다.
     $backups = (array) glob($dir . 'backup-*.zip');

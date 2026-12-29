@@ -79,7 +79,7 @@ function update_start($version, $latest)
     $lock = g5_update_lock();
     if (!$lock || g5_update_run_load()) throw new Exception('다른 업데이트가 진행 중입니다.');
     $base = (string) parse_url(G5_URL, PHP_URL_PATH);
-    $state = g5_update_run_begin($review, $choices, $review['json'], $review['signature'], $review['migrations'], array(
+    $state = g5_update_run_begin($review, $choices, $review['json'], $review['migrations'], array(
         'admin' => $member['mb_id'], 'base' => rtrim($base, '/') . '/', 'theme' => (string) $config['cf_theme'], 'color' => (string) get_color_mode(),
         'recover_hash' => password_hash(stripslashes($pass), PASSWORD_DEFAULT) // 진행 화면은 common.php 를 읽지 않아 POST 값에 역슬래시가 붙지 않는다.
     ));

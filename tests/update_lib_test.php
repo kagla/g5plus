@@ -1,6 +1,6 @@
 <?php
 // 실행: php tests/update_lib_test.php
-// 버전 업데이트의 서명 확인, 경로 검사, 파일 비교, 설정값 옮기기, 차이 보기를 DB 없이 검사한다.
+// 버전 업데이트의 배포본 정보 확인, 경로 검사, 파일 비교, 설정값 옮기기, 차이 보기를 DB 없이 검사한다.
 if (PHP_SAPI !== 'cli') exit(1);
 define('_GNUBOARD_', true);
 define('G5_RESPONSIVE_VER', '1.0.0');
@@ -26,12 +26,7 @@ function item($body, $mode = '')
     return $item;
 }
 
-// 1. 서명
-$option = array('private_key_bits' => 3072, 'private_key_type' => OPENSSL_KEYTYPE_RSA);
-if (is_file('C:/xampp/apache/conf/openssl.cnf')) $option['config'] = 'C:/xampp/apache/conf/openssl.cnf';
-$key = openssl_pkey_new($option);
-$detail = openssl_pkey_get_details($key);
-$keys = array('main' => $detail['key']);
+// 1. 배포본 정보
 $hash = str_repeat('a', 64);
 $release = array(
     'format' => 1, 'product' => 'gnuboard5-responsive', 'version' => '1.2.0', 'tag' => 'responsive-v1.2.0', 'released_at' => '2027-01-20T10:00:00+09:00', 'gnuboard_version' => '5.6.72',
@@ -44,15 +39,12 @@ $release = array(
         array('version' => '1.0.0', 'released_at' => '2027-01-02T10:00:00+09:00', 'security' => false, 'withdrawn' => false, 'summary' => array('다'))
     )
 );
-$read = function ($change = array(), $tamper = false, $use = null) use ($release, $key, $keys) {
-    $json = json_encode(array_replace_recursive($release, $change));
-    openssl_sign($json, $signature, $key, OPENSSL_ALGO_SHA256);
-    if ($tamper) $json = str_replace('1.2.0', '1.3.0', $json);
-    return g5_update_read_release($json, base64_encode($signature) . "\n", $use === null ? $keys : $use);
+$read = function ($change = array()) use ($release) {
+    return g5_update_read_release(json_encode(array_replace_recursive($release, $change)));
 };
-check($read()['version'] === '1.2.0', '맞는 서명은 받아들인다');
-check(strpos(message(function () use ($read) { $read(array(), true); }), '서명') === 0, '내용을 바꾸면 거부한다');
-check(strpos(message(function () use ($read) { $read(array(), false, array()); }), '공개 키') !== false, '공개 키가 없으면 거부한다');
+check($read()['version'] === '1.2.0', '맞는 정보는 받아들인다');
+check(message(function () { g5_update_read_release('<html>'); }) === '버전 정보를 읽지 못했습니다.', 'JSON이 아니면 거부한다');
+check(strpos(message(function () use ($read) { $read(array('test' => true)); }), '시험용') === 0, 'GitHub에서 받은 시험용 배포본은 거부한다');
 check(strpos(message(function () use ($read) { $read(array('format' => 2)); }), '새 형식') !== false, '모르는 형식이면 멈춘다');
 foreach (array(array('product' => 'x'), array('tag' => 'v1.2.0'), array('version' => '1.2'), array('package' => array('name' => '../a.zip')), array('files' => array('name' => 'x.json')), array('history' => array(array('version' => '1.2.1')))) as $bad) {
     check(message(function () use ($read, $bad) { $read($bad); }) === '버전 정보의 형식이 맞지 않습니다.', '잘못된 정보 거부 ' . json_encode($bad));
@@ -60,7 +52,7 @@ foreach (array(array('product' => 'x'), array('tag' => 'v1.2.0'), array('version
 check(array_keys(g5_update_newer($read())) === array('1.2.0'), '지금보다 높고 취소되지 않은 버전만 고른다');
 
 // 2. 경로와 파일 목록
-foreach (array('a.php', 'theme/basic/head.php', 'release/keys.php', 'data.php') as $path) check(g5_update_is_path($path), '쓸 수 있는 경로 ' . $path);
+foreach (array('a.php', 'theme/basic/head.php', 'release/info.json', 'data.php') as $path) check(g5_update_is_path($path), '쓸 수 있는 경로 ' . $path);
 foreach (array('', '/a', '../a', 'a/../b', 'a/./b', 'a//b', 'a\\b', 'c:/a', "a\nb", 'data/x', 'theme/cafe/a.php', 'release/files.json') as $path) check(!g5_update_is_path($path), '거부하는 경로 ' . json_encode($path));
 check(message(function () { g5_update_read_files(json_encode(array('format' => 1, 'version' => '1.0.0', 'files' => array('../a' => item('a')))), '1.0.0'); }) !== '', '목록에 나쁜 경로가 있으면 거부한다');
 check(message(function () { g5_update_read_files(json_encode(array('format' => 1, 'version' => '1.0.1', 'files' => array('a' => item('a')))), '1.0.0'); }) !== '', '목록의 버전이 다르면 거부한다');

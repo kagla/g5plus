@@ -19,7 +19,7 @@ function g5_update_enabled()
 }
 
 // 배포하기 전의 버전을 시험할 때 data/dbconfig.php 에 G5_UPDATE_SOURCE 로 dist 폴더를 적으면 GitHub 대신 그 폴더를 읽는다.
-// 이때도 서명은 똑같이 확인한다.
+// 이때도 지문은 똑같이 확인한다.
 function g5_update_source()
 {
     return defined('G5_UPDATE_SOURCE') && is_string(G5_UPDATE_SOURCE) && G5_UPDATE_SOURCE !== '' ? rtrim(G5_UPDATE_SOURCE, '/\\') : '';
@@ -181,30 +181,12 @@ function g5_update_get_source_file($version, $path, $item)
 
 /* ------------------------------------------------------------------ 확인 */
 
-function g5_update_public_keys()
+// release.json 을 배열로 돌려준다. 배포본에 서명은 없다. 정해 둔 저장소에서 HTTPS 로 받은 것을 믿고, 나머지 파일은 여기 적힌 지문과 비교한다.
+function g5_update_read_release($json)
 {
-    $file = G5_PATH . '/release/keys.php';
-    $keys = is_file($file) ? include $file : array();
-    return is_array($keys) ? $keys : array();
-}
-
-// 서명이 맞는 release.json 만 배열로 돌려준다.
-function g5_update_read_release($json, $signature, $keys)
-{
-    if (!function_exists('openssl_verify')) throw new Exception('PHP의 openssl 확장이 꺼져 있습니다.');
-    if (!$keys) throw new Exception('이 사이트에 서명을 확인할 공개 키(release/keys.php)가 없습니다.');
-    $signature = base64_decode(trim($signature), true);
-    $signed = false;
-    if ($signature !== false && $signature !== '') {
-        foreach ($keys as $pem) {
-            $key = @openssl_pkey_get_public($pem);
-            if ($key && openssl_verify($json, $signature, $key, OPENSSL_ALGO_SHA256) === 1) $signed = true;
-        }
-    }
-    if (!$signed) throw new Exception('서명이 맞지 않습니다. 이 배포본은 쓰지 않습니다.');
-
     $release = json_decode($json, true, 32);
     if (!is_array($release) || !isset($release['format'])) throw new Exception('버전 정보를 읽지 못했습니다.');
+    if (!empty($release['test']) && g5_update_source() === '') throw new Exception('시험용 배포본입니다. 사이트에는 쓸 수 없습니다.');
     if ($release['format'] !== 1) throw new Exception('이 사이트가 읽을 수 없는 새 형식의 배포본입니다. README의 방법으로 업데이트해 주세요.');
 
     $ok = isset($release['product'], $release['version'], $release['tag'], $release['gnuboard_version'], $release['requires'], $release['package'], $release['files'], $release['migrations'], $release['history'])
@@ -277,22 +259,32 @@ function g5_update_save($name, $body)
     }
 }
 
-// 마지막 확인 결과: checked_at(시각), error(실패한 이유), none(나온 릴리스가 없음), seen(지금까지 본 가장 높은 버전)
+// 마지막 확인 결과: checked_at(시각), error(실패한 이유), none(나온 릴리스가 없음), seen(지금까지 본 가장 높은 버전),
+// sha256(저장해 둔 release.json 의 지문)
 function g5_update_state()
 {
     $extra = get_config_extra();
     $state = is_array($extra) && isset($extra['update_state']) ? json_decode($extra['update_state'], true) : null;
     $state = is_array($state) ? $state : array();
-    return $state + array('checked_at' => 0, 'error' => '', 'none' => false, 'seen' => '');
+    return $state + array('checked_at' => 0, 'error' => '', 'none' => false, 'seen' => '', 'sha256' => '');
 }
 
-// 저장해 둔 최신 버전 정보. 읽을 때마다 서명을 다시 확인한다.
+// 저장해 둔 release.json 의 내용. DB 에 적어 둔 지문과 다르면 빈 글을 돌려준다.
+function g5_update_saved_json()
+{
+    $file = G5_DATA_PATH . '/update/release.json';
+    $json = is_file($file) ? (string) @file_get_contents($file) : '';
+    $state = g5_update_state();
+    return $json !== '' && hash('sha256', $json) === $state['sha256'] ? $json : '';
+}
+
+// 저장해 둔 최신 버전 정보
 function g5_update_latest()
 {
-    $path = G5_DATA_PATH . '/update/release.json';
-    if (!is_file($path) || !is_file($path . '.sig')) return null;
+    $json = g5_update_saved_json();
+    if ($json === '') return null;
     try {
-        return g5_update_read_release((string) file_get_contents($path), (string) file_get_contents($path . '.sig'), g5_update_public_keys());
+        return g5_update_read_release($json);
     } catch (Exception $e) {
         return null;
     }
@@ -301,18 +293,16 @@ function g5_update_latest()
 function g5_update_check($seconds)
 {
     $state = array('checked_at' => time(), 'error' => '', 'none' => false) + g5_update_state();
-    $started = microtime(true);
     try {
         $json = g5_update_get_asset('', 'release.json', G5_UPDATE_MAX_INFO, $seconds);
-        $signature = g5_update_get_asset('', 'release.json.sig', 4096, max(1, $seconds - (microtime(true) - $started)));
-        $release = g5_update_read_release($json, $signature, g5_update_public_keys());
+        $release = g5_update_read_release($json);
         if ($state['seen'] !== '' && version_compare($release['version'], $state['seen'], '<')) {
             // 예전 정보를 다시 보여주는 공격이거나 릴리스를 되돌린 것이다. 저장해 둔 정보를 바꾸지 않는다.
             throw new Exception('전에 확인한 버전(' . $state['seen'] . ')보다 낮은 버전(' . $release['version'] . ')이 최신으로 나옵니다. 저장소의 안내를 확인해 주세요.');
         }
         g5_update_save('release.json', $json);
-        g5_update_save('release.json.sig', $signature);
         $state['seen'] = $release['version'];
+        $state['sha256'] = hash('sha256', $json);
     } catch (Exception $e) {
         $state['none'] = $e->getCode() === 404 && $state['seen'] === '';
         $state['error'] = $state['none'] ? '' : $e->getMessage();
@@ -621,7 +611,7 @@ function g5_update_pending_migrations($release)
 function g5_update_review($version, $latest, $path = '')
 {
     $checks = array();
-    $review = array('version' => $version, 'release' => null, 'checks' => &$checks, 'plan' => null, 'migrations' => null, 'json' => '', 'signature' => '', 'configs' => array(), 'config_errors' => array(), 'old' => array(), 'new' => array());
+    $review = array('version' => $version, 'release' => null, 'checks' => &$checks, 'plan' => null, 'migrations' => null, 'json' => '', 'configs' => array(), 'config_errors' => array(), 'old' => array(), 'new' => array());
 
     // 1. 사이트
     if (file_exists(G5_PATH . '/.git')) {
@@ -647,13 +637,11 @@ function g5_update_review($version, $latest, $path = '')
     }
     try {
         if ($latest['version'] === $version) {
-            $review['json'] = (string) @file_get_contents(G5_DATA_PATH . '/update/release.json');
-            $review['signature'] = (string) @file_get_contents(G5_DATA_PATH . '/update/release.json.sig');
+            $review['json'] = g5_update_saved_json();
         } else {
             $review['json'] = g5_update_get_asset($version, 'release.json', G5_UPDATE_MAX_INFO, 10);
-            $review['signature'] = g5_update_get_asset($version, 'release.json.sig', 4096, 10);
         }
-        $release = g5_update_read_release($review['json'], $review['signature'], g5_update_public_keys());
+        $release = g5_update_read_release($review['json']);
         if ($release['version'] !== $version) throw new Exception('고른 버전과 받은 버전이 다릅니다.');
         $json = g5_update_get_files_json($release);
         $review['new'] = g5_update_read_files($json, $version);
@@ -667,7 +655,7 @@ function g5_update_review($version, $latest, $path = '')
         $review['plan'] = g5_update_plan(G5_PATH, array_intersect_key($review['old'], $one), array_intersect_key($review['new'], $one));
         return $review;
     }
-    $checks[] = array('ok', '배포본의 서명과 파일 목록', '맞음');
+    $checks[] = array('ok', '배포본의 정보와 파일 목록', '맞음');
 
     // 3. 서버
     $need = $release['requires'];
@@ -676,7 +664,7 @@ function g5_update_review($version, $latest, $path = '')
     $db = preg_replace('/^5\.5\.5-(?=\d)/', '', (string) $row['v']);
     $checks[] = array(version_compare(preg_replace('/[^0-9.].*$/', '', $db), $need['mysql'], '>=') ? 'ok' : 'fail', 'DB ' . $db, $need['mysql'] . ' 이상');
     $off = array();
-    foreach (array_unique(array_merge($need['extensions'], array('curl', 'openssl', 'zip'))) as $name) {
+    foreach (array_unique(array_merge($need['extensions'], array('curl', 'zip'))) as $name) {
         if (!extension_loaded($name)) $off[] = $name;
     }
     $checks[] = $off ? array('fail', 'PHP 확장 ' . implode(', ', $off) . ' 꺼짐', '호스팅 업체에 켜 달라고 요청해 주세요.') : array('ok', 'PHP 확장 기능', '모두 켜짐');
