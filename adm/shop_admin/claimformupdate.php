@@ -104,7 +104,7 @@ try {
 
             $undo = shop_claim_apply($claim, $od, $rows, $calc, $type === 'cancel' || !empty($_POST['restock']));
             // 여기에서 멈추더라도 환불했는지 확인할 수 있도록 먼저 확인 상태로 저장한다.
-            shop_claim_save($cm_id, array('cm_status' => 'check', 'cm_undo' => $undo, 'cm_answer' => ''), number_format($calc['refund']).'원 환불 시작 ('.$mode.')');
+            shop_claim_save($cm_id, array('cm_status' => 'check', 'cm_undo' => $undo, 'cm_answer' => ''), number_format($calc['refund']).'원 환불 시작 ('.($mode === 'full' ? '결제 전체 취소' : ($mode === 'part' ? '결제 일부 취소' : ($mode === 'none' ? '돌려줄 결제 금액 없음' : '직접 보냄'))).')');
             $claim = shop_claim_get($cm_id);
             if ($mode === 'full' || $mode === 'part') $claim_pg = $mode;
             else shop_claim_finish($claim, number_format($calc['refund']).'원 환불함');
