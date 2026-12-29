@@ -18,6 +18,8 @@ class TossPayments {
     public $cancelData = array();
     public $cashReceiptsData = array();
     public $responseData = array();
+    public $approveStatus = 0; // 승인 요청에 토스가 돌려준 HTTP 코드 (0 은 답이 없음)
+    public $cancelRefused = false; // 토스가 취소를 분명히 거절했고 돈이 나가지 않았음
 
     public $bankCode = array(
         // 은행
@@ -213,6 +215,7 @@ class TossPayments {
         $response = curl_exec($curl);
 
         $return_status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $this->approveStatus = (int)$return_status;
         $this->responseData = (array) json_decode((string)$response, true);
 
         curl_close($curl);
@@ -259,15 +262,49 @@ class TossPayments {
     }
 
     /**
-     * 결제 취소
+     * 결제 취소. 먼저 getPaymentByOrderId 로 조회한 뒤 부른다.
+     *
+     * 토스는 같은 멱등 키에 15일 동안 처음 답을 그대로 돌려준다. 그래서 한 번 거절된 취소는 잔액을 채운 뒤에도 계속 거절된다.
+     * 거절됐고 다시 조회해도 남은 금액이 그대로일 때만 새 키로 한 번 더 요청한다. 새 키는 1분 단위라 동시에 눌러도 한 번만 처리된다.
      *
      * @return bool
      */
     public function cancelPayment()
     {
+        $this->cancelRefused = false;
+        $before = $this->responseData;
+        $status = $this->requestCancel();
+        if ($status === 200) return true;
+
+        $keys = preg_grep('/^Idempotency-Key: /', $this->headers);
+        if (!$this->isCancelRefused($status) || !$keys || !isset($before['orderId'], $before['balanceAmount'])) return false;
+
+        $error = $this->responseData;
+        $same = $this->getPaymentByOrderId($before['orderId']) && isset($this->responseData['paymentKey'], $this->responseData['balanceAmount']) &&
+            $this->responseData['paymentKey'] === $this->cancelData['paymentKey'] && $this->responseData['balanceAmount'] === $before['balanceAmount'];
+        $this->responseData = $error;
+        if (!$same) return false;
+
+        $headers = $this->headers;
+        $this->headers[key($keys)] = current($keys).'-'.floor(time() / 60);
+        $status = $this->requestCancel();
+        $this->headers = $headers;
+        $this->cancelRefused = $this->isCancelRefused($status);
+
+        return $status === 200;
+    }
+
+    private function isCancelRefused($status)
+    {
+        return $status >= 400 && $status < 500 && isset($this->responseData['code']) && $this->responseData['code'] !== 'IDEMPOTENT_REQUEST_PROCESSING';
+    }
+
+    // 취소를 한 번 요청하고 HTTP 코드를 돌려준다. 답이 없으면 0
+    private function requestCancel()
+    {
         // 취소에 필요한 결제 키가 있는지 여부
         if (!isset($this->cancelData['paymentKey']) || $this->cancelData['paymentKey'] === '') {
-            return false;
+            return 0;
         }
 
         $curl = curl_init();
@@ -290,12 +327,7 @@ class TossPayments {
 
         curl_close($curl);
 
-        // 결제 실패 상황인 경우
-        if ($return_status != 200) {
-            return false;
-        }
-
-        return true;
+        return (int)$return_status;
     }
 
     /**

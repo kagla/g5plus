@@ -341,13 +341,17 @@ function shop_order_state_cancel($status)
 }
 
 // 토스에 조회해 결제가 되지 않은 것이 확정된 주문만 끝낸다. 답이 없거나 진행 중이면 false 를 돌려준다.
-function shop_order_toss_closed($toss, $id, $key)
+// $refused: 토스가 승인을 분명히 거절했거나 승인할 수 있는 10분이 지났음. 이때는 토스에 결제가 없거나 승인 전으로 남아 있어도 결제되지 않은 것으로 본다.
+function shop_order_toss_closed($toss, $id, $key, $refused = false)
 {
     $error = $toss->responseData;
-    $closed = $toss->getPaymentByOrderId($id) && isset($toss->responseData['orderId'], $toss->responseData['paymentKey'], $toss->responseData['status']) &&
-        $toss->responseData['orderId'] === (string)$id && $toss->responseData['paymentKey'] === (string)$key &&
-        in_array($toss->responseData['status'], array('ABORTED', 'EXPIRED'), true);
+    $found = $toss->getPaymentByOrderId($id);
+    $data = $toss->responseData;
     $toss->responseData = $error;
+    if ($found) $closed = isset($data['orderId'], $data['paymentKey'], $data['status']) &&
+        $data['orderId'] === (string)$id && $data['paymentKey'] === (string)$key &&
+        in_array($data['status'], $refused ? array('ABORTED', 'EXPIRED', 'READY', 'IN_PROGRESS') : array('ABORTED', 'EXPIRED'), true);
+    else $closed = $refused && isset($data['code']) && in_array($data['code'], array('NOT_FOUND_PAYMENT', 'UNAUTHORIZED_KEY'), true);
     if ($closed) shop_order_state_write($id, array('status'=>'failed'));
     return $closed;
 }
@@ -362,7 +366,8 @@ function shop_order_toss_release($id)
     require_once(G5_SHOP_PATH.'/toss/toss.inc.php');
     $toss = new TossPayments($config['cf_toss_client_key'], $config['cf_toss_secret_key'], $config['cf_lg_mid']);
     $toss->setPaymentHeader();
-    return shop_order_toss_closed($toss, $id, $row['payment_key']);
+    $state = json_decode($row['state_json'], true);
+    return shop_order_toss_closed($toss, $id, $row['payment_key'], !empty($state['approval_started']) && G5_SERVER_TIME - $state['approval_started'] > 1200);
 }
 
 // 결제가 되지 않았을 때 이유를 알리고 주문서로 돌려보낸다.
@@ -401,7 +406,9 @@ function shop_order_toss_approve($toss, $id, $key, $expected)
         if (!$toss->approvePayment()) {
             // 네트워크 오류를 결제 실패로 단정하지 않는다. 다음 시도는 조회부터 시작한다.
             $reason = isset($toss->responseData['message']) && is_string($toss->responseData['message']) ? trim(strip_tags($toss->responseData['message'])) : '';
-            if (shop_order_toss_closed($toss, $id, $key)) shop_order_state_return($id, ($reason !== '' ? $reason : '결제에 실패했습니다.').'\\n\\n결제되지 않았습니다. 주문서에서 다시 결제해 주십시오.');
+            $refused = isset($toss->approveStatus, $toss->responseData['code']) && $toss->approveStatus >= 400 && $toss->approveStatus < 500 &&
+                $toss->responseData['code'] !== 'ALREADY_PROCESSED_PAYMENT';
+            if (shop_order_toss_closed($toss, $id, $key, $refused)) shop_order_state_return($id, ($reason !== '' ? $reason : '결제에 실패했습니다.').'\\n\\n결제되지 않았습니다. 주문서에서 다시 결제해 주십시오.');
             shop_order_access_fail();
         }
         $response = $toss->responseData;

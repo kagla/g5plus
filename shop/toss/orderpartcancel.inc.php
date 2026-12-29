@@ -50,6 +50,9 @@ $toss->setCancelData(array(
 ));
 if (!$toss->cancelPayment()) {
     $code = isset($toss->responseData['code']) ? $toss->responseData['code'] : '';
+    if (!empty($toss->cancelRefused)) {
+        alert('토스가 환불을 거절했습니다. '.(isset($toss->responseData['message']) ? $toss->responseData['message'] : '').' 코드 : '.$code);
+    }
     alert('토스 부분취소 결과를 확인할 수 없습니다. '.$code.' '.$reconcile);
 }
 
@@ -70,10 +73,11 @@ foreach ($result['cancels'] as $entry) {
         break;
     }
 }
+// 면세 금액은 토스 계약에 따른다. 과세 상점은 늘 0, 면세 상점은 늘 취소 금액 전체이고, 복합 과세 상점만 보낸 값과 같다.
 if (!isset($cancel['cancelAmount'], $cancel['refundableAmount'], $cancel['taxFreeAmount'], $cancel['cancelStatus'])
     || $cancel['cancelStatus'] !== 'DONE'
     || $cancel['cancelAmount'] !== $amount || $cancel['refundableAmount'] !== $balance_after
-    || $cancel['taxFreeAmount'] !== (int)$free_mny) {
+    || !in_array($cancel['taxFreeAmount'], array((int)$free_mny, 0, $amount), true)) {
     alert($reconcile);
 }
 

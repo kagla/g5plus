@@ -22,22 +22,31 @@ require_once G5_LIB_PATH.'/shop_order_access.lib.php';
 require_once G5_LIB_PATH.'/shop_order_maintenance.lib.php';
 
 class OrderStateFakeToss {
-    public $headers=array(); public $responseData=array();
+    public $headers=array(); public $responseData=array(); public $approveStatus=200;
     private $id; private $key; private $expected; private $mode;
     public function __construct($id,$key,$expected,$mode) { $this->id=$id; $this->key=$key; $this->expected=$expected; $this->mode=$mode; }
     public function approvePayment() {
         if (count(preg_grep('/^Idempotency-Key: g5-confirm-[a-f0-9]{64}$/',$this->headers)) !== 1) throw new RuntimeException('멱등 키가 없습니다.');
-        $this->responseData=array('orderId'=>$this->id,'paymentKey'=>$this->key,'totalAmount'=>$this->expected,'status'=>$this->mode === 'reject' ? 'ABORTED' : 'DONE','method'=>'카드');
+        $this->responseData=array('orderId'=>$this->id,'paymentKey'=>$this->key,'totalAmount'=>$this->expected,'status'=>$this->mode === 'reject' ? 'ABORTED' : ($this->mode === 'refused' ? 'IN_PROGRESS' : 'DONE'),'method'=>'카드');
         $data=sql_escape_string(json_encode($this->responseData));
         sql_query("insert into g5_order_test_pg set od_id='{$this->id}',approvals=1,queries=0,data='$data' on duplicate key update approvals=approvals+1,data='$data'");
         usleep(250000);
-        if ($this->mode === 'reject') $this->responseData=array('code'=>'REJECT_CARD_COMPANY','message'=>'카드사에서 거절했습니다.');
-        return !in_array($this->mode, array('timeout', 'reject'), true);
+        if ($this->mode === 'refused') $this->approveStatus=403; // 거절했지만 토스에는 승인 전으로 남아 있음
+        if ($this->mode === 'reject' || $this->mode === 'refused') $this->responseData=array('code'=>'REJECT_CARD_COMPANY','message'=>'카드사에서 거절했습니다.');
+        // expired: 10분이 지나 토스에 결제가 없음, unclear: 토스 쪽 오류라 결제됐는지 모름
+        if ($this->mode === 'expired' || $this->mode === 'unclear') {
+            sql_query("update g5_order_test_pg set data='' where od_id='{$this->id}'");
+            $this->approveStatus=$this->mode === 'expired' ? 404 : 500;
+            $this->responseData=array('code'=>'NOT_FOUND_PAYMENT_SESSION','message'=>'결제 시간이 만료되었습니다.');
+            return false;
+        }
+        return !in_array($this->mode, array('timeout', 'reject', 'refused'), true);
     }
     public function getPaymentByOrderId($id) {
         sql_query("update g5_order_test_pg set queries=queries+1 where od_id='$id'");
         $row=sql_fetch("select data from g5_order_test_pg where od_id='$id'");
         $this->responseData=$row?json_decode($row['data'],true):array();
+        if ($row && $row['data']==='') { $this->responseData=array('code'=>'NOT_FOUND_PAYMENT','message'=>'존재하지 않는 결제 정보 입니다.'); return false; }
         return !empty($this->responseData);
     }
 }
