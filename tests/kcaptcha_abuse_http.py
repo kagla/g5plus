@@ -93,6 +93,8 @@ echo json_encode(g5_abuse_rate_allow('concurrent','one',3600,3));
         (path/'test_ready.php').write_text("<?php require './common.php'; require_once G5_LIB_PATH.'/abuse_rate.lib.php'; echo json_encode(g5_abuse_rate_storage_ready());")
         (path/'test_migrate.php').write_text("<?php require './common.php'; require G5_LIB_PATH.'/migration.lib.php'; echo json_encode(g5_migration_run()); ")
         (path/'test_keys.php').write_text("<?php require './common.php'; echo json_encode(array('key'=>G5_TOKEN_ENCRYPTION_KEY));")
+        # 캡챠 답은 시험 설치본에서만 세션에서 읽는다.
+        (path/'test_captcha.php').write_text("<?php require './common.php'; echo str_replace(md5(sha1($_SERVER['REMOTE_ADDR'])), '', get_string_decrypt(get_session('ss_captcha_key')));")
         log=open(path/'server.log','w+')
         env=dict(os.environ,PHP_CLI_SERVER_WORKERS='8')
         server=subprocess.Popen(['php','-d','mysqli.default_socket='+SOCKET,'-d','opcache.enable_cli=0','-d','sendmail_path=/bin/false','-S','127.0.0.1:'+str(port),'-t',str(path)],env=env,stdout=log,stderr=log,start_new_session=True)
@@ -109,12 +111,9 @@ echo json_encode(g5_abuse_rate_allow('concurrent','one',3600,3));
             except urllib.error.HTTPError:
                 log.flush();log.seek(0); print(log.read()[-5000:]);raise
         def html(c,url,data=None): return request(c,url,data).decode()
-        refs=[(path/('plugin/kcaptcha/mp3/basic/'+str(n)+'.mp3')).read_bytes() for n in range(10)]
         def challenge(c):
             request(c,'/plugin/kcaptcha/kcaptcha_session.php',{})
-            url=html(c,'/plugin/kcaptcha/kcaptcha_mp3.php',{})
-            audio=request(c,url.replace(base,''));size=len(refs[0])
-            return ''.join(str(refs.index(audio[i:i+size])) for i in range(0,len(audio),size))
+            return html(c,'/test_captcha.php')
         def lost(c,answer,email='member@example.com'):
             return html(c,'/bbs/password_lost2.php',{'captcha_key':answer,'mb_email':email})
         def mail_count(): return int(sql('SELECT COUNT(*) FROM '+DB+'.fixture_mail_capture'))
@@ -134,7 +133,7 @@ echo json_encode(g5_abuse_rate_allow('concurrent','one',3600,3));
             page=html(client(),'/bbs/password_lost.php'+suffix)
             check('name="mb_email"' in page and 'captcha_key' in page,'실제 기본 스킨 렌더링 '+suffix)
         c=client();answer=challenge(c)
-        check(len(answer)==6,'실제 세션·암호화·음성 생성 경로: 복원 문제 잔존 확인')
+        check(len(answer)==6,'실제 세션·암호화 경로의 여섯 자리 번호')
         check(request(c,'/plugin/kcaptcha/kcaptcha_result.php',{'captcha_key':answer})==b'1','기존 AJAX 사전 검사')
         check('안내 메일이 발송됩니다' in lost(c,answer) and mail_count()==1,'실제 common.php와 mailer 훅을 통한 정상 복구 요청')
         old_cert=cert();old_global=global_state()

@@ -261,7 +261,7 @@ if ($w == '') {
         if (!($is_member && $member['mb_id'] === $write['mb_id'])) {
             $wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
             // 방금 비밀번호를 맞힌 글의 수정 화면을 새로고침하거나 뒤로 가기로 다시 열 때는 캡챠를 또 받지 않는다.
-            if (!$has_edit_auth) g5_require_password_captcha();
+            if (!$has_edit_auth) g5_require_password_captcha($bo_table.':'.$wr_id);
             if (!check_password($wr_password, $write['wr_password'])) {
                 $is_wrong = run_replace('invalid_password', false, 'write', $write);
                 if(!$is_wrong) alert('비밀번호가 틀립니다.');

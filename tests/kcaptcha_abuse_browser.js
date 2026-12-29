@@ -2,10 +2,8 @@
 // G5_TEST_PLAYWRIGHT에 Playwright 모듈 경로를 지정한다.
 // 시스템 Chrome을 쓰려면 G5_TEST_CHROME에 실행 파일 경로를 지정한다.
 const { chromium } = require(process.env.G5_TEST_PLAYWRIGHT);
-const fs = require('fs');
 const assert = require('assert');
 const base = process.argv[2];
-const root = process.argv[3];
 (async () => {
     const browser = await chromium.launch({headless: true, executablePath: process.env.G5_TEST_CHROME || undefined});
     try {
@@ -19,17 +17,10 @@ const root = process.argv[3];
             const page = await context.newPage();
             const dialogs = [];
             page.on('dialog', async dialog => {dialogs.push(dialog.message()); await dialog.accept();});
-            const audioResponse = page.waitForResponse(r => r.url().includes('/kcaptcha_mp3.php'));
+            const captchaReady = page.waitForResponse(r => r.url().includes('/kcaptcha_image.php'));
             await page.goto(base + '/bbs/password_lost.php?device=' + device);
-            const audioUrl = (await (await audioResponse).text()).trim();
-            assert(audioUrl.startsWith(base + '/data/cache/'));
-            const audio = await (await context.request.get(audioUrl)).body();
-            const refs = Array.from({length:10}, (_, n) => fs.readFileSync(root + '/plugin/kcaptcha/mp3/basic/' + n + '.mp3'));
-            let answer = '';
-            for (let i=0; i<audio.length; i+=refs[0].length) {
-                const number = refs.findIndex(ref => ref.equals(audio.subarray(i,i+refs[0].length)));
-                assert(number >= 0); answer += number;
-            }
+            await captchaReady;
+            const answer = (await (await context.request.get(base + '/test_captcha.php')).text()).trim();
             assert.strictEqual(answer.length, 6);
             await page.locator('[name=mb_email]').fill('browser' + device + '@example.com');
             await page.locator('#captcha_key').fill(answer === '111111' ? '222222' : '111111');

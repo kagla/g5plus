@@ -21,7 +21,7 @@ if (!$password_hash && $wr['mb_id']) {
 }
 
 $wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
-g5_require_password_captcha();
+g5_require_password_captcha($bo_table.':'.$wr['wr_id']);
 if (!$password_hash || !check_password($wr_password, $password_hash)) {
     $password_write = $wr;
     $password_write['wr_password'] = $password_hash;

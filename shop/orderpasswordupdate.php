@@ -42,7 +42,9 @@ $rate_allowed = g5_password_lost_rate_allow('ip', $_SERVER['REMOTE_ADDR']);
 if ($rate_allowed === null) alert('지금은 메일을 보낼 수 없습니다. 고객센터로 문의해 주십시오.');
 if (!$rate_allowed) alert('요청이 많습니다. 잠시 후 다시 이용해 주십시오.');
 
-g5_require_password_captcha();
+include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+if (!chk_captcha())
+    alert(G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.');
 $mail_base_url = g5_require_security_mail_url();
 
 $email = isset($_POST['od_email']) && is_string($_POST['od_email']) ? get_email_address(trim($_POST['od_email'])) : '';

@@ -15,7 +15,7 @@ if ($is_member)
 }
 else if ($od_id && $od_pwd) // 비회원인 경우 주문서번호와 비밀번호가 넘어왔다면
 {
-    g5_require_password_captcha();
+    g5_require_password_captcha('order:'.$od_id);
 
     // 회원 주문은 로그인해서 본다. 주문 비밀번호 칸으로 회원의 로그인 비밀번호를 확인하지 않는다.
     if( defined('G5_MYSQL_PASSWORD_LENGTH') && strlen($od_pwd) === G5_MYSQL_PASSWORD_LENGTH ) {

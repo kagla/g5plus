@@ -5310,14 +5310,16 @@ function get_sql_affected_rows($link=null)
     return @mysqli_affected_rows($link);
 }
 
-// 비회원의 기존 비밀번호 확인 이력을 게시판과 게시물에 결합한다.
-// 비회원이 글이나 주문의 비밀번호를 계속 바꿔 넣어 맞히지 못하게, 비밀번호를 비교하기 전에 캡챠를 확인한다.
-// 맞힌 캡챠는 한 번만 쓸 수 있다.
-function g5_require_password_captcha()
+// 비회원이 글이나 주문의 비밀번호를 계속 바꿔 넣어 맞히지 못하게, 비밀번호를 비교하기 전에 캡챠와 시도 횟수를 확인한다.
+// 맞힌 캡챠는 한 번만 쓸 수 있고, 캡챠를 틀린 것은 횟수에 넣지 않는다. $target 은 어느 글이나 주문인지이다.
+function g5_require_password_captcha($target)
 {
     include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
     if (!chk_captcha())
         alert(G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.');
+
+    include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
+    g5_password_try_check($target);
 }
 
 // 비회원이 글이나 주문에 새로 정하는 비밀번호를 확인한다. 전에 정한 짧은 비밀번호로 여는 것은 막지 않는다.
@@ -5330,6 +5332,7 @@ function valid_guest_password($password)
     return '';
 }
 
+// 비회원의 기존 비밀번호 확인 이력을 게시판과 게시물에 결합한다.
 function g5_write_edit_auth_key($bo_table, $wr_id)
 {
     return 'ss_write_edit_'.hash('sha256', $bo_table.':'.(int)$wr_id);

@@ -189,20 +189,6 @@ $pg_anchor = '<ul class="anchor">
                             <span class="frm_info" id="captcha_help"></span>
                         </td>
                     </tr>
-                    <tr data-when="cf_captcha=kcaptcha"<?php echo $config['cf_captcha'] === 'kcaptcha' ? '' : ' hidden'; ?>>
-                        <th scope="row"><label for="cf_captcha_mp3">음성캡챠 선택</label></th>
-                        <td colspan="3">
-                            <select name="cf_captcha_mp3" id="cf_captcha_mp3">
-                                <?php
-                                $arr = get_sub_dir_names('mp3', G5_PLUGIN_PATH . '/kcaptcha');
-                                for ($i = 0; $i < count($arr); $i++) {
-                                    echo "<option value=\"" . $arr[$i] . "\"" . get_selected($config['cf_captcha_mp3'], $arr[$i]) . ">" . $arr[$i] . "</option>\n";
-                                }
-                                ?>
-                            </select>
-                            <?php echo help('kcaptcha 사용시 ' . G5_PLUGIN_URL . '/kcaptcha/mp3 밑의 음성 폴더를 선택합니다.') ?>
-                        </td>
-                    </tr>
                     <tr data-when="cf_captcha=recaptcha,recaptcha_inv"<?php echo in_array($config['cf_captcha'], array('recaptcha', 'recaptcha_inv')) ? '' : ' hidden'; ?>>
                         <th scope="row"><label for="cf_recaptcha_site_key">구글 reCAPTCHA Site key</label></th>
                         <td colspan="3">
