@@ -97,6 +97,10 @@ if ($res_cd != '0000')
 {
     $res_msg = iconv("euc-kr", "utf-8", $res_msg);
 
+    // 요청을 보냈지만 답을 받지 못했으면(S203, S204) KCP가 이미 환불했을 수 있다. 다시 요청하지 않도록 안내한다.
+    if (in_array($res_cd, array('S203', 'S204', '9502', 'R999'), true) && function_exists('shop_pg_part_cancel_unconfirmed'))
+        shop_pg_part_cancel_unconfirmed($od, $mod_mny, $res_cd.' : '.$res_msg);
+
     alert("$res_cd : $res_msg");
 }
 

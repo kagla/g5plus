@@ -86,6 +86,8 @@ foreach (array(
 ) as $case) check('환불 방법: '.$case[0], $case[1], shop_claim_refund_mode($case[2] + $od, $case[3]));
 
 check('답 없음은 확인 상태로', true, shop_claim_is_unconfirmed('상점관리자에서 취소 여부를 확인'));
+check('KCP에 보냈지만 답이 끊기면 확인 상태로', true, shop_claim_is_unconfirmed('S204 PG 서버 지불 DATA 수신 오류'));
+check('KCP에 닿지 못했으면 되돌림', false, shop_claim_is_unconfirmed('S202 PG 서버 접속 오류'));
 check('분명한 실패는 되돌림', false, shop_claim_is_unconfirmed('5555 : 한도 초과'));
 
 echo $fail ? "실패 $fail / $count\n" : "통과: 취소·반품 금액 {$count}건\n";

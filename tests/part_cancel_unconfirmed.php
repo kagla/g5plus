@@ -5,7 +5,7 @@ if (PHP_SAPI !== 'cli') exit;
 $root = dirname(__DIR__);
 $total = 0; $fail = 0;
 function check($ok, $label) { global $total, $fail; $total++; if ($ok) echo "PASS $label\n"; else { $fail++; echo "FAIL $label\n"; } }
-function src($path) { global $root; return file_get_contents($root.'/'.$path); }
+function src($path) { global $root; return str_replace("\r\n", "\n", file_get_contents($root.'/'.$path)); }
 
 // 1) 공통 함수만 떼어 실행한다(DB·화면 대역).
 define('_GNUBOARD_', true);

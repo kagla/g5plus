@@ -682,7 +682,7 @@ function shop_claim_sync($od_id)
 // 결제사의 답을 받지 못한 오류인지. 확실한 거절이 아니면 모두 확인이 필요한 것으로 본다.
 function shop_claim_is_unconfirmed($message)
 {
-    return (bool)preg_match('/상점관리자에서 취소|대조해|확인할 수 없|확인하지 못|갱신하지 못|통신|curl|COMMUNICATION|timeout|INVALID_RESPONSE|R999|(?:^|\D)95\d\d(?:\D|$)/iu', $message);
+    return (bool)preg_match('/상점관리자에서 취소|대조해|확인할 수 없|확인하지 못|갱신하지 못|통신|curl|COMMUNICATION|timeout|INVALID_RESPONSE|R999|S20[34]|(?:^|\D)95\d\d(?:\D|$)/iu', $message);
 }
 
 // 신청한 고객 사진. data/claim/연월/무작위이름 으로 저장한다.
