@@ -23,6 +23,7 @@ $tmp_str = isset($_SERVER['SERVER_SOFTWARE']) ? $_SERVER['SERVER_SOFTWARE'] : ''
 $ajax_token = md5($tmp_str.$_SERVER['REMOTE_ADDR'].dirname(dirname(__FILE__).'/'));
 $is_rewrite_check = stripos($tmp_str, 'apache') !== false && install_make_rewrite_check('../'.G5_DATA_DIR);
 
+$arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg>';
 // 로그인 화면(js/password_eye.js)과 같은 눈 모양
 $eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="off" d="M4.5 4.5l15 15"/></svg>';
 
@@ -34,6 +35,7 @@ install_page_head('정보 입력', 1, 'wide');
 <input type="hidden" name="ajax_token" value="<?php echo $ajax_token; ?>">
 
 <section id="ins_input">
+    <a class="ins_back" href="./"><?php echo $arrow; ?>뒤로</a>
     <h1>정보를 입력해 주세요</h1>
     <p class="ins_lead">DB 정보는 호스팅 관리 화면에 있습니다. 카페24는 보통 DB 이름과 아이디가 같습니다.</p>
 
@@ -91,14 +93,12 @@ install_page_head('정보 입력', 1, 'wide');
     </div>
 
     <p class="ins_error" id="ins_error" role="alert" tabindex="-1" hidden></p>
-    <div class="ins_actions">
-        <a class="ins_btn sub" href="./">이전</a>
-        <button type="submit" class="ins_btn" id="ins_submit">설치하기</button>
-    </div>
+    <button type="submit" class="ins_btn" id="ins_submit">설치하기</button>
 </section>
 </form>
 
 <section id="ins_exists" hidden>
+    <button type="button" class="ins_back"><?php echo $arrow; ?>뒤로</button>
     <h1 tabindex="-1">이 DB에 다른 자료가 있습니다</h1>
     <p class="ins_lead">아직 아무것도 바꾸지 않았습니다.</p>
     <div class="ins_card">
@@ -112,10 +112,10 @@ install_page_head('정보 입력', 1, 'wide');
     <p class="ins_error" id="ins_exists_error" role="alert" tabindex="-1" hidden></p>
     <button type="button" class="ins_btn" id="ins_exists_go"></button>
     <button type="button" class="ins_btn sub" id="ins_exists_reset">기존 자료 지우고 새로 설치</button>
-    <button type="button" class="ins_btn sub" id="ins_exists_back">DB 정보 다시 입력</button>
 </section>
 
 <section id="ins_reset" hidden>
+    <button type="button" class="ins_back"><?php echo $arrow; ?>뒤로</button>
     <h1 tabindex="-1">기존 자료를 지울까요?</h1>
     <p class="ins_lead">아직 아무것도 지우지 않았습니다.</p>
     <div class="ins_card">
@@ -125,7 +125,6 @@ install_page_head('정보 입력', 1, 'wide');
     </div>
     <button type="button" class="ins_btn danger" id="ins_reset_go" disabled></button>
     <button type="button" class="ins_btn sub" id="ins_reset_other">지우지 않고 다른 접두사로 설치</button>
-    <button type="button" class="ins_btn sub" id="ins_reset_back">DB 정보 다시 입력</button>
 </section>
 
 <section id="ins_running" hidden>
@@ -242,11 +241,6 @@ install_page_head('정보 입력', 1, 'wide');
         else go('ins_reset');
     }
 
-    function back() {
-        error('');
-        go('ins_input');
-    }
-
     f.addEventListener('submit', function(e) {
         e.preventDefault();
         check();
@@ -265,9 +259,10 @@ install_page_head('정보 입력', 1, 'wide');
         f.table_prefix.value = prefix;
         check();
     });
-    el('ins_exists_back').addEventListener('click', back);
+    // 브라우저의 뒤로 가기와 똑같이 움직인다.
+    var backs = document.querySelectorAll('button.ins_back');
+    for (var j = 0; j < backs.length; j++) backs[j].addEventListener('click', function() { history.back(); });
     el('ins_exists_reset').addEventListener('click', show_reset);
-    el('ins_reset_back').addEventListener('click', back);
     el('ins_reset_other').addEventListener('click', function() {
         el('want_reset').checked = false;
         go('ins_exists');
