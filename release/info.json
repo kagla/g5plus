@@ -11,6 +11,13 @@
   "notices": [],
   "history": [
     {
+      "version": "0.9.1",
+      "released_at": "2026-12-29T14:30:00+09:00",
+      "security": false,
+      "withdrawn": false,
+      "summary": ["기본 강조색을 빨강에서 파랑으로 변경 (색을 고른 사이트는 그대로)"]
+    },
+    {
       "version": "0.9.0",
       "released_at": "2026-12-29T14:00:00+09:00",
       "security": false,
