@@ -15,8 +15,10 @@ if ($is_member)
 }
 else if ($od_id && $od_pwd) // 비회원인 경우 주문서번호와 비밀번호가 넘어왔다면
 {
-    include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
-    g5_password_try_check('order:'.$od_id);
+    // 비밀번호를 비교하기 전에 캡챠부터 확인한다. 맞힌 캡챠는 한 번만 쓸 수 있다.
+    include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+    if (!chk_captcha())
+        alert(G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.');
 
     // 회원 주문은 로그인해서 본다. 주문 비밀번호 칸으로 회원의 로그인 비밀번호를 확인하지 않는다.
     if( defined('G5_MYSQL_PASSWORD_LENGTH') && strlen($od_pwd) === G5_MYSQL_PASSWORD_LENGTH ) {

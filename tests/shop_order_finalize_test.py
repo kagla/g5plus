@@ -41,9 +41,9 @@ def run():
         T.check(('mobile' if mobile else 'pc')+' stored password remains hashed',order[0]['od_pwd']!='FinalGuestPassword!' and len(order[0]['od_pwd'])>40)
         if not is_member:
             inquiry,_=T.http(('/mobile' if mobile else '')+'/shop/orderinquiry.php',data=dict(od_id=oid,od_pwd='FinalGuestPassword!'))
-            T.check(('mobile' if mobile else 'pc')+' guest order inquiry accepts original password',oid in inquiry and '주문이 존재하지 않습니다' not in inquiry)
+            T.check(('mobile' if mobile else 'pc')+' guest order inquiry needs captcha','자동등록방지' in inquiry and '주문이 존재하지 않습니다' not in inquiry)
             inquiry,_=T.http(('/mobile' if mobile else '')+'/shop/orderinquiry.php',data=dict(od_id=oid,od_pwd='wrong'))
-            T.check(('mobile' if mobile else 'pc')+' guest order inquiry rejects wrong password','주문이 존재하지 않습니다' in inquiry)
+            T.check(('mobile' if mobile else 'pc')+' wrong password without captcha gives the same answer','자동등록방지' in inquiry and '주문이 존재하지 않습니다' not in inquiry)
         else:T.check('member token restores payment-scoped owner',order[0]['mb_id']=='testadmin')
         T.http(('/mobile' if mobile else '')+'/shop/orderformupdate.php',data=parser.fields)
         T.check(('mobile' if mobile else 'pc')+' duplicate final POST cannot reapprove',int(T.sql("SELECT approvals FROM g5_order_test_pg WHERE od_id='%s'"%oid)[0]['approvals'])==1)

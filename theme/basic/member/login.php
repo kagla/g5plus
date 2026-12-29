@@ -85,15 +85,27 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <fieldset id="mb_login_od">
             <legend>비회원 주문조회</legend>
 
-            <form name="forderinquiry" method="post" action="<?php echo htmlspecialchars($url, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
+            <?php if ($order_captcha['url']) { // 로그인 칸에 캡챠가 있을 때 ?>
+            <a href="<?php echo htmlspecialchars($order_captcha['url'], ENT_QUOTES, 'UTF-8'); ?>" class="btn_submit">주문번호로 조회하기</a>
+            <?php } else { ?>
+            <form name="forderinquiry" method="post" action="<?php echo htmlspecialchars($url, ENT_QUOTES, 'UTF-8'); ?>" onsubmit="return forderinquiry_submit(this);" autocomplete="off">
 
             <label for="od_id" class="od_id sound_only">주문서번호<strong class="sound_only"> 필수</strong></label>
             <input type="text" name="od_id" value="<?php echo get_text($od_id); ?>" id="od_id" required class="frm_input required" size="20" placeholder="주문서번호">
             <label for="od_pwd" class="od_pwd sound_only">비밀번호 <strong>필수</strong></label>
             <input type="password" name="od_pwd" size="20" id="od_pwd" required class="frm_input required" placeholder="비밀번호">
+            <?php echo $order_captcha['html']; ?>
             <button type="submit" class="btn_submit">확인</button>
 
             </form>
+            <script>
+            function forderinquiry_submit(f)
+            {
+                <?php echo $order_captcha['js']; ?>
+                return true;
+            }
+            </script>
+            <?php } ?>
         </fieldset>
 
         <section id="mb_login_odinfo">
