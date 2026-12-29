@@ -99,6 +99,19 @@ function g5_migration_parse_condition($directive, $file)
     return $condition;
 }
 
+// 같은 내용을 LF 와 CRLF 로 저장했을 때의 지문. git 이나 FTP 가 줄바꿈을 바꾼 파일을 알아보는 데 쓴다.
+function g5_migration_eol_checksums($contents)
+{
+    $lf = str_replace("\r\n", "\n", $contents);
+    return array(hash('sha256', $lf), hash('sha256', str_replace("\n", "\r\n", $lf)));
+}
+
+// 적용할 때의 파일과 지금 파일이 같은지 본다. 줄바꿈만 다르면 같은 파일이다.
+function g5_migration_checksum_matches($record, $migration)
+{
+    return $record['checksum'] === $migration['checksum'] || in_array($record['checksum'], $migration['checksum_eol'], true);
+}
+
 function g5_migration_read_file($file)
 {
     $contents = @file_get_contents($file);
@@ -112,6 +125,7 @@ function g5_migration_read_file($file)
         'skip_table' => '',
         'skip_column' => '',
         'checksum' => hash('sha256', $contents),
+        'checksum_eol' => g5_migration_eol_checksums($contents),
         'file' => $file,
         'statements' => array()
     );
@@ -479,7 +493,7 @@ function g5_migration_status_complete($status)
 function g5_migration_effective_status($migration, $record)
 {
     if (!$record) return 'pending';
-    if ($record['status'] !== 'success' || $record['checksum'] !== $migration['checksum'] || !g5_migration_has_shop($migration)) return $record['status'];
+    if ($record['status'] !== 'success' || !g5_migration_checksum_matches($record, $migration) || !g5_migration_has_shop($migration)) return $record['status'];
     if (!g5_migration_shop_enabled()) return 'success';
     foreach ($migration['statements'] as $statement) {
         if (empty($statement['shop_statement']) || !preg_match('/^(ALTER|CREATE)\s/i', $statement['sql'])) continue;
@@ -555,7 +569,7 @@ function g5_migration_status()
         if (!$record && g5_migration_needs_no_execution($migration, $inspection_cache, $inspection_error)) {
             $migration['status'] = 'unrecorded';
         }
-        $migration['checksum_changed'] = $record && in_array($record['status'], array('success', 'shop_pending', 'shop_failed'), true) && $record['checksum'] !== $migration['checksum'];
+        $migration['checksum_changed'] = $record && in_array($record['status'], array('success', 'shop_pending', 'shop_failed'), true) && !g5_migration_checksum_matches($record, $migration);
         $migration['error_message'] = $record ? $record['error_message'] : $inspection_error;
         $migration['applied_at'] = $record ? $record['applied_at'] : '';
         $status[] = $migration;
@@ -605,7 +619,7 @@ function g5_migration_validate_target_dependencies($migrations, $records, $targe
         if (!$record || !g5_migration_status_complete(g5_migration_effective_status($migration, $record))) {
             return $target_id . ' 실행 전에 선행 마이그레이션을 먼저 실행해야 합니다: ' . $migration['id'];
         }
-        if ($record['checksum'] !== $migration['checksum']) {
+        if (!g5_migration_checksum_matches($record, $migration)) {
             return '선행 마이그레이션 파일이 적용 후 변경되었습니다: ' . $migration['id'];
         }
     }
@@ -728,7 +742,7 @@ function g5_migration_run($target_id = '', $record_existing = false)
         $effective_status = g5_migration_effective_status($migration, $record);
         $shop_only = in_array($effective_status, array('shop_pending', 'shop_failed'), true);
         if ($record && in_array($record['status'], array('success', 'shop_pending', 'shop_failed'), true)) {
-            if ($record['checksum'] !== $migration['checksum']) {
+            if (!g5_migration_checksum_matches($record, $migration)) {
                 $result['errors'][] = $migration['id'] . ' 파일이 적용 후 변경되었습니다.';
                 break;
             }
