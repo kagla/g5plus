@@ -451,6 +451,8 @@ class item_list
             if(function_exists('sql_data_seek')){
                 sql_data_seek($result, 0);
             }
+
+            shop_soldout_ready($list);
         }
 
         $file = (strpos((string) $this->list_skin, G5_PATH.'/') === 0 && is_file($this->list_skin)) ? $this->list_skin : get_shop_theme_file($this->list_skin);
@@ -2134,18 +2136,94 @@ function shop_order_coupon_is_reused($od_id)
     return false;
 }
 
+// wait : 아직 구하지 않은 상품, done : 구한 결과
+function &shop_soldout_state()
+{
+    static $state = array('wait' => array(), 'done' => array());
+    return $state;
+}
+
+/**
+ * 한 화면에 나올 상품들을 미리 알려 둔다. 여기에서는 DB를 읽지 않는다.
+ * is_soldout($it_id, true) 를 처음 부를 때 모든 상품의 품절 여부를 세 번의 쿼리로 함께 구한다.
+ */
+function shop_soldout_ready($rows)
+{
+    $state = &shop_soldout_state();
+
+    foreach ((array) $rows as $row) {
+        $it_id = is_array($row) ? (isset($row['it_id']) ? $row['it_id'] : '') : $row;
+        $it_id = preg_replace('/[^a-z0-9_\-]/i', '', (string) $it_id);
+        if ($it_id !== '' && !isset($state['done'][md5($it_id)]))
+            $state['wait'][md5($it_id)] = $it_id;
+    }
+}
+
+// 미리 알려 둔 상품들의 품절 여부를 한꺼번에 구한다. is_soldout() 과 판단이 같아야 한다.
+function shop_soldout_load()
+{
+    global $g5;
+
+    $state = &shop_soldout_state();
+    $wait = $state['wait'];
+    $state['wait'] = array();
+
+    foreach (array_chunk($wait, 200, true) as $ids) {
+        $result = sql_query(" select i.it_id, i.it_soldout, i.it_stock_qty,
+                                     (select count(*) from {$g5['g5_shop_item_option_table']} o where o.it_id = i.it_id and o.io_type = '0') as options
+                                from {$g5['g5_shop_item_table']} i
+                               where i.it_id in ('".implode("','", $ids)."') ", false);
+        // 읽지 못하면 is_soldout() 이 상품마다 따로 구한다.
+        if (!$result) continue;
+
+        // 주문대기 수량을 더해 봐야 아는 상품만 남긴다. 같은 주문을 두 번 읽지 않도록 옵션이 있는 상품과 나눈다.
+        $soldout = $plain = $option = array();
+        while ($row = sql_fetch_array($result)) {
+            $id = strtolower($row['it_id']);
+            if ($row['it_soldout']) $soldout[$id] = true;
+            else if ($row['options']) $option[$id] = $row['it_id'];
+            else if ($row['it_stock_qty'] <= 0) $soldout[$id] = true;
+            else $plain[$id] = $row['it_id'];
+        }
+
+        // 재고에서 빼지 않았고 주문인것만
+        $daegi = " and ct_stock_use = 0 and ct_status in ('주문', '입금', '준비') ";
+        if ($plain) {
+            $in = "'".implode("','", $plain)."'";
+            $result = sql_query(" select i.it_id, i.it_stock_qty - ifnull(w.qty, 0) as jaego
+                                    from {$g5['g5_shop_item_table']} i
+                                    left join (select it_id, sum(ct_qty) as qty from {$g5['g5_shop_cart_table']} where it_id in ($in) and io_id = '' $daegi group by it_id) w on (w.it_id = i.it_id)
+                                   where i.it_id in ($in) ", false);
+            while ($result && $row = sql_fetch_array($result)) $soldout[strtolower($row['it_id'])] = $row['jaego'] <= 0;
+        }
+        if ($option) {
+            // 쓰는 선택옵션이 모두 품절이면 상품 품절
+            $in = "'".implode("','", $option)."'";
+            $result = sql_query(" select o.it_id, sum(if(o.io_use = '1' and o.io_stock_qty - ifnull(w.qty, 0) > 0, 1, 0)) as live
+                                    from {$g5['g5_shop_item_option_table']} o
+                                    left join (select it_id, io_id, sum(ct_qty) as qty from {$g5['g5_shop_cart_table']} where it_id in ($in) and io_type = '0' $daegi group by it_id, io_id) w on (w.it_id = o.it_id and w.io_id = o.io_id)
+                                   where o.it_id in ($in) and o.io_type = '0'
+                                   group by o.it_id ", false);
+            while ($result && $row = sql_fetch_array($result)) $soldout[strtolower($row['it_id'])] = (int) $row['live'] === 0;
+        }
+        foreach ($ids as $key => $it_id) {
+            if (isset($soldout[strtolower($it_id)])) $state['done'][$key] = $soldout[strtolower($it_id)];
+        }
+    }
+}
+
 // 품절상품인지 체크
 function is_soldout($it_id, $is_cache=false)
 {
     global $g5;
 
-    static $cache = array();
-
+    $state = &shop_soldout_state();
     $it_id = preg_replace('/[^a-z0-9_\-]/i', '', $it_id);
     $key = md5($it_id);
 
-    if( $is_cache && isset($cache[$key]) ){
-        return $cache[$key];
+    if ($is_cache) {
+        if (isset($state['wait'][$key])) shop_soldout_load();
+        if (isset($state['done'][$key])) return $state['done'][$key];
     }
 
     // 상품정보
@@ -2195,7 +2273,7 @@ function is_soldout($it_id, $is_cache=false)
         }
     }
     
-    $cache[$key] = $soldout;
+    $state['done'][$key] = $soldout;
 
     return $soldout;
 }

@@ -110,6 +110,10 @@ for($k=0; $cp=sql_fetch_array($res); $k++) {
                           order by a.wi_id desc
                           limit 0, 8 ";
                 $result = sql_query($sql);
+                $wish_ids = array();
+                while ($row = sql_fetch_array($result)) $wish_ids[] = $row['it_id'];
+                shop_soldout_ready($wish_ids);
+                if ($wish_ids) sql_data_seek($result, 0);
                 for ($i=0; $row = sql_fetch_array($result); $i++)
                 {
                     $image = get_it_image($row['it_id'], 100, 100, true);
@@ -121,7 +125,7 @@ for($k=0; $cp=sql_fetch_array($res); $k++) {
 
                 <li>
                     <div class="smb_my_chk">
-                        <?php if(is_soldout($row['it_id'])) { //품절검사 ?> 품절
+                        <?php if(is_soldout($row['it_id'], true)) { //품절검사 ?> 품절
                         <?php } else { //품절이 아니면 체크할수 있도록한다 ?>
                         <div class="chk_box">
                             <input type="checkbox" name="chk_it_id[<?php echo $i; ?>]" value="1" id="chk_it_id_<?php echo $i; ?>" onclick="out_cd_check(this, '<?php echo $out_cd; ?>');" class="selec_chk">

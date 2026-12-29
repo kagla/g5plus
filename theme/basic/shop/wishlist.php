@@ -17,6 +17,10 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
         $sql  = " select a.wi_id, a.wi_time, b.* from {$g5['g5_shop_wish_table']} a left join {$g5['g5_shop_item_table']} b on ( a.it_id = b.it_id ) ";
         $sql .= " where a.mb_id = '{$member['mb_id']}' and {$visibility_sql} order by a.wi_id desc ";
         $result = sql_query($sql);
+        $wish_ids = array();
+        while ($row = sql_fetch_array($result)) $wish_ids[] = $row['it_id'];
+        shop_soldout_ready($wish_ids);
+        if ($wish_ids) sql_data_seek($result, 0);
         for ($i=0; $row = sql_fetch_array($result); $i++) {
 
             $out_cd = '';
@@ -38,7 +42,7 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 				<div class="wish_chk">
                     <?php
                     // 품절검사
-                    if(is_soldout($row['it_id']))
+                    if(is_soldout($row['it_id'], true))
                     {
                     ?>
                     품절
