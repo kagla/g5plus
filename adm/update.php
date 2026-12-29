@@ -1,0 +1,270 @@
+<?php
+$sub_menu = '100420';
+require_once './_common.php';
+require_once G5_LIB_PATH . '/update.lib.php';
+
+auth_check_menu($auth, $sub_menu, 'r');
+
+if ($is_admin != 'super') {
+    alert('최고관리자만 접근 가능합니다.');
+}
+if (!g5_update_enabled()) {
+    alert('이 사이트에서는 버전 업데이트를 쓰지 않도록 설정되어 있습니다.', G5_ADMIN_URL);
+}
+
+function update_h($text)
+{
+    return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+$page_url = G5_ADMIN_URL . '/update.php';
+$readme_url = 'https://github.com/' . G5_UPDATE_REPO . '#이-버전의-업데이트';
+$can_save = get_config_extra() !== false;
+
+if (admin_is_post_request()) {
+    check_demo();
+    check_admin_token();
+    if ($can_save) g5_update_check(10);
+    goto_url($page_url);
+}
+
+$state = $can_save ? g5_update_check_if_old() : g5_update_state();
+$latest = g5_update_latest();
+$newer = $latest ? g5_update_newer($latest) : array();
+
+$version = isset($_GET['version']) && is_string($_GET['version']) ? $_GET['version'] : '';
+if ($version !== '' && !isset($newer[$version])) {
+    alert('고를 수 없는 버전입니다.', $page_url);
+}
+
+// 차이 보기: 확인 화면에 나온 파일만 보여준다.
+if ($version !== '' && isset($_GET['diff'])) {
+    $path = is_string($_GET['diff']) && $_GET['diff'] !== '' ? $_GET['diff'] : '-';
+    $review = g5_update_review($version, $latest, $path);
+    if (!$review['plan'] || !in_array($path, $review['plan']['choose'], true)) {
+        die('<p>볼 수 없는 파일입니다.</p>');
+    }
+    try {
+        foreach (g5_update_file_diffs($review, $path) as $title => $rows) {
+            echo '<h3>' . $title . '</h3>';
+            if ($rows === null) {
+                echo '<p>바뀐 곳이 많아 여기에서는 보여줄 수 없습니다.</p>';
+                continue;
+            }
+            if (!$rows) {
+                echo '<p>줄바꿈 말고는 바뀐 곳이 없습니다.</p>';
+                continue;
+            }
+            echo '<div class="upd_diff" tabindex="0">';
+            foreach ($rows as $row) {
+                $class = $row[0] === '+' ? 'add' : ($row[0] === '-' ? 'del' : '');
+                echo '<div class="' . $class . '"><i>' . ($row[1] ? $row[1] : '') . '</i><b>' . $row[0] . '</b>' . update_h($row[2]) . '</div>';
+            }
+            echo '</div>';
+        }
+    } catch (Exception $e) {
+        echo '<p>차이를 보여줄 수 없습니다. ' . update_h($e->getMessage()) . '</p>';
+    }
+    exit;
+}
+
+$review = null;
+if ($version !== '') {
+    @set_time_limit(90);
+    $review = g5_update_review($version, $latest);
+}
+
+$g5['title'] = '버전 업데이트';
+require_once './admin.head.php';
+?>
+
+<div class="upd">
+<ol class="upd_step">
+    <li<?php echo $review ? '' : ' class="on" aria-current="step"'; ?>>1 버전 고르기</li>
+    <li<?php echo $review ? ' class="on" aria-current="step"' : ''; ?>>2 확인</li>
+    <li>3 업데이트</li>
+</ol>
+
+<?php if (g5_update_source() !== '') { ?>
+<p class="upd_note">시험용 폴더의 배포본을 보고 있습니다. GitHub에는 접속하지 않습니다.</p>
+<?php } ?>
+
+<?php if (!$review) { // 1. 버전 고르기 ?>
+
+<?php
+$current = null;
+foreach ($latest ? $latest['history'] : array() as $row) {
+    if ($row['version'] === G5_RESPONSIVE_VER) $current = $row;
+}
+?>
+<div class="upd_list">
+    <div class="upd_row"><b>지금 버전</b><div><?php echo G5_RESPONSIVE_VER; ?> <span class="upd_sub">공식 <?php echo G5_GNUBOARD_VER; ?></span></div></div>
+    <div class="upd_row"><b>최신 버전</b>
+        <div><?php if ($latest) { echo $latest['version']; ?> <span class="upd_sub">공식 <?php echo $latest['gnuboard_version']; ?></span><?php } else { echo $state['none'] ? '아직 나온 버전이 없습니다' : '확인하지 못했습니다'; } ?></div>
+        <form method="post" action="<?php echo $page_url; ?>" class="upd_check">
+            <input type="hidden" name="token" value="<?php echo get_admin_token(); ?>">
+            <span class="upd_sub"><?php echo $state['checked_at'] ? '마지막 확인 ' . date('m-d H:i', $state['checked_at']) : ''; ?></span>
+            <button type="submit" class="btn"<?php echo $can_save ? '' : ' disabled'; ?>>다시 확인</button>
+        </form>
+    </div>
+</div>
+
+<?php if (!$can_save) { ?>
+<p class="upd_note">확인한 결과를 저장할 수 없습니다. <a href="<?php echo G5_ADMIN_URL; ?>/dbupgrade.php">DB업그레이드</a>를 먼저 실행해 주세요.</p>
+<?php } elseif ($state['error'] !== '') { ?>
+<p class="upd_note upd_fail" role="alert">새 버전을 확인하지 못했습니다. <?php echo update_h($state['error']); ?></p>
+<?php } ?>
+<?php if ($current && $current['withdrawn']) { ?>
+<p class="upd_note upd_fail" role="alert">지금 쓰는 <?php echo G5_RESPONSIVE_VER; ?> 버전은 배포를 취소한 버전입니다. 새 버전으로 올려 주세요.</p>
+<?php } ?>
+
+<?php if ($latest) { ?>
+<form method="get" action="<?php echo $page_url; ?>" id="fupdate">
+<table class="upd_table">
+    <caption class="sound_only">버전 목록</caption>
+    <thead><tr><th scope="col">버전</th><th scope="col">나온 날</th><th scope="col">바뀐 내용</th></tr></thead>
+    <tbody>
+    <?php foreach ($latest['history'] as $row) { $can = isset($newer[$row['version']]); ?>
+    <tr<?php echo $can ? '' : ' class="off"'; ?>>
+        <td><?php if ($can) { ?><label><input type="radio" name="version" value="<?php echo $row['version']; ?>"<?php echo key($newer) === $row['version'] ? ' checked' : ''; ?>> <?php echo $row['version']; ?></label><?php } else { echo '<span>' . $row['version'] . '</span>'; } ?></td>
+        <td><?php echo update_h(substr($row['released_at'], 0, 10)); ?></td>
+        <td>
+            <?php if ($row['version'] === G5_RESPONSIVE_VER) { ?><strong>사용 중</strong><?php } ?>
+            <?php if ($row['withdrawn']) { ?><strong>배포 취소</strong><?php } ?>
+            <?php if ($row['security']) { ?><strong class="upd_security">보안</strong><?php } ?>
+            <?php echo implode('<br>', array_map('update_h', $row['summary'])); ?>
+        </td>
+    </tr>
+    <?php } ?>
+    </tbody>
+</table>
+<div class="btn_save">
+    <p class="upd_msg"><?php echo $newer ? '다음 화면은 확인만 합니다. 사이트는 바뀌지 않습니다.' : '최신 버전을 쓰고 있습니다.'; ?></p>
+    <?php if ($newer) { ?><button type="submit" class="btn_submit"><span id="upd_pick"><?php echo key($newer); ?></span> 확인하기</button><?php } ?>
+</div>
+</form>
+<script>
+(function () {
+    var form = document.getElementById('fupdate'), pick = document.getElementById('upd_pick');
+    if (!pick) return;
+    function show() { pick.textContent = form.querySelector('input[name=version]:checked').value; }
+    form.addEventListener('change', show);
+    show();
+    form.addEventListener('submit', function () {
+        var button = form.querySelector('.btn_submit');
+        button.disabled = true;
+        button.textContent = '확인하는 중';
+    });
+    // 뒤로 가기로 돌아왔을 때 단추가 잠겨 있지 않게 한다.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+}());
+</script>
+<?php } ?>
+
+<?php } else { // 2. 확인 ?>
+
+<?php
+$failed = $warned = $passed = array();
+foreach ($review['checks'] as $check) {
+    if ($check[0] === 'fail') $failed[] = $check;
+    elseif ($check[0] === 'warn') $warned[] = $check;
+    else $passed[] = $check;
+}
+$plan = $review['plan'];
+$release = $review['release'];
+?>
+<h2 class="upd_title"><?php echo G5_RESPONSIVE_VER; ?>에서 <?php echo $version; ?> 버전으로 올릴 때 바뀌는 것</h2>
+<div class="upd_list">
+    <?php foreach ($failed as $check) { ?>
+    <div class="upd_row"><b class="upd_fail">안 됨</b><div><?php echo update_h($check[1]); ?><div class="upd_sub"><?php echo update_h($check[2]); ?></div></div></div>
+    <?php } ?>
+    <?php foreach ($warned as $check) { ?>
+    <div class="upd_row"><b class="upd_warn">확인</b><div><?php echo update_h($check[1]); ?><div class="upd_sub"><?php echo update_h($check[2]); ?></div></div></div>
+    <?php } ?>
+    <?php if ($passed) { ?>
+    <div class="upd_row"><b class="upd_ok">통과</b><div><details><summary><?php echo $failed || $warned ? '나머지 검사 ' . count($passed) . '개를 통과했습니다' : '서버 검사를 모두 통과했습니다'; ?></summary>
+        <ul class="upd_passed"><?php foreach ($passed as $check) { ?><li><?php echo update_h($check[1]); ?> <span class="upd_sub"><?php echo update_h($check[2]); ?></span></li><?php } ?></ul></details></div></div>
+    <?php } ?>
+    <?php if (!$failed) { ?>
+    <div class="upd_row"><b>파일</b><div><?php
+        $parts = array();
+        foreach (array('replace' => '바꿉니다', 'add' => '새로 만듭니다', 'delete' => '지웁니다') as $do => $word) {
+            // 설정값을 옮기는 config.php 도 바뀌는 파일이다.
+            $count = count($plan[$do]) + ($do === 'replace' ? count($review['configs']) : 0);
+            if ($count) $parts[] = number_format($count) . '개를 ' . $word;
+        }
+        echo $parts ? implode(', ', $parts) : '바꿀 파일이 없습니다';
+    ?></div></div>
+    <div class="upd_row"><b>DB</b><div><?php
+        if ($review['migrations'] === null) echo '확인하지 못했습니다 <span class="upd_sub"><a href="' . G5_ADMIN_URL . '/dbupgrade.php">DB업그레이드</a> 화면을 확인해 주세요</span>';
+        elseif ($review['migrations']) echo $review['migrations'] . '개를 바꿉니다 <span class="upd_sub">자동으로 되돌릴 수 없으므로 백업이 필요합니다</span>';
+        else echo '바꾸지 않습니다';
+    ?></div></div>
+    <div class="upd_row"><b>테마</b><div>기본 테마만 올립니다 <span class="upd_sub"><?php echo $config['cf_theme'] && $config['cf_theme'] !== 'basic' ? '쓰는 테마(' . update_h($config['cf_theme']) . ')는 그대로 두므로, 올린 뒤 화면을 확인해야 합니다' : '다른 테마와 직접 넣은 플러그인은 건드리지 않습니다'; ?></span></div></div>
+    <?php foreach ($release['notices'] as $notice) { ?>
+    <div class="upd_row"><b>할 일</b><div><?php echo update_h($notice); ?></div></div>
+    <?php } ?>
+    <?php if ($release['server_settings']) { ?>
+    <div class="upd_row"><b>설정</b><div>새 서버 설정 <?php echo update_h(implode(', ', $release['server_settings'])); ?></div></div>
+    <?php } ?>
+    <?php } ?>
+</div>
+
+<?php if (!$failed) { ?>
+<h2>직접 고친 파일 <?php echo number_format(count($plan['choose']) + count($plan['keep'])); ?>개</h2>
+<?php if (!$plan['choose'] && !$plan['keep']) { ?>
+<p class="upd_note">설치한 뒤에 고친 파일이 없습니다.</p>
+<?php } else { ?>
+<div class="upd_list">
+    <?php foreach ($plan['choose'] as $path) { ?>
+    <?php if (isset($review['configs'][$path])) { ?>
+    <div class="upd_file"><details><summary><b><?php echo update_h($path); ?></b> <span class="upd_sub">내 설정값 <?php echo count($review['configs'][$path]); ?>개를 새 파일로 옮깁니다</span></summary>
+        <div class="upd_diff" tabindex="0"><?php foreach ($review['configs'][$path] as $name => $value) { ?><div><?php echo update_h($name . '  ' . $value); ?></div><?php } ?></div></details></div>
+    <?php } else { ?>
+    <div class="upd_file"><details data-diff="<?php echo update_h($path); ?>"><summary><b><?php echo update_h($path); ?></b> <span class="upd_sub"><?php
+        if (!isset($review['new'][$path])) echo '새 버전에서 없어진 파일입니다. 지울지 고릅니다';
+        elseif (!isset($review['old'][$path])) echo '직접 만든 파일과 이름이 같은 새 파일이 있습니다. 어느 것을 쓸지 고릅니다';
+        else echo '새 버전에서도 바뀌었습니다. 새 파일을 쓸지 내 파일을 둘지 고릅니다';
+        if (isset($review['config_errors'][$path])) echo '<br>설정값을 옮길 수 있는지 확인하지 못했습니다. ' . update_h($review['config_errors'][$path]);
+    ?></span></summary><div class="upd_diffs" aria-live="polite"></div></details></div>
+    <?php } ?>
+    <?php } ?>
+    <?php if (count($plan['keep']) > 10) { ?>
+    <div class="upd_file"><details><summary>그대로 두는 파일 <?php echo number_format(count($plan['keep'])); ?>개 <span class="upd_sub">새 버전에서 바뀌지 않았습니다</span></summary>
+        <ul class="upd_names"><?php foreach ($plan['keep'] as $path) { ?><li><?php echo update_h($path); ?></li><?php } ?></ul></details></div>
+    <?php } else { foreach ($plan['keep'] as $path) { ?>
+    <div class="upd_file"><b><?php echo update_h($path); ?></b> <span class="upd_sub">새 버전에서 바뀌지 않아 그대로 둡니다</span></div>
+    <?php } } ?>
+</div>
+<?php } ?>
+<?php if ($plan['missing']) { ?>
+<div class="upd_file"><details><summary>없어진 파일 <?php echo number_format(count($plan['missing'])); ?>개 <span class="upd_sub">다시 만들지 않습니다</span></summary>
+    <ul class="upd_names"><?php foreach ($plan['missing'] as $path) { ?><li><?php echo update_h($path); ?></li><?php } ?></ul></details></div>
+<?php } ?>
+<?php } ?>
+
+<p class="upd_note">이 화면에서 바로 업데이트하는 기능은 아직 없습니다. 지금은 <a href="<?php echo update_h($readme_url); ?>" target="_blank" rel="noopener">README의 방법</a>으로 업데이트해 주세요.</p>
+
+<div class="btn_save">
+    <p class="upd_msg">확인만 했습니다. 사이트는 바뀌지 않았습니다.</p>
+    <a href="<?php echo $page_url; ?>" class="btn">이전</a>
+    <a href="<?php echo $page_url . '?version=' . $version; ?>" class="btn">다시 확인하기</a>
+</div>
+<script>
+document.querySelectorAll('.upd details[data-diff]').forEach(function (el) {
+    var box = el.querySelector('.upd_diffs');
+    el.addEventListener('toggle', function () {
+        if (!el.open || box.innerHTML) return;
+        box.innerHTML = '<p>불러오는 중입니다.</p>';
+        fetch('<?php echo $page_url . '?version=' . $version; ?>&diff=' + encodeURIComponent(el.getAttribute('data-diff')), {credentials: 'same-origin'})
+            .then(function (res) { if (!res.ok) throw 0; return res.text(); })
+            .then(function (html) { box.innerHTML = html; })
+            .catch(function () { box.innerHTML = '<p>차이를 불러오지 못했습니다. 화면을 새로고침한 뒤 다시 열어 주세요.</p>'; });
+    });
+});
+</script>
+<?php } ?>
+</div>
+
+<?php
+require_once './admin.tail.php';

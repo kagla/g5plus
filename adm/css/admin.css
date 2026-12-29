@@ -338,7 +338,7 @@ td.td_grpset {width:200px;text-align:center;white-space:nowrap}
 /* 저장 막대. 스크롤해도 아래에 남는다. */
 .btn_save {position:sticky;bottom:0;z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin:20px 0;padding:12px 0;background:var(--bg);border-top:1px solid var(--ink)}
 .btn_save > :first-child:not(:only-child) {margin-right:0}
-.btn_save_msg {margin-right:auto;color:var(--text-3);font-size:13px}
+.btn_save_msg, .btn_save > p.upd_msg {margin-right:auto;color:var(--text-3);font-size:13px}
 
 /* 쪽 이동 */
 .pg_wrap {clear:both;padding:18px 0;text-align:center}
@@ -787,6 +787,48 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
 .dbupgrade_sort {width:100%;border:0;background:transparent;color:inherit;font:inherit}
 #dbupgrade_migration_table td.dbupgrade_description {text-align:left}
 
+/* 버전 업데이트 */
+.upd {max-width:920px;word-break:keep-all;overflow-wrap:anywhere}
+.upd h2 {margin:28px 0 10px}
+.upd h2.upd_title {margin-top:0}
+.upd_step {display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 20px;color:var(--text-3);font-size:13px;list-style:none}
+.upd_step .on {color:var(--text);font-weight:600}
+.upd_list {border-top:1px solid var(--ink)}
+.upd_row {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:12px 8px;border-bottom:1px solid var(--line)}
+.upd_row > b {flex:none;min-width:56px}
+.upd_row > div {flex:1 1 200px;min-width:0}
+.upd_check {display:flex;align-items:center;gap:10px}
+.upd_sub {color:var(--text-3);font-size:13px}
+.upd_ok {color:var(--ok)}
+.upd_warn {color:var(--warn)}
+.upd_fail {color:var(--danger)}
+.upd_note {margin:14px 0;padding:12px 16px;background:var(--surface-2)}
+.upd_note:not(.upd_fail) {color:var(--text-2)}
+.upd_note a, .upd_row a, .upd_home a {text-decoration:underline;text-underline-offset:2px}
+.upd_home {margin:0 0 16px;font-weight:600}
+.upd_table {width:100%;margin:24px 0 0;border-collapse:separate;border-spacing:0}
+.upd_table th {padding:9px 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);color:var(--text-3);font-size:13px;font-weight:400;text-align:left;white-space:nowrap}
+.upd_table td {padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.upd_table td:nth-child(1), .upd_table td:nth-child(2) {width:110px;white-space:nowrap}
+.upd_table label {display:flex;align-items:center;gap:8px;cursor:pointer}
+.upd_table td > span {padding-left:25px}
+.upd_table input {flex:none;width:17px;height:17px;margin:0;accent-color:var(--primary)}
+.upd_table tr.off {color:var(--text-3)}
+.upd_table strong {margin-right:6px}
+.upd_table .upd_security {color:var(--danger)}
+.upd_file {padding:12px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.upd_file b {margin-right:6px}
+.upd summary {cursor:pointer}
+.upd_passed, .upd_names {margin:8px 0 0;padding:10px 14px;background:var(--surface-2);line-height:1.8}
+.upd_diffs h3 {margin:14px 0 6px;font-size:13px}
+.upd_diffs p {margin:8px 0;color:var(--text-2)}
+.upd_diff {margin:8px 0 0;padding:10px 0;max-height:420px;overflow:auto;background:var(--surface-2);font:13px/1.7 Consolas, monospace;white-space:pre;tab-size:4}
+.upd_diff > div {width:max-content;min-width:100%;padding:0 14px}
+.upd_diff i {display:inline-block;width:44px;margin-right:10px;color:var(--text-3);font-style:normal;text-align:right}
+.upd_diff b {display:inline-block;width:16px;margin:0}
+.upd_diff .add {background:var(--ok-soft)}
+.upd_diff .del {background:var(--danger-soft)}
+
 /* 새 창 */
 .new_win h1 {padding:16px 20px;border-bottom:1px solid var(--line);font-size:18px}
 .new_win h2 {margin:0 20px 10px}
@@ -875,11 +917,15 @@ strong.sodr_nonpay {display:block;padding:5px 0;text-align:right}
     #top_btn {right:14px}
     .is_found > th, th.is_found {background:none !important;color:var(--link) !important}
     .btn_save {margin:16px calc(var(--pad) * -1);padding:10px var(--pad)}
-    .btn_save_msg {flex-basis:100%}
+    .btn_save_msg, .upd_msg {flex-basis:100%}
     .btn_save .btn_submit {flex:1}
     .btn_sel {gap:6px}
 
     .hm_todo {grid-template-columns:minmax(0,1fr)}
+    .upd_table th:nth-child(2), .upd_table td:nth-child(2) {display:none}
+    .upd_table td:nth-child(1) {width:90px}
+    .upd_table label, .upd summary {min-height:32px}
+    .upd_check {flex:1 1 100%;justify-content:space-between}
     .hm_todo b {font-size:17px}
     .hm_post li {grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px}
     .hm_post .hm_tit {grid-column:1/-1;grid-row:1;font-size:15px}

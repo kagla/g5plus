@@ -24,6 +24,7 @@
 | `G5_CERT_FIND_TTL` | 5.6.51 | 600초 | 본인인증 비밀번호 찾기 사용 사이트 |
 | `G5_SESSION_COOKIE_SAMESITE` | 5.6.64 | `Lax` | 결제·본인인증 후 로그인이 풀리거나 주문이 거부되는 사이트 |
 | `G5_COOKIE_PATH` | 반응형 | `/` | 한 도메인의 여러 폴더에 그누보드를 따로 설치한 사이트 |
+| `G5_USE_UPDATE` | 반응형 | `true` | 관리자 화면의 새 버전 확인을 끄려는 사이트. `data/dbconfig.php`에 `false`로 적음 |
 | `G5_EDITOR_UPLOAD_*` | 5.6.55 | 비회원 차단 등 | 비회원 글쓰기에서 에디터 이미지를 쓰는 사이트 |
 | `G5_SPREADSHEET_UPLOAD_*` | 5.6.55 | 10MiB·1만 행 등 | 대량 엑셀 업로드를 하는 쇼핑몰 |
 | `G5_TLS_CA_FILE` | 5.6.55 | 없음 | 외부 HTTPS 통신이 실패하는 서버 |

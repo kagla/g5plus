@@ -21,6 +21,20 @@ if ($addtional_content_before) {
     echo $addtional_content_before;
 }
 
+// 새 버전 알림. 최고관리자가 이 화면을 열 때만 12시간에 한 번 확인한다.
+if ($is_admin == 'super') {
+    require_once G5_LIB_PATH . '/update.lib.php';
+    if (g5_update_enabled() && get_config_extra() !== false) {
+        g5_update_check_if_old();
+        $update_latest = g5_update_latest();
+        $update_newer = $update_latest ? g5_update_newer($update_latest) : array();
+        if ($update_newer) {
+            $update_security = in_array(true, array_column($update_newer, 'security'), true);
+            echo '<p class="upd_home' . ($update_security ? ' upd_fail' : '') . '"><a href="' . G5_ADMIN_URL . '/update.php">' . ($update_security ? '보안 문제를 고친 ' : '') . '새 버전이 나왔습니다 (' . key($update_newer) . ')</a></p>';
+        }
+    }
+}
+
 $can_order  = defined('G5_USE_SHOP') && G5_USE_SHOP && !auth_check_menu($auth, '400400', 'r', true);
 $can_member = !auth_check_menu($auth, '200100', 'r', true);
 $can_board  = !auth_check_menu($auth, '300100', 'r', true);
