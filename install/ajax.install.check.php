@@ -58,7 +58,7 @@ if ($tables === false) {
 }
 
 if ($tables) {
-    die(json_encode(array('error' => '', 'success' => '', 'exists' => '1', 'count' => count($tables), 'suggest' => install_suggest_prefix($dblink))));
+    die(json_encode(array('error' => '', 'success' => '', 'exists' => '1', 'count' => count($tables), 'tables' => $tables, 'key' => install_tables_key($tables), 'suggest' => install_suggest_prefix($dblink))));
 }
 
 die(install_json_msg('ok', 'success'));

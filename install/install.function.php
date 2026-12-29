@@ -139,7 +139,7 @@ if( ! function_exists('install_db_connect') ){
 
 // 설치 화면의 위쪽. $step 은 지금 단계(0 확인, 1 정보 입력, 2 설치, 3 모두 끝남)이고, 단계가 없는 안내 화면은 -1 이다.
 if( ! function_exists('install_page_head') ){
-    function install_page_head($title, $step=-1) {
+    function install_page_head($title, $step=-1, $class='') {
 ?>
 <!doctype html>
 <html lang="ko">
@@ -151,7 +151,7 @@ if( ! function_exists('install_page_head') ){
 <link rel="stylesheet" href="install.css?ver=<?php echo G5_RESPONSIVE_VER; ?>">
 </head>
 <body>
-<div class="ins_wrap">
+<div class="ins_wrap<?php echo $class ? ' '.$class : ''; ?>">
 <header class="ins_head">
     <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>O<small>2</small></b></strong>
     <span><?php echo G5_RESPONSIVE_VER; ?></span>
@@ -200,6 +200,36 @@ if( ! function_exists('install_find_tables') ){
         }
 
         return $tables;
+    }
+}
+
+// 사용자가 확인한 테이블 목록과 지울 때의 목록이 같은지 비교하는 값
+if( ! function_exists('install_tables_key') ){
+    function install_tables_key($tables) {
+        sort($tables);
+
+        return md5(implode("\n", $tables));
+    }
+}
+
+// 새로 설치하기 전에 확인받은 테이블을 지운다.
+if( ! function_exists('install_drop_tables') ){
+    function install_drop_tables($link, $tables) {
+        $result = install_db_query("SHOW FULL TABLES WHERE Table_type = 'VIEW'", $link);
+        if (!$result) return false;
+
+        $views = array();
+        while ($row = install_db_fetch_row($result)) $views[] = $row[0];
+
+        $ok = install_db_query('SET SESSION foreign_key_checks = 0', $link);
+        foreach ($tables as $table) {
+            if (!$ok) break;
+            $ok = install_db_query((in_array($table, $views, true) ? 'DROP VIEW `' : 'DROP TABLE `').str_replace('`', '``', $table).'`', $link);
+        }
+        if (!$ok) install_error_log('drop tables failed: '.install_db_error($link));
+        install_db_query('SET SESSION foreign_key_checks = 1', $link);
+
+        return (bool) $ok;
     }
 }
 

@@ -40,7 +40,7 @@ $admin_name  = isset($_POST['admin_name']) ? $_POST['admin_name'] : '';
 $admin_email = isset($_POST['admin_email']) ? $_POST['admin_email'] : '';
 
 if (!preg_match('/^[0-9a-z_]{1,20}$/iD', $table_prefix)) {
-    install_fail_page('테이블 이름 앞에 붙일 글자는 영문자, 숫자, _ 로 20자까지 입력하세요.');
+    install_fail_page('테이블 접두사는 영문자, 숫자, _ 로 20자까지 입력하세요.');
 }
 
 if (!preg_match('/^[0-9a-z_]+$/iD', $admin_id)) {
@@ -101,13 +101,24 @@ if($row['mode']) {
 unset($result);
 unset($row);
 
-// 같은 이름의 테이블이 있으면 아무것도 바꾸지 않고 멈춘다. 설치용 SQL은 기존 테이블을 지우고 새로 만든다.
+// 같은 접두사의 테이블이 있으면, 사용자가 목록을 보고 지우기로 한 때가 아니면 아무것도 바꾸지 않고 멈춘다.
+$reset_key = isset($_POST['reset_key']) && is_string($_POST['reset_key']) ? $_POST['reset_key'] : '';
 $existing_tables = install_find_tables($dblink, $install_table_prefixes);
 if ($existing_tables === false) {
     install_fail_page('기존 테이블 존재 여부를 확인하지 못했습니다. DB 계정 권한을 확인해 주십시오.');
 }
-if ($existing_tables) {
-    install_fail_page($table_prefix.' 로 시작하는 테이블이 DB에 이미 '.count($existing_tables)."개 있어 설치하지 않았습니다. 기존 자료는 그대로입니다.\n테이블 이름 앞에 붙일 글자를 ".install_suggest_prefix($dblink).' 처럼 다르게 입력해 주십시오.');
+if ($existing_tables && $reset_key !== '') {
+    if ($reset_key !== install_tables_key($existing_tables)) {
+        install_fail_page("확인한 뒤에 DB의 테이블이 달라져 설치하지 않았습니다. 기존 자료는 그대로입니다.\n지울 테이블을 다시 확인해 주십시오.");
+    }
+    if (!is_readable('./gnuboard5.sql') || !is_readable('./gnuboard5shop.sql')) {
+        install_fail_page('설치용 SQL 파일을 읽을 수 없어 설치하지 않았습니다. 기존 자료는 그대로입니다.');
+    }
+    if (!install_drop_tables($dblink, $existing_tables)) {
+        install_fail_page("기존 테이블을 지우다가 멈췄습니다. 일부는 이미 지워졌을 수 있습니다.\nDB 계정 권한과 서버 오류 로그를 확인해 주십시오.");
+    }
+} else if ($existing_tables) {
+    install_fail_page($table_prefix.' 로 시작하는 테이블이 DB에 이미 '.count($existing_tables)."개 있어 설치하지 않았습니다. 기존 자료는 그대로입니다.\n테이블 접두사를 ".install_suggest_prefix($dblink).' 처럼 다르게 입력해 주십시오.');
 }
 
 // 쇼핑몰을 설치하지 않지만 쇼핑몰 테이블이 남아 있으면, 이력을 등록하지 않고 DB 업그레이드에서 실제 상태를 검사한다.
