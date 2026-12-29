@@ -79,6 +79,8 @@ h1 {margin:0 0 6px;font-size:24px;line-height:1.35;letter-spacing:-.02em}
 .ins_pw button {display:flex;position:absolute;top:0;right:0;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--text-3);cursor:pointer}
 .ins_pw button:hover, .ins_pw .on {color:var(--link)}
 .ins_pw button:not(.on) .off {display:none}
+.ins_pw button:focus-visible {outline:0}
+.ins_pw button:focus-visible svg {border-radius:6px;outline:2px solid var(--point);outline-offset:3px}
 .ins_pw input::-ms-reveal {display:none}
 
 .ins_chk {display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
