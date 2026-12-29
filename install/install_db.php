@@ -32,7 +32,8 @@ $mysql_pass  = isset($_POST['mysql_pass']) ? safe_install_string_check($_POST['m
 $mysql_db    = isset($_POST['mysql_db']) ? safe_install_string_check($_POST['mysql_db']) : '';
 $table_prefix= isset($_POST['table_prefix']) ? safe_install_string_check($_POST['table_prefix']) : '';
 $admin_id    = isset($_POST['admin_id']) ? $_POST['admin_id'] : '';
-$admin_pass  = isset($_POST['admin_pass']) ? $_POST['admin_pass'] : '';
+// 로그인 화면은 앞뒤 빈칸을 떼고 common.php 가 역슬래시를 붙인 비밀번호를 비교하므로 똑같이 맞춰 저장한다.
+$admin_pass  = isset($_POST['admin_pass']) && is_string($_POST['admin_pass']) ? addslashes(trim($_POST['admin_pass'])) : '';
 $admin_name  = isset($_POST['admin_name']) ? $_POST['admin_name'] : '';
 $admin_email = isset($_POST['admin_email']) ? $_POST['admin_email'] : '';
 
@@ -42,6 +43,10 @@ if (preg_match("/[^0-9a-z_]+/i", $table_prefix) ) {
 
 if (preg_match("/[^0-9a-z_]+/i", $admin_id)) {
     install_fail_page('관리자 아이디는 영문자, 숫자, _ 만 입력하세요.');
+}
+
+if ($admin_pass === '') {
+    install_fail_page('최고관리자 비밀번호를 입력하세요.');
 }
 
 // 관리자 이메일 형식 검증
