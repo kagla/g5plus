@@ -254,13 +254,14 @@ if ($w == '') {
     $password_required = 'required';
 } else if ($w == 'u') {
     $password_required = '';
+    $has_edit_auth = g5_has_write_edit_auth($bo_table, $write);
     set_session(g5_write_edit_auth_key($bo_table, $wr_id), '');
 
     if (!$is_admin) {
         if (!($is_member && $member['mb_id'] === $write['mb_id'])) {
             $wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
-            include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
-            g5_password_try_check($bo_table.':'.$wr_id);
+            // 방금 비밀번호를 맞힌 글의 수정 화면을 새로고침하거나 뒤로 가기로 다시 열 때는 캡챠를 또 받지 않는다.
+            if (!$has_edit_auth) g5_require_password_captcha();
             if (!check_password($wr_password, $write['wr_password'])) {
                 $is_wrong = run_replace('invalid_password', false, 'write', $write);
                 if(!$is_wrong) alert('비밀번호가 틀립니다.');

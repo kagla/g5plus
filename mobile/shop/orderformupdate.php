@@ -5,6 +5,8 @@ shop_order_state_prepare(false);
 // PG 호출 전에 저장된 비회원 비밀번호 해시의 주문 소유권을 확인한다.
 $od_settle_case = isset($od_settle_case) && is_string($od_settle_case) ? $od_settle_case : '';
 $saved_order_password = ($is_member || $od_settle_case === '무통장') ? null : shop_order_access_password((string)get_session('ss_order_id'));
+// 카드 등은 결제창을 열기 전에 ajax.orderdatasave.php 에서 확인한다. 이미 결제한 주문을 비밀번호 때문에 막지 않는다.
+if ($is_guest && $od_settle_case === '무통장' && isset($_POST['od_pwd']) && ($msg = valid_guest_password($_POST['od_pwd']))) alert($msg);
 
 
 // 구 주문서나 직접 POST로도 SIRK 전용 결제를 다시 시작하지 않는다.

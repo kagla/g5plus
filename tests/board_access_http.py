@@ -49,7 +49,8 @@ def comment(c,ident,**kw):
     p.update(kw);p['token']=json.loads(request(c,'/bbs/ajax.comment_token.php')[2])['token']
     return request(c,'/bbs/write_comment_update.php',p)
 def password(c,ident,mode='s',pwd='account-pass'):
-    return request(c,'/bbs/password_check.php',dict(bo_table='free',wr_id=ident,w=mode,wr_password=pwd))
+    request(c,'/audit_fixture.php?prepare=1')
+    return request(c,'/bbs/password_check.php',dict(bo_table='free',wr_id=ident,w=mode,wr_password=pwd,captcha_key='12345'))
 def snapshot():
     return sql("SELECT COUNT(*),SUM(wr_comment),SUM(LENGTH(wr_content)) FROM g5_write_free;"
       "SELECT bo_count_write,bo_count_comment FROM g5_board WHERE bo_table='free';"
@@ -186,7 +187,8 @@ echo json_encode(array('member'=>$member['mb_id'], 'auth'=>array_filter($_SESSIO
             r=save(c,secret=secret,wr_content=marker)
             ident=int(sql('SELECT MAX(wr_id) FROM g5_write_free'))
             check(sql(f'SELECT wr_content FROM g5_write_free WHERE wr_id={ident}')==marker and marker in view(c,ident)[2],label+' 신규 '+(secret or 'public')+' 작성·열람',r)
-            r=request(c,'/bbs/write.php',dict(bo_table='free',w='u',wr_id=ident,wr_password='guest-pass'))
+            request(c,'/audit_fixture.php?prepare=1')
+            r=request(c,'/bbs/write.php',dict(bo_table='free',w='u',wr_id=ident,wr_password='guest-pass',captcha_key='12345'))
             check('name="wr_content"' in r[2],label+' '+(secret or 'public')+' 수정 화면 진입',r)
             r=save(c,w='u',wr_id=ident,secret=secret,wr_content=marker+'_EDITED',wr_password='')
             check(sql(f'SELECT wr_content FROM g5_write_free WHERE wr_id={ident}')==marker+'_EDITED' and marker+'_EDITED' in view(c,ident)[2],label+' '+(secret or 'public')+' 수정·재열람',r)

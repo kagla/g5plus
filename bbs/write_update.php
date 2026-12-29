@@ -256,6 +256,11 @@ if ($w == '' || $w == 'u') {
     alert('w 값이 제대로 넘어오지 않았습니다.');
 }
 
+// 비회원이 새로 정하는 비밀번호. 수정할 때는 비밀번호를 바꿀 때만 확인한다.
+if ((($w == '' || $w == 'r') && $is_guest) || ($w == 'u' && $wr_password)) {
+    if ($msg = valid_guest_password($wr_password)) alert($msg);
+}
+
 $is_use_captcha = ((($board['bo_use_captcha'] && $w !== 'u') || $is_guest) && !$is_admin) ? 1 : 0;
 
 if ($is_use_captcha && !chk_captcha()) {

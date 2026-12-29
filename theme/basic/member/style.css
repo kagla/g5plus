@@ -157,7 +157,7 @@
 #login_fs .captcha {display:block;margin:0 0 15px;text-align:left}
 #mb_login_od .captcha {display:block;margin:12px 0 5px;text-align:left}
 #mb_login_od a.btn_submit {display:block;line-height:50px}
-#login_fs #captcha.m_captcha #captcha_key, #mb_login_od #captcha.m_captcha #captcha_key {margin:0;height:40px;line-height:38px;vertical-align:top}
+#login_fs #captcha.m_captcha #captcha_key, #mb_login_od #captcha.m_captcha #captcha_key, #pw_confirm #captcha.m_captcha #captcha_key {margin:0;height:40px;line-height:38px;vertical-align:top}
 
 #login_info {}
 #login_info:after {display:block;visibility:hidden;clear:both;content:""}
@@ -311,6 +311,7 @@
 #pw_confirm p strong {display:block;color:var(--link);font-size:1.167em;margin:0 0 5px}
 #pw_confirm fieldset {padding:50px;text-align:center}
 #pw_confirm fieldset .frm_input {background-color:var(--surface) !important}
+#pw_confirm .captcha {display:block;margin:12px 0 15px;padding:0;text-align:left}
 #pw_confirm label {letter-spacing:-0.1em}
 #pw_confirm_id {display:inline-block;margin-right:20px;font-weight:bold}
 #mb_confirm_id {}

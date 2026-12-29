@@ -62,6 +62,7 @@ if (!shop_order_access_id((string)$od_id) || (empty($_POST['pp_id']) && !$cart_i
 $order_password_hash = '';
 if (empty($member['mb_id']) && empty($_POST['pp_id'])) {
     if (isset($_POST['od_pwd']) && !is_string($_POST['od_pwd'])) shop_order_access_fail();
+    if (isset($_POST['od_pwd']) && ($msg = valid_guest_password($_POST['od_pwd']))) die($msg);
     $order_password_hash = get_encrypt_string(isset($_POST['od_pwd']) ? $_POST['od_pwd'] : shop_order_random_hex(16));
 }
 unset($_POST['od_pwd']);

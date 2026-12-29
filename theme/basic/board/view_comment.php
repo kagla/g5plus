@@ -122,7 +122,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
             <label for="wr_name" class="sound_only">이름<strong> 필수</strong></label>
             <input type="text" name="wr_name" value="<?php echo get_cookie("ck_sns_name"); ?>" id="wr_name" required class="frm_input required" size="25" placeholder="이름">
             <label for="wr_password" class="sound_only">비밀번호<strong> 필수</strong></label>
-            <input type="password" name="wr_password" id="wr_password" autocomplete="new-password" required class="frm_input required" size="25" placeholder="비밀번호">
+            <input type="password" name="wr_password" id="wr_password" autocomplete="new-password" required class="frm_input required" size="25" placeholder="비밀번호 (8글자 이상)">
             <?php
             }
             ?>
@@ -236,6 +236,12 @@ function fviewcomment_submit(f)
             f.wr_password.focus();
             return false;
         }
+        if (f.w.value == 'c' && f.wr_password.value.length < 8)
+        {
+            alert('비밀번호는 8글자 이상 입력해 주십시오.');
+            f.wr_password.focus();
+            return false;
+        }
     }
 
     <?php if($is_guest) echo chk_captcha_js();  ?>
@@ -291,6 +297,8 @@ function comment_box(comment_id, work)
 
         document.getElementById('comment_id').value = comment_id;
         document.getElementById('w').value = work;
+        // 수정할 때는 댓글을 쓸 때 정한 비밀번호를 넣는다.
+        $('#wr_password').attr('placeholder', work == 'cu' ? '비밀번호' : '비밀번호 (8글자 이상)');
         document.getElementById('btn_cmt_cancel').hidden = !comment_id;
 
         if(save_before)

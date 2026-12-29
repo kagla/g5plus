@@ -185,7 +185,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                 <?php if (!$is_member) { ?>
                 <div class="od_field">
                     <label for="od_pwd">주문 조회 비밀번호<strong class="sound_only"> 필수</strong></label>
-                    <input type="password" name="od_pwd" id="od_pwd" autocomplete="new-password" required class="frm_input required" maxlength="20" placeholder="영문, 숫자 3~20자">
+                    <input type="password" name="od_pwd" id="od_pwd" autocomplete="new-password" required class="frm_input required" maxlength="20" placeholder="영문, 숫자 8~20자">
                 </div>
                 <?php } ?>
             </div>

@@ -88,7 +88,7 @@ def main():
     call('session',sid=sid,data={'ss_order_id':a,'ss_cart_id':ca,'ss_direct':''})
     html=call('checkout',sid=sid,id=a);nonce=re.search('name="g5_checkout_nonce" value="([a-f0-9]+)"',html).group(1)
     session=call('session-get',sid=sid);session.update(ss_order_id=b,ss_cart_id=cb);call('session',sid=sid,data=session)
-    body,h=http('/shop/ajax.orderdatasave.php',sid,dict(g5_checkout_id=a,g5_checkout_nonce=nonce,od_name='TAB_A',od_pwd='test',amountValue='1000',od_settle_case='신용카드'))
+    body,h=http('/shop/ajax.orderdatasave.php',sid,dict(g5_checkout_id=a,g5_checkout_nonce=nonce,od_name='TAB_A',od_pwd='TabPassword1',amountValue='1000',od_settle_case='신용카드'))
     check('tab A saves its registered order after tab B changes session',body=='' and h.get('X-G5-Order-State','').startswith(a+'.'))
     token_a=h['X-G5-Order-State'];session=call('session-get',sid=sid);session.update(ss_order_id=b,ss_cart_id=cb);call('session',sid=sid,data=session)
     data=call('load',sid=sid,id=a,pg='kcp',request={'g5_order_state':token_a})

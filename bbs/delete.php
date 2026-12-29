@@ -35,8 +35,7 @@ else if ($is_admin == 'group') { // 그룹관리자
         alert('로그인 후 삭제하세요.', G5_BBS_URL.'/login.php?url='.urlencode(get_pretty_url($bo_table, $wr_id)));
 
     $wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
-    include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
-    g5_password_try_check($bo_table.':'.$write['wr_id']);
+    g5_require_password_captcha();
     if (!check_password($wr_password, $write['wr_password']))
         alert('비밀번호가 틀리므로 삭제할 수 없습니다.');
 }

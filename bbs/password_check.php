@@ -21,8 +21,7 @@ if (!$password_hash && $wr['mb_id']) {
 }
 
 $wr_password = isset($_POST['wr_password']) && is_string($_POST['wr_password']) ? $_POST['wr_password'] : '';
-include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
-g5_password_try_check($bo_table.':'.$wr['wr_id']);
+g5_require_password_captcha();
 if (!$password_hash || !check_password($wr_password, $password_hash)) {
     $password_write = $wr;
     $password_write['wr_password'] = $password_hash;

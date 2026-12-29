@@ -1,21 +1,6 @@
 <?php
 if (!defined('_GNUBOARD_')) exit;
 
-// 비회원 글의 비밀번호를 계속 바꿔 넣어 맞히지 못하게 한다. 비밀번호를 비교하기 전에 부른다.
-//   한 글에 연달아 10번, 그 뒤 1분에 한 번. 접속 주소 전체로는 50번, 그 뒤 1분에 한 번.
-function g5_password_try_check($target)
-{
-    include_once(G5_LIB_PATH.'/login_guard.lib.php');
-    $address = g5_login_guard_address();
-    $policy = run_replace('password_try_policy', array('target' => array('interval' => 60, 'burst' => 10), 'ip' => array('interval' => 60, 'burst' => 50)));
-    $allowed = g5_abuse_rate_allow_many(array(
-        array('scope' => 'password_try_target', 'identity' => $address.'|'.$target) + $policy['target'],
-        array('scope' => 'password_try_ip', 'identity' => $address) + $policy['ip']
-    ));
-    // 저장소 오류(null)로 정상 손님까지 막지는 않는다.
-    if ($allowed === false) alert('비밀번호를 여러 번 입력했습니다. 잠시 뒤 다시 시도해 주십시오.');
-}
-
 function g5_abuse_rate_table()
 {
     global $g5;

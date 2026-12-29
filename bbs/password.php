@@ -62,6 +62,11 @@ if (isset($write['wr_num'])) {
     $g5['title'] = get_text((string)$row['wr_subject']);
 }
 
+// 비밀번호를 계속 바꿔 넣지 못하게 캡챠를 함께 받는다.
+include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+$captcha_html = captcha_html();
+$captcha_js   = chk_captcha_js();
+
 include_once($member_theme_path.'/password.php');
 
 //if ($board['bo_content_tail']) { echo html_purifier(stripslashes($board['bo_content_tail'])); }

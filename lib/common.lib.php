@@ -5311,6 +5311,25 @@ function get_sql_affected_rows($link=null)
 }
 
 // 비회원의 기존 비밀번호 확인 이력을 게시판과 게시물에 결합한다.
+// 비회원이 글이나 주문의 비밀번호를 계속 바꿔 넣어 맞히지 못하게, 비밀번호를 비교하기 전에 캡챠를 확인한다.
+// 맞힌 캡챠는 한 번만 쓸 수 있다.
+function g5_require_password_captcha()
+{
+    include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+    if (!chk_captcha())
+        alert(G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.');
+}
+
+// 비회원이 글이나 주문에 새로 정하는 비밀번호를 확인한다. 전에 정한 짧은 비밀번호로 여는 것은 막지 않는다.
+// common.php 를 거친 $_POST 값을 받는다.
+function valid_guest_password($password)
+{
+    if (!is_string($password) || mb_strlen(stripslashes($password), 'UTF-8') < 8)
+        return '비밀번호는 8글자 이상 입력해 주십시오.';
+
+    return '';
+}
+
 function g5_write_edit_auth_key($bo_table, $wr_id)
 {
     return 'ss_write_edit_'.hash('sha256', $bo_table.':'.(int)$wr_id);

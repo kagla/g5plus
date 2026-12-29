@@ -26,7 +26,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <?php }  ?>
     </p>
 
-    <form name="fboardpassword" action="<?php echo $action;  ?>" method="post">
+    <form name="fboardpassword" action="<?php echo $action;  ?>" onsubmit="return fboardpassword_submit(this);" method="post">
     <input type="hidden" name="w" value="<?php echo $w ?>">
     <input type="hidden" name="bo_table" value="<?php echo $bo_table ?>">
     <input type="hidden" name="wr_id" value="<?php echo $wr_id ?>">
@@ -37,10 +37,18 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
 
     <fieldset>
         <label for="pw_wr_password" class="sound_only">비밀번호<strong>필수</strong></label>
-        <input type="password" name="wr_password" id="password_wr_password" required class="frm_input required" size="15" maxLength="20" placeholder="비밀번호">
+        <input type="password" name="wr_password" id="password_wr_password" required class="frm_input required" size="15" placeholder="비밀번호">
+        <?php echo $captcha_html; ?>
         <input type="submit" value="확인" class="btn_submit">
     </fieldset>
     </form>
+    <script>
+    function fboardpassword_submit(f)
+    {
+        <?php echo $captcha_js; ?>
+        return true;
+    }
+    </script>
 
 </div>
 <!-- } 비밀번호 확인 끝 -->

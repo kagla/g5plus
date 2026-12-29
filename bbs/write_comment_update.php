@@ -50,6 +50,9 @@ if (!empty($_POST['wr_email']))
 if ($is_guest) {
     if ($wr_name == '')
         alert('이름은 필히 입력하셔야 합니다.');
+    // 댓글을 고칠 때 넣는 비밀번호는 전에 정한 것이라 길이를 보지 않는다.
+    if ($w == 'c' && ($msg = valid_guest_password($wr_password)))
+        alert($msg);
     if(!chk_captcha())
         alert('자동등록방지 숫자가 틀렸습니다.');
 }
@@ -319,8 +322,6 @@ else if ($w == 'cu') // 댓글 수정
         if ($member['mb_id'] !== $comment['mb_id'])
             alert('자신의 글이 아니므로 수정할 수 없습니다.');
     } else {
-        include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
-        g5_password_try_check($bo_table.':'.$comment_id);
         if( !($comment['mb_id'] === '' && $comment['wr_password'] && check_password($post_wr_password, $comment['wr_password'])) )
             alert('댓글을 수정할 권한이 없습니다.');
     }
