@@ -603,6 +603,17 @@ if($od['od_pg'] == 'lg') {
             <?php } ?>
         </section>
 
+        <?php $claim_rows = shop_claim_timeline($od, $claim_list); if ($claim_rows) { ?>
+        <section class="claim_log">
+            <h3>취소·반품·교환 이력</h3>
+            <ol>
+            <?php foreach ($claim_rows as $row) { ?>
+                <li><?php if ($row[0] !== '') { ?><time><?php echo substr($row[0], 0, 16); ?></time><?php } ?><b><?php echo shop_claim_h($row[1]); ?></b><?php if ($row[2] !== '') { ?><span><?php echo nl2br(shop_claim_h($row[2])); ?></span><?php } ?></li>
+            <?php } ?>
+            </ol>
+        </section>
+        <?php } ?>
+
         <section id="sod_fin_cancel">
             <?php
             // 취소한 내역이 없다면
@@ -640,7 +651,7 @@ if($od['od_pg'] == 'lg') {
 
             <?php
                 }
-            } else {
+            } elseif (!$claim_rows) {
             ?>
             <p>주문 취소, 반품, 품절된 내역이 있습니다.</p>
             <?php } ?>

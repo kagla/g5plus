@@ -125,6 +125,55 @@ function shop_claim_list($od_id)
     return $list;
 }
 
+/**
+ * 고객이 주문 상세에서 보는 취소·반품·교환·품절 이력. 오래된 것부터 array(시각, 제목, 설명)
+ * 저장된 기록에는 처리한 관리자 아이디와 IP, 결제사의 답도 있으므로 필요한 것만 골라 쓴다.
+ */
+function shop_claim_timeline($od, $claims)
+{
+    global $g5;
+
+    $rows = array();
+    $by_customer = preg_match('/주문자 본인 직접 취소 - (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \(취소이유 : ([^\n]*)\)/u', (string)$od['od_shop_memo'], $m);
+    if ($by_customer) $rows[] = array($m[1], '고객이 주문을 취소함', $m[2]);
+
+    $types = shop_claim_types();
+    $refunded = array();
+    foreach ($claims as $claim) {
+        $type = $types[$claim['cm_type']];
+        $names = array();
+        foreach ($claim['cm_items'] as $item) $names[] = $item['name'].' '.(int)$item['qty'].'개';
+        $rows[] = array($claim['cm_time'], $type.' 신청', implode(', ', $names));
+        if ($claim['cm_ok_time']) $rows[] = array($claim['cm_ok_time'], $type.' 승인', '');
+        if ($claim['cm_invoice_time']) $rows[] = array($claim['cm_invoice_time'], '고객이 물건을 보냄', trim($claim['cm_company'].' '.$claim['cm_invoice']));
+        if ($claim['cm_got_time']) $rows[] = array($claim['cm_got_time'], '판매자가 물건을 받음', '');
+        if (!$claim['cm_end_time']) continue;
+        if ($claim['cm_status'] === 'done' && $claim['cm_type'] === 'exchange') $rows[] = array($claim['cm_end_time'], '교환품을 보냄', trim($claim['cm_out_company'].' '.$claim['cm_out_invoice']));
+        elseif ($claim['cm_status'] === 'done') {
+            $rows[] = array($claim['cm_end_time'], $type.' 처리, '.number_format($claim['cm_refund']).'원 환불', $claim['cm_fee'] ? '반품 배송비 '.number_format($claim['cm_fee']).'원을 뺌' : '');
+            $refunded[$claim['cm_end_time']] = true;
+        }
+        elseif ($claim['cm_status'] === 'withdraw') $rows[] = array($claim['cm_end_time'], '고객이 '.$type.' 신청을 거둬들임', '');
+        else $rows[] = array($claim['cm_end_time'], $claim['cm_status'] === 'reject' ? $type.' 신청을 받지 못함' : $type.' 신청을 닫음', $claim['cm_answer']);
+    }
+
+    $result = sql_query(" select it_name, ct_option, ct_qty, ct_status, ct_history from {$g5['g5_shop_cart_table']}
+                           where od_id = '".sql_real_escape_string($od['od_id'])."' and ct_status in ('취소', '반품', '품절') order by ct_id ");
+    while ($ct = sql_fetch_array($result)) {
+        $time = '';
+        foreach (explode("\n", $ct['ct_history']) as $line) {
+            $part = explode('|', $line);
+            if ($part[0] === $ct['ct_status'] && isset($part[2]) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $part[2])) $time = $part[2];
+        }
+        if ($time === '' ? $by_customer : isset($refunded[$time])) continue; // 위에서 이미 적은 것
+        $option = $ct['ct_option'] !== '' && $ct['ct_option'] !== $ct['it_name'] ? ' ('.$ct['ct_option'].')' : '';
+        $rows[] = array($time, $ct['ct_status'].' 처리', $ct['it_name'].$option.' '.(int)$ct['ct_qty'].'개');
+    }
+
+    usort($rows, function ($a, $b) { return strcmp($a[0], $b[0]); }); // 시각이 같으면 넣은 순서대로
+    return $rows;
+}
+
 function shop_claim_is_open($claim)
 {
     return in_array($claim['cm_status'], array('request', 'approve', 'receive', 'check'), true);

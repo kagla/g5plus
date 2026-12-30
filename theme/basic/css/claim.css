@@ -56,6 +56,14 @@
 .claim_main:hover {background:var(--primary-hover)}
 .claim_btn:disabled {opacity:.45;cursor:default}
 .claim_big {min-height:54px;margin-top:0;font-size:17px}
+.claim_log {margin:0 0 20px;padding:15px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);word-break:keep-all;overflow-wrap:anywhere}
+.claim_log h3 {margin:0 0 10px;font-size:1em}
+.claim_log ol {margin:0;padding:0;list-style:none}
+.claim_log li {padding:9px 0;line-height:1.5}
+.claim_log li + li {border-top:1px solid var(--line)}
+.claim_log time, .claim_log span {display:block;color:var(--text-3);font-size:14px}
+.claim_log b {display:block;color:var(--text);font-weight:600}
+.claim_log span {color:var(--text-2)}
 .claim_ask {margin-top:-10px;padding:0 20px 8px;text-align:right}
 .claim_ask a {display:inline-block;padding:8px 0;color:var(--text-2);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .claim_ask a:hover {color:var(--text)}
