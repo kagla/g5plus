@@ -3,6 +3,7 @@ if (!defined('_GNUBOARD_')) exit;
 
 /**
  * 버전 업데이트: 내려받기, 백업, 파일 교체, 되돌리기.
+ * 바로 전 버전으로 되돌리기도 같은 단계를 쓴다. 배포본 대신 업데이트할 때 만든 백업에서 파일을 꺼낸다.
  * 파일을 바꾸는 동안에는 옛 파일과 새 파일이 섞이므로 lib/update.lib.php 말고 다른 파일의 함수를 부르지 않는다.
  * 한 번의 요청은 G5_UPDATE_SECONDS 만 일하고 상태를 저장한 뒤 끝낸다. 설계는 docs/update-design.md 에 있다.
  */
@@ -119,6 +120,35 @@ function g5_update_run_begin($review, $choices, $release_json, $pending, $info)
     }
     $actions['release/files.json'] = array('path' => 'release/files.json', 'do' => 'replace');
 
+    list($actions, $dirs) = g5_update_run_actions($actions);
+
+    $unsafe = array();
+    $old_code_ok = array();
+    foreach ($review['release']['migrations'] as $row) $old_code_ok[$row['id']] = !empty($row['old_code_ok']);
+    foreach ($pending as $id) if (empty($old_code_ok[$id])) $unsafe[] = $id;
+
+    g5_update_save('run-release.json', $release_json);
+    return array(
+        'to' => $review['version'], 'source' => g5_update_source(), 'release_sha256' => hash('sha256', $release_json),
+        'actions' => $actions, 'kept' => $kept, 'dirs' => $dirs, 'pending' => array_values($pending), 'unsafe' => $unsafe
+    ) + g5_update_run_state($info);
+}
+
+// 업데이트와 되돌리기가 함께 쓰는 처음 상태
+function g5_update_run_state($info)
+{
+    return array(
+        'format' => 1, 'id' => date('Ymd-His') . '-' . bin2hex(random_bytes(4)), 'from' => G5_RESPONSIVE_VER, 'to' => '', 'step' => 'download', 'started_at' => date('c'),
+        'admin' => $info['admin'], 'base' => $info['base'], 'theme' => $info['theme'], 'color' => $info['color'], 'source' => '', 'recover_hash' => $info['recover_hash'], 'key_hash' => '', 'key_at' => 0, 'tries' => 0, 'stalls' => 0, 'locked_until' => 0,
+        'release_sha256' => '', 'package' => 'package-' . bin2hex(random_bytes(16)) . '.zip', 'backup' => 'backup-' . bin2hex(random_bytes(16)) . '.zip',
+        'actions' => array(), 'pos' => 0, 'kept' => array(), 'dirs' => array(), 'tz' => date_default_timezone_get(), 'pending' => array(), 'unsafe' => array(),
+        'touched' => false, 'migrate_started' => false, 'retry' => '', 'error' => ''
+    );
+}
+
+// 할 일마다 지금 파일의 지문을 적고 차례를 정한다. 새로 만들 폴더도 돌려준다.
+function g5_update_run_actions($actions)
+{
     $dirs = array();
     foreach ($actions as $path => &$action) {
         $file = G5_PATH . '/' . $path;
@@ -141,20 +171,106 @@ function g5_update_run_begin($review, $choices, $release_json, $pending, $info)
         return $x === $y ? strcmp($a, $b) : $x - $y;
     });
 
-    $unsafe = array();
-    $old_code_ok = array();
-    foreach ($review['release']['migrations'] as $row) $old_code_ok[$row['id']] = !empty($row['old_code_ok']);
-    foreach ($pending as $id) if (empty($old_code_ok[$id])) $unsafe[] = $id;
+    return array(array_values($actions), array_keys($dirs));
+}
 
-    $id = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
-    g5_update_save('run-release.json', $release_json);
+/* ------------------------------------------------------------------ 이전 버전으로 되돌리기 */
+
+/**
+ * 바로 전 버전의 정보. 지금 버전으로 올린 업데이트의 기록이 없으면 null
+ * problem 은 되돌릴 수 없는 이유: db(DB도 바뀜), backup(백업 파일이 없음)
+ */
+function g5_update_previous()
+{
+    $previous = g5_update_run_load('previous.php');
+    if (!$previous || $previous['to'] !== G5_RESPONSIVE_VER || $previous['from'] === $previous['to']) return null;
+    $previous['problem'] = $previous['pending'] ? 'db' : (is_file(G5_DATA_PATH . '/update/' . basename($previous['backup'])) ? '' : 'backup');
+    return $previous;
+}
+
+/**
+ * 업데이트가 한 일을 거꾸로 한 계획. 업데이트한 뒤에 고친 파일은 choose 에 둔다.
+ * after 는 경로 => 되돌린 뒤의 지문. 지울 파일은 들어 있지 않다.
+ */
+function g5_update_revert_plan($previous)
+{
+    $plan = array('replace' => array(), 'add' => array(), 'delete' => array(), 'choose' => array(), 'keep' => array(), 'missing' => array(), 'after' => array());
+    $no_install = !is_dir(G5_PATH . '/install');
+    foreach ($previous['actions'] as $action) {
+        $path = $action['path'];
+        if ($no_install && strpos($path, 'install/') === 0) continue; // 설치 뒤 지운 폴더는 다시 만들지 않는다.
+        $was = $action['do'] === 'add' ? '' : $action['before'];
+        $updated = $action['do'] === 'delete' ? '' : $action['after'];
+        $now = file_exists(G5_PATH . '/' . $path) ? g5_update_hash_now($path) : null;
+        if ($now === null ? $was === '' : $now === $was) continue; // 이미 이전 모습이다.
+        if ($was !== '') $plan['after'][$path] = $was;
+        // 버전 번호와 파일 목록은 서로 맞아야 하므로 묻지 않고 되돌린다.
+        if ($now === null) $plan['add'][] = $path;
+        elseif ($now !== $updated && !in_array($path, array('version.php', 'release/files.json'), true)) $plan['choose'][] = $path;
+        else $plan[$was === '' ? 'delete' : 'replace'][] = $path;
+    }
+    return $plan;
+}
+
+// 되돌리기 전에 서버를 확인한다. 할 수 없는 이유의 목록이며, 비어 있으면 할 수 있다.
+function g5_update_revert_problems($previous, $plan)
+{
+    if (file_exists(G5_PATH . '/.git')) return array('Git으로 설치한 사이트입니다. 이 화면 대신 Git으로 되돌려 주세요.');
+    if (!extension_loaded('zip')) return array('PHP 확장 zip이 꺼져 있습니다. 호스팅 업체에 켜 달라고 요청해 주세요.');
+    $problems = array();
+    $problem = g5_update_write_problem(G5_PATH, $plan);
+    if ($problem !== '') $problems[] = '사이트의 PHP가 파일을 바꿀 수 없습니다. ' . $problem;
+    $size = (int) @filesize(G5_DATA_PATH . '/update/' . basename($previous['backup']));
+    foreach (array('replace', 'delete', 'choose') as $do) {
+        foreach ($plan[$do] as $path) $size += (int) @filesize(G5_PATH . '/' . $path);
+    }
+    $free = function_exists('disk_free_space') ? @disk_free_space(G5_DATA_PATH) : false;
+    if (is_numeric($free) && $free < $size * 3) $problems[] = '서버의 남은 용량이 부족합니다. ' . ceil($size * 3 / 1048576) . 'MB 이상 필요합니다.';
+    return $problems;
+}
+
+// 업데이트할 때 만든 백업에서 이전 파일을 꺼낸다. 적어 둔 지문과 다르면 쓰지 않는다.
+function g5_update_revert_body($zip, $path, $hash)
+{
+    $body = $zip->getFromName($path);
+    if ($body === false || hash('sha256', $body) !== $hash) throw new Exception('백업에서 파일을 꺼내지 못했습니다: ' . $path);
+    return $body;
+}
+
+// 되돌리기의 상태를 만든다. 사이트 파일은 아직 바꾸지 않는다. $choices 는 경로 => 'new'(되돌림) 또는 'mine'
+function g5_update_revert_begin($previous, $plan, $choices, $info)
+{
+    $actions = array();
+    $kept = array();
+    foreach (array('replace', 'add', 'delete') as $do) {
+        foreach ($plan[$do] as $path) $actions[$path] = array('path' => $path, 'do' => $do);
+    }
+    foreach ($plan['choose'] as $path) {
+        $choice = isset($choices[$path]) ? $choices[$path] : '';
+        if ($choice === 'mine') $kept[] = $path;
+        elseif ($choice !== 'new') throw new Exception($path . ' 파일을 어떻게 할지 골라 주세요.');
+        else $actions[$path] = array('path' => $path, 'do' => isset($plan['after'][$path]) ? 'replace' : 'delete');
+    }
+    if (!isset($actions['version.php'])) throw new Exception('이전 버전의 기록이 지금 사이트와 맞지 않습니다.');
+    foreach ($actions as $path => &$action) if ($action['do'] !== 'delete') $action['after'] = $plan['after'][$path];
+    unset($action);
+    list($actions, $dirs) = g5_update_run_actions($actions);
     return array(
-        'format' => 1, 'id' => $id, 'from' => G5_RESPONSIVE_VER, 'to' => $review['version'], 'step' => 'download', 'started_at' => date('c'),
-        'admin' => $info['admin'], 'base' => $info['base'], 'theme' => $info['theme'], 'color' => $info['color'], 'source' => g5_update_source(), 'recover_hash' => $info['recover_hash'], 'key_hash' => '', 'key_at' => 0, 'tries' => 0, 'stalls' => 0, 'locked_until' => 0,
-        'release_sha256' => hash('sha256', $release_json), 'package' => 'package-' . bin2hex(random_bytes(16)) . '.zip', 'backup' => 'backup-' . bin2hex(random_bytes(16)) . '.zip',
-        'actions' => array_values($actions), 'pos' => 0, 'kept' => $kept, 'dirs' => array_keys($dirs), 'tz' => date_default_timezone_get(), 'pending' => array_values($pending), 'unsafe' => $unsafe,
-        'touched' => false, 'migrate_started' => false, 'retry' => '', 'error' => ''
-    );
+        'to' => $previous['from'], 'actions' => $actions, 'kept' => $kept, 'dirs' => $dirs,
+        'revert' => array('backup' => basename($previous['backup']), 'dirs' => $previous['dirs'])
+    ) + g5_update_run_state($info);
+}
+
+// 백업을 복사해 두고, 되돌릴 파일을 모두 꺼낼 수 있는지 확인한다. 실패해도 원래 백업은 남는다.
+function g5_update_step_revert(&$state)
+{
+    $dir = G5_DATA_PATH . '/update/';
+    if (!@copy($dir . $state['revert']['backup'], $dir . $state['package'])) throw new Exception('업데이트할 때 만든 백업을 읽지 못했습니다. 남은 용량을 확인해 주세요.');
+    $zip = g5_update_open_zip($state['package']);
+    foreach ($state['actions'] as $action) if ($action['do'] !== 'delete') g5_update_revert_body($zip, $action['path'], $action['after']);
+    $zip->close();
+    $state['pos'] = 0;
+    $state['step'] = 'backup';
 }
 
 /* ------------------------------------------------------------------ 배포본 */
@@ -291,6 +407,14 @@ function g5_update_run_close($state, $result)
     $dir = G5_DATA_PATH . '/update/';
     g5_update_log($state, $result);
     $touched = $state['touched'];
+    // 업데이트가 끝나면 다음에 되돌릴 수 있게 한 일을 적어 둔다. 되돌린 뒤에는 한 번 더 내려가지 않는다.
+    if ($result === 'done' && !empty($state['revert'])) {
+        @unlink($dir . 'previous.php');
+    } elseif ($result === 'done') {
+        $previous = array('step' => 'previous', 'ended_at' => date('c'));
+        foreach (array('format', 'from', 'to', 'backup', 'actions', 'dirs', 'pending') as $name) $previous[$name] = $state[$name];
+        g5_update_run_save($previous, 'previous.php');
+    }
     $counts = array('replace' => 0, 'add' => 0, 'delete' => 0);
     foreach ($state['actions'] as $action) {
         if ($action['path'] !== 'release/files.json') $counts[$action['do']]++;
@@ -336,7 +460,8 @@ function g5_update_run_step($state, $seconds = G5_UPDATE_SECONDS)
     try {
         switch ($state['step']) {
             case 'download':
-                g5_update_step_download($state, $until);
+                if (!empty($state['revert'])) g5_update_step_revert($state);
+                else g5_update_step_download($state, $until);
                 break;
             case 'backup':
                 g5_update_step_backup($state);
@@ -444,9 +569,10 @@ function g5_update_step_recheck(&$state)
 
 function g5_update_step_replace(&$state, $until)
 {
-    $release = g5_update_run_release($state);
-    list($json, $files) = g5_update_run_new_files($release);
+    $revert = !empty($state['revert']);
+    if (!$revert) list($json, $files) = g5_update_run_new_files(g5_update_run_release($state));
     $zip = g5_update_open_zip($state['package']);
+    $modes = $revert ? g5_update_executables($zip->getFromName('release/files.json')) : array();
     $last = g5_update_last_files();
     $count = count($state['actions']);
 
@@ -460,8 +586,8 @@ function g5_update_step_replace(&$state, $until)
             if ($action['do'] === 'delete') {
                 g5_update_delete_file($action['path']);
             } else {
-                $body = g5_update_new_body($action, $zip, $files, $json);
-                g5_update_put_file($action['path'], $body, isset($files[$action['path']]['mode']));
+                $body = $revert ? g5_update_revert_body($zip, $action['path'], $action['after']) : g5_update_new_body($action, $zip, $files, $json);
+                g5_update_put_file($action['path'], $body, $revert ? in_array($action['path'], $modes, true) : isset($files[$action['path']]['mode']));
             }
         }
         $state['pos']++;
@@ -473,6 +599,7 @@ function g5_update_step_replace(&$state, $until)
         }
     }
     $zip->close();
+    if ($revert) foreach ($state['revert']['dirs'] as $dir) @rmdir(G5_PATH . '/' . $dir); // 그 업데이트가 만든 폴더. 비어 있을 때만 지워진다.
     $state['step'] = 'verify';
 }
 
@@ -519,9 +646,9 @@ function g5_update_step_rollback(&$state, $until)
 }
 
 // 되돌릴 때 실행 권한을 다시 붙일 파일
-function g5_update_executables()
+function g5_update_executables($json = null)
 {
-    $list = json_decode((string) @file_get_contents(G5_PATH . '/release/files.json'), true);
+    $list = json_decode((string) ($json === null ? @file_get_contents(G5_PATH . '/release/files.json') : $json), true);
     $paths = array();
     foreach (is_array($list) && isset($list['files']) ? $list['files'] : array() as $path => $item) if (isset($item['mode'])) $paths[] = $path;
     return $paths;
@@ -561,7 +688,7 @@ function g5_update_run_checked($state, $ok)
     if ($ok) return g5_update_run_close($state, 'done');
     $state['step'] = 'stopped';
     $state['retry'] = 'check';
-    $state['error'] = '새 버전의 첫 화면이 열리지 않습니다. 쓰는 테마나 직접 고친 파일이 새 버전과 맞지 않을 수 있습니다.';
+    $state['error'] = (empty($state['revert']) ? '새' : '이전') . ' 버전의 첫 화면이 열리지 않습니다. 쓰는 테마나 직접 고친 파일이 그 버전과 맞지 않을 수 있습니다.';
     g5_update_run_save($state);
     return $state;
 }

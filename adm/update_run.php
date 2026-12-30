@@ -105,6 +105,11 @@ if ($do === 'login') {
 $key_ok = g5_update_key_ok($state);
 $h = function ($text) { return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
 $steps = array('download' => '새 버전 내려받기', 'backup' => '바뀔 파일 백업', 'maintenance' => '점검 안내 켜기', 'replace' => '파일 바꾸기', 'migrate' => 'DB 변경', 'check' => '마지막 확인');
+$revert = !empty($state['revert']);
+if ($revert) $steps = array_merge($steps, array('download' => '이전 파일 준비', 'backup' => '지금 파일 백업', 'migrate' => '이전 버전 열기'));
+$words = $revert
+    ? array('back' => '지금 버전으로 돌려놓기', 'stopped' => '되돌리기가 멈췄습니다', 'first' => '이전 버전의 첫 화면을 확인하지 못했습니다', 'silent' => '이전 버전이 응답하지 않습니다')
+    : array('back' => '이전 파일로 되돌리기', 'stopped' => '업데이트가 멈췄습니다', 'first' => '새 버전의 첫 화면을 확인하지 못했습니다', 'silent' => '새 버전이 응답하지 않습니다');
 ?>
 <!doctype html>
 <html lang="ko" data-color="<?php echo $h($state['color']); ?>">
@@ -144,8 +149,8 @@ button:disabled {opacity:.5;cursor:default}
 <body>
 <main>
 <?php if (!$key_ok) { ?>
-<h1>끝나지 않은 업데이트가 있습니다</h1>
-<p><?php echo $h($state['from']); ?>에서 <?php echo $h($state['to']); ?> 버전으로 올리는 중이었습니다. 이어가려면 업데이트를 시작할 때 쓴 최고관리자 비밀번호를 넣어 주세요.</p>
+<h1>끝나지 않은 <?php echo $revert ? '되돌리기' : '업데이트'; ?>가 있습니다</h1>
+<p><?php echo $h($state['from']); ?>에서 <?php echo $h($state['to']); ?> 버전으로 <?php echo $revert ? '되돌리는' : '올리는'; ?> 중이었습니다. 이어가려면 처음 시작할 때 쓴 최고관리자 비밀번호를 넣어 주세요.</p>
 <?php if ($login_error !== '') { ?><p class="bad" role="alert"><?php echo $h($login_error); ?></p><?php } ?>
 <form method="post" action="./update_run<?php echo $ext; ?>">
     <input type="hidden" name="do" value="login">
@@ -154,17 +159,17 @@ button:disabled {opacity:.5;cursor:default}
     <button type="submit" class="main">이어서 하기</button>
 </form>
 <?php } else { ?>
-<h1 id="title"><?php echo $h($state['to']); ?> 버전으로 업데이트하는 중</h1>
+<h1 id="title"><?php echo $h($state['to']); ?> 버전으로 <?php echo $revert ? '되돌리는' : '업데이트하는'; ?> 중</h1>
 <ol id="steps">
     <?php foreach ($steps as $id => $name) { ?><li data-step="<?php echo $id; ?>"><b>대기</b><?php echo $name; ?><span></span></li><?php } ?>
-    <li data-step="rollback" hidden><b>대기</b>이전 파일로 되돌리기<span></span></li>
+    <li data-step="rollback" hidden><b>대기</b><?php echo $words['back']; ?><span></span></li>
 </ol>
 <p class="sub" id="note">창을 닫으면 잠시 멈춥니다. 이 화면을 다시 열면 이어서 합니다.</p>
 <div id="stopped" class="box" role="alert" hidden>
     <p id="stopped_error" class="bad"></p>
     <p id="stopped_note"></p>
     <button type="button" class="main" data-do="retry">다시 시도</button>
-    <button type="button" data-do="rollback">이전 파일로 되돌리기</button>
+    <button type="button" data-do="rollback"><?php echo $words['back']; ?></button>
     <button type="button" data-do="finish">그대로 마치기</button>
     <p class="sub">쇼핑몰을 쓰면 끝난 뒤 가상계좌 입금 내역을 결제사 관리자 화면에서 확인해 주세요. 오래 멈춰 있으면 결제사가 입금 통보를 다시 보내지 않을 수 있습니다.</p>
 </div>
@@ -175,6 +180,7 @@ button:disabled {opacity:.5;cursor:default}
     var same = {recheck: 'replace', verify: 'replace'};
     var backup = <?php echo json_encode($state['backup']); ?>;
     var retry = <?php echo json_encode(array('step' => $state['step'], 'retry' => $state['retry'], 'can' => g5_update_can_rollback($state))); ?>;
+    var words = <?php echo json_encode($words, JSON_UNESCAPED_UNICODE); ?>;
     var fails = 0;
     var doing = document.getElementById('title').textContent;
     var $ = function (id) { return document.getElementById(id); };
@@ -283,13 +289,13 @@ button:disabled {opacity:.5;cursor:default}
         var error = <?php echo json_encode($state['error'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
         show({step: retry.retry, pos: state.pos, count: state.count});
         if (retry.retry === 'check') {
-            stop('새 버전의 첫 화면을 확인하지 못했습니다', error, '방문자에게는 점검 안내가 보이고 있습니다.', retry.can ? ['retry', 'rollback', 'finish'] : ['retry', 'finish']);
+            stop(words.first, error, '방문자에게는 점검 안내가 보이고 있습니다.', retry.can ? ['retry', 'rollback', 'finish'] : ['retry', 'finish']);
         } else {
-            stop('업데이트가 멈췄습니다', error, '방문자에게는 점검 안내가 보이고 있습니다. ' + (retry.can ? '' : (retry.retry === 'rollback' ? '계속 안 되면 FTP로 data/update/' + backup + ' 파일을 내려받아 풀고, 그 안의 파일을 사이트에 덮어쓴 뒤 data/update/maintenance.php와 data/update/state.php를 지워 주세요.' : '이전 버전이 바뀐 DB에서 동작하는지 확인되지 않아 파일만 되돌릴 수 없습니다. 원인을 고친 뒤 다시 시도하거나, 백업해 둔 DB와 data/update/' + backup + '의 파일을 함께 복원해 주세요.')), retry.can && retry.retry !== 'rollback' ? ['retry', 'rollback'] : ['retry']);
+            stop(words.stopped, error, '방문자에게는 점검 안내가 보이고 있습니다. ' + (retry.can ? '' : (retry.retry === 'rollback' ? '계속 안 되면 FTP로 data/update/' + backup + ' 파일을 내려받아 풀고, 그 안의 파일을 사이트에 덮어쓴 뒤 data/update/maintenance.php와 data/update/state.php를 지워 주세요.' : '이전 버전이 바뀐 DB에서 동작하는지 확인되지 않아 파일만 되돌릴 수 없습니다. 원인을 고친 뒤 다시 시도하거나, 백업해 둔 DB와 data/update/' + backup + '의 파일을 함께 복원해 주세요.')), retry.can && retry.retry !== 'rollback' ? ['retry', 'rollback'] : ['retry']);
         }
     } else if (location.search.indexOf('broken=1') > 0 && state.step === 'migrate') {
         show(state);
-        stop('새 버전이 응답하지 않습니다', '서버의 PHP 오류 기록을 확인해 주세요.', '방문자에게는 점검 안내가 보이고 있습니다.', retry.can ? ['retry', 'rollback'] : ['retry']);
+        stop(words.silent, '서버의 PHP 오류 기록을 확인해 주세요.', '방문자에게는 점검 안내가 보이고 있습니다.', retry.can ? ['retry', 'rollback'] : ['retry']);
     } else {
         show(state);
         next(state);
