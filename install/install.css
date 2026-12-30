@@ -17,7 +17,6 @@ h1:focus, .ins_error:focus {outline:0}
 .ins_head span {color:var(--text-3);font-size:14px;font-variant-numeric:tabular-nums}
 .ins_logo {font-size:26px;font-weight:800;letter-spacing:-.03em}
 .ins_logo b {color:var(--link);font-weight:800}
-.ins_logo small {font-size:.62em;vertical-align:-.22em}
 
 .ins_steps {display:flex;gap:8px;margin:0 0 28px;padding:0;color:var(--text-3);font-size:14px;list-style:none}
 .ins_steps li {flex:1;padding-top:8px;border-top:3px solid var(--line)}
