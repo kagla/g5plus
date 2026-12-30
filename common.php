@@ -615,9 +615,11 @@ if (isset($_SESSION['ss_mb_id']) && $_SESSION['ss_mb_id']) { // 로그인중이�
         || ($member['mb_intercept_date'] && $member['mb_intercept_date'] <= date("Ymd", G5_SERVER_TIME))
         || ($member['mb_leave_date'] && $member['mb_leave_date'] <= date("Ymd", G5_SERVER_TIME))
         || (function_exists('check_auth_session_token') && !check_auth_session_token($member['mb_datetime'])) 
+        || !check_session_password_key($member) // 다른 기기에서 비밀번호를 바꿨으면 로그아웃한다.
         ) {
         set_session('ss_mb_id', '');
         set_session('ss_mb_token_key', '');
+        reset_session_password_key();
         $member = array();
     } else {
         // 오늘 처음 로그인 이라면

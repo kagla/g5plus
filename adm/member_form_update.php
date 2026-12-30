@@ -290,6 +290,13 @@ if ($w == '') {
                      {$sql_agree_log}
                 where mb_id = '{$mb_id}' ";
     sql_query($sql);
+
+    if ($mb_password) {
+        // 비밀번호를 바꾸면 그 회원의 자동 로그인을 모두 해제한다. 로그인 중인 기기도 다음 화면에서 로그아웃된다.
+        if (isset($g5['member_auto_login_table']))
+            sql_query(" delete from {$g5['member_auto_login_table']} where mb_id = '{$mb_id}' ", false);
+        if ($mb_id === $member['mb_id']) reset_session_password_key();
+    }
 } else {
     alert('제대로 된 값이 넘어오지 않았습니다.');
 }

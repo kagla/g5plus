@@ -6044,6 +6044,26 @@ function check_auth_session_token($str=''){
 
 function update_auth_session_token($str=''){
     set_session('ss_mb_token_key', get_token_encryption_key($str));
+    reset_session_password_key();
+}
+
+/**
+ * 로그인한 뒤에 비밀번호가 바뀌었는지 확인한다. 바뀌었으면 false 이고, 부르는 쪽에서 로그아웃시킨다.
+ * 로그인하거나 이 기기에서 비밀번호를 바꾼 다음 화면에서 지금 비밀번호의 표시를 세션에 적어 둔다.
+ */
+function check_session_password_key($member){
+    $key = hash('sha256', get_token_encryption_key('password|'.$member['mb_id'].'|'.$member['mb_password']));
+    $saved = (string)get_session('ss_mb_password_key');
+    if ($saved === '') {
+        set_session('ss_mb_password_key', $key);
+        return true;
+    }
+    return hash_equals($saved, $key);
+}
+
+// 이 기기의 로그인은 유지하도록 표시를 비운다. 다음 화면에서 새 비밀번호로 다시 적는다.
+function reset_session_password_key(){
+    set_session('ss_mb_password_key', '');
 }
 
 function get_token_encryption_key($str=''){

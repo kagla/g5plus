@@ -642,7 +642,7 @@ add_javascript(G5_POSTCODE_JS, 0);    //다음 주소 js
     jQuery(function($){
         $("#captcha_key").prop('required', false).removeAttr("required").removeClass("required");
 
-        $("#mb_password").on("keyup", function(e) {
+        $("#mb_password").on("input", function(e) {
             var $warp = $("#mb_password_captcha_wrap"),
                 tooptipid = "mp_captcha_tooltip",
                 $span_text = $("<span>", {id:tooptipid, style:"font-size:0.95em;letter-spacing:-0.1em"}).html("비밀번호를 수정할 경우 캡챠를 입력해야 합니다."),

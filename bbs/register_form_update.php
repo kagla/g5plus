@@ -544,6 +544,7 @@ if ($w == '') {
     sql_query($sql);
 
     if ($mb_password) {
+        reset_session_password_key(); // 이 기기는 로그인을 유지하고 다른 기기는 로그아웃된다.
         // 비밀번호를 바꾸면 이 회원의 자동로그인 토큰을 모두 폐기하고 세션 ID를 새로 만든다. (KVE-2026-3252)
         if (isset($g5['member_auto_login_table']))
             sql_query(" delete from {$g5['member_auto_login_table']} where mb_id = '{$mb_id}' ", false);
