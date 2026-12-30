@@ -74,7 +74,7 @@ $claim_hidden = '<input type="hidden" name="token" value="'.$claim_token.'"><inp
             <p class="claim_note claim_good"><b>교환품을 보냈습니다</b><br><?php echo shop_claim_h($claim['cm_out_company'].' '.$claim['cm_out_invoice']); ?> <?php echo get_delivery_inquiry($claim['cm_out_company'], $claim['cm_out_invoice'], 'dvr_link'); ?></p>
         <?php } elseif ($status === 'done') { $cash = $claim['cm_refund'] - $claim['cm_refund_point']; ?>
             <p class="claim_note claim_good"><b><?php echo number_format($claim['cm_refund']); ?>원 환불했습니다</b><br><?php
-                if ($cash > 0) echo $claim['cm_bank_account'] !== '' ? '입력하신 계좌로 보냈습니다.' : '카드사에 따라 며칠 뒤 확인될 수 있습니다.';
+                if ($cash > 0) echo $claim['cm_bank_account'] !== '' ? '입력하신 계좌로 보냈습니다.' : '결제사에 따라 며칠 뒤 확인될 수 있습니다.';
                 if ($claim['cm_refund_point']) echo ' '.number_format($claim['cm_refund_point']).'점은 포인트로 돌려 드렸습니다.';
                 if ($claim['cm_fee']) echo ' 반품 배송비 '.number_format($claim['cm_fee']).'원을 뺐습니다.'; ?></p>
         <?php } elseif ($status === 'reject') { ?>
