@@ -56,6 +56,9 @@
 .claim_main:hover {background:var(--primary-hover)}
 .claim_btn:disabled {opacity:.45;cursor:default}
 .claim_big {min-height:54px;margin-top:0;font-size:17px}
+.claim_ask {margin-top:-10px;padding:0 20px 8px;text-align:right}
+.claim_ask a {display:inline-block;padding:8px 0;color:var(--text-2);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.claim_ask a:hover {color:var(--text)}
 .claim_go {margin:0 0 20px}
 .claim_go p {margin:8px 0 0;color:var(--text-3);font-size:14px}
 

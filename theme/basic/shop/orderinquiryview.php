@@ -598,6 +598,9 @@ if($od['od_pg'] == 'lg') {
             }
             ?>
             </ul>
+            <?php if (isset($claim_kinds['cancel'])) { ?>
+            <div class="claim_ask"><a href="<?php echo G5_SHOP_URL; ?>/claim.php?od_id=<?php echo $od['od_id']; ?>&amp;kind=cancel">주문 취소 신청</a></div>
+            <?php } ?>
         </section>
 
         <section id="sod_fin_cancel">
