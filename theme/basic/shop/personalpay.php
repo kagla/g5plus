@@ -16,7 +16,7 @@ for ($i=1; $row=sql_fetch_array($result); $i++) {
 ?>
     <li class="sct_li">
         <div class="sct_img"><a href="<?php echo $href; ?>" class="sct_a"><img src="<?php echo get_theme_url('shop/img/personal.jpg'); ?>" alt=""></a></div>
-        <div class="sct_txt"><a href="<?php echo $href; ?>" class="sct_a"><?php echo get_text($row['pp_name']).'님 개인결제'; ?></a></div>
+        <div class="sct_txt"><a href="<?php echo $href; ?>" class="sct_a"><?php echo get_text($is_admin === 'super' ? $row['pp_name'] : shop_mask_name($row['pp_name'])).'님 개인결제'; ?></a></div>
         <div class="sct_cost"><?php echo display_price($row['pp_price']); ?></div>
     </li>
 <?php

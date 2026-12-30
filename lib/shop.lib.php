@@ -740,6 +740,15 @@ function get_it_stock_qty($it_id)
 }
 
 
+// 이름 가운데를 가린다. 홍길동은 홍*동, 두 글자는 홍*
+function shop_mask_name($name)
+{
+    $name = trim(strip_tags((string)$name));
+    $length = mb_strlen($name, 'UTF-8');
+    if ($length < 2) return $length ? '*' : '';
+    return mb_substr($name, 0, 1, 'UTF-8').str_repeat('*', max(1, $length - 2)).($length > 2 ? mb_substr($name, -1, 1, 'UTF-8') : '');
+}
+
 // 옵션의 재고 (창고재고수량 - 주문대기수량)
 function get_option_stock_qty($it_id, $io_id, $type)
 {

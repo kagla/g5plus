@@ -38,7 +38,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                 <th scope="col"><label for="pp_hp">휴대폰</label></th>
             </tr>
             <tr>
-                <td><input type="text" name="pp_name" value="<?php echo get_text($pp['pp_name']); ?>" id="pp_name" required class="required frm_input"></td>
+                <td><input type="text" name="pp_name" value="<?php echo get_text($pp_form_name); ?>" id="pp_name" required class="required frm_input"></td>
                 <td><input type="tel" name="pp_hp" value="<?php echo get_text($member['mb_hp']); ?>" id="pp_hp" required class="required frm_input"></td>
             </tr>
             <tr>

@@ -58,6 +58,18 @@ function pay_approval()
     var f = document.sm_form;
     var pf = document.forderform;
 
+    // 결제한 사람의 이름과 연락처는 영수증과 입금 확인에 쓰이므로 결제창을 열기 전에 받는다.
+    var need = [["pp_name", "이름을"], ["pp_hp", "휴대폰 번호를"], ["pp_email", "이메일을"]];
+    for (var n=0; n<need.length; n++)
+    {
+        if (!$.trim(pf[need[n][0]].value))
+        {
+            alert(need[n][1] + " 입력해 주세요.");
+            pf[need[n][0]].focus();
+            return false;
+        }
+    }
+
     // 필드체크
     if(!payfield_check(pf))
         return false;

@@ -17,6 +17,10 @@ if($pp['pp_tno'])
 
 $pp['pp_name'] = strip_tags($pp['pp_name']);
 
+// 목록에서 누구나 열 수 있는 화면이라 이름을 일부 가리고, 결제하는 분이 이름을 직접 적게 한다.
+$pp_form_name = $is_admin === 'super' || (string)$member['mb_name'] === $pp['pp_name'] ? $pp['pp_name'] : '';
+if ($pp_form_name === '') $pp['pp_name'] = shop_mask_name($pp['pp_name']);
+
 $g5['title'] = $pp['pp_name'].'님 개인결제';
 
 include_once(G5_SHOP_PATH.'/_head.php');
