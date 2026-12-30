@@ -88,10 +88,18 @@ foreach (array(
     array('KCP 계좌이체 다음 날 전부', 'full', array('od_settle_case' => '계좌이체'), $full),
     array('KCP 휴대폰 이번 달 전부', 'full', array('od_settle_case' => '휴대폰'), $full),
     array('KCP 휴대폰 지난달 전부', 'hand', array('od_settle_case' => '휴대폰', 'od_receipt_time' => '2026-11-30 23:59:59'), $full),
+    array('이니시스 계좌이체, 키 없음', 'hand', array('od_pg' => 'inicis', 'od_settle_case' => '계좌이체'), $full),
+    array('이니시스 계좌이체 당일 전부', 'full', array('od_pg' => 'inicis', 'od_settle_case' => '계좌이체', 'od_receipt_time' => '2026-12-29 09:00:00'), $full, 'key'),
+    array('이니시스 휴대폰 이번 달 전부', 'full', array('od_pg' => 'inicis', 'od_settle_case' => '휴대폰'), $full, 'key'),
+    array('이니시스 휴대폰 지난달 전부', 'hand', array('od_pg' => 'inicis', 'od_settle_case' => '휴대폰', 'od_receipt_time' => '2026-11-30 23:59:59'), $full, 'key'),
+    array('이니시스 계좌이체 일부', 'hand', array('od_pg' => 'inicis', 'od_settle_case' => '계좌이체'), $part, 'key'),
     array('토스 계좌이체 당일 전부', 'full', array('od_pg' => 'toss', 'od_settle_case' => '계좌이체', 'od_receipt_time' => '2026-12-29 09:00:00'), $full),
     array('휴대폰 일부', 'hand', array('od_settle_case' => '휴대폰'), $part),
     array('돌려줄 돈 없음', 'none', array(), array('cash' => 0) + $part),
-) as $case) check('환불 방법: '.$case[0], $case[1], shop_claim_refund_mode($case[2] + $od, $case[3]));
+) as $case) {
+    $default = array('de_inicis_iniapi_key' => isset($case[4]) ? $case[4] : '');
+    check('환불 방법: '.$case[0], $case[1], shop_claim_refund_mode($case[2] + $od, $case[3]));
+}
 
 check('답 없음은 확인 상태로', true, shop_claim_is_unconfirmed('상점관리자에서 취소 여부를 확인'));
 check('KCP에 보냈지만 답이 끊기면 확인 상태로', true, shop_claim_is_unconfirmed('S204 PG 서버 지불 DATA 수신 오류'));

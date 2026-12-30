@@ -273,8 +273,10 @@ function is_cancel_shop_pg_order($od){
         $is_od_pg_cancel = true;
     }
 
+    // 이니시스는 INIAPI 키가 있어야 취소를 요청할 수 있다. 테스트 결제는 공용 키를 쓴다.
     // 휴대폰 결제는 결제한 달이 지나면 결제사에서 취소할 수 없으므로 직접 돌려주게 둔다.
-    if ($od['od_pg'] === 'kcp' && ($od['od_settle_case'] === '계좌이체'
+    $is_pg_api = $od['od_pg'] === 'kcp' || ($od['od_pg'] === 'inicis' && (!empty($default['de_card_test']) || !empty($default['de_inicis_iniapi_key'])));
+    if ($is_pg_api && ($od['od_settle_case'] === '계좌이체'
         || ($od['od_settle_case'] === '휴대폰' && substr($od['od_receipt_time'], 0, 7) === substr(G5_TIME_YMD, 0, 7)))) {
         $is_od_pg_cancel = true;
     }
