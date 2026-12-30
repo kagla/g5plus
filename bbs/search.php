@@ -238,7 +238,8 @@ if ($stx) {
 }
 
 $group_select = '<label for="gr_id" class="sound_only">게시판 그룹선택</label><select name="gr_id" id="gr_id" class="select"><option value="">전체 분류';
-$sql = " select gr_id, gr_subject from {$g5['group_table']} order by gr_id ";
+// 들어갈 수 없는 그룹은 이름도 보이지 않는다.
+$sql = " select distinct c.gr_id, c.gr_subject from {$g5['group_table']} c join {$g5['board_table']} b on b.gr_id = c.gr_id where b.bo_table in (".g5_visible_board_ids().") order by c.gr_id ";
 $result = sql_query($sql);
 for ($i=0; $row=sql_fetch_array($result); $i++)
     $group_select .= "<option value=\"".$row['gr_id']."\"".get_selected($gr_id, $row['gr_id']).">".$row['gr_subject']."</option>";
