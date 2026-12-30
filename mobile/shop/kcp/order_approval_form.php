@@ -314,6 +314,10 @@ if($enc_data != '' && $enc_info != '' && $tran_cd != '') {
 <input type="hidden" name="pay_method"   value="<?php echo get_text($pay_method); ?>">
 <!-- 주문번호 -->
 <input type="hidden"   name="ordr_idxx"    value="<?php echo get_text($ordr_idxx); ?>">
+<?php if($pay_method === 'MOBX') { ?>
+<!-- 고객마다 다른 값. 휴대폰 결제에 필수이며, 아이디 대신 회원 번호나 주문번호를 보낸다. -->
+<input type="hidden" name="shop_user_id" value="<?php echo $is_member ? 'm'.(int)$member['mb_no'] : 'g'.preg_replace('/\D/', '', $ordr_idxx); ?>">
+<?php } ?>
 <!-- 최대 할부개월수 -->
 <input type="hidden" name="quotaopt"     value="12">
 <!-- 통화 코드 -->

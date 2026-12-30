@@ -102,8 +102,8 @@ if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
     -->
     <input type="hidden" name="good_expr" value="0">
 
-    <!-- 가맹점에서 관리하는 고객 아이디 설정을 해야 합니다.(필수 설정) -->
-	<input type="hidden" name="shop_user_id"    value=""/>
+    <!-- 고객마다 다른 값. 휴대폰 결제에 필수이며, 아이디 대신 회원 번호나 주문번호를 보낸다. -->
+	<input type="hidden" name="shop_user_id"    value="<?php echo $is_member ? 'm'.(int)$member['mb_no'] : 'g'.preg_replace('/\D/', '', $od_id); ?>"/>
 	<!-- 복지포인트 결제시 가맹점에 할당되어진 코드 값을 입력해야합니다.(필수 설정) -->
     <input type="hidden" name="pt_memcorp_cd"   value=""/>
 
