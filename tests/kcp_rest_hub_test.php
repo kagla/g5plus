@@ -9,6 +9,7 @@ $root = dirname(dirname(__FILE__));
 $dir = sys_get_temp_dir().'/g5-kcp-hub-'.uniqid(); mkdir($dir, 0700);
 define('_GNUBOARD_', true); define('G5_PATH', $root); define('G5_LIB_PATH', $dir);
 define('G5_SHOP_PATH', $root.'/shop'); define('G5_MSHOP_PATH', $root.'/mobile/shop');
+define('G5_SHOP_URL', 'http://localhost/shop');
 $default = array('de_kcp_payment_api'=>'rest');
 define('G5_KCP_REST_CERT_PATH', $dir.'/cert.pem');
 define('G5_KCP_REST_PRIVATE_KEY_PATH', $dir.'/key.pem');
@@ -64,6 +65,11 @@ if (!$denied || $calls !== 1) throw new Exception('uncertain request repeated');
 $status = 'pending'; $_POST['use_pay_method']='010000000000'; $denied=false;
 try { include $page; } catch (Exception $e) { $denied=true; }
 if (!$denied || $calls !== 1) throw new Exception('payment type tampering');
+// 기본(표준) 연동에서도 고른 결제수단과 다르면 승인 전에 멈춰야 한다.
+$default['de_kcp_payment_api']=''; $denied='';
+try { include $page; } catch (Exception $e) { $denied=$e->getMessage(); }
+if (strpos($denied, '고른 결제수단') !== 0 || $calls !== 1) throw new Exception('payment type tampering (standard): '.$denied);
+$default['de_kcp_payment_api']='rest';
 $cancel_msg='DB 저장 실패'; $escw_yn='';
 include G5_SHOP_PATH.'/kcp/pp_ax_hub_cancel.php';
 if ($calls !== 2 || $http['mod_type'] !== 'STSC' || $status !== 'cancelled' || empty($http['kcp_sign_data'])) throw new Exception('cached approval rollback');

@@ -14,12 +14,11 @@ include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
         $_POST['req_tx'] !== 'pay' || !is_string($_POST['good_mny']) || !ctype_digit($_POST['good_mny']) ||
         (int)$_POST['good_mny'] !== $kcp_expected || !is_string($_POST['enc_data']) || !is_string($_POST['enc_info']) ||
         $_POST['enc_data'] === '' || $_POST['enc_info'] === '') shop_order_access_fail();
-    // 고른 결제수단과 결제창에서 쓴 결제수단이 다르면 승인을 요청하지 않는다.
-    $rest_settle = $access_personal ? $pp_settle_case : $od_settle_case;
-    $rest_masks = array('신용카드'=>'100000000000','간편결제'=>'100000000000',
-        '계좌이체'=>'010000000000','가상계좌'=>'001000000000','휴대폰'=>'000010000000');
-    if (!isset($rest_masks[$rest_settle], $_POST['use_pay_method']) ||
-        $_POST['use_pay_method'] !== $rest_masks[$rest_settle]) shop_order_access_fail();
+    // 고른 결제수단과 결제창에서 쓴 결제수단이 다르면 연동 방식과 무관하게 승인을 요청하지 않는다.
+    require_once(G5_LIB_PATH.'/shop_pg_approval.lib.php');
+    $kcp_chosen = !empty($pp['pp_id']) ? $pp_settle_case : $od_settle_case;
+    if (!shop_pg_kcp_mask_matches($kcp_chosen, isset($_POST['use_pay_method']) ? $_POST['use_pay_method'] : ''))
+        alert('고른 결제수단과 결제창에서 쓴 결제수단이 달라 결제하지 않았습니다. 다시 결제해 주십시오.', !empty($pp['pp_id']) ? G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id'] : G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
     $kcp_request_key = 'kcp:'.hash('sha256', $_POST['enc_data']."\0".$_POST['enc_info']);
     $kcp_state = shop_order_state_begin($access_order_id, $kcp_request_key, $kcp_expected);
     if ($kcp_state['status'] === 'approved') {
@@ -40,6 +39,7 @@ include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
         foreach (shop_order_kcp_result_fields() as $kcp_field) {
             if (isset($kcp_cached[$kcp_field])) $$kcp_field = $kcp_cached[$kcp_field];
         }
+        $pg_paid_method = shop_pg_kcp_paid_method(isset($res_cd) ? $res_cd : '', isset($kcp_pay_method) ? $kcp_pay_method : '');
         return;
     }
     // KCP 통신 도중 프로세스가 끊긴 거래는 운영 대조 전 재승인하지 않는다.
@@ -254,6 +254,8 @@ include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
         {
             $tno       = $c_PayPlus->mf_get_res_data( "tno"       ); // KCP 거래 고유 번호
             $amount    = $c_PayPlus->mf_get_res_data( "amount"    ); // KCP 실제 거래 금액
+            $kcp_pay_method = (string) $c_PayPlus->mf_get_res_data( "pay_method" ); // KCP가 알려 준 결제수단
+            $pg_paid_method = shop_pg_kcp_paid_method($res_cd, $kcp_pay_method);
 			$pnt_issue = $c_PayPlus->mf_get_res_data( "pnt_issue" ); // 결제 포인트사 코드
 
     /* = -------------------------------------------------------------------------- = */
@@ -269,7 +271,6 @@ include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
                 $quota     = $c_PayPlus->mf_get_res_data( "quota"     ); // 할부 개월 수
                 $od_other_pay_type = $c_PayPlus->mf_get_res_data( "card_other_pay_type" ); // 간편결제유형
 
-                $kcp_pay_method = $c_PayPlus->mf_get_res_data( "pay_method" ); // 카카오페이 결제수단
                 // 카드 코드는 PACA, 카카오머니 코드는 PAKM
                 // https://developer.kcp.co.kr/page/document/directpay
                 

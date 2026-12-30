@@ -45,6 +45,7 @@ $pg_receipt_infos = array(
 // 결제 결과는 요청값을 쓰지 않고 결제사 응답으로만 채운다.
 $tno = $amount = $pg_price = $app_no = $escw_yn = '';
 $pg_paid_method = null;
+$pp_receipt_time = ''; // 가상계좌는 입금 통보가 올 때 채운다.
 
 if ($pp_settle_case == "계좌이체")
 {
@@ -199,6 +200,8 @@ if($pg_method_error || (int)$pp['pp_price'] !== (int)$pg_price) {
             break;
     }
 
+    if($pg_method_error)
+        alert('고른 결제수단과 실제 결제수단이 달라 결제를 취소했습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id']);
     die("Receipt Amount Error");
 }
 

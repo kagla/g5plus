@@ -267,7 +267,7 @@ if($TOSS_STATUS == "DONE"){
 elseif($TOSS_STATUS == "WAITING_FOR_DEPOSIT")
 {
     // 개인결제 정보 조회
-    $sql = " select pp_id, od_id, pp_name, pp_hp, pp_tel from {$g5['g5_shop_personalpay_table']} where pp_id = '{$TOSS_ORDERID}' and pp_tno = '{$paymentKey_sql}'";
+    $sql = " select pp_id, od_id, pp_name, pp_hp, pp_receipt_price from {$g5['g5_shop_personalpay_table']} where pp_id = '{$TOSS_ORDERID}' and pp_tno = '{$paymentKey_sql}'";
     $row = sql_fetch($sql);
     
     if($row['pp_id']) {        
@@ -281,7 +281,8 @@ elseif($TOSS_STATUS == "WAITING_FOR_DEPOSIT")
                     where pp_id = '{$TOSS_ORDERID}' and pp_tno = '{$paymentKey_sql}'";
         $result = sql_query($sql, FALSE);
         
-        if($row['od_id']) {
+        // 이미 되돌린 개인결제의 통보가 다시 오면 또 빼지 않는다.
+        if($row['od_id'] && (int)$row['pp_receipt_price']) {
             // 주문서에서 개인결제 금액 차감
             $sql = " update {$g5['g5_shop_order_table']}
                         set od_receipt_price = od_receipt_price - '$totalAmount',
@@ -346,7 +347,7 @@ elseif($TOSS_STATUS == "WAITING_FOR_DEPOSIT")
         if($row['pp_id']) {
             // 개인결제인 경우
             $customer_name = $row['pp_name'];
-            $customer_phone = $row['pp_hp'] ? $row['pp_hp'] : ($row['pp_tel'] ? $row['pp_tel'] : '');
+            $customer_phone = $row['pp_hp'];
             $title = "개인결제번호 {$TOSS_ORDERID}";
         } else {
             // 일반주문인 경우

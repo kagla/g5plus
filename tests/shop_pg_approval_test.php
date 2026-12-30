@@ -26,6 +26,16 @@ expect_pg(shop_pg_approval_card_data('toss',array('card'=>array('installmentPlan
 expect_pg(shop_pg_approval_card_data('inicis_pro',array('P_CARD_QUOTA'=>array('bad'),'P_CARD_INTEREST'=>null)),array());
 expect_pg(shop_pg_approval_card_data('nicepay',array()),array());
 expect_pg(shop_pg_approval_log('unknown','1','tid',1,'00',array()),false);
+expect_pg(shop_pg_kcp_paid_method('V000',''),'가상계좌');
+expect_pg(shop_pg_kcp_paid_method('0000','PACA'),'신용카드');
+expect_pg(shop_pg_kcp_paid_method('0000','PABK'),'계좌이체');
+expect_pg(shop_pg_kcp_paid_method('0000',''),null);
+expect_pg(shop_pg_kcp_mask_matches('신용카드','100000000000'),true);
+expect_pg(shop_pg_kcp_mask_matches('간편결제','100000000000'),true);
+expect_pg(shop_pg_kcp_mask_matches('신용카드','001000000000'),false);
+expect_pg(shop_pg_kcp_mask_matches('신용카드',''),false);
+expect_pg(shop_pg_kcp_mask_matches('신용카드',array('100000000000')),false);
+expect_pg(shop_pg_kcp_mask_matches('무통장',''),false);
 $saved=inicis_pro_log_payload(array('P_CARD_QUOTA'=>'03','P_CARD_INTEREST'=>'0','P_CARD_NUM'=>'1234','P_AUTH_TOKEN'=>'secret'));
 expect_pg($saved,array('P_CARD_QUOTA'=>'03','P_CARD_INTEREST'=>'0'));
 expect_pg(unserialize(base64_decode(base64_encode(serialize($saved)))),$saved);

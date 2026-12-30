@@ -84,7 +84,7 @@ if($cancelFlag == "true")
 
         $exists_log = sql_fetch($sql);
         
-        if( $exists_log['oid'] ){
+        if( !empty($exists_log['oid']) ){
             $sql = " update {$g5['g5_shop_inicis_log_table']}
                         set P_STATUS  = 'cancel',
                         P_AUTH_DT = '".preg_replace('/[^0-9]/', '', G5_TIME_YMDHIS)."' where oid = '$ini_oid' and P_TID = '$tno' ";
@@ -99,7 +99,11 @@ if($cancelFlag == "true")
         sql_query($sql, false);
     }
     
-    $ini_paymethod = get_type_inicis_paymethod($od_settle_case);
+    // 실제로 승인된 결제수단으로 취소한다. 개인결제에는 $od_settle_case가 없다.
+    if (!empty($pg_paid_method)) $cancel_settle_case = $pg_paid_method;
+    elseif (!empty($pp_settle_case)) $cancel_settle_case = $pp_settle_case;
+    else $cancel_settle_case = isset($od_settle_case) ? $od_settle_case : '';
+    $ini_paymethod = get_type_inicis_paymethod($cancel_settle_case);
 
     if ($ini_paymethod){
         $args = array(

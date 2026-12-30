@@ -13,6 +13,23 @@ function shop_pg_method_matches($settle_case, $paid_method)
     return $kind($settle_case) !== '' && $kind($settle_case) === $kind($paid_method);
 }
 
+// KCP 승인 응답으로 실제 결제수단을 정한다. 모르는 코드는 null로 두어 다른 확인에 맡긴다.
+function shop_pg_kcp_paid_method($res_cd, $pay_method)
+{
+    if ($res_cd === 'V000') return '가상계좌';
+    $methods = array('PACA' => '신용카드', 'PAKM' => '간편결제', 'PANP' => '간편결제',
+        'PABK' => '계좌이체', 'PAVC' => '가상계좌', 'PAMC' => '휴대폰');
+    return is_string($pay_method) && isset($methods[$pay_method]) ? $methods[$pay_method] : null;
+}
+
+// KCP 결제창이 돌려준 결제수단이 주문서에서 고른 것과 같은지 승인을 요청하기 전에 확인한다.
+function shop_pg_kcp_mask_matches($settle_case, $mask)
+{
+    $masks = array('신용카드' => '100000000000', '간편결제' => '100000000000',
+        '계좌이체' => '010000000000', '가상계좌' => '001000000000', '휴대폰' => '000010000000');
+    return is_string($settle_case) && isset($masks[$settle_case]) && $mask === $masks[$settle_case];
+}
+
 // 승인 응답 중 검증에 필요한 카드 정보만 보존한다. 인증 토큰과 카드번호는 저장하지 않는다.
 function shop_pg_approval_card_fields($pg)
 {

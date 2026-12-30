@@ -26,7 +26,7 @@ $bSucc = "false"; // DB 작업 실패 또는 금액 불일치의 경우 "false" 
 /* = -------------------------------------------------------------------------- = */
 if ( $req_tx == "pay" )
 {
-    if( $res_cd == "0000" || (kcp_rest_enabled() && $res_cd === 'V000') )
+    if( $res_cd == "0000" || $res_cd === 'V000' )
     {
         if ( $bSucc == "false" )
         {
@@ -41,7 +41,7 @@ if ( $req_tx == "pay" )
             $bSucc_mod_type = "";
 
             // 에스크로 가상계좌 건의 경우 가상계좌 발급취소(STE5)
-            if ( $escw_yn == "Y" && $use_pay_method == "001000000000" )
+            if ( $escw_yn == "Y" && ( $use_pay_method == "001000000000" || $res_cd === 'V000' ) )
             {
                 $bSucc_mod_type = "STE5";
             }
