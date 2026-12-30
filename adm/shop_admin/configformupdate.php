@@ -215,6 +215,11 @@ $de_inicis_pro_summary_days = (int) $de_inicis_pro_summary_days;
 if ($de_inicis_pro_summary_days !== 0 && ($de_inicis_pro_summary_days < 365 || $de_inicis_pro_summary_days > 3650))
     alert('INIpay PRO 결제 요약 보존기간은 0 또는 365~3650일로 설정해 주십시오.');
 
+// 토스페이먼츠(구버전)는 쓰고 있던 쇼핑몰만 계속 쓸 수 있다.
+if ($de_pg_service === 'lg' && $default['de_pg_service'] !== 'lg') {
+    alert('토스페이먼츠(구버전)는 새로 선택할 수 없습니다. 토스페이먼츠를 선택해 주십시오.');
+}
+
 if ($de_pg_service === 'inicis' && $de_inicis_pro_use) {
     if (empty($de_card_test) && $de_inicis_hash_key === '')
         alert('INIpay PRO를 사용하려면 HashKey를 입력해 주십시오.');

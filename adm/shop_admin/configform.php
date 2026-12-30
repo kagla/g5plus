@@ -422,10 +422,12 @@ if( function_exists('pg_setting_check') ){
             <th scope="row"><label for="de_pg_service">결제대행사</label></th>
             <td>
                 <input type="hidden" name="de_pg_service" id="de_pg_service" value="<?php echo $default['de_pg_service']; ?>" >
-                <?php echo help('결제대행사를 선택하면 해당 설정이 표시됩니다. 선택한 결제대행사는 확인 버튼을 눌러 저장한 뒤 적용됩니다.'); ?>
+                <?php echo help('결제대행사를 선택하면 해당 설정이 표시됩니다. 선택한 결제대행사는 확인 버튼을 눌러 저장한 뒤 적용됩니다.'.($default['de_pg_service'] === 'lg' ? "\n토스페이먼츠(구버전)는 옛 LG유플러스 방식이라 새로 선택할 수 없습니다. 다른 결제대행사로 바꿔 저장하면 구버전으로 되돌릴 수 없습니다. 이미 받은 주문은 그대로 처리됩니다." : '')); ?>
                 <ul class="de_pg_tab">
                     <li class="<?php if($default['de_pg_service'] == 'kcp') echo 'tab-current'; ?>"><a href="#kcp_info_anchor" data-value="kcp" title="NHN KCP 선택하기" >NHN KCP</a></li>
-                    <li class="<?php if($default['de_pg_service'] == 'lg') echo 'tab-current'; ?>"><a href="#lg_info_anchor" data-value="lg" title="토스페이먼츠(구버전) 선택하기">토스페이먼츠(구버전)</a></li>
+                    <?php if ($default['de_pg_service'] === 'lg') { // 지금 쓰는 쇼핑몰에만 보인다. 새로 고를 수는 없다. ?>
+                    <li class="tab-current"><a href="#lg_info_anchor" data-value="lg" title="토스페이먼츠(구버전) 선택하기">토스페이먼츠(구버전)</a></li>
+                    <?php } ?>
                     <li class="<?php if($default['de_pg_service'] == 'toss') echo 'tab-current'; ?>"><a href="#lg_info_anchor" data-value="toss" title="토스페이먼츠 선택하기">토스페이먼츠</a></li>
                     <li class="<?php if($default['de_pg_service'] == 'inicis') echo 'tab-current'; ?>"><a href="#inicis_info_anchor" data-value="inicis" title="KG이니시스 선택하기">KG이니시스</a></li>
                     <li class="<?php if($default['de_pg_service'] == 'nicepay') echo 'tab-current'; ?>"><a href="#nicepay_info_anchor" data-value="nicepay" title="NICEPAY 선택하기">NICEPAY</a></li>
