@@ -102,8 +102,13 @@ try {
             //############################################################
 
             $resultMap = inicis_response_fields(json_decode($authResultString, true), array('resultCode'));
-            if ($resultMap['resultCode'] !== '0000')
-                throw new Exception('KG이니시스 결제 승인이 실패했습니다.');
+            if ($resultMap['resultCode'] !== '0000') {
+                // 거절 이유를 알 수 있게 이니시스가 보낸 코드와 글을 보여 주고 서버 기록에도 남긴다.
+                $fail_reason = trim(preg_replace('/\s+/', ' ', strip_tags(isset($resultMap['resultMsg']) ? $resultMap['resultMsg'] : '')));
+                $fail_code = preg_replace('/[^A-Za-z0-9_\-]/', '', $resultMap['resultCode']);
+                error_log('KG이니시스 승인 거절: 주문 '.preg_replace('/\D/', '', isset($orderNumber) ? $orderNumber : '').' 코드 '.$fail_code.' '.$fail_reason);
+                throw new Exception('KG이니시스 결제 승인이 실패했습니다. '.htmlspecialchars($fail_reason, ENT_QUOTES, 'UTF-8').' [이니시스 코드 '.$fail_code.']');
+            }
             $resultMap = inicis_response_fields($resultMap, array('tid', 'MOID', 'TotPrice', 'authSignature', 'applDate', 'applTime', 'payMethod'));
             if (!ctype_digit($resultMap['TotPrice']) || !isset($PAY_METHOD[$resultMap['payMethod']]))
                 throw new Exception('KG이니시스 승인 금액 또는 결제수단이 올바르지 않습니다.');
