@@ -133,11 +133,13 @@ $refund_box = function () use ($claim, $od, $calc, $mode, $type, $account, $gone
     <p class="claim_note claim_stop">계좌이체로 결제한 주문은 결제한 다음 날부터 일부 금액을 환불할 수 있습니다.</p>
     <?php } else { ?>
     <button type="button" class="btn btn_submit" data-open="sure"><span data-refund><?php echo number_format($calc['refund']); ?>원</span> <?php echo $mode === 'bank' || $mode === 'hand' ? '환불 처리' : '환불하기'; ?></button>
+    <?php $late = $mode === 'hand' && $od['od_settle_case'] === '휴대폰' && substr($od['od_receipt_time'], 0, 7) < substr(G5_TIME_YMD, 0, 7); ?>
     <div class="claim_box" id="sure" hidden>
         <p class="claim_note claim_stop"><?php if ($mode === 'bank') { ?><b><?php echo $account !== '' ? shop_claim_h($account) : '고객 계좌'; ?>(으)로 <span data-refund><?php echo number_format($calc['refund']); ?>원</span>을 보냈나요?</b><br>여기에서 돈을 보내지는 않습니다. 은행에서 보낸 뒤 눌러 주세요.
+            <?php } elseif ($late) { ?><b>고객에게 <span data-refund><?php echo number_format($calc['refund']); ?>원</span>을 보냈나요?</b><br>결제한 달이 지난 휴대폰 결제는 결제사에서 취소되지 않습니다. 고객 계좌로 보낸 뒤 눌러 주세요.
             <?php } elseif ($mode === 'hand') { ?><b>결제사 관리자 화면에서 <span data-refund><?php echo number_format($calc['refund']); ?>원</span>을 취소했나요?</b><br>이 결제 방법은 여기에서 일부 금액을 취소할 수 없습니다. 결제사에서 취소하거나 고객 계좌로 보낸 뒤 눌러 주세요.
             <?php } else { ?><b><span data-refund><?php echo number_format($calc['refund']); ?>원</span>을 환불할까요?</b><br><?php echo $mode === 'none' ? '돌려줄 결제 금액이 없어 주문만 바꿉니다.' : '결제사에서 바로 취소되며 되돌릴 수 없습니다.'; ?><?php } ?></p>
-        <?php echo $button('refund', $mode === 'bank' ? '보냈습니다' : ($mode === 'hand' ? '취소했습니다' : '네, 환불합니다')); ?>
+        <?php echo $button('refund', $mode === 'bank' || $late ? '보냈습니다' : ($mode === 'hand' ? '취소했습니다' : '네, 환불합니다')); ?>
         <button type="button" class="btn btn_02" data-close="sure">취소</button>
     </div>
     <?php }

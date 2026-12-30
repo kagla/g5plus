@@ -273,6 +273,12 @@ function is_cancel_shop_pg_order($od){
         $is_od_pg_cancel = true;
     }
 
+    // 휴대폰 결제는 결제한 달이 지나면 결제사에서 취소할 수 없으므로 직접 돌려주게 둔다.
+    if ($od['od_pg'] === 'kcp' && ($od['od_settle_case'] === '계좌이체'
+        || ($od['od_settle_case'] === '휴대폰' && substr($od['od_receipt_time'], 0, 7) === substr(G5_TIME_YMD, 0, 7)))) {
+        $is_od_pg_cancel = true;
+    }
+
     if ($od['od_pg'] === 'inicis' && !empty($default['de_inicis_pro_use']) && !empty($od['od_tno'])
         && in_array($od['od_settle_case'], array('신용카드', '간편결제', '가상계좌', '계좌이체', '휴대폰', '삼성페이', 'lpay', 'inicis_kakaopay'))) {
         $is_od_pg_cancel = true;

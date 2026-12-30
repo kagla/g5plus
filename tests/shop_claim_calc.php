@@ -13,7 +13,10 @@ $cart = $claims = array();
 function run_replace($tag, $value) { return $value; }
 function get_text($text) { return htmlspecialchars($text); }
 function sql_real_escape_string($text) { return addslashes($text); }
-function is_cancel_shop_pg_order($od) { return true; }
+function is_inicis_order_pay($type) { return in_array($type, array('삼성페이', 'lpay', 'inicis_kakaopay'), true); }
+// 관리자 라이브러리에서 이 함수만 꺼내 쓴다.
+if (!preg_match('/^function is_cancel_shop_pg_order\(.*?^\}/ms', str_replace("\r", '', file_get_contents(dirname(__DIR__).'/adm/shop_admin/admin.shop.lib.php')), $match)) exit("is_cancel_shop_pg_order 없음\n");
+eval($match[0]);
 function sql_query($sql, $error = false) {
     global $cart, $claims;
     if (strpos($sql, 'from claim') !== false) return new ArrayIterator($claims);
@@ -81,6 +84,11 @@ foreach (array(
     array('가상계좌', 'bank', array('od_settle_case' => '가상계좌'), $full),
     array('계좌이체 당일', 'wait', array('od_settle_case' => '계좌이체', 'od_receipt_time' => '2026-12-29 09:00:00'), $part),
     array('계좌이체 다음 날', 'part', array('od_settle_case' => '계좌이체'), $part),
+    array('KCP 계좌이체 당일 전부', 'full', array('od_settle_case' => '계좌이체', 'od_receipt_time' => '2026-12-29 09:00:00'), $full),
+    array('KCP 계좌이체 다음 날 전부', 'full', array('od_settle_case' => '계좌이체'), $full),
+    array('KCP 휴대폰 이번 달 전부', 'full', array('od_settle_case' => '휴대폰'), $full),
+    array('KCP 휴대폰 지난달 전부', 'hand', array('od_settle_case' => '휴대폰', 'od_receipt_time' => '2026-11-30 23:59:59'), $full),
+    array('토스 계좌이체 당일 전부', 'full', array('od_pg' => 'toss', 'od_settle_case' => '계좌이체', 'od_receipt_time' => '2026-12-29 09:00:00'), $full),
     array('휴대폰 일부', 'hand', array('od_settle_case' => '휴대폰'), $part),
     array('돌려줄 돈 없음', 'none', array(), array('cash' => 0) + $part),
 ) as $case) check('환불 방법: '.$case[0], $case[1], shop_claim_refund_mode($case[2] + $od, $case[3]));
