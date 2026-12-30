@@ -5136,12 +5136,18 @@ function set_theme_color($color)
 // 관리자가 고른 캡챠의 폴더 이름. 키가 비어 있으면 아무도 통과할 수 없으므로 기본 캡챠를 쓴다.
 function get_captcha_dir($config)
 {
-    $captcha = !empty($config['cf_captcha']) ? $config['cf_captcha'] : 'kcaptcha';
+    $captcha = !empty($config['cf_captcha']) ? $config['cf_captcha'] : 'clickcaptcha';
     $key = $captcha === 'turnstile' ? 'turnstile' : (strpos($captcha, 'recaptcha') === 0 ? 'cf_recaptcha' : '');
 
-    if ($key && (empty($config[$key.'_site_key']) || empty($config[$key.'_secret_key']))) return 'kcaptcha';
+    if ($key && (empty($config[$key.'_site_key']) || empty($config[$key.'_secret_key']))) return 'clickcaptcha';
 
     return $captcha;
+}
+
+// 캡챠가 틀렸을 때의 안내. 숫자를 적는 캡챠와 누르는 캡챠의 말이 다르다.
+function get_captcha_error()
+{
+    return G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 확인해 주십시오.';
 }
 
 // 발신번호 유효성 체크
@@ -5317,7 +5323,7 @@ function g5_require_password_captcha($target)
 {
     include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
     if (!chk_captcha())
-        alert(G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.');
+        alert(get_captcha_error());
 
     include_once(G5_LIB_PATH.'/abuse_rate.lib.php');
     g5_password_try_check($target);

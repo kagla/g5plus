@@ -36,7 +36,7 @@ if (($qaconfig['qa_include_head'] !== $qa_include_head || $qaconfig['qa_include_
     include_once G5_CAPTCHA_PATH . '/captcha.lib.php';
 
     if (!chk_captcha()) {
-        alert('자동등록방지 숫자가 틀렸습니다.');
+        alert(get_captcha_error());
     }
 }
 

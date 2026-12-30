@@ -62,7 +62,7 @@ if (((isset($co_row['co_include_head']) && $co_row['co_include_head'] !== $co_in
     include_once G5_CAPTCHA_PATH . '/captcha.lib.php';
 
     if (!chk_captcha()) {
-        alert('자동등록방지 숫자가 틀렸습니다.');
+        alert(get_captcha_error());
     }
 }
 

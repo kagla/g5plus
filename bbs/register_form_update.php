@@ -38,7 +38,7 @@ if ($w == '' && (empty($_POST['agree']) || empty($_POST['agree2']))) {
 }
 
 if (run_replace('register_member_chk_captcha', !chk_captcha(), $w)) {
-    alert('자동등록방지 숫자가 틀렸습니다.');
+    alert(get_captcha_error());
 }
 
 if($w == 'u')

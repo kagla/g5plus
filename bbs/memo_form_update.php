@@ -8,7 +8,7 @@ if ($is_guest)
     alert('회원만 이용하실 수 있습니다.');
 
 if (!chk_captcha()) {
-    alert('자동등록방지 숫자가 틀렸습니다.');
+    alert(get_captcha_error());
 }
 
 $recv_list = isset($_POST['me_recv_mb_id']) ? explode(',', trim($_POST['me_recv_mb_id'])) : array();

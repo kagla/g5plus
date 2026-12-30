@@ -18,7 +18,7 @@ if (!$rate_allowed) {
 }
 
 if (!chk_captcha()) {
-    alert('자동등록방지 숫자가 틀렸습니다.');
+    alert(get_captcha_error());
 }
 
 $email_input = isset($_POST['mb_email']) && is_string($_POST['mb_email']) ? $_POST['mb_email'] : '';

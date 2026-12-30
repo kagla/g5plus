@@ -25,7 +25,7 @@ $install_library_checks = array(
         'name' => 'GD',
         'required' => true,
         'ok' => extension_loaded('gd') && function_exists('gd_info'),
-        'message' => '자동등록방지 문자(기본 캡차)와 썸네일에 필요합니다.'
+        'message' => '썸네일과 숫자 그림 캡챠에 필요합니다.'
     ),
     array(
         'name' => 'mbstring',

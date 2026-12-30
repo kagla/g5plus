@@ -41,7 +41,7 @@ if (!$is_need_not_password) {
     if ($guard_state === 'captcha') {
         alert(empty($_POST['captcha_key']) && empty($_POST['g-recaptcha-response']) && empty($_POST['cf-turnstile-response'])
             ? '로그인을 여러 번 틀려 자동등록방지 확인이 필요합니다.'
-            : (G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.'), $guard_url);
+            : get_captcha_error(), $guard_url);
     }
     if ($guard_state === 'blocked')
         alert('로그인을 너무 많이 틀려 잠시 막았습니다.\\n잠시 후 다시 시도하거나 ID/PW 찾기를 이용해 주십시오.', $guard_url);

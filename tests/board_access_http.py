@@ -85,7 +85,7 @@ try:
     hash_code="define('_GNUBOARD_',true);require '"+str(site/'lib/pbkdf2.compat.php')+"';echo create_hash('guest-pass');"
     guesthash=subprocess.check_output(['php','-r',hash_code],text=True)
     account_hash=sql("SELECT mb_password FROM g5_member WHERE mb_id='admin'")
-    sql("UPDATE g5_config SET cf_theme='',cf_email_use=0,cf_use_point=0,cf_delay_sec=0,cf_cert_use=1,cf_use_email_certify=0,cf_bbs_rewrite=0;"
+    sql("UPDATE g5_config SET cf_theme='',cf_captcha='kcaptcha',cf_email_use=0,cf_use_point=0,cf_delay_sec=0,cf_cert_use=1,cf_use_email_certify=0,cf_bbs_rewrite=0;"
         "UPDATE g5_board SET bo_use_secret=1,bo_read_level=1,bo_write_level=1,bo_reply_level=1,bo_comment_level=1,bo_write_point=0,bo_comment_point=0,bo_read_point=0,bo_download_point=0,bo_count_modify=0,bo_use_captcha=0,bo_use_cert='',bo_use_email=0 WHERE bo_table='free';")
     for who in ['owner','other','groupadmin','boardadmin']:
         sql(f"INSERT INTO g5_member SET mb_id='{who}',mb_password='{account_hash}',mb_name='{who}',mb_nick='{who}',mb_email='{who}@example.invalid',mb_level=2,mb_point=10000,mb_datetime=NOW(),mb_today_login=NOW(),mb_email_certify=NOW();")

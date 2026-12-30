@@ -12,7 +12,7 @@ if ($w == '')
     if (!$is_member) {
         include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
         if (!chk_captcha())
-            alert('자동등록방지 숫자가 틀렸습니다.');
+            alert(get_captcha_error());
     }
 
     $po = sql_fetch(" select * from {$g5['poll_table']} where po_id = '{$po_id}' ");

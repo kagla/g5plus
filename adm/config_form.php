@@ -14,7 +14,7 @@ $config = g5_remove_unsupported_cert_config(sql_fetch($sql));
 // 새 설정은 g5_config_extra 에 있다. DB업그레이드 전이라 테이블이 없으면 false 이다.
 $config_extra = get_config_extra();
 if ($config_extra) $config += $config_extra;
-if (!$config['cf_captcha']) $config['cf_captcha'] = 'kcaptcha'; // 기본 캡챠
+if (!$config['cf_captcha']) $config['cf_captcha'] = 'clickcaptcha'; // 기본 캡챠
 $config += array('turnstile_site_key' => '', 'turnstile_secret_key' => '', 'smtp_host' => '', 'smtp_port' => '', 'smtp_secure' => 'ssl', 'smtp_user' => '', 'smtp_password' => '');
 require_once G5_LIB_PATH.'/abuse_rate.lib.php';
 $password_lost_policy = g5_password_lost_rate_policy();
@@ -180,12 +180,13 @@ $pg_anchor = '<ul class="anchor">
                         <th scope="row"><label for="cf_captcha">캡챠 선택<strong class="sound_only">필수</strong></label></th>
                         <td colspan="3">
                             <select name="cf_captcha" id="cf_captcha" required class="required">
-                                <option value="kcaptcha" data-help="그림에 보이는 숫자를 적습니다. 음성 정답이 자동으로 풀릴 수 있어 다른 캡챠를 권합니다." <?php echo get_selected($config['cf_captcha'], 'kcaptcha'); ?>>Kcaptcha</option>
+                                <option value="clickcaptcha" data-help="네모 칸을 한 번 누르면 확인됩니다. 가입이나 키가 필요 없습니다. 스팸이 많은 사이트에는 Turnstile을 권합니다." <?php echo get_selected($config['cf_captcha'], 'clickcaptcha'); ?>>한 번 누르기 (기본)</option>
+                                <option value="kcaptcha" data-help="그림에 보이는 숫자를 적습니다. 요즘 프로그램은 숫자를 읽을 수 있고, 그림을 볼 수 없는 분은 쓰지 못합니다." <?php echo get_selected($config['cf_captcha'], 'kcaptcha'); ?>>숫자 그림 (Kcaptcha)</option>
                                 <?php if ($config_extra !== false) { ?><option value="turnstile" data-help="Cloudflare에서 서비스합니다. 대부분 저절로 확인되고, 간혹 한 번 눌러야 합니다." <?php echo get_selected($config['cf_captcha'], 'turnstile'); ?>>Cloudflare Turnstile</option><?php } ?>
                                 <option value="recaptcha" data-help="구글에서 서비스합니다. 네모 칸을 한 번 누르면 확인됩니다." <?php echo get_selected($config['cf_captcha'], 'recaptcha'); ?>>reCAPTCHA V2</option>
                                 <option value="recaptcha_inv" data-help="구글에서 서비스합니다. 보이지 않게 확인하고, 간혹 퀴즈가 나옵니다." <?php echo get_selected($config['cf_captcha'], 'recaptcha_inv'); ?>>Invisible reCAPTCHA</option>
                             </select>
-                            <?php if ($config['cf_captcha'] && G5_CAPTCHA_DIR !== $config['cf_captcha']) echo help('<strong>고른 캡챠의 키가 비어 있어 지금은 Kcaptcha가 나옵니다.</strong>'); ?>
+                            <?php if ($config['cf_captcha'] && G5_CAPTCHA_DIR !== $config['cf_captcha']) echo help('<strong>고른 캡챠의 키가 비어 있어 지금은 한 번 누르는 캡챠가 나옵니다.</strong>'); ?>
                             <span class="frm_info" id="captcha_help"></span>
                         </td>
                     </tr>

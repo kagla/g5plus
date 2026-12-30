@@ -27,7 +27,7 @@ if (!$au_menu || !isset($assignable_auth_menu[$au_menu])) {
 require_once G5_CAPTCHA_PATH . '/captcha.lib.php';
 
 if (!chk_captcha()) {
-    alert('자동등록방지 숫자가 틀렸습니다.');
+    alert(get_captcha_error());
 }
 
 $sql = " insert into {$g5['auth_table']}

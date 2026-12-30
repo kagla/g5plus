@@ -30,7 +30,7 @@ if ($recipient && $recipient[0] === 'm') {
 $to = get_email_address($to);
 
 if (!chk_captcha()) {
-    alert('자동등록방지 숫자가 틀렸습니다.');
+    alert(get_captcha_error());
 }
 
 if (!get_email_address($to) || !preg_match("/([0-9a-zA-Z_-]+)@([0-9a-zA-Z_-]+)\.([0-9a-zA-Z_-]+)/", $to)){

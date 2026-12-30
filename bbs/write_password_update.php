@@ -45,7 +45,7 @@ if (!$rate_allowed) alert('요청이 많습니다. 잠시 후 다시 이용해 �
 
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
 if (!chk_captcha())
-    alert(G5_CAPTCHA_DIR === 'kcaptcha' ? '자동등록방지 숫자가 틀렸습니다.' : '자동등록방지 확인에 실패했습니다. 다시 시도해 주십시오.');
+    alert(get_captcha_error());
 $mail_base_url = g5_require_security_mail_url();
 
 $email = isset($_POST['wr_email']) && is_string($_POST['wr_email']) ? get_email_address(trim($_POST['wr_email'])) : '';
