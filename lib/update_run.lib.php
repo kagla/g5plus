@@ -11,6 +11,7 @@ require_once __DIR__ . '/update.lib.php';
 
 define('G5_UPDATE_SECONDS', 8);
 define('G5_UPDATE_KEY_HOURS', 2);
+define('G5_UPDATE_REVERTS', 2); // 되돌릴 수 있는 업데이트의 수
 define('G5_UPDATE_COOKIE', 'g5_update_key');
 
 // common.php 를 읽지 않은 요청에서도 인증서를 확인한다.
@@ -176,14 +177,49 @@ function g5_update_run_actions($actions)
 
 /* ------------------------------------------------------------------ 이전 버전으로 되돌리기 */
 
+// 되돌릴 수 있는 업데이트의 기록. 새것이 먼저이고 G5_UPDATE_REVERTS 개까지 남는다.
+function g5_update_previous_list()
+{
+    $saved = g5_update_run_load('previous.php');
+    return $saved && isset($saved['list']) && is_array($saved['list']) ? $saved['list'] : array();
+}
+
+// 끝난 업데이트를 기록에 더하거나, 되돌린 업데이트를 기록에서 뺀다. 남은 기록을 돌려준다.
+function g5_update_previous_save($state)
+{
+    $list = array();
+    $revert = !empty($state['revert']);
+    if (!$revert) {
+        $item = array('ended_at' => date('c'));
+        foreach (array('from', 'to', 'backup', 'actions', 'dirs', 'pending') as $name) $item[$name] = $state[$name];
+        $list[] = $item;
+    }
+    // 지금 버전에서 이어지는 기록만 남긴다. DB가 바뀐 업데이트보다 앞의 기록은 쓸 수 없다.
+    $at = $revert ? $state['to'] : ($state['pending'] ? '' : $state['from']);
+    foreach (g5_update_previous_list() as $item) {
+        if ($at === '' || count($list) >= G5_UPDATE_REVERTS || $item['to'] !== $at) continue;
+        $list[] = $item;
+        $at = $item['pending'] ? '' : $item['from'];
+    }
+    if ($list) g5_update_run_save(array('format' => 1, 'step' => 'previous', 'list' => $list), 'previous.php');
+    else @unlink(G5_DATA_PATH . '/update/previous.php');
+    return $list;
+}
+
 /**
  * 바로 전 버전의 정보. 지금 버전으로 올린 업데이트의 기록이 없으면 null
  * problem 은 되돌릴 수 없는 이유: db(DB도 바뀜), backup(백업 파일이 없음)
  */
 function g5_update_previous()
 {
-    $previous = g5_update_run_load('previous.php');
-    if (!$previous || $previous['to'] !== G5_RESPONSIVE_VER || $previous['from'] === $previous['to']) return null;
+    $previous = null;
+    foreach (g5_update_previous_list() as $item) {
+        if ($item['to'] === G5_RESPONSIVE_VER && $item['from'] !== $item['to']) {
+            $previous = $item;
+            break;
+        }
+    }
+    if (!$previous) return null;
     $previous['problem'] = $previous['pending'] ? 'db' : (is_file(G5_DATA_PATH . '/update/' . basename($previous['backup'])) ? '' : 'backup');
     return $previous;
 }
@@ -407,14 +443,9 @@ function g5_update_run_close($state, $result)
     $dir = G5_DATA_PATH . '/update/';
     g5_update_log($state, $result);
     $touched = $state['touched'];
-    // 업데이트가 끝나면 다음에 되돌릴 수 있게 한 일을 적어 둔다. 되돌린 뒤에는 한 번 더 내려가지 않는다.
-    if ($result === 'done' && !empty($state['revert'])) {
-        @unlink($dir . 'previous.php');
-    } elseif ($result === 'done') {
-        $previous = array('step' => 'previous', 'ended_at' => date('c'));
-        foreach (array('format', 'from', 'to', 'backup', 'actions', 'dirs', 'pending') as $name) $previous[$name] = $state[$name];
-        g5_update_run_save($previous, 'previous.php');
-    }
+    // 되돌릴 때 쓸 백업과 방금 만든 백업만 남긴다.
+    $backups = array($state['backup']);
+    if ($result === 'done') foreach (g5_update_previous_save($state) as $item) $backups[] = basename($item['backup']);
     $counts = array('replace' => 0, 'add' => 0, 'delete' => 0);
     foreach ($state['actions'] as $action) {
         if ($action['path'] !== 'release/files.json') $counts[$action['do']]++;
@@ -424,10 +455,7 @@ function g5_update_run_close($state, $result)
     @unlink($dir . $state['package']);
     @unlink($dir . 'run-release.json');
     if (!$touched) @unlink($dir . $state['backup']);
-    // 백업은 최근 두 개만 남긴다.
-    $backups = (array) glob($dir . 'backup-*.zip');
-    usort($backups, function ($a, $b) { return filemtime($b) - filemtime($a); });
-    if ($result === 'done') foreach (array_slice($backups, 2) as $old) @unlink($old);
+    if ($result === 'done') foreach ((array) glob($dir . 'backup-*.zip') as $file) if (!in_array(basename($file), $backups, true)) @unlink($file);
     if (!@unlink($dir . 'state.php')) throw new Exception('진행 상태를 지우지 못했습니다.');
     $state['step'] = $result;
     return $state;
