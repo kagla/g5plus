@@ -52,7 +52,7 @@ $result = sql_query($sql);
             $image = get_it_image($row['it_id'], 50, 50);
 
             // 상품의 옵션정보
-            $sql = " select ct_id, it_id, ct_price, ct_qty, ct_option, ct_status, cp_price, ct_send_cost, io_type, io_price
+            $sql = " select ct_id, it_id, ct_price, ct_qty, ct_option, ct_status, cp_price, ct_send_cost, io_type, io_id, io_price
                         from {$g5['g5_shop_cart_table']}
                         where od_id = '$od_id'
                           and it_id = '{$row['it_id']}'
@@ -112,7 +112,7 @@ $result = sql_query($sql);
                 </td>
                 <?php } ?>
                 <td class="td_itopt_tl">
-                    <?php echo get_text($opt['ct_option']); ?>
+                    <?php echo get_cart_option_badge($opt['io_type'], $opt['io_id']).get_text($opt['ct_option']); ?>
                 </td>
                 <td class="td_mngsmall"><?php echo $opt['ct_status']; ?></td>
                 <td class="td_cntsmall"><?php echo $opt['ct_qty']; ?></td>

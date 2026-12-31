@@ -1344,6 +1344,21 @@ function get_cart_option_label($io_type, $io_id)
     return $io_id !== '' ? '선택옵션' : '';
 }
 
+// 옵션 앞에 붙이는 이름표. 관리자 화면의 모양은 adm/css/admin.css 에 있고, 메일에는 CSS 파일이 없으므로 모양을 함께 적는다.
+function get_cart_option_badge($io_type, $io_id, $is_mail=false)
+{
+    $label = get_cart_option_label($io_type, $io_id);
+    if($label === '')
+        return '';
+
+    if($is_mail)
+        $attr = 'style="display:inline-block;margin-right:4px;padding:2px 6px;border-radius:4px;font-size:12px;'.($io_type ? 'background:#eceef1;color:#4b5563' : 'background:#e8f0fe;color:#1a56c4').'"';
+    else
+        $attr = 'class="opt_label'.($io_type ? ' opt_label_add' : '').'"';
+
+    return '<span '.$attr.'>'.$label.'</span> ';
+}
+
 function print_item_options($it_id, $cart_id)
 {
     global $g5;

@@ -222,7 +222,7 @@ $pg_anchor = '<ul class="anchor">
             $image = get_it_image($row['it_id'], 50, 50);
 
             // 상품의 옵션정보
-            $sql = " select ct_id, it_id, ct_price, ct_point, ct_qty, ct_option, ct_status, cp_price, ct_stock_use, ct_point_use, ct_send_cost, io_type, io_price $sql_common and it_id = '{$row['it_id']}' order by io_type asc, ct_id asc ";
+            $sql = " select ct_id, it_id, ct_price, ct_point, ct_qty, ct_option, ct_status, cp_price, ct_stock_use, ct_point_use, ct_send_cost, io_type, io_id, io_price $sql_common and it_id = '{$row['it_id']}' order by io_type asc, ct_id asc ";
             $res = sql_query($sql);
             $rowspan = sql_num_rows($res);
 
@@ -274,7 +274,7 @@ $pg_anchor = '<ul class="anchor">
                     <?php if(isset($od['od_tax_flag']) && $od['od_tax_flag'] && $row['ct_notax']) echo '[비과세상품]'; ?>
                 </td>
                 <?php } ?>
-                <td><?php echo get_text($opt['ct_option']); ?></td>
+                <td><?php echo get_cart_option_badge($opt['io_type'], $opt['io_id']).get_text($opt['ct_option']); ?></td>
                 <td class="td_mngsmall"><?php echo $opt['ct_status']; ?></td>
                 <td class="td_num"><?php echo number_format($opt['ct_qty']); ?></td>
                 <td class="td_num"><?php echo number_format($opt_price); ?></td>

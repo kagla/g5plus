@@ -398,7 +398,7 @@ if (sql_num_rows($result) == 0)
                 if($row2['io_price'] >= 0)
                     $price_plus = '+';
 
-                $it_name = "$it_name ({$row2['ct_option']} ".$price_plus.display_price($row2['io_price']).")";
+                $it_name = $it_name.' ('.ltrim(get_cart_option_label($row2['io_type'], $row2['io_id'])." {$row2['ct_option']} ").$price_plus.display_price($row2['io_price']).")";
 
                 if($save_it_id != $row2['it_id']) {
                     switch($row2['ct_send_cost'])

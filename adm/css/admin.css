@@ -670,6 +670,8 @@ ul.de_pg_tab li.tab-current a {border-color:var(--pg);background:var(--pg-soft);
 
 /* 주문 */
 #sodr_list .td_name, #inorderlist .td_name {text-align:center !important}
+.opt_label {display:inline-block;margin-right:2px;padding:1px 6px;border-radius:4px;background:var(--primary-soft);color:var(--link);font-size:12px;line-height:1.6;white-space:nowrap}
+.opt_label_add {background:var(--surface-2);color:var(--text-2)}
 #sodr_list .list_escrow {display:block;color:var(--ok)}
 #sodr_list .list_test {display:block;color:var(--link)}
 #sodr_list .odrpay {max-width:50px}

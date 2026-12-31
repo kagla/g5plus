@@ -25,7 +25,7 @@ if ($od_send_mail)
     for ($j=0; $ct=sql_fetch_array($result); $j++) {
         $cart_list[$j]['it_id']   = $ct['it_id'];
         $cart_list[$j]['it_name'] = $ct['it_name'];
-        $cart_list[$j]['it_opt']  = $ct['ct_option'];
+        $cart_list[$j]['it_opt']  = get_cart_option_badge($ct['io_type'], $ct['io_id'], true).$ct['ct_option'];
 
         $ct_status = $ct['ct_status'];
         if ($ct_status == "준비") {
