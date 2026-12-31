@@ -117,7 +117,8 @@ switch($od['od_pg']) {
         $tran_cd = '00200000';
         $cancel_msg = iconv_euckr('쇼핑몰 운영자 승인 취소');
         $cust_ip = $_SERVER['REMOTE_ADDR'];
-        $bSucc_mod_type = "STSC";
+        // 입금 전 에스크로 가상계좌는 발급취소(STE5)로 닫는다.
+        $bSucc_mod_type = !empty($od['od_escrow']) && $od['od_settle_case'] === '가상계좌' ? "STE5" : "STSC";
 
         $c_PayPlus->mf_set_modx_data( "tno",      $tno                         );  // KCP 원거래 거래번호
         $c_PayPlus->mf_set_modx_data( "mod_type", $bSucc_mod_type              );  // 원거래 변경 요청 종류
