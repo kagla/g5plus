@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/g5plus/logo-wide-dark.svg">
-  <img src="img/g5plus/logo-wide.svg" alt="G5 Plus" width="280">
+  <img src="img/g5plus/logo-wide.svg" alt="G5 Plus" width="296">
 </picture>
 
 # 그누5플러스 (G5 Plus)
