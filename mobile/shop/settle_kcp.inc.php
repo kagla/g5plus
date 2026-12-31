@@ -25,6 +25,7 @@ $g_conf_log_dir   = '/home100/kcp'; // 존재하지 않는 경로를 입력하�
 if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
 {
     $g_conf_key_dir   = G5_SHOP_PATH.'/kcp/bin/pub.key';
+    $g_conf_log_dir   = 'NUL'; // 윈도우 모듈은 없는 경로를 직접 만들어 로그를 남기므로 빈 장치를 적는다.
 }
 
 if ($default['de_card_test']) {

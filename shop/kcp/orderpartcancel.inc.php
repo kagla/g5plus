@@ -13,11 +13,11 @@ $g_conf_site_cd   = $default['de_kcp_mid'];
 $g_conf_site_key  = $default['de_kcp_site_key'];
 $g_conf_home_dir  = G5_SHOP_PATH.'/kcp';
 $g_conf_key_dir   = '';
-$g_conf_log_dir   = '';
+$g_conf_log_dir   = '/home100/kcp'; // 로그 파일이 생기지 않도록 한다. (shop/settle_kcp.inc.php)
 if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
 {
     $g_conf_key_dir   = G5_SHOP_PATH.'/kcp/bin/pub.key';
-    $g_conf_log_dir   = G5_SHOP_PATH.'/kcp/log';
+    $g_conf_log_dir   = 'NUL';
 }
 
 if (preg_match("/^T000/", $g_conf_site_cd) || $default['de_card_test']) {
