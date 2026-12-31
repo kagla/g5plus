@@ -435,15 +435,28 @@ $current_class = $current && $current['withdrawn'] ? ' is_bad' : ($latest && !$n
 <p class="upd_note upd_fail" role="alert">지금 쓰는 <?php echo G5_RESPONSIVE_VER; ?> 버전은 배포를 취소한 버전입니다. 새 버전으로 올려 주세요.</p>
 <?php } ?>
 
-<?php if ($latest) { ?>
+<?php
+if ($latest) {
+    // 한 쪽에 10개씩 보여 준다. 처음에는 그 쪽에서 가장 새 버전을 골라 두고, 고를 버전이 없는 쪽이면 단추를 내지 않는다.
+    $total_page = (int) ceil(count($latest['history']) / 10);
+    $page = min(max(1, (int) $page), $total_page);
+    $rows = array_slice($latest['history'], ($page - 1) * 10, 10);
+    $picked = '';
+    foreach ($rows as $row) {
+        if (isset($newer[$row['version']])) {
+            $picked = $row['version'];
+            break;
+        }
+    }
+?>
 <form method="get" action="<?php echo $page_url; ?>" id="fupdate">
 <table class="upd_table">
     <caption class="sound_only">버전 목록</caption>
     <thead><tr><th scope="col">버전</th><th scope="col">나온 날</th><th scope="col">바뀐 내용</th></tr></thead>
     <tbody>
-    <?php foreach ($latest['history'] as $row) { $can = isset($newer[$row['version']]); ?>
+    <?php foreach ($rows as $row) { $can = isset($newer[$row['version']]); ?>
     <tr<?php echo $can ? '' : ' class="off"'; ?>>
-        <td><?php if ($can) { ?><label><input type="radio" name="version" value="<?php echo $row['version']; ?>"<?php echo key($newer) === $row['version'] ? ' checked' : ''; ?>> <?php echo $row['version']; ?></label><?php } else { echo '<span>' . $row['version'] . '</span>'; } ?></td>
+        <td><?php if ($can) { ?><label><input type="radio" name="version" value="<?php echo $row['version']; ?>"<?php echo $picked === $row['version'] ? ' checked' : ''; ?>> <?php echo $row['version']; ?></label><?php } else { echo '<span>' . $row['version'] . '</span>'; } ?></td>
         <td><?php echo update_h(substr($row['released_at'], 0, 10)); ?></td>
         <td>
             <?php if ($row['version'] === G5_RESPONSIVE_VER) { ?><strong>사용 중</strong><?php } ?>
@@ -455,9 +468,10 @@ $current_class = $current && $current['withdrawn'] ? ' is_bad' : ($latest && !$n
     <?php } ?>
     </tbody>
 </table>
+<?php echo get_paging($config['cf_write_pages'], $page, $total_page, '?'); ?>
 <div class="btn_save">
-    <p class="upd_msg"><?php echo $newer ? '다음 화면은 확인만 합니다. 사이트는 바뀌지 않습니다.' : '최신 버전을 쓰고 있습니다.'; ?></p>
-    <?php if ($newer) { ?><button type="submit" class="btn_submit"><span id="upd_pick"><?php echo key($newer); ?></span> 확인하기</button><?php } ?>
+    <p class="upd_msg"><?php echo $picked !== '' ? '다음 화면은 확인만 합니다. 사이트는 바뀌지 않습니다.' : ($newer ? '올릴 수 있는 새 버전은 앞쪽에 있습니다.' : '최신 버전을 쓰고 있습니다.'); ?></p>
+    <?php if ($picked !== '') { ?><button type="submit" class="btn_submit"><span id="upd_pick"><?php echo $picked; ?></span> 확인하기</button><?php } ?>
 </div>
 </form>
 <script>
