@@ -243,8 +243,8 @@ var order_people = {
 
         if (typeof(f.od_pwd) != "undefined") {
             clear_field(f.od_pwd);
-            if (f.od_pwd.value.length < 8 || f.od_pwd.value.search(/([^A-Za-z0-9]+)/) != -1)
-                error_field(f.od_pwd, "주문 조회 비밀번호를 영문과 숫자로 8자리 이상 입력해 주세요.");
+            if (f.od_pwd.value.length < 8)
+                error_field(f.od_pwd, "주문 조회 비밀번호를 8글자 이상 입력해 주세요.");
         }
 
         this.sync();

@@ -264,7 +264,7 @@ jQuery(function($){
                 supply_add = true;
             }
 
-            $("select.it_supply").val(value).attr("selected", "selected").trigger("change");
+            $("select.it_supply").eq($("select.it_side_supply").index(this)).val(value).attr("selected", "selected").trigger("change");
         }
     });
 

@@ -387,7 +387,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .sct_li .sct_txt {font-size:15px}
 .shop_icon {margin:0 2px 2px 0;padding:0 6px;border:0;border-radius:6px;background:color-mix(in srgb, currentColor 10%, transparent);font-weight:500;line-height:20px}
 .sct_ct, #ssch_cate {margin-bottom:4px;padding:0;border:0}
-.sct_ct .sct_ct_here {background:var(--ink);color:var(--on-ink) !important}
+.sct_ct .sct_ct_here {background:var(--ink) !important;color:var(--on-ink) !important}
 #sct_sortlst, #ssch_sort_all, #ssch_frm .ssch_option {border-bottom:0}
 #ssch_frm {border-top:0}
 #ssch_frm .ssch_option {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0 4px 12px}

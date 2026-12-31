@@ -82,7 +82,7 @@ if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
             $error = '<p class="sct_nofile">'.$list_file.' 파일을 찾을 수 없습니다.<br>관리자에게 알려주시면 감사하겠습니다.</p>';
         }
 
-        if ($i==0)
+        if ($i==0 && isset($error))
         {
             echo '<div>'.$error.'</div>';
         }

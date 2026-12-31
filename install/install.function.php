@@ -43,7 +43,8 @@ if( ! function_exists('safe_install_string_check') ){
             die($msg);
         }
 
-        return array_map_deep('stripslashes', $str);
+        // 비밀번호의 역슬래시가 빠지면 접속할 수 없으므로 입력한 그대로 쓴다.
+        return $str;
     }
 }
 
