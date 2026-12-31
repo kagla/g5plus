@@ -14,6 +14,7 @@ try {
 // 세션 초기화
 set_session('P_TID',  '');
 set_session('P_AMT',  '');
+set_session('P_TYPE', '');
 set_session('P_HASH', '');
 
 $oid  = isset($_REQUEST['P_NOTI']) && is_string($_REQUEST['P_NOTI']) ? preg_replace('/[^A-Za-z0-9\-_]/', '', $_REQUEST['P_NOTI']) : '';

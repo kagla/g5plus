@@ -39,7 +39,7 @@ if (isset($ori_config['cf_password_lost_policy']) && (isset($_POST['password_los
     $password_lost_policy_sql = ", cf_password_lost_policy = '".sql_real_escape_string(json_encode($normalized_policy))."'";
 }
 
-// 문자 업체(알리고·비즈뿌리오) 계정. 아래에서 g5_config_extra 에 저장한다.
+// 문자 업체(알리고·비즈뿌리오·솔라피) 계정. 아래에서 g5_config_extra 에 저장한다.
 include_once(G5_LIB_PATH.'/sms.lib.php');
 $sms_config = g5_sms_admin_config_values();
 

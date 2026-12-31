@@ -24,6 +24,16 @@ $sms_provider_row['any'] = 'data-when="cf_sms_use='.implode(',', array_keys(g5_s
             <option value="<?php echo $sms_provider_key; ?>" <?php echo get_selected($sms_provider_selected, $sms_provider_key); ?>><?php echo get_text($sms_provider_label); ?></option>
             <?php } ?>
         </select>
+        <?php
+        foreach (g5_sms_api_providers() as $sms_provider_key => $sms_provider_label) {
+            $sms_provider_def = g5_sms_provider($sms_provider_key);
+            $sms_provider_signup = isset($sms_provider_def['signup_url']) && is_string($sms_provider_def['signup_url']) ? $sms_provider_def['signup_url'] : '';
+            if (!preg_match('#^https?://#i', $sms_provider_signup)) {
+                continue;
+            }
+        ?>
+        <a href="<?php echo get_sanitize_input($sms_provider_signup); ?>" target="_blank" rel="noopener" class="btn_frmline" data-when="cf_sms_use=<?php echo $sms_provider_key; ?>"<?php echo $sms_provider_selected === $sms_provider_key ? '' : ' hidden'; ?>><?php echo get_text($sms_provider_label); ?> 가입하기</a>
+        <?php } ?>
     </td>
 </tr>
 <tr <?php echo $sms_provider_row['any']; ?>>

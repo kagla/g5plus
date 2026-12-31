@@ -5462,11 +5462,12 @@ function get_head_title($title){
  *
  * 문자 업체는 업체 정의 배열로 등록한다. 공통 코드(발송·관리자 화면·설정 저장·알림톡)는 등록된 업체만 보고 동작하므로
  * 새 업체는 extend/ 파일에서 g5_sms_register_provider()를 호출해 붙인다(docs/sms-provider.md).
- * 알리고·비즈뿌리오도 같은 형식으로 g5_sms_builtin_providers()에 정의되어 있다.
+ * 알리고·비즈뿌리오·솔라피도 같은 형식으로 g5_sms_builtin_providers()에 정의되어 있다.
  *
  * 업체 정의 키
  * - name(필수): 관리자 화면에 보일 이름
  * - send(필수): function($recv, $send, $message, $options) 발송 함수. 반환값은 g5_sms_send()와 같은 배열
+ * - signup_url: 관리자 설정 화면에 [가입하기] 버튼으로 보여 줄 업체 가입·안내 페이지 주소(http, https)
  * - file: 함수를 부르기 전에 include_once할 파일
  * - fields: 계정 설정 항목. 항목 이름 => array('label', 'type'(text|password), 'help', 'required', 'maxlength')
  *           값은 g5_config_extra 의 cf_sms_provider_config(JSON)에 업체별로 저장되며 g5_sms_provider_config()로 읽는다.
@@ -5492,6 +5493,7 @@ function g5_sms_builtin_providers()
     return array(
         'aligo' => array(
             'name' => '알리고',
+            'signup_url' => 'https://smartsms.aligo.in/',
             'file' => G5_LIB_PATH.'/sms.lib.php',
             'send' => 'aligo_send',
             'is_configured' => 'aligo_is_configured',
@@ -5507,6 +5509,7 @@ function g5_sms_builtin_providers()
         ),
         'bizppurio' => array(
             'name' => '비즈뿌리오',
+            'signup_url' => 'https://sir.kr/services/message/bizppurio',
             'file' => G5_LIB_PATH.'/sms.lib.php',
             'send' => 'bizppurio_send',
             'is_configured' => 'bizppurio_is_configured',
@@ -5516,6 +5519,25 @@ function g5_sms_builtin_providers()
             'alimtalk' => true,
             'booking_check' => 'bizppurio_booking_check',
             'remain' => 'bizppurio_remain_text',
+        ),
+        'solapi' => array(
+            'name' => '솔라피',
+            'signup_url' => 'https://solapi.com/',
+            'file' => G5_LIB_PATH.'/sms.lib.php',
+            'send' => 'solapi_send',
+            'is_configured' => 'solapi_is_configured',
+            'fields' => array(
+                'api_key' => array('label' => '솔라피 API Key', 'type' => 'text', 'required' => true, 'maxlength' => 100,
+                    'help' => '솔라피 콘솔의 [개발] > [API Key]에서 만든 API Key를 입력합니다. 문자 발송 외에 알림톡은 kakao:read, 잔액 표시는 cash:read 권한이 필요합니다. 발신번호는 솔라피에 사전 등록된 번호여야 합니다.'),
+                'api_secret' => array('label' => '솔라피 API Secret', 'type' => 'password', 'required' => true, 'maxlength' => 255,
+                    'help' => 'API Key와 함께 발급된 API Secret을 입력합니다.'),
+            ),
+            'success_code' => '2000',
+            'alimtalk' => true,
+            'button_types' => array('WL', 'AL', 'DS', 'BK', 'MD', 'BC', 'BT', 'AC'),
+            'remain' => 'solapi_remain_text',
+            'alimtalk_profiles' => 'solapi_alimtalk_profiles',
+            'alimtalk_templates' => 'solapi_alimtalk_remote_templates',
         ),
     );
 }

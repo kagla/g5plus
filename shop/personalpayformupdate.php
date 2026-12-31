@@ -201,7 +201,7 @@ if($pg_method_error || (int)$pp['pp_price'] !== (int)$pg_price) {
     }
 
     if($pg_method_error)
-        alert('고른 결제수단과 실제 결제수단이 달라 결제를 취소했습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id']);
+        alert('고른 결제수단과 실제 결제수단이 달라 결제를 취소했습니다. 다시 결제해 주십시오.'.($pg_paid_method === '가상계좌' ? '\\n발급된 가상계좌에는 입금하지 마십시오.' : ''), G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id']);
     die("Receipt Amount Error");
 }
 

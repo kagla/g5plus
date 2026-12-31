@@ -17,6 +17,7 @@ $session_tno = (string) get_session('P_TID');
 if ($session_tno === '' || inicis_tno_is_used($session_tno)) {
     set_session('P_TID',  '');
     set_session('P_AMT',  '');
+    set_session('P_TYPE', '');
     set_session('P_HASH', '');
     alert('이미 처리된 결제 정보입니다. 주문내역을 확인해 주십시오.', G5_SHOP_URL);
 }
@@ -26,7 +27,7 @@ $tno             = get_session('P_TID');
 $amount          = get_session('P_AMT');
 $app_time        = isset($_POST['P_AUTH_DT']) ? $_POST['P_AUTH_DT'] : '';
 // 결제수단은 요청값이 아니라 승인 응답을 받을 때 세션에 적어 둔 값을 쓴다.
-$pay_method      = (string) get_session('P_TYPE');
+$pay_method      = strtoupper((string) get_session('P_TYPE'));
 $pay_type        = isset($PAY_METHOD[$pay_method]) ? $PAY_METHOD[$pay_method] : '';
 $pg_paid_method  = $pay_type;
 $depositor       = isset($_POST['P_UNAME']) ? $_POST['P_UNAME'] : '';

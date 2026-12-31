@@ -63,6 +63,7 @@ foreach (array('lg', 'toss', 'inicis', 'nicepay', 'kcp') as $dir) @rmdir($shop.'
 foreach (array('shop/orderformupdate.php', 'mobile/shop/orderformupdate.php') as $path) {
     $source = file_get_contents($root.'/'.$path);
     ok(substr_count($source, "include G5_SHOP_PATH.'/cancel_pg.inc.php';") === 7, $path.' 취소 호출 7곳');
+    ok(preg_match("/\\\$cancel_msg = '결제수단 불일치';\s+include G5_SHOP_PATH\.'\/cancel_pg\.inc\.php';/", $source) === 1, $path.' 결제수단 불일치 취소');
 }
 // 4. 개인결제 처리의 PG별 취소 분기에는 모두 토스가 있다(PC·모바일 각 3곳).
 foreach (array('shop/personalpayformupdate.php', 'mobile/shop/personalpayformupdate.php') as $path) {

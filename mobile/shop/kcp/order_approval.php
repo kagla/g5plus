@@ -6,6 +6,7 @@
         include(G5_MSHOP_PATH.'/kcp/rest_register.php');
         exit;
     }
+    include_once(G5_LIB_PATH.'/kcp_tls.lib.php');
     // SOAP 모듈이 없으면 아래 라이브러리에서 멈춰 빈 알림만 뜨므로 까닭을 알려준다. (답은 쉼표로 나눈다)
     if (!class_exists('SoapClient')) {
         exit('95XX,,,결제를 시작하지 못했습니다. 서버에 PHP SOAP 모듈이 필요합니다.');
@@ -57,5 +58,5 @@
     }
     catch (SoapFault $ex )
     {
-        printf( "%s,%s,%s,%s", "95XX", "", "", "연동 오류 (PHP SOAP 모듈 설치 필요)" );
+        printf( "%s,%s,%s,%s", "95XX", "", "", kcp_soap_fault_message($ex->faultcode, $ex->getMessage()) );
     }

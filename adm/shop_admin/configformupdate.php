@@ -186,7 +186,7 @@ $check_sanitize_keys = array(
 'de_sms_use5',                  //SMS 상품배송시 고객님께 발송
 );
 
-// 문자 업체(알리고·비즈뿌리오) 계정. 아래에서 g5_config_extra 에 저장한다. SMS 업체 값 검사가 아래 변수 추출보다 먼저 와야 한다.
+// 문자 업체(알리고·비즈뿌리오·솔라피) 계정. 아래에서 g5_config_extra 에 저장한다. SMS 업체 값 검사가 아래 변수 추출보다 먼저 와야 한다.
 include_once(G5_LIB_PATH.'/sms.lib.php');
 $sms_config = g5_sms_admin_config_values();
 
