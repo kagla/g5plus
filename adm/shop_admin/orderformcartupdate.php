@@ -382,6 +382,7 @@ if (in_array($ct_status, $status_cancel)) {
         $pg_res_cd = '';
         $pg_res_msg = '';
         $pg_cancel_log = '';
+        $pg_cancel_fail = array();
 
         // PG 신용카드 결제 취소일 때
         if($pg_cancel == 1) {
@@ -389,6 +390,7 @@ if (in_array($ct_status, $status_cancel)) {
             $od = sql_fetch($sql);
 
             if ((string)$od['od_tno'] !== '' && is_cancel_shop_pg_order($od)) {
+                define('G5_TOSS_CANCEL_RETURN', true); // 거절돼도 멈추지 않고 돌아오게 한다. (shop/toss/toss_cancel.php)
                 include G5_ADMIN_PATH.'/shop_admin/orderpgcancel.inc.php';
 
                 // PG 취소요청 성공했으면. 오류 번호 없이 글만 있으면 답을 받지 못한 것이므로 환불로 기록하지 않는다.
@@ -398,6 +400,9 @@ if (in_array($ct_status, $status_cancel)) {
                                 set od_refund_price = '{$od['od_receipt_price']}'
                                 where od_id = '$od_id' ";
                     sql_query($sql);
+                } else {
+                    $pg_cancel_fail = shop_pg_cancel_fail_message($od, $pg_res_cd, $pg_res_msg);
+                    $pg_cancel_log = ' '.$pg_cancel_fail['log'];
                 }
             }
         }
@@ -459,9 +464,9 @@ $url = "./orderform.php?od_id=$od_id&amp;$qstr";
 if ($inicis_pro_order_lock !== '')
     inicis_pro_unlock($inicis_pro_order_lock);
 
-// 신용카드 취소 때 오류가 있으면 알림
-if($pg_cancel == 1 && $cancel_change && $pg_res_msg) {
-    alert('오류코드 : '.$pg_res_cd.' 오류내용 : '.$pg_res_msg, $url);
+// 결제사에서 취소하지 못했으면 알림
+if($pg_cancel == 1 && $cancel_change && $pg_cancel_fail) {
+    alert($pg_cancel_fail['text'], $url);
 } else {
     // 1.06.06
     $od = sql_fetch(" select od_receipt_point from {$g5['g5_shop_order_table']} where od_id = '$od_id' ");

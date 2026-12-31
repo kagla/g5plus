@@ -256,6 +256,41 @@ function pg_setting_check($is_print=false){
 	}
 }
 
+// 주문은 취소했지만 결제사의 취소가 되지 않았을 때 관리자에게 보일 안내와 처리 기록
+function shop_pg_cancel_fail_message($od, $code, $reason)
+{
+    $names = array('lg' => '토스페이먼츠(구버전)', 'toss' => '토스페이먼츠', 'inicis' => 'KG이니시스', 'nicepay' => '나이스페이', 'KAKAOPAY' => 'KG이니시스');
+    $pg = isset($names[$od['od_pg']]) ? $names[$od['od_pg']] : 'KCP';
+    $is_kcp = $pg === 'KCP';
+    $code = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)$code);
+    $is_vbank = $od['od_settle_case'] === '가상계좌' && !(int)$od['od_receipt_price'];
+    $what = $is_vbank ? '가상계좌' : '결제';
+    $check = $pg.' 상점관리자에서 ';
+
+    if ($is_vbank && (($is_kcp && $code === '8332') || ($od['od_pg'] === 'inicis' && strpos($reason, '기 취소') !== false))) {
+        // 이미 닫힌 계좌를 다시 닫은 것이므로 더 할 일이 없다.
+        $text = '주문을 취소했습니다. 가상계좌는 이미 닫혀 있습니다.';
+        $log = '가상계좌 이미 닫힘';
+    } else if ($code === '' || ($is_kcp && in_array($code, array('S203', 'S204', '9502', 'R999'), true))) {
+        // 답을 받지 못했으면 결제사에서는 취소됐을 수도 있다.
+        $text = '주문은 취소했지만 '.$pg.'의 '.$what.' 취소 결과를 확인하지 못했습니다.\\n\\n'.$check.($is_vbank ? '계좌가 닫혔는지' : '결제가 취소됐는지').' 확인해 주세요.';
+        $log = $what.' 취소 결과 확인 필요';
+    } else if ($is_vbank) {
+        $text = '주문은 취소했지만 '.$pg.' 가상계좌를 닫지 못했습니다.\\n고객이 이 계좌로 입금할 수 있습니다.\\n\\n'.$check.'직접 닫아 주세요.';
+        $log = '가상계좌 닫지 못함';
+    } else {
+        $text = '주문은 취소했지만 '.$pg.' 결제는 취소하지 못했습니다.\\n고객에게 아직 환불되지 않았습니다.\\n\\n'.$check.'직접 취소해 주세요.';
+        $log = '결제 취소 못함';
+    }
+
+    if ($is_kcp && $code === '8012')
+        $text .= '\\n\\nKCP에 이 쇼핑몰의 서버 IP가 등록되지 않아 거절됐습니다. KCP 파트너관리자의 기술관리센터 → 보안관리 → 서버IP 설정(결제)에서 등록하면 다음부터 취소됩니다.';
+
+    $text .= '\\n\\n'.$pg.' 응답: '.($code !== '' ? $code.' ' : '').$reason;
+
+    return array('text' => $text, 'log' => $log.($code !== '' ? '('.$code.')' : ''));
+}
+
 function is_cancel_shop_pg_order($od){
     global $default;
 
