@@ -48,7 +48,7 @@ if($od['od_pg'] == 'lg') {
 	            for($i=0; $row=sql_fetch_array($result); $i++) {
 	                $image = get_it_image($row['it_id'], 55, 55);
 	
-	                $sql = " select ct_id, it_name, ct_option, ct_qty, ct_price, ct_point, ct_status, io_type, io_price
+	                $sql = " select ct_id, it_name, ct_option, ct_qty, ct_price, ct_point, ct_status, io_type, io_id, io_price
 	                            from {$g5['g5_shop_cart_table']}
 	                            where od_id = '$od_id'
 	                              and it_id = '{$row['it_id']}'
@@ -103,7 +103,7 @@ if($od['od_pg'] == 'lg') {
 	                	<div class="sod_img"><?php echo $image; ?></div>
 	                	<div class="sod_name">
 		                	<a href="<?php echo shop_item_url($row['it_id']); ?>"><?php echo get_text(stripslashes($row['it_name'])); ?></a><br>
-		                	<div class="sod_opt"><?php echo get_text($opt['ct_option']); ?></div>
+		                	<div class="sod_opt"<?php if ($opt_label = get_cart_option_label($opt['io_type'], $opt['io_id'])) echo ' data-opt="'.$opt_label.'"'; ?>><?php echo get_text($opt['ct_option']); ?></div>
 	                	</div>
 	                </td>
 	                <td headers="th_itqty" class="td_mngsmall" data-label="총수량"><?php echo number_format($opt['ct_qty']); ?></td>

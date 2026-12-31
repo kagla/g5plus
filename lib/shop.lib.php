@@ -1335,11 +1335,20 @@ function get_item_option_order($it_id)
     return array_map('strval', array_keys($keys));
 }
 
+// 고른 옵션 앞에 붙이는 이름. 옵션이 없는 상품은 상품명이 옵션 자리에 들어 있으므로 붙이지 않는다.
+function get_cart_option_label($io_type, $io_id)
+{
+    if($io_type)
+        return '추가옵션';
+
+    return $io_id !== '' ? '선택옵션' : '';
+}
+
 function print_item_options($it_id, $cart_id)
 {
     global $g5;
 
-    $sql = " select ct_option, ct_qty, io_price
+    $sql = " select ct_option, ct_qty, io_price, io_type, io_id
                 from {$g5['g5_shop_cart_table']} where it_id = '$it_id' and od_id = '$cart_id' order by io_type asc, ct_id asc ";
     $result = sql_query($sql);
 
@@ -1350,7 +1359,8 @@ function print_item_options($it_id, $cart_id)
         $price_plus = '';
         if($row['io_price'] >= 0)
             $price_plus = '+';
-        $str .= '<li>'.get_text($row['ct_option']).' '.$row['ct_qty'].'개 ('.$price_plus.display_price($row['io_price']).')</li>'.PHP_EOL;
+        $label = get_cart_option_label($row['io_type'], $row['io_id']);
+        $str .= '<li'.($label ? ' data-opt="'.$label.'"' : '').'>'.get_text($row['ct_option']).' '.$row['ct_qty'].'개 ('.$price_plus.display_price($row['io_price']).')</li>'.PHP_EOL;
     }
 
     if($i > 0)

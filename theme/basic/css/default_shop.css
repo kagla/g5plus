@@ -178,7 +178,7 @@
 .sod_opt {margin:5px 0}
 .sod_opt ul {display:inline-block;margin:0;padding:0;list-style:none}
 .sod_opt li {color:var(--text);padding:3px 0;line-height:1.3em}
-.sod_opt li:before {content:"옵션";display:inline-block;margin:1px 5px 2px 0;padding:3px;border-radius:3px;background:var(--primary-soft);line-height:1em;color:var(--link)}
+.sod_opt li[data-opt]:before {content:attr(data-opt);display:inline-block;margin:1px 5px 2px 0;padding:3px;border-radius:3px;background:var(--primary-soft);line-height:1em;color:var(--link)}
 .sod_option_btn .mod_options {height:30px;margin:5px 0 0;padding:0 5px;border:1px solid var(--line);color:var(--text-2);background:var(--surface);border-radius:3px}
 .cp_btn {padding:0 10px;border:1px solid var(--line);color:var(--link);background:var(--surface);height:26px;border-radius:3px}
 .cp_cancel {padding:0 10px;border:1px solid var(--line);color:var(--text-2);background:var(--surface);height:26px;border-radius:3px}
@@ -441,7 +441,7 @@ box-shadow: 1px 2px 2px var(--shadow);}
 #sod_fin_list .td_prd {border-left:0;position:relative;padding-left:90px;min-height:100px}
 #sod_fin_list .sod_img {position:absolute;top:25px;left:20px}
 #sod_fin_list .sod_name a {font-weight:bold;line-height:1.5em}
-#sod_fin_list .sod_name .sod_opt:before {content:"옵션";display:inline-block;margin:1px 5px 2px 0;padding:3px;border-radius:3px;background:var(--primary-soft);line-height:1em;color:var(--link)}
+#sod_fin_list .sod_name .sod_opt[data-opt]:before {content:attr(data-opt);display:inline-block;margin:1px 5px 2px 0;padding:3px;border-radius:3px;background:var(--primary-soft);line-height:1em;color:var(--link)}
 #sod_fin_list #th_itst {width:80px}
 
 #sod_fin_view {border:1px solid var(--line)}

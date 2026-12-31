@@ -463,7 +463,8 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .btn_cart_del {padding:14px 0;border-bottom:0}
 .btn_cart_del button {height:36px;padding:0 14px}
 .sod_option_btn .mod_options {height:32px;padding:0 11px;font-size:13px}
-.sod_opt li:before, #sod_fin_list .sod_name .sod_opt:before {padding:3px 6px;border-radius:6px}
+.sod_opt li[data-opt]:before, #sod_fin_list .sod_name .sod_opt[data-opt]:before {padding:3px 6px;border-radius:6px}
+.sod_opt li[data-opt="추가옵션"]:before, #sod_fin_list .sod_name .sod_opt[data-opt="추가옵션"]:before {background:var(--surface-2);color:var(--text-2)}
 #sod_bsk #sod_bsk_tot {margin:16px 0 20px;padding:18px 0;border:0;border-radius:16px;background:var(--surface-2)}
 #sod_bsk #sod_bsk_tot ul {display:flex}
 #sod_bsk #sod_bsk_tot ul:after, #sod_bsk #sod_bsk_tot:after {display:none}
