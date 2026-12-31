@@ -51,18 +51,8 @@ else if ($is_admin == 'group') { // 그룹관리자
         alert('비밀번호가 틀립니다.');
 }
 
-$len = strlen($write['wr_comment_reply']);
-if ($len < 0) $len = 0;
-$comment_reply = substr($write['wr_comment_reply'], 0, $len);
-
-$sql = " select count(*) as cnt from {$write_table}
-            where wr_comment_reply like '{$comment_reply}%'
-            and wr_id <> '{$comment_id}'
-            and wr_parent = '{$write['wr_parent']}'
-            and wr_comment = '{$write['wr_comment']}'
-            and wr_is_comment = 1 ";
-$row = sql_fetch($sql);
-if ($row['cnt'] && !$is_admin)
+// 답글이 달린 첫 댓글은 지울 수 없다. 답글은 언제든 지울 수 있다.
+if ($write['wr_comment_reply'] === '' && !$is_admin && has_comment_reply($write_table, $write['wr_parent'], $write['wr_comment']))
     alert('이 코멘트와 관련된 답변코멘트가 존재하므로 삭제 할 수 없습니다.');
 
 // 코멘트 포인트 삭제

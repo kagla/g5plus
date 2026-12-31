@@ -1083,6 +1083,19 @@ function get_write($write_table, $wr_id, $is_cache=false)
     return $write;
 }
 
+// 첫 댓글에 답글이 달려 있는지 확인한다.
+function has_comment_reply($write_table, $wr_parent, $wr_comment)
+{
+    $row = sql_fetch(" select wr_id from $write_table
+                where wr_parent = '".(int) $wr_parent."'
+                and wr_comment = '".(int) $wr_comment."'
+                and wr_is_comment = 1
+                and wr_comment_reply <> ''
+                limit 1 ");
+
+    return !empty($row['wr_id']);
+}
+
 // 게시판의 다음글 번호를 얻는다.
 function get_next_num($table)
 {

@@ -164,7 +164,7 @@
 
 /* 댓글 */
 #bo_vc article {display:grid;grid-template-columns:128px minmax(0, 1fr) auto;gap:0 14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
-#bo_vc article.cmt_reply {padding-left:calc(var(--depth, 1) * 26px);background:var(--surface-2)}
+#bo_vc article.cmt_reply {padding-left:26px;background:var(--surface-2)}
 #bo_vc header {position:relative;color:var(--text-3);font-size:13px}
 #bo_vc header .profile_img {display:none}
 #bo_vc header .sv_wrap {display:inline-block}
@@ -175,6 +175,7 @@
 .cmt_contents p {word-break:keep-all;overflow-wrap:anywhere}
 .cmt_contents p a {text-decoration:underline;text-underline-offset:3px}
 .cmt_contents p a.s_cmt {color:var(--link)}
+.cmt_contents .cmt_to {color:var(--link);font-weight:600}
 .cmt_contents .fa-lock {margin-right:4px;color:var(--text-3)}
 .cmt_act {display:flex;gap:4px}
 .cmt_act a {display:block;padding:4px 6px;color:var(--text-3);font-size:14px}
@@ -354,7 +355,7 @@
 
     /* 댓글 */
     #bo_vc article {grid-template-columns:minmax(0, 1fr) auto;gap:3px 10px}
-    #bo_vc article.cmt_reply {padding-left:calc(min(var(--depth, 1), 4) * 14px);padding-right:4px}
+    #bo_vc article.cmt_reply {padding-left:14px;padding-right:4px}
     #bo_vc header {grid-column:1;grid-row:1}
     #bo_vc header time {display:inline;margin-left:4px}
     .cmt_act {grid-column:2;grid-row:1}

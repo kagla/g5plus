@@ -23,8 +23,11 @@ if ($member['mb_level'] >= $board['bo_comment_level'])
 
 // 코멘트 출력
 //$sql = " select * from {$write_table} where wr_parent = '{$wr_id}' and wr_is_comment = 1 order by wr_comment desc, wr_comment_reply ";
-$sql = " select * from $write_table where wr_parent = '$wr_id' and wr_is_comment = 1 order by wr_comment, wr_comment_reply ";
+$sql = " select * from $write_table where wr_parent = '$wr_id' and wr_is_comment = 1
+            order by wr_comment, (wr_comment_reply <> ''), wr_id ".($board['bo_reply_order'] ? '' : 'desc');
 $result = sql_query($sql);
+$comment_has_reply = array(); // 답글이 달린 댓글 묶음
+$comment_path = array();      // 예전에 여러 단계로 단 답글이 누구에게 쓴 것인지 찾는 데 쓴다.
 for ($i=0; $row=sql_fetch_array($result); $i++)
 {
     $list[$i] = $row;
@@ -91,23 +94,30 @@ for ($i=0; $row=sql_fetch_array($result); $i++)
             }
         }
 
-        if (strlen($row['wr_comment_reply']) < 5)
-            $list[$i]['is_reply'] = true;
+        $list[$i]['is_reply'] = true;
     }
 
-    // 05.05.22
-    // 답변있는 코멘트는 수정, 삭제 불가
-    if ($i > 0 && !$is_admin)
-    {
-        if ($row['wr_comment_reply'])
-        {
-            $tmp_comment_reply = substr($row['wr_comment_reply'], 0, strlen($row['wr_comment_reply']) - 1);
-            if ($tmp_comment_reply == $list[$i-1]['wr_comment_reply'])
-            {
-                $list[$i-1]['is_edit'] = false;
-                $list[$i-1]['is_del'] = false;
-            }
-        }
+    if ($row['wr_comment_reply'] !== '')
+        $comment_has_reply[$row['wr_comment']] = true;
+
+    // 지금 다는 답글은 모두 같은 표시를 쓰므로 가장 먼저 쓴 것이 예전 답글이다.
+    $path = $row['wr_comment'].'-'.$row['wr_comment_reply'];
+    if (!isset($comment_path[$path]) || $row['wr_id'] < $comment_path[$path]['wr_id'])
+        $comment_path[$path] = array('wr_id' => $row['wr_id'], 'wr_name' => $row['wr_name']);
+}
+
+for ($i=0; $i<count($list); $i++)
+{
+    // 답글이 달린 첫 댓글은 수정, 삭제 불가
+    if (!$is_admin && $list[$i]['wr_comment_reply'] === '' && isset($comment_has_reply[$list[$i]['wr_comment']]))
+        $list[$i]['is_edit'] = $list[$i]['is_del'] = false;
+
+    // 예전에 두 단계 넘게 단 답글은 본문에 @닉네임이 없으므로 받는 사람을 따로 알려 준다.
+    $list[$i]['reply_to'] = '';
+    if (strlen($list[$i]['wr_comment_reply']) > 1) {
+        $path = $list[$i]['wr_comment'].'-'.substr($list[$i]['wr_comment_reply'], 0, -1);
+        if (isset($comment_path[$path]) && $comment_path[$path]['wr_id'] < $list[$i]['wr_id'])
+            $list[$i]['reply_to'] = $comment_path[$path]['wr_name'];
     }
 }
 

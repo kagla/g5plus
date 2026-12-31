@@ -17,8 +17,13 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
     $cmt_amt = count($list);
     for ($i=0; $i<$cmt_amt; $i++) {
         $comment_id = $list[$i]['wr_id'];
-        $cmt_depth = strlen($list[$i]['wr_comment_reply']);
+        $is_cmt_reply = $list[$i]['wr_comment_reply'] !== '';
         $comment = $list[$i]['content'];
+        // 답글 맨 앞의 @닉네임을 눈에 띄게 한다.
+        if ($list[$i]['reply_to'] !== '')
+            $comment = '<span class="cmt_to">@'.get_text($list[$i]['reply_to']).'</span> '.$comment;
+        else if ($is_cmt_reply)
+            $comment = preg_replace('/^@[^\s<&]+/', '<span class="cmt_to">$0</span>', $comment);
         /*
         if (strstr($list[$i]['wr_option'], "secret")) {
             $str = $str;
@@ -29,9 +34,9 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
         $is_comment_reply_edit = ($list[$i]['is_reply'] || $list[$i]['is_edit'] || $list[$i]['is_del']) ? 1 : 0;
 	?>
 
-    <article id="c_<?php echo $comment_id ?>" <?php if ($cmt_depth) { ?>class="cmt_reply" style="--depth:<?php echo $cmt_depth ?>"<?php } ?>>
+    <article id="c_<?php echo $comment_id ?>" <?php if ($is_cmt_reply) { ?>class="cmt_reply" data-reply-to="<?php echo get_text($list[$i]['wr_name']) ?>"<?php } ?>>
         <header>
-            <h3 class="sound_only"><?php echo get_text($list[$i]['wr_name']); ?>님의 <?php if ($cmt_depth) { ?>댓글의 <?php } ?>댓글</h3>
+            <h3 class="sound_only"><?php echo get_text($list[$i]['wr_name']); ?>님의 <?php echo $is_cmt_reply ? '답글' : '댓글' ?></h3>
             <?php echo $list[$i]['name'] ?>
             <?php if ($view['mb_id'] && $view['mb_id'] === $list[$i]['mb_id']) { ?><span class="is_writer">글쓴이</span><?php } ?>
             <?php if ($is_ip_view) { ?>
@@ -199,6 +204,13 @@ function fviewcomment_submit(f)
     // 양쪽 공백 없애기
     var pattern = /(^\s*)|(\s*$)/g; // \s 공백 문자
     document.getElementById('wr_content').value = document.getElementById('wr_content').value.replace(pattern, "");
+    // @닉네임만 있고 내용이 없는 답글도 막는다.
+    if (!f.wr_content.value || f.wr_content.value == get_reply_to(f.comment_id.value, f.w.value).trim())
+    {
+        alert("댓글을 입력하여 주십시오.");
+        f.wr_content.focus();
+        return false;
+    }
     if (char_min > 0 || char_max > 0)
     {
         check_byte('wr_content', 'char_count');
@@ -212,11 +224,6 @@ function fviewcomment_submit(f)
             alert("댓글은 "+char_max+"글자 이하로 쓰셔야 합니다.");
             return false;
         }
-    }
-    else if (!document.getElementById('wr_content').value)
-    {
-        alert("댓글을 입력하여 주십시오.");
-        return false;
     }
 
     if (typeof(f.wr_name) != 'undefined')
@@ -257,6 +264,14 @@ function fviewcomment_submit(f)
     return true;
 }
 
+// 답글에 답글을 달 때 본문 앞에 넣는 @닉네임
+function get_reply_to(comment_id, work)
+{
+    var name = comment_id && work == 'c' ? document.getElementById('c_' + comment_id).getAttribute('data-reply-to') : '';
+
+    return name ? '@' + name + ' ' : '';
+}
+
 function comment_box(comment_id, work)
 {
     var el_id,
@@ -284,8 +299,8 @@ function comment_box(comment_id, work)
         document.getElementById(el_id).style.display = '';
         document.getElementById(el_id).appendChild(respond);
         //입력값 초기화
-        document.getElementById('wr_content').value = '';
-        
+        document.getElementById('wr_content').value = get_reply_to(comment_id, work);
+
         // 댓글 수정
         if (work == 'cu')
         {
@@ -308,6 +323,13 @@ function comment_box(comment_id, work)
             $("#captcha_reload").trigger("click");
 
         save_before = el_id;
+
+        // 답글 칸은 바로 이어서 쓸 수 있게 글 끝에 커서를 둔다.
+        if (comment_id && work == 'c') {
+            var content = document.getElementById('wr_content');
+            content.focus();
+            content.setSelectionRange(content.value.length, content.value.length);
+        }
     }
 }
 

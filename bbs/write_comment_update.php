@@ -125,43 +125,8 @@ if ($w == 'c') // 댓글 입력
 
         $tmp_comment = $reply_array['wr_comment'];
 
-        if (strlen($reply_array['wr_comment_reply']) == 5)
-            alert('더 이상 답변하실 수 없습니다.\\n\\n답변은 5단계 까지만 가능합니다.');
-
-        $reply_len = strlen($reply_array['wr_comment_reply']) + 1;
-        if ($board['bo_reply_order']) {
-            $begin_reply_char = 'A';
-            $end_reply_char = 'Z';
-            $reply_number = +1;
-            $sql = " select MAX(SUBSTRING(wr_comment_reply, $reply_len, 1)) as reply
-                        from $write_table
-                        where wr_parent = '$wr_id'
-                        and wr_comment = '$tmp_comment'
-                        and SUBSTRING(wr_comment_reply, $reply_len, 1) <> '' ";
-        }
-        else
-        {
-            $begin_reply_char = 'Z';
-            $end_reply_char = 'A';
-            $reply_number = -1;
-            $sql = " select MIN(SUBSTRING(wr_comment_reply, $reply_len, 1)) as reply
-                        from $write_table
-                        where wr_parent = '$wr_id'
-                        and wr_comment = '$tmp_comment'
-                        and SUBSTRING(wr_comment_reply, $reply_len, 1) <> '' ";
-        }
-        if ($reply_array['wr_comment_reply'])
-            $sql .= " and wr_comment_reply like '{$reply_array['wr_comment_reply']}%' ";
-        $row = sql_fetch($sql);
-
-        if (!$row['reply'])
-            $reply_char = $begin_reply_char;
-        else if ($row['reply'] == $end_reply_char) // A~Z은 26 입니다.
-            alert('더 이상 답변하실 수 없습니다.\\n\\n답변은 26개 까지만 가능합니다.');
-        else
-            $reply_char = chr(ord($row['reply']) + $reply_number);
-
-        $tmp_comment_reply = $reply_array['wr_comment_reply'] . $reply_char;
+        // 답글은 모두 첫 댓글 아래 한 단계로 모으고 쓴 순서(wr_id)로 보여 준다. 여기에는 답글이라는 표시만 남긴다.
+        $tmp_comment_reply = 'A';
     }
     else
     {
@@ -301,11 +266,6 @@ else if ($w == 'cu') // 댓글 수정
     }
     $tmp_comment = $reply_array['wr_comment'];
 
-    $len = strlen($reply_array['wr_comment_reply']);
-    if ($len < 0) $len = 0;
-    $comment_reply = substr($reply_array['wr_comment_reply'], 0, $len);
-    //print_r2($GLOBALS); exit;
-
     if ($is_admin == 'super') // 최고관리자 통과
         ;
     else if ($is_admin == 'group') { // 그룹관리자
@@ -336,14 +296,8 @@ else if ($w == 'cu') // 댓글 수정
             alert('댓글을 수정할 권한이 없습니다.');
     }
 
-    $sql = " select count(*) as cnt from $write_table
-                where wr_comment_reply like '$comment_reply%'
-                and wr_id <> '$comment_id'
-                and wr_parent = '$wr_id'
-                and wr_comment = '$tmp_comment'
-                and wr_is_comment = 1 ";
-    $row = sql_fetch($sql);
-    if ($row['cnt'] && !$is_admin)
+    // 답글이 달린 첫 댓글은 고칠 수 없다. 답글은 언제든 고칠 수 있다.
+    if ($comment['wr_comment_reply'] === '' && !$is_admin && has_comment_reply($write_table, $wr_id, $tmp_comment))
         alert('이 댓글와 관련된 답변댓글이 존재하므로 수정 할 수 없습니다.');
 
     $sql_ip = "";
