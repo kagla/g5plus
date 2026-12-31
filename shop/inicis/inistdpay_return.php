@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 include_once(G5_SHOP_PATH.'/settle_inicis.inc.php');
 require_once(G5_SHOP_PATH.'/inicis/libs/HttpClient.php');
 require_once(G5_SHOP_PATH.'/inicis/libs/json_lib.php');
@@ -19,6 +20,8 @@ $session_order_num = get_session('ss_order_inicis_id');
 if( !$orderNumber ){
     alert("주문번호가 없습니다.");
 }
+
+shop_order_session_resume($orderNumber);
 
 // 다른 사람이나 다른 주문의 임시 주문정보를 불러오지 않는다.
 if ((string) $orderNumber !== (string) get_session('ss_order_id') && (string) $orderNumber !== (string) get_session('ss_personalpay_id')) {

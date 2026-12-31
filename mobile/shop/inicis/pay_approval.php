@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 include_once(G5_MSHOP_PATH.'/settle_inicis.inc.php');
 require_once(G5_SHOP_PATH.'/inicis/libs/response.lib.php');
 try {
@@ -28,6 +29,8 @@ if ($p_req_url === '' || !isset($_REQUEST['P_REQ_URL']) || $p_req_url !== $_REQU
     alert("잘못된 요청 URL 입니다.");
 }
 
+shop_order_session_resume($oid);
+
 // 다른 사람이나 다른 주문의 임시 주문정보를 불러오지 않는다.
 if ($oid === '' || ($oid !== (string) get_session('ss_order_id') && $oid !== (string) get_session('ss_personalpay_id')))
     alert('주문 정보가 일치하지 않습니다. 주문서에서 다시 결제해 주십시오.', G5_SHOP_URL);
@@ -42,15 +45,15 @@ if(isset($data['pp_id']) && $data['pp_id']) {
     $page_return_url  = G5_SHOP_URL.'/personalpayform.php?pp_id='.$data['pp_id'];
 } else {
     $order_action_url = G5_HTTPS_MSHOP_URL.'/orderformupdate.php';
-    $page_return_url  = G5_SHOP_URL.'/orderform.php';
-    if(get_session('ss_direct'))
-        $page_return_url .= '?sw_direct=1';
+    $page_return_url  = shop_order_sheet_url();
 
     // 장바구니가 비어있는가?
     if (get_session('ss_direct'))
         $tmp_cart_id = get_session('ss_cart_direct');
     else
         $tmp_cart_id = get_session('ss_cart_id');
+
+    shop_order_cart_select($tmp_cart_id);
 
     if (get_cart_count($tmp_cart_id) == 0)// 장바구니에 담기
         alert('세션을 잃거나 다른 브라우저에서 데이터가 변경된 경우입니다. 장바구니 상태를 확인후에 다시 시도해 주세요.', G5_SHOP_URL.'/cart.php');

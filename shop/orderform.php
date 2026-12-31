@@ -14,7 +14,21 @@ $sw_direct = isset($_REQUEST['sw_direct']) ? preg_replace('/[^a-z0-9_]/i', '', $
 // 모바일 주문인지
 $is_mobile_order = is_mobile();
 
-set_session("ss_direct", $sw_direct);
+$order_sheet = shop_order_sheet_request();
+if ($order_sheet === '') {
+    // 번호가 없는 예전 주소로 들어오면 지금 담긴 상품으로 주문서를 만들어 새 주소로 보낸다.
+    $order_sheet = shop_order_sheet_create($sw_direct);
+    if ($order_sheet !== '' && $_SERVER['REQUEST_METHOD'] === 'GET') goto_url(shop_order_sheet_url($order_sheet));
+}
+
+if ($order_sheet !== '') {
+    if (!shop_order_sheet_open($order_sheet))
+        alert('이 주문서는 이미 주문했거나 상품이 바뀌어 열 수 없습니다.\n장바구니에서 다시 주문해 주세요.', G5_SHOP_URL.'/cart.php');
+    $sw_direct = get_session('ss_direct');
+} else {
+    set_session("ss_direct", $sw_direct);
+}
+
 // 장바구니가 비어있는가?
 if ($sw_direct) {
     $tmp_cart_id = get_session('ss_cart_direct');

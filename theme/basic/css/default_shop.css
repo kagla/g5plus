@@ -699,3 +699,26 @@ a.btn_frmline.is-long-text{height:auto;width:160px}
     #smb_my_wish .smb_my_tit {padding-right:30px}
 
 }
+
+/* 장바구니에 담은 뒤 아래쪽에 나오는 알림 (js/shop.cart.js) */
+#cart_notice {position:fixed;left:50%;bottom:28px;z-index:998;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:8px 8px 8px 22px;border-radius:14px;background:#22272f;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.28);visibility:hidden;opacity:0;transform:translate(-50%, 12px);transition:opacity .18s, transform .18s, visibility .18s}
+#cart_notice.on {visibility:visible;opacity:1;transform:translate(-50%, 0)}
+#cart_notice p {margin:0 10px 0 0;font-size:15px;white-space:nowrap}
+#cart_notice a {display:flex;align-items:center;height:44px;padding:0 18px;border-radius:9px;background:#fff;color:#191f28;font-size:15px;font-weight:600;white-space:nowrap}
+#cart_notice a:hover {background:#e7ebf0}
+#cart_notice button {flex:none;width:44px;height:44px;border:0;background:transparent;color:#c3cbd4;font-size:16px}
+#cart_notice button:hover {color:#fff}
+#cart_notice a:focus-visible, #cart_notice button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+@media (max-width: 1024px) {
+    #cart_notice {bottom:72px}
+}
+@media (max-width: 768px) {
+    #cart_notice {left:16px;right:16px;max-width:none;transform:translateY(12px)}
+    #cart_notice.on {transform:none}
+    #cart_notice {gap:4px;padding-left:16px}
+    #cart_notice p {flex:1;margin:0;white-space:normal;word-break:keep-all}
+    #cart_notice a {padding:0 14px}
+}
+@media (prefers-reduced-motion: reduce) {
+    #cart_notice {transition:none}
+}

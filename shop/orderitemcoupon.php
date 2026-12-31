@@ -11,7 +11,10 @@ $sw_direct = isset($_POST['sw_direct']) ? clean_xss_tags($_POST['sw_direct'], 1,
 $it = get_shop_item($it_id, true);
 
 // 상품 총 금액
-if($sw_direct)
+$order_sheet = shop_order_sheet_get(isset($_POST['order_sheet']) ? $_POST['order_sheet'] : '');
+if($order_sheet)
+    $cart_id = $order_sheet['cart'];
+else if($sw_direct)
     $cart_id = get_session('ss_cart_direct');
 else
     $cart_id = get_session('ss_cart_id');

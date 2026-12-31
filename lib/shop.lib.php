@@ -1,6 +1,7 @@
 <?php
 include_once(dirname(__FILE__).'/shop.cartvalidate.lib.php');
 include_once(dirname(__FILE__).'/shop.visibility.lib.php');
+include_once(dirname(__FILE__).'/shop_order_sheet.lib.php');
 //==============================================================================
 // 쇼핑몰 라이브러리 모음 시작
 //==============================================================================

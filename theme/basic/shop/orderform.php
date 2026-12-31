@@ -313,8 +313,8 @@ $(function() {
         var it_id = $cp_row_el.find("input[name^=it_id]").val();
 
         $.post(
-            "./orderitemcoupon.php",
-            { it_id: it_id,  sw_direct: "<?php echo $sw_direct; ?>" },
+            g5_shop_url+"/orderitemcoupon.php",
+            { it_id: it_id,  sw_direct: "<?php echo $sw_direct; ?>", order_sheet: "<?php echo $order_sheet; ?>" },
             function(data) {
                 $cp_btn_el.after(data);
             }
@@ -405,7 +405,7 @@ $(function() {
             return false;
         }
         $.post(
-            "./ordercoupon.php",
+            g5_shop_url+"/ordercoupon.php",
             { price: price },
             function(data) {
                 $this.after(data);
@@ -497,7 +497,7 @@ $(function() {
         var price = parseInt($("input[name=od_price]").val());
         var send_cost = parseInt($("input[name=od_send_cost]").val());
         $.post(
-            "./ordersendcostcoupon.php",
+            g5_shop_url+"/ordersendcostcoupon.php",
             { price: price, send_cost: send_cost },
             function(data) {
                 $this.after(data);
@@ -730,7 +730,7 @@ function calculate_temp_point()
 function calculate_sendcost(code)
 {
     $.post(
-        "./ordersendcost.php",
+        g5_shop_url+"/ordersendcost.php",
         { zipcode: code },
         function(data) {
             $("input[name=od_send_cost2]").val(data);

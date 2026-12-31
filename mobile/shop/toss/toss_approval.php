@@ -8,10 +8,7 @@ $payReqMap = shop_order_access_load($ss_order_id, 'toss');
 if(isset($payReqMap['pp_id']) && $payReqMap['pp_id']) {
     $page_return_url  = G5_SHOP_URL.'/personalpayform.php?pp_id='.$payReqMap['pp_id'];
 } else {
-    $page_return_url  = G5_SHOP_URL.'/orderform.php';
-    if ($_SESSION['ss_direct']) {
-        $page_return_url .= '?sw_direct=1';
-    }
+    $page_return_url  = shop_order_sheet_url();
 }
 
 $g5['title'] = '토스페이먼츠 eCredit서비스 결제';

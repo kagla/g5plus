@@ -138,9 +138,7 @@ try {
             if(isset($data['pp_id']) && $data['pp_id']) {
                 $page_return_url  = G5_SHOP_URL.'/personalpayform.php?pp_id='.$data['pp_id'];
             } else {
-                $page_return_url  = G5_SHOP_URL.'/orderform.php';
-                if(get_session('ss_direct'))
-                    $page_return_url .= '?sw_direct=1';
+                $page_return_url  = shop_order_sheet_url();
             }
 
             if ((strcmp('0000', $resultMap['resultCode']) == 0) && (strcmp($secureSignature, $resultMap['authSignature']) == 0) ) { //결제보안 추가 2016-05-18

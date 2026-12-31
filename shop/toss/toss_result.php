@@ -95,14 +95,12 @@ if ($result) {
             if(isset($_POST['pp_id']) && $_POST['pp_id']) {
                 $page_return_url = G5_SHOP_URL.'/personalpayform.php?pp_id='.get_session('ss_personalpay_id');
             } else {
-                $page_return_url = G5_SHOP_URL.'/orderform.php';
-                if(get_session('ss_direct'))
-                    $page_return_url .= '?sw_direct=1';
+                $page_return_url = shop_order_sheet_url();
             }
 
             alert($toss->responseData['message'].' 코드 : '.$toss->responseData['code'], $page_return_url);
         } else {
-            alert($toss->responseData['message'].' 코드 : '.$toss->responseData['code'], G5_SHOP_URL.'/orderform.php');
+            alert($toss->responseData['message'].' 코드 : '.$toss->responseData['code'], shop_order_sheet_url());
         }
     }
 } else {

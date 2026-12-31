@@ -118,11 +118,13 @@ function shop_order_state_token($id)
 }
 
 // 주문서에 보여 준 상품·옵션·수량을 한 값으로 줄인다. 가격은 before_check_cart_price() 와 금액 검사가 따로 확인한다.
-function shop_order_cart_items($cart_id)
+// $select 를 넘기면 지금 선택된 줄이 아니라 그 줄(ct_id)로 본다.
+function shop_order_cart_items($cart_id, $select = array())
 {
     global $g5;
     $id = sql_escape_string((string)$cart_id);
-    $result = sql_query("select it_id, io_id, io_type, sum(ct_qty) as qty from {$g5['g5_shop_cart_table']} where od_id='$id' and ct_select='1' group by it_id, io_id, io_type");
+    $where = $select ? "ct_status='쇼핑' and ct_id in (".implode(',', array_map('intval', $select)).')' : "ct_select='1'";
+    $result = sql_query("select it_id, io_id, io_type, sum(ct_qty) as qty from {$g5['g5_shop_cart_table']} where od_id='$id' and $where group by it_id, io_id, io_type");
     $items = array();
     while ($row = sql_fetch_array($result)) $items[] = json_encode(array((string)$row['it_id'], (string)$row['io_id'], (int)$row['io_type'], (int)$row['qty']));
     sort($items);
@@ -149,16 +151,48 @@ function shop_order_checkout_select()
     return '';
 }
 
-// 주문서를 연 뒤 다른 창에서 바로구매하거나 장바구니를 고쳐 주문할 상품이 달라졌으면 안내 문구를 돌려준다.
-function shop_order_cart_changed($cart_id)
+// 결제창에 다녀오는 사이 다른 창에서 주문서를 열었으면 세션을 결제하던 주문으로 되돌린다.
+// 이 브라우저가 결제를 요청하면서 세션에 남긴 기록이 있는 주문번호만 되돌리므로 다른 사람의 주문은 열리지 않는다.
+function shop_order_session_resume($id)
+{
+    global $member;
+    $states = get_session('ss_order_data_access');
+    if (!is_scalar($id) || empty($states[(string)$id])) return;
+    $state = $states[(string)$id];
+    $current = isset($member['mb_id']) ? (string)$member['mb_id'] : '';
+    if (!empty($state['personal']) || empty($state['cart']) || $current !== (string)$state['member']) return;
+    set_session('ss_order_id', (string)$id); set_session('ss_direct', $state['direct']);
+    set_session($state['direct'] ? 'ss_cart_direct' : 'ss_cart_id', $state['cart']);
+    set_session('ss_order_sheet', isset($state['sheet']) ? $state['sheet'] : '');
+}
+
+// 지금 처리하는 주문서를 열 때 기억해 둔 것. 결제하러 다녀왔으면 결제 요청 때 저장한 것을 쓴다.
+function shop_order_checkout_current()
 {
     $r =& shop_order_runtime();
     if ($r['active'] !== '') {
         $states = get_session('ss_order_data_access');
-        $entry = isset($states[$r['active']]) ? $states[$r['active']] : null;
-    } else {
-        $entry = shop_order_checkout_entry();
+        return isset($states[$r['active']]) ? $states[$r['active']] : null;
     }
+    if (isset($_POST['g5_checkout_id'])) return shop_order_checkout_entry();
+    // 결제사가 다른 접속으로 돌려보내면 세션이 비어 있으므로 저장해 둔 결제 요청을 본다.
+    $id = (string)get_session('ss_order_id');
+    $row = shop_order_access_id($id) ? shop_order_state_row($id) : null;
+    $state = !empty($row['state_json']) ? json_decode($row['state_json'], true) : null;
+    return is_array($state) && empty($state['personal']) ? $state : null;
+}
+
+// 다른 창에서 장바구니를 열어 선택이 풀렸어도 이 주문서에서 고른 상품으로 되돌린다.
+function shop_order_cart_select($cart_id)
+{
+    $entry = shop_order_checkout_current();
+    if (!empty($entry['select']) && (string)$entry['cart'] === (string)$cart_id) shop_order_sheet_select($cart_id, $entry['select']);
+}
+
+// 주문서를 연 뒤 다른 창에서 장바구니를 고쳐 주문할 상품이 달라졌으면 안내 문구를 돌려준다.
+function shop_order_cart_changed($cart_id)
+{
+    $entry = shop_order_checkout_current();
     if (empty($entry['items']) || shop_order_equals($entry['items'], shop_order_cart_items($cart_id))) return '';
     return "주문서를 연 뒤 주문할 상품이 바뀌어 주문하지 않았습니다.\n주문서를 다시 열어 상품을 확인해 주세요.";
 }
@@ -169,11 +203,14 @@ function shop_order_checkout_fields($id, $personal = false)
     $map = get_session('ss_order_checkouts');
     if (!is_array($map)) $map = array();
     foreach ($map as $key=>$value) if ($value['expires'] <= G5_SERVER_TIME) unset($map[$key]);
-    if (count($map) >= 30) array_shift($map);
+    while (count($map) >= 30) { reset($map); unset($map[key($map)]); } // array_shift 는 숫자 키인 주문번호를 바꾼다.
     $nonce = shop_order_random_hex(24);
     $cart_id = (string)get_session(get_session('ss_direct') ? 'ss_cart_direct' : 'ss_cart_id');
+    $sheet = $personal ? null : shop_order_sheet_get(get_session('ss_order_sheet'));
+    $select = $sheet && $sheet['cart'] === $cart_id ? $sheet['select'] : array();
     $map[(string)$id] = array('nonce'=>$nonce, 'expires'=>G5_SERVER_TIME+7200,
-        'cart'=>$cart_id, 'items'=>$personal ? '' : shop_order_cart_items($cart_id),
+        'cart'=>$cart_id, 'items'=>$personal ? '' : shop_order_cart_items($cart_id, $select),
+        'sheet'=>$select ? (string)get_session('ss_order_sheet') : '', 'select'=>$select,
         'direct'=>(bool)get_session('ss_direct'), 'personal'=>$personal,
         'personal_hash'=>get_session('ss_personalpay_hash'));
     set_session('ss_order_checkouts', $map);
@@ -192,6 +229,7 @@ function shop_order_checkout_restore()
     if ($c['personal'] !== !empty($_POST['pp_id']) || ($c['personal'] && (string)$_POST['pp_id'] !== $id)) shop_order_access_fail();
     set_session('ss_order_id', $id); set_session('ss_direct', $c['direct']);
     set_session($c['direct'] ? 'ss_cart_direct' : 'ss_cart_id', $c['cart']);
+    set_session('ss_order_sheet', isset($c['sheet']) ? $c['sheet'] : '');
     if ($c['personal']) {
         set_session('ss_personalpay_id', $id); set_session('ss_personalpay_hash', $c['personal_hash']);
     }
@@ -282,6 +320,7 @@ function shop_order_state_load($id, $pg)
     }
     if ($row['status'] === 'finalizing') {
         if ($state['personal']) shop_order_access_fail();
+        if (!empty($state['select'])) shop_order_sheet_select($state['cart'], $state['select']);
         $cart_id = sql_escape_string($state['cart']);
         $remaining = sql_fetch("select count(*) as cnt from {$g5['g5_shop_cart_table']} where od_id='$cart_id' and ct_select='1' and ct_status='쇼핑'");
         if (empty($remaining['cnt']) || $row['response_json'] === '') shop_order_access_fail();
@@ -305,6 +344,7 @@ function shop_order_state_load($id, $pg)
     $states[$id] = $state; set_session('ss_order_data_access', $states);
     set_session('ss_order_id', $id); set_session('ss_direct', $state['direct']);
     set_session($state['direct'] ? 'ss_cart_direct' : 'ss_cart_id', $state['cart']);
+    set_session('ss_order_sheet', isset($state['sheet']) ? $state['sheet'] : '');
     if ($state['personal']) { set_session('ss_personalpay_id', $id); set_session('ss_personalpay_hash', $state['personal_hash']); }
     $r =& shop_order_runtime(); $r['rows'][$id] = $row; $r['active'] = $id;
     $data['g5_order_state'] = $token;
@@ -422,7 +462,7 @@ function shop_order_state_return($id, $message)
 {
     $states = get_session('ss_order_data_access');
     $state = isset($states[$id]) && is_array($states[$id]) ? $states[$id] : array();
-    $url = G5_SHOP_URL.'/orderform.php'.(!empty($state['direct']) ? '?sw_direct=1' : '');
+    $url = shop_order_sheet_url(isset($state['sheet']) ? $state['sheet'] : '', !empty($state['direct']));
     if (!empty($state['personal'])) $url = G5_SHOP_URL.'/personalpayform.php?pp_id='.$id;
     header('Cache-Control: no-store, private');
     header('Referrer-Policy: no-referrer');

@@ -15,6 +15,23 @@ function g5_use_clean_url()
     return (bool) run_replace('use_clean_url', $use);
 }
 
+// .htaccess 규칙이 어디까지 아는지 나타내는 값. 1은 확장자 없는 주소, 2는 /board/free, 3은 /shop/orderform/번호
+function g5_clean_url_level()
+{
+    static $level = null;
+
+    if ($level === null) {
+        $level = 0;
+        foreach (array('G5_CLEAN_URL', 'REDIRECT_G5_CLEAN_URL') as $key) {
+            if (!empty($_SERVER[$key])) {
+                $level = max($level, (int) $_SERVER[$key]);
+            }
+        }
+    }
+
+    return $level;
+}
+
 // 게시판의 짧은 주소 앞에 붙는 이름. /board/free 에서 board 이다.
 // .htaccess 규칙이 이 주소를 알 때(G5_CLEAN_URL 값이 2 이상)만 붙인다.
 // 규칙이 예전 것이거나 없는 서버(Nginx 등)에서는 예전처럼 /free 를 쓰므로 설정을 바꾸지 않아도 동작한다.
@@ -23,13 +40,7 @@ function g5_board_url_dir()
     static $dir = null;
 
     if ($dir === null) {
-        $level = 0;
-        foreach (array('G5_CLEAN_URL', 'REDIRECT_G5_CLEAN_URL') as $key) {
-            if (!empty($_SERVER[$key])) {
-                $level = max($level, (int) $_SERVER[$key]);
-            }
-        }
-        $dir = $level > 1 ? G5_BOARD_DIR : '';
+        $dir = g5_clean_url_level() > 1 ? G5_BOARD_DIR : '';
     }
 
     return run_replace('board_url_dir', $dir);
@@ -45,6 +56,8 @@ function g5_clean_url_except_names()
 function g5_url_page_name($url)
 {
     $path = preg_replace('/[?#].*$/s', '', (string) $url);
+    // 주문서는 /shop/orderform/번호 로도 연다.
+    $path = preg_replace('#(/orderform)/[0-9]+$#', '$1', $path);
 
     return basename($path, '.php');
 }
@@ -726,8 +739,8 @@ function get_mod_rewrite_rules($return_string = false, $site_url = G5_URL)
         $rules[] = $add_rules;
     }
 
-    // 규칙이 동작한다는 것을 PHP에 알린다. 2는 /board/free 주소를 안다는 뜻이다. (g5_use_clean_url, g5_board_url_dir 함수 참고)
-    $rules[] = 'RewriteRule ^ - [E=G5_CLEAN_URL:2]';
+    // 규칙이 동작한다는 것을 PHP에 알린다. 3은 /shop/orderform/번호 주소까지 안다는 뜻이다. (g5_use_clean_url, g5_clean_url_level 함수 참고)
+    $rules[] = 'RewriteRule ^ - [E=G5_CLEAN_URL:3]';
     $rules[] = 'RewriteCond %{REQUEST_FILENAME} -f [OR]';
     $rules[] = 'RewriteCond %{REQUEST_FILENAME} -d';
     $rules[] = 'RewriteRule ^ - [L]';
@@ -763,7 +776,7 @@ function get_mod_rewrite_rules($return_string = false, $site_url = G5_URL)
 // .htaccess 내용에 지금 쓰는 규칙이 모두 있는지 검사한다. 예전 버전의 규칙이거나 쇼핑몰 규칙이 빠졌으면 false
 function g5_has_rewrite_rules($code)
 {
-    if (strpos($code, 'G5_CLEAN_URL:2') === false) {
+    if (strpos($code, 'G5_CLEAN_URL:3') === false) {
         return false;
     }
 

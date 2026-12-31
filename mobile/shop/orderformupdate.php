@@ -3,7 +3,7 @@ include_once('./_common.php');
 include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 // 여러 창에서 주문서를 열었어도 주문하기를 누른 주문서로 처리한다.
 $checkout_error = empty($_REQUEST['g5_order_state']) ? shop_order_checkout_select() : '';
-if ($checkout_error !== '') alert($checkout_error, G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+if ($checkout_error !== '') alert($checkout_error, shop_order_sheet_url());
 shop_order_state_prepare(false);
 // PG 호출 전에 저장된 비회원 비밀번호 해시의 주문 소유권을 확인한다.
 $od_settle_case = isset($od_settle_case) && is_string($od_settle_case) ? $od_settle_case : '';
@@ -52,9 +52,7 @@ if( $default['de_pg_service'] == 'inicis' && get_session('ss_order_id') ){
 
 if(function_exists('add_order_post_log')) add_order_post_log('init', 'init');
 
-$page_return_url = G5_SHOP_URL.'/orderform.php';
-if(get_session('ss_direct'))
-    $page_return_url .= '?sw_direct=1';
+$page_return_url = shop_order_sheet_url();
 
 // 결제등록 완료 체크
 if($od_settle_case != '무통장') {
@@ -76,6 +74,8 @@ if (get_session('ss_direct'))
     $tmp_cart_id = get_session('ss_cart_direct');
 else
     $tmp_cart_id = get_session('ss_cart_id');
+
+shop_order_cart_select($tmp_cart_id);
 
 // KVE-2026-2345: 승인 이후 장바구니가 삭제된 경우도 취소 처리로 연결한다.
 $cart_validation_error = get_cart_count($tmp_cart_id) == 0
@@ -410,7 +410,7 @@ if ($od_settle_case == "무통장")
     $od_bank_account = isset($_POST['od_bank_account']) && is_string($_POST['od_bank_account']) ? trim(stripslashes($_POST['od_bank_account'])) : '';
     if (count($bank_accounts) === 1) $od_bank_account = $bank_accounts[0];
     if (!in_array($od_bank_account, $bank_accounts, true))
-        alert('입금 계좌를 선택해 주십시오.', G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+        alert('입금 계좌를 선택해 주십시오.', shop_order_sheet_url());
     $od_bank_account = addslashes($od_bank_account);
 
     $od_receipt_point   = $i_temp_point;
@@ -629,7 +629,7 @@ $od_lg_mid = ($od_pg === 'lg' && isset($LGD_MID))
 
 // 무통장이 아닌데 결제사 거래번호가 없으면 결제되지 않은 것이다.
 if($od_settle_case !== '무통장' && (string)$tno === '') {
-    alert('결제 결과를 확인하지 못해 주문이 접수되지 않았습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+    alert('결제 결과를 확인하지 못해 주문이 접수되지 않았습니다. 다시 결제해 주십시오.', shop_order_sheet_url());
 }
 
 // 주문금액과 결제금액, 고른 결제수단과 실제 결제수단이 일치하는지 체크
@@ -640,7 +640,7 @@ if($tno) {
         include G5_SHOP_PATH.'/cancel_pg.inc.php';
 
         if(function_exists('add_order_post_log')) add_order_post_log($cancel_msg);
-        alert('고른 결제수단과 실제 결제수단이 달라 결제를 취소했습니다. 다시 결제해 주십시오.', G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+        alert('고른 결제수단과 실제 결제수단이 달라 결제를 취소했습니다. 다시 결제해 주십시오.', shop_order_sheet_url());
     }
     if((int)$order_price !== (int)$pg_price) {
         $cancel_msg = '결제금액 불일치';
@@ -832,6 +832,7 @@ if (!$stock_locked) {
 
 $result = false;
 if ($stock_error === '') {
+    shop_order_cart_select($tmp_cart_id); // 승인을 기다리는 사이 풀렸을 수 있다.
     $sql = "update {$g5['g5_shop_cart_table']}
                set od_id = '$od_id',
                    ct_status = '$cart_status'
@@ -1030,7 +1031,7 @@ if ($coupon_duplicate) {
     sql_query(" update {$g5['g5_shop_cart_table']} set od_id = '$tmp_cart_id', ct_status = '쇼핑' where od_id = '$od_id' ", false);
 
     if(function_exists('add_order_post_log')) add_order_post_log('쿠폰 이중사용 감지로 주문 취소');
-    alert('쿠폰이 이미 사용되었습니다. 다시 주문해 주십시오.', G5_SHOP_URL.'/orderform.php');
+    alert('쿠폰이 이미 사용되었습니다. 다시 주문해 주십시오.', shop_order_sheet_url());
 }
 
 
@@ -1130,6 +1131,7 @@ set_session('ss_order_id', '');
 // 기존자료 세션에서 제거
 if (get_session('ss_direct'))
     set_session('ss_cart_direct', '');
+shop_order_sheet_forget();
 
 // 배송지처리
 if($is_member) {

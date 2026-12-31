@@ -195,6 +195,7 @@ if($PGIP == "211.219.96.165" || $PGIP == "118.129.210.25" || $PGIP == "183.109.7
                     } else if ( $params['post_cart_id'] ){
                         set_session('ss_cart_id', $params['post_cart_id']);
                     }
+                    set_session('ss_order_sheet', isset($params['order_sheet']) ? $params['order_sheet'] : '');
                     
                     try {
                         unset($params['sw_direct']);

@@ -54,6 +54,7 @@ switch ($action) {
         cart_item_clean();
 
         // cart id 설정
+        if ($sw_direct) shop_order_sheet_begin_direct();
         set_cart_id($sw_direct);
 
         if($sw_direct)

@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 include_once(G5_MSHOP_PATH.'/settle_nicepay.inc.php');
 
 $authResultCode = isset($_POST['AuthResultCode']) ? clean_xss_tags($_POST['AuthResultCode']) : '';		// authentication result code 0000:success
@@ -7,6 +8,7 @@ $authResultMsg = isset($_POST['AuthResultMsg']) ? clean_xss_tags($_POST['AuthRes
 $mid = isset($_POST['MID']) ? clean_xss_tags($_POST['MID']) : '';							// merchant id
 $moid = isset($_POST['Moid']) ? addslashes(clean_xss_tags(stripslashes($_POST['Moid']))) : '';							// order number
 
+shop_order_session_resume($moid);
 $session_order_id = get_session('ss_order_id');
 $session_personalpay_id = get_session('ss_personalpay_id');
 
@@ -23,9 +25,7 @@ if ($authResultCode !== '0000') {
             if(isset($data['pp_id']) && $data['pp_id']) {
                 $page_return_url = G5_SHOP_URL.'/personalpayform.php?pp_id='.$data['pp_id'];
             } else {
-                $page_return_url = G5_SHOP_URL.'/orderform.php';
-                if(isset($_SESSION['ss_direct']) && $_SESSION['ss_direct'])
-                    $page_return_url .= '?sw_direct=1';
+                $page_return_url = shop_order_sheet_url();
             }
         }
     }
@@ -55,9 +55,7 @@ if(isset($data['pp_id']) && $data['pp_id']) {
     $page_return_url  = G5_SHOP_URL.'/personalpayform.php?pp_id='.$data['pp_id'];
 } else {
     $order_action_url = G5_HTTPS_MSHOP_URL.'/orderformupdate.php';
-    $page_return_url  = G5_SHOP_URL.'/orderform.php';
-    if(isset($_SESSION['ss_direct']) && $_SESSION['ss_direct'])
-        $page_return_url .= '?sw_direct=1';
+    $page_return_url  = shop_order_sheet_url();
 }
 
 $params = array();

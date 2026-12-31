@@ -112,6 +112,11 @@ jQuery(function ($) {
                     return false;
                 }
                 
+                if (typeof shopCart !== "undefined") {
+                    shopCart.notice();
+                    return;
+                }
+
                 mainCart.update_cart_side();
 
                 alert("상품을 장바구니에 담았습니다.");

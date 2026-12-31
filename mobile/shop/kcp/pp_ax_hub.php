@@ -18,7 +18,7 @@ include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
     require_once(G5_LIB_PATH.'/shop_pg_approval.lib.php');
     $kcp_chosen = !empty($pp['pp_id']) ? $pp_settle_case : $od_settle_case;
     if (!shop_pg_kcp_mask_matches($kcp_chosen, isset($_POST['use_pay_method']) ? $_POST['use_pay_method'] : ''))
-        alert('고른 결제수단과 결제창에서 쓴 결제수단이 달라 결제하지 않았습니다. 다시 결제해 주십시오.', !empty($pp['pp_id']) ? G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id'] : G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+        alert('고른 결제수단과 결제창에서 쓴 결제수단이 달라 결제하지 않았습니다. 다시 결제해 주십시오.', !empty($pp['pp_id']) ? G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id'] : shop_order_sheet_url());
     $kcp_request_key = 'kcp:'.hash('sha256', $_POST['enc_data']."\0".$_POST['enc_info']);
     $kcp_state = shop_order_state_begin($access_order_id, $kcp_request_key, $kcp_expected);
     if ($kcp_state['status'] === 'approved') {
@@ -230,9 +230,7 @@ include_once(G5_LIB_PATH.'/kcp_rest.lib.php');
         if(isset($_POST['pp_id']) && $_POST['pp_id']) {
             $page_return_url = G5_SHOP_URL.'/personalpayform.php?pp_id='.get_session('ss_personalpay_id');
         } else {
-            $page_return_url = G5_SHOP_URL.'/orderform.php';
-            if(get_session('ss_direct'))
-                $page_return_url .= '?sw_direct=1';
+            $page_return_url = shop_order_sheet_url();
         }
 
         alert("$res_cd : $res_msg", $page_return_url);

@@ -120,10 +120,8 @@ if ($pay_type === 'VBANK')
 if ($device === 'MOBILE') {
     if ($is_personal)
         $request['P_CLOSE_URL'] = G5_SHOP_URL.'/personalpayform.php?pp_id='.$oid;
-    elseif (!empty($order_data['sw_direct']))
-        $request['P_CLOSE_URL'] = G5_SHOP_URL.'/orderform.php?sw_direct=1';
     else
-        $request['P_CLOSE_URL'] = G5_SHOP_URL.'/orderform.php';
+        $request['P_CLOSE_URL'] = shop_order_sheet_url(isset($order_data['order_sheet']) ? $order_data['order_sheet'] : '', !empty($order_data['sw_direct']));
 }
 
 if ($pay_type === 'HPP')

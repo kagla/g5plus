@@ -518,6 +518,9 @@ function fitem_submit(f)
         return false;
     }
 
+    // 장바구니는 보던 화면에 그대로 있으면서 담는다.
+    if (document.pressed == "장바구니" && typeof shopCart !== "undefined") return shopCart.add(f);
+
     return true;
 }
 </script>

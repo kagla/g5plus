@@ -155,6 +155,7 @@ function add_shop_nginx_conf_rules($rules, $get_path_url, $base_path, $return_st
 
     $add_rules = array();
 
+    $add_rules[] = "rewrite ^{$base_path}shop/orderform/([0-9]+)$ {$base_path}".G5_SHOP_DIR."/orderform.php?sheet=$1 break;";
     $add_rules[] = "rewrite ^{$base_path}shop/list-([0-9a-z]+)$ {$base_path}".G5_SHOP_DIR."/list.php?ca_id=$1&rewrite=1 break;";
     $add_rules[] = "rewrite ^{$base_path}shop/type-([0-9a-z]+)$ {$base_path}".G5_SHOP_DIR."/listtype.php?type=$1&rewrite=1 break;";
     $add_rules[] = "rewrite ^{$base_path}shop/([0-9a-zA-Z_\-]+)$ {$base_path}".G5_SHOP_DIR."/item.php?it_id=$1&rewrite=1 break;";
@@ -168,6 +169,9 @@ function add_shop_mod_rewrite_rules($rules, $get_path_url, $base_path, $return_s
 
     $add_rules = array();
     
+    $add_rules[] = 'RewriteRule ^shop/orderform/([0-9]+)$  '.G5_SHOP_DIR.'/orderform.php?sheet=$1  [QSA,L]';
+    // 상대 주소(./ordercoupon.php)를 쓰는 예전 테마의 주문서 화면에서 부르는 것
+    $add_rules[] = 'RewriteRule ^shop/orderform/(orderitemcoupon|ordercoupon|ordersendcostcoupon|ordersendcost)(\.php)?$  '.G5_SHOP_DIR.'/$1.php  [QSA,L]';
     $add_rules[] = 'RewriteRule ^shop/list-([0-9a-z]+)$  '.G5_SHOP_DIR.'/list.php?ca_id=$1&rewrite=1  [QSA,L]';
     $add_rules[] = 'RewriteRule ^shop/type-([0-9a-z]+)$  '.G5_SHOP_DIR.'/listtype.php?type=$1&rewrite=1  [QSA,L]';
     $add_rules[] = 'RewriteRule ^shop/([0-9a-zA-Z_\-]+)$  '.G5_SHOP_DIR.'/item.php?it_id=$1&rewrite=1  [QSA,L]';

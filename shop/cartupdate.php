@@ -1,6 +1,15 @@
 <?php
 include_once('./_common.php');
 
+// 화면을 옮기지 않고 담을 때(js/shop.cart.js)는 안내 화면 대신 글만 돌려준다.
+$cart_ajax = !empty($_POST['cart_ajax']);
+function cartupdate_alert_json($msg)
+{
+    header('Content-Type: application/json; charset=utf-8');
+    die(json_encode(array('error' => str_replace('\\n', "\n", strip_tags($msg))), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+}
+if ($cart_ajax) add_event('alert', 'cartupdate_alert_json', 1, 1);
+
 // CSRF 방지: Origin/Referer 헤더로 요청 출처 검증
 if (function_exists('check_request_origin')) check_request_origin(G5_SHOP_URL);
 
@@ -10,6 +19,9 @@ if (function_exists('check_request_origin')) check_request_origin(G5_SHOP_URL);
 cart_item_clean();
 
 $sw_direct = (isset($_REQUEST['sw_direct']) && $_REQUEST['sw_direct']) ? 1 : 0;
+
+// 바로구매는 누를 때마다 새 주문서를 만든다.
+if ($sw_direct) shop_order_sheet_begin_direct();
 
 // cart id 설정
 set_cart_id($sw_direct);
@@ -112,10 +124,12 @@ if($act == "buy")
         }
     }
 
+    set_session('ss_direct', '');
+    $orderform_url = shop_order_sheet_url(shop_order_sheet_create(false), false);
     if ($is_member) // 회원인 경우
-        goto_url(G5_SHOP_URL.'/orderform.php');
+        goto_url($orderform_url);
     else
-        goto_url(G5_BBS_URL.'/login.php?url='.urlencode(G5_SHOP_URL.'/orderform.php'));
+        goto_url(G5_BBS_URL.'/login.php?url='.urlencode($orderform_url));
 }
 else if ($act == "alldelete") // 모두 삭제이면
 {
@@ -367,16 +381,22 @@ else // 장바구니에 담기
     }
 }
 
+if ($cart_ajax && !$sw_direct) {
+    header('Content-Type: application/json; charset=utf-8');
+    die(json_encode(array('error' => '')));
+}
+
 // 바로 구매일 경우
 if ($sw_direct)
 {
+    $orderform_url = shop_order_sheet_url(shop_order_sheet_create(true), true);
     if ($is_member)
     {
-    	goto_url(G5_SHOP_URL."/orderform.php?sw_direct=$sw_direct");
+    	goto_url($orderform_url);
     }
     else
     {
-    	goto_url(G5_BBS_URL."/login.php?url=".urlencode(G5_SHOP_URL."/orderform.php?sw_direct=$sw_direct"));
+    	goto_url(G5_BBS_URL."/login.php?url=".urlencode($orderform_url));
     }
 }
 else

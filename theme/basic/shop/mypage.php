@@ -214,6 +214,8 @@ function fwishlist_check(f, act)
         f.sw_direct.value = 0;
     }
 
+    if (act != "direct_buy" && typeof shopCart !== "undefined") return shopCart.add(f);
+
     return true;
 }
 </script>

@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 include_once(G5_MSHOP_PATH.'/settle_inicis.inc.php');
 
 // 세션 초기화
@@ -9,6 +10,8 @@ set_session('P_HASH', '');
 
 $oid_raw = isset($_REQUEST['oid']) ? trim((string) $_REQUEST['oid']) : '';
 $oid = preg_match('/^[0-9]+$/', $oid_raw) ? $oid_raw : '';
+
+shop_order_session_resume($oid);
 
 // 결제 복귀는 이 브라우저에서 결제를 시작한 주문(개인결제)만 처리한다.
 // 다른 주문번호로 결제 기록(TID·금액)을 세션에 가져오지 못하게 한다.
@@ -40,9 +43,7 @@ if(isset($data['pp_id']) && $data['pp_id']) {
     $page_return_url  = G5_SHOP_URL.'/personalpayform.php?pp_id='.$data['pp_id'];
 } else {
     $order_action_url = G5_HTTPS_MSHOP_URL.'/orderformupdate.php';
-    $page_return_url  = G5_SHOP_URL.'/orderform.php';
-    if($_SESSION['ss_direct'])
-        $page_return_url .= '?sw_direct=1';
+    $page_return_url  = shop_order_sheet_url();
 }
 
 $sql = " select * from {$g5['g5_shop_inicis_log_table']} where oid = '$oid' ";

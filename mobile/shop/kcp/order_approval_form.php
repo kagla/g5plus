@@ -130,9 +130,7 @@ $data = shop_order_access_load($access_order_id, 'kcp');
     if(get_session('ss_personalpay_id') && get_session('ss_personalpay_hash')) {
         $js_return_url = G5_SHOP_URL.'/personalpayform.php?pp_id='.get_session('ss_personalpay_id');
     } else {
-        $js_return_url = G5_SHOP_URL.'/orderform.php';
-        if(get_session('ss_direct'))
-            $js_return_url .= '?sw_direct=1';
+        $js_return_url = shop_order_sheet_url();
     }
 ?>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">

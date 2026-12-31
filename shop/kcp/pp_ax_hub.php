@@ -19,7 +19,7 @@ if ($kcp_mod === null) {
     require_once(G5_LIB_PATH.'/shop_pg_approval.lib.php');
     $kcp_chosen = !empty($pp['pp_id']) ? $pp_settle_case : $od_settle_case;
     if (!shop_pg_kcp_mask_matches($kcp_chosen, isset($_POST['use_pay_method']) ? $_POST['use_pay_method'] : ''))
-        alert('고른 결제수단과 결제창에서 쓴 결제수단이 달라 결제하지 않았습니다. 다시 결제해 주십시오.', !empty($pp['pp_id']) ? G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id'] : G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
+        alert('고른 결제수단과 결제창에서 쓴 결제수단이 달라 결제하지 않았습니다. 다시 결제해 주십시오.', !empty($pp['pp_id']) ? G5_SHOP_URL.'/personalpayform.php?pp_id='.$pp['pp_id'] : shop_order_sheet_url());
 }
 if (kcp_rest_enabled()) {
     include_once(G5_LIB_PATH.'/shop_order_access.lib.php');

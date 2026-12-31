@@ -12,8 +12,8 @@ function order_stock_reopen($msg)
 // 주문서로 돌아왔을 때 상품이 바뀌었는지만 본다. 다른 창의 결제를 방해하지 않게 세션은 바꾸지 않는다.
 if (!empty($_POST['check_only'])) {
     $entry = shop_order_checkout_entry();
-    if (!empty($entry['items']) && get_cart_count($entry['cart']) && !shop_order_equals($entry['items'], shop_order_cart_items($entry['cart'])))
-        order_stock_reopen("다른 창에서 주문할 상품이 바뀌었습니다.\n주문서를 새로 불러오니 상품을 확인해 주세요.");
+    if (!empty($entry['items']) && get_cart_count($entry['cart']) && !shop_order_equals($entry['items'], shop_order_cart_items($entry['cart'], isset($entry['select']) ? $entry['select'] : array())))
+        order_stock_reopen("다른 창에서 장바구니 상품이 바뀌었습니다.\n주문서를 새로 불러오니 상품을 확인해 주세요.");
     die('');
 }
 
@@ -23,6 +23,8 @@ if (get_session('ss_direct'))
     $tmp_cart_id = get_session('ss_cart_direct');
 else
     $tmp_cart_id = get_session('ss_cart_id');
+
+shop_order_cart_select($tmp_cart_id);
 
 if (get_cart_count($tmp_cart_id) == 0)// 장바구니에 담기
     die("장바구니가 비어 있습니다.\n\n이미 주문하셨거나 장바구니에 담긴 상품이 없는 경우입니다.");

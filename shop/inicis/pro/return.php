@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
 include_once(G5_SHOP_PATH.'/inicis/pro/inicis_pro.lib.php');
 
 @header('Cache-Control: no-store, no-cache, must-revalidate');
@@ -61,6 +62,7 @@ $noti = isset($_POST['P_NOTI']) ? trim((string) $_POST['P_NOTI']) : '';
 $idc = isset($_POST['P_IDCNAME']) ? strtolower(trim((string) $_POST['P_IDCNAME'])) : '';
 $page_return_url = G5_SHOP_URL.'/orderform.php';
 $lock_name = '';
+shop_order_session_resume($oid);
 $session_order_oid = inicis_pro_clean_oid(get_session('ss_order_id'));
 $session_personal_oid = inicis_pro_clean_oid(get_session('ss_personalpay_id'));
 $session_matches_oid = $oid !== '' && ($session_order_oid === $oid || $session_personal_oid === $oid);
@@ -76,8 +78,8 @@ if ($status !== '00') {
     $session_personal_id = inicis_pro_clean_oid(get_session('ss_personalpay_id'));
     if ($session_personal_id !== '')
         $failure_return_url = G5_SHOP_URL.'/personalpayform.php?pp_id='.$session_personal_id;
-    elseif (get_session('ss_direct'))
-        $failure_return_url .= '?sw_direct=1';
+    else
+        $failure_return_url = shop_order_sheet_url();
 
     inicis_pro_return_error('결제 인증 실패: '.$error_text.' (코드 '.$error_code.')', $failure_return_url, '', $session_matches_oid ? $oid : '', 'authentication', 'authentication_failed', $error_code, array(
         'mid' => $mid,
@@ -123,8 +125,8 @@ if (!is_array($order_data))
 $is_personal = !empty($order_data['pp_id']);
 if ($is_personal)
     $page_return_url = G5_SHOP_URL.'/personalpayform.php?pp_id='.$oid;
-elseif (!empty($order_data['sw_direct']))
-    $page_return_url .= '?sw_direct=1';
+else
+    $page_return_url = shop_order_sheet_url(isset($order_data['order_sheet']) ? $order_data['order_sheet'] : '', !empty($order_data['sw_direct']));
 
 $settle_key = $is_personal ? 'pp_settle_case' : 'od_settle_case';
 $settle_case = isset($order_data[$settle_key]) ? $order_data[$settle_key] : '';
@@ -212,6 +214,7 @@ if ($is_personal) {
     set_session('ss_order_id', $oid);
     set_session('ss_order_inicis_id', $oid);
     set_session('ss_direct', !empty($order_data['sw_direct']) ? 1 : 0);
+    set_session('ss_order_sheet', isset($order_data['order_sheet']) ? $order_data['order_sheet'] : '');
     if (!empty($order_data['sw_direct']))
         set_session('ss_cart_direct', $temp_row['cart_id']);
     else
