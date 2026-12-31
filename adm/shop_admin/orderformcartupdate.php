@@ -33,6 +33,13 @@ if (in_array($ct_status, $status_normal) || in_array($ct_status, $status_cancel)
 if (in_array($ct_status, $status_normal, true) && shop_order_coupon_is_reused($od_id))
     alert('이 주문을 취소하면서 돌려준 쿠폰을 고객이 이미 다른 주문에 썼습니다.\\n\\n취소한 주문을 되살릴 수 없습니다. 고객에게 새로 주문해 달라고 알려 주십시오.');
 
+// 취소하면서 돌려준 포인트를 다시 뺄 수 없으면 되살리지 않는다.
+if (in_array($ct_status, $status_normal, true) && shop_order_point_is_short($od_id))
+    alert('이 주문을 취소하면서 돌려준 포인트를 고객이 이미 써서 다시 뺄 수 없습니다.\\n\\n취소한 주문을 되살릴 수 없습니다. 고객에게 새로 주문해 달라고 알려 주십시오.');
+
+$live_row = sql_fetch(" select count(*) as cnt from {$g5['g5_shop_cart_table']} where od_id = '".sql_escape_string($od_id)."' and ct_status not in ('취소','반품','품절') ");
+$was_live = (int) $live_row['cnt'] > 0;
+
 // SIRK 주문은 PG 취소를 호출하지 않고, 실제 취소를 확인한 운영자만 로컬 상태를 정리한다.
 if (in_array($ct_status, $status_cancel, true)) {
     $sirk_order = sql_fetch(" select od_pg from {$g5['g5_shop_order_table']} where od_id = '" . sql_escape_string($od_id) . "' ");
@@ -404,6 +411,11 @@ if (in_array($ct_status, $status_cancel)) {
 if ($coupon_count = shop_order_coupon_sync($od_id))
     $mod_history .= G5_TIME_YMDHIS.' '.$member['mb_id'].' 쿠폰 '.$coupon_count."장 돌려줌\n";
 
+// 모두 취소했으면 쓴 포인트를 돌려주고, 되살렸으면 다시 뺀다.
+$point_sync = shop_order_point_sync($od_id, $was_live);
+if ($point_sync)
+    $mod_history .= G5_TIME_YMDHIS.' '.$member['mb_id'].' 포인트 '.number_format(abs($point_sync)).($point_sync > 0 ? "점 돌려줌\n" : "점 다시 뺌\n");
+
 // 미수금 등의 정보
 $info = get_order_info($od_id);
 
@@ -453,7 +465,9 @@ if($pg_cancel == 1 && $cancel_change && $pg_res_msg) {
 } else {
     // 1.06.06
     $od = sql_fetch(" select od_receipt_point from {$g5['g5_shop_order_table']} where od_id = '$od_id' ");
-    if ($od['od_receipt_point'])
+    if ($point_sync)
+        alert('주문에 쓴 포인트 '.number_format(abs($point_sync)).($point_sync > 0 ? '점을 고객에게 돌려주었습니다.' : '점을 고객에게서 다시 뺐습니다.').'\\n\\n포인트관리에서 따로 맞추지 않아도 됩니다.', $url);
+    else if ($od['od_receipt_point'])
         alert("포인트로 결제한 주문은,\\n\\n주문상태 변경으로 인해 포인트의 가감이 발생하는 경우\\n\\n회원관리 > 포인트관리에서 수작업으로 포인트를 맞추어 주셔야 합니다.", $url);
     else
         goto_url($url);

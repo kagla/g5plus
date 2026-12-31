@@ -2156,6 +2156,71 @@ function shop_order_coupon_is_reused($od_id)
     return false;
 }
 
+// 관리자가 취소하면서 돌려주고 아직 다시 빼지 않은 포인트. 포인트 내역을 근거로 하므로 이 기능이 생기기 전에 취소한 주문은 0이다.
+function shop_order_point_returned($od_id)
+{
+    global $g5;
+
+    $od_id = preg_replace('/[^0-9]/', '', (string)$od_id);
+    if ($od_id === '') return 0;
+
+    $row = sql_fetch(" select sum(po_point) as point from {$g5['point_table']}
+                        where po_rel_table = '@shop_order' and po_rel_id = '$od_id' and po_rel_action like 'admin%'
+                          and mb_id = (select mb_id from {$g5['g5_shop_order_table']} where od_id = '$od_id') ");
+    return max(0, (int)$row['point']);
+}
+
+// 되살릴 때 다시 빼야 할 포인트가 고객에게 모자란지 확인한다.
+function shop_order_point_is_short($od_id)
+{
+    global $g5;
+
+    $point = shop_order_point_returned($od_id);
+    if (!$point) return false;
+    $od = sql_fetch(" select mb_id from {$g5['g5_shop_order_table']} where od_id = '".preg_replace('/[^0-9]/', '', (string)$od_id)."' ");
+    return get_point_sum(sql_real_escape_string($od['mb_id'])) < $point;
+}
+
+/**
+ * 관리자가 주문서에서 상품 상태를 바꾼 뒤, 주문에 쓴 포인트를 상태에 맞춘다. 돌려줬으면 양수, 다시 뺐으면 음수, 그대로면 0
+ *
+ * 살아 있던 주문($was_live)을 모두 취소·품절로 바꿨을 때만 돌려준다. 배송 뒤 반품한 상품이 있으면 관리자가 정한다. (쿠폰과 같다)
+ * 돌려준 만큼 주문서의 포인트 결제액을 0으로 만들어 두 번 돌려주지 않고, 되살리면 포인트 내역을 보고 다시 뺀다.
+ */
+function shop_order_point_sync($od_id, $was_live)
+{
+    global $g5;
+
+    $od_id = preg_replace('/[^0-9]/', '', (string)$od_id);
+    $od = $od_id === '' ? null : sql_fetch(" select mb_id, od_receipt_point from {$g5['g5_shop_order_table']} where od_id = '$od_id' ");
+    if (empty($od['mb_id'])) return 0;
+
+    $mb_id = sql_real_escape_string($od['mb_id']);
+    $row = sql_fetch(" select count(*) as total, sum(if(ct_status in ('취소', '품절'), 1, 0)) as canceled, sum(if(ct_status in ('취소', '반품', '품절'), 0, 1)) as live
+                         from {$g5['g5_shop_cart_table']} where od_id = '$od_id' ");
+    $used = sql_fetch(" select count(*) as cnt from {$g5['point_table']} where mb_id = '$mb_id' and po_rel_table = '@shop_order' and po_rel_id = '$od_id' and po_rel_action like 'admin%' ");
+    $no = (int)$used['cnt'] + 1;
+
+    $point = (int)$od['od_receipt_point'];
+    if ($was_live && $point > 0 && (int)$row['total'] > 0 && (int)$row['total'] === (int)$row['canceled']) {
+        // 단추를 두 번 눌러도 한 번만 돌려주도록 주문서의 금액을 먼저 가져간 쪽만 돌려준다.
+        sql_query(" update {$g5['g5_shop_order_table']} set od_receipt_point = '0' where od_id = '$od_id' and od_receipt_point = '$point' ");
+        if ((int)get_sql_affected_rows() !== 1) return 0;
+        if (insert_point($mb_id, $point, "주문번호 $od_id 취소", '@shop_order', $od_id, 'admin_cancel_'.$no) === 1) return $point;
+        // 포인트를 쓰지 않는 설정이거나 탈퇴한 회원이면 그대로 두고 관리자에게 맡긴다.
+        sql_query(" update {$g5['g5_shop_order_table']} set od_receipt_point = '$point' where od_id = '$od_id' ");
+        return 0;
+    }
+
+    if ((int)$row['live'] > 0 && ($point = shop_order_point_returned($od_id)) > 0
+        && insert_point_if_enough($mb_id, -$point, "주문번호 $od_id 취소를 되돌려 다시 결제", '@shop_order', $od_id, 'admin_restore_'.$no) === 1) {
+        sql_query(" update {$g5['g5_shop_order_table']} set od_receipt_point = od_receipt_point + $point where od_id = '$od_id' ");
+        return -$point;
+    }
+
+    return 0;
+}
+
 // wait : 아직 구하지 않은 상품, done : 구한 결과
 function &shop_soldout_state()
 {
