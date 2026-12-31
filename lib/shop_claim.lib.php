@@ -157,7 +157,7 @@ function shop_claim_timeline($od, $claims)
         else $rows[] = array($claim['cm_end_time'], $claim['cm_status'] === 'reject' ? $type.' 신청을 받지 못함' : $type.' 신청을 닫음', $claim['cm_answer']);
     }
 
-    $result = sql_query(" select it_name, ct_option, ct_qty, ct_status, ct_history from {$g5['g5_shop_cart_table']}
+    $result = sql_query(" select it_name, ct_option, ct_qty, ct_status, ct_history, io_type, io_id from {$g5['g5_shop_cart_table']}
                            where od_id = '".sql_real_escape_string($od['od_id'])."' and ct_status in ('취소', '반품', '품절') order by ct_id ");
     while ($ct = sql_fetch_array($result)) {
         $time = '';
@@ -166,7 +166,7 @@ function shop_claim_timeline($od, $claims)
             if ($part[0] === $ct['ct_status'] && isset($part[2]) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $part[2])) $time = $part[2];
         }
         if ($time === '' ? $by_customer : isset($refunded[$time])) continue; // 위에서 이미 적은 것
-        $option = $ct['ct_option'] !== '' && $ct['ct_option'] !== $ct['it_name'] ? ' ('.$ct['ct_option'].')' : '';
+        $option = $ct['ct_option'] !== '' && $ct['ct_option'] !== $ct['it_name'] ? ' ('.ltrim(get_cart_option_label($ct['io_type'], $ct['io_id']).' '.$ct['ct_option']).')' : '';
         $rows[] = array($time, $ct['ct_status'].' 처리', $ct['it_name'].$option.' '.(int)$ct['ct_qty'].'개');
     }
 

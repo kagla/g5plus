@@ -39,7 +39,7 @@ $claim_hidden = '<input type="hidden" name="token" value="'.$claim_token.'"><inp
             <span class="claim_img"><?php echo $image; ?></span>
             <div>
                 <strong><?php echo shop_claim_h($item['name']); ?></strong>
-                <small><?php if ($item['option'] !== $item['name']) echo shop_claim_h($item['option']).' · '; ?><?php echo number_format($item['qty']); ?>개</small>
+                <small><?php if ($item['option'] !== $item['name']) echo get_cart_option_badge($item['io_type'], $item['io_id']).shop_claim_h($item['option']).' · '; ?><?php echo number_format($item['qty']); ?>개</small>
                 <?php if ($type === 'exchange') { ?><small>바꿀 상품 <b><?php echo $item['to_id'] === $item['io_id'] ? '같은 상품' : shop_claim_h($item['to_option']); ?></b></small><?php } ?>
                 <small><?php echo number_format($item['price'] * $item['qty']); ?>원</small>
             </div>

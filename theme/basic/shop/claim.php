@@ -48,7 +48,7 @@ if ($is_cancel) $late = false;
         <span class="claim_img"><?php echo get_it_image($line['it_id'], 64, 64); ?></span>
         <div>
             <label for="ct_<?php echo $id; ?>"><strong><?php echo shop_claim_h($name); ?></strong>
-            <small><?php if ($line['ct_option'] !== $name) echo shop_claim_h($line['ct_option']).' · '; ?><?php echo number_format($line['price']); ?>원 · <?php echo number_format($line['ct_qty']); ?>개</small></label>
+            <small><?php if ($line['ct_option'] !== $name) echo get_cart_option_badge($line['io_type'], $line['io_id']).shop_claim_h($line['ct_option']).' · '; ?><?php echo number_format($line['price']); ?>원 · <?php echo number_format($line['ct_qty']); ?>개</small></label>
             <?php if (!$able) { ?><small><?php
                 if ($line['used'] > 0) echo '이미 신청한 상품입니다';
                 elseif ($line['kind'] === '') echo '아직 신청할 수 없는 상품입니다';

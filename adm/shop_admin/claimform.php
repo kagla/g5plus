@@ -66,7 +66,7 @@ $button = function ($act, $text, $class = 'btn_submit', $extra = '') {
             <span class="claim_img"><?php echo get_it_image($item['it_id'], 60, 60); ?></span>
             <div>
                 <strong><?php echo shop_claim_h($item['name']); ?></strong>
-                <small><?php if ($item['option'] !== $item['name']) echo shop_claim_h($item['option']).' · '; ?><?php echo number_format($item['qty']); ?>개 · <?php echo number_format($item['price'] * $item['qty']); ?>원</small>
+                <small><?php if ($item['option'] !== $item['name']) echo get_cart_option_badge($item['io_type'], $item['io_id']).shop_claim_h($item['option']).' · '; ?><?php echo number_format($item['qty']); ?>개 · <?php echo number_format($item['price'] * $item['qty']); ?>원</small>
                 <?php if ($type === 'exchange') { ?><small>바꿀 상품 <b><?php echo $item['to_id'] === $item['io_id'] ? '같은 상품' : shop_claim_h($item['to_option']); ?></b></small><?php } ?>
                 <?php if (isset($gone[$item['it_id']])) { ?><small>삭제된 상품</small><?php } ?>
             </div>

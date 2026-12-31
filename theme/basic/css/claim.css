@@ -29,6 +29,8 @@
 .claim_item > div {flex:1;min-width:0}
 .claim_item strong {display:block;color:var(--text);font-weight:600}
 .claim_item small {display:block;color:var(--text-3);font-size:14px}
+.claim_item .opt_label {display:inline-block;margin-right:2px;padding:0 6px;border-radius:6px;background:var(--primary-soft);color:var(--link);font-size:13px;line-height:1.7;white-space:nowrap}
+.claim_item .opt_label_add {background:var(--surface-2);color:var(--text-2)}
 .claim_img {flex:none;width:64px;height:64px;border-radius:12px;background:var(--surface-2);overflow:hidden}
 .claim_img img {display:block;width:64px;height:64px;object-fit:cover}
 .claim_pick {align-items:flex-start;clear:both}
