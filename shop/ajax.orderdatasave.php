@@ -58,6 +58,9 @@ if(isset($_POST['pp_id']) && $_POST['pp_id']) {
 
 if (!shop_order_access_id((string)$od_id) || (empty($_POST['pp_id']) && !$cart_id)) shop_order_access_fail();
 
+// 결제창을 열기 전에 주문서에 보이던 상품 그대로인지 확인한다.
+if (empty($_POST['pp_id']) && ($msg = shop_order_cart_changed($cart_id)) !== '') die($msg);
+
 // 비회원 비밀번호는 HTML 복원용 데이터와 분리하고 서버 세션에 해시만 보관한다.
 $order_password_hash = '';
 if (empty($member['mb_id']) && empty($_POST['pp_id'])) {
@@ -109,6 +112,7 @@ $states[(string)$od_id] = array(
     'cart' => (string)$cart_id,
     'personal' => !empty($_POST['pp_id']),
     'personal_hash' => get_session('ss_personalpay_hash'),
+    'items' => empty($_POST['pp_id']) ? shop_order_cart_items($cart_id) : '',
     'direct' => (bool)get_session('ss_direct'),
     'time' => G5_TIME_YMDHIS,
     'expires' => G5_SERVER_TIME + (defined('G5_ORDER_DATA_ACCESS_TTL') ? G5_ORDER_DATA_ACCESS_TTL : 7200),

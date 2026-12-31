@@ -1,5 +1,23 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
+
+// 주문서를 다시 열어야 하는 안내이면 화면이 주문서를 새로 불러오게 알린다.
+function order_stock_reopen($msg)
+{
+    header('X-G5-Order-Reopen: 1');
+    die($msg);
+}
+
+// 주문서로 돌아왔을 때 상품이 바뀌었는지만 본다. 다른 창의 결제를 방해하지 않게 세션은 바꾸지 않는다.
+if (!empty($_POST['check_only'])) {
+    $entry = shop_order_checkout_entry();
+    if (!empty($entry['items']) && get_cart_count($entry['cart']) && !shop_order_equals($entry['items'], shop_order_cart_items($entry['cart'])))
+        order_stock_reopen("다른 창에서 주문할 상품이 바뀌었습니다.\n주문서를 새로 불러오니 상품을 확인해 주세요.");
+    die('');
+}
+
+if (($msg = shop_order_checkout_select()) !== '') order_stock_reopen($msg);
 
 if (get_session('ss_direct'))
     $tmp_cart_id = get_session('ss_cart_direct');
@@ -8,6 +26,8 @@ else
 
 if (get_cart_count($tmp_cart_id) == 0)// 장바구니에 담기
     die("장바구니가 비어 있습니다.\n\n이미 주문하셨거나 장바구니에 담긴 상품이 없는 경우입니다.");
+
+if (($msg = shop_order_cart_changed($tmp_cart_id)) !== '') order_stock_reopen($msg);
 
 $keep_term = $default['de_cart_keep_term'];
 if(!$keep_term)

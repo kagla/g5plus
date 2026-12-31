@@ -117,6 +117,52 @@ function shop_order_state_token($id)
     return $token;
 }
 
+// 주문서에 보여 준 상품·옵션·수량을 한 값으로 줄인다. 가격은 before_check_cart_price() 와 금액 검사가 따로 확인한다.
+function shop_order_cart_items($cart_id)
+{
+    global $g5;
+    $id = sql_escape_string((string)$cart_id);
+    $result = sql_query("select it_id, io_id, io_type, sum(ct_qty) as qty from {$g5['g5_shop_cart_table']} where od_id='$id' and ct_select='1' group by it_id, io_id, io_type");
+    $items = array();
+    while ($row = sql_fetch_array($result)) $items[] = json_encode(array((string)$row['it_id'], (string)$row['io_id'], (int)$row['io_type'], (int)$row['qty']));
+    sort($items);
+    return hash('sha256', implode("\n", $items));
+}
+
+// 요청에 담긴 주문서 번호표가 이 세션에서 연 주문서의 것이면 그 기록을 돌려준다.
+function shop_order_checkout_entry()
+{
+    $id = isset($_POST['g5_checkout_id']) ? $_POST['g5_checkout_id'] : '';
+    $nonce = isset($_POST['g5_checkout_nonce']) ? $_POST['g5_checkout_nonce'] : '';
+    $map = get_session('ss_order_checkouts');
+    if (!is_string($id) || !is_string($nonce) || !isset($map[$id]) || !shop_order_equals($map[$id]['nonce'], $nonce) ||
+        $map[$id]['expires'] <= G5_SERVER_TIME) return null;
+    return $map[$id];
+}
+
+// 다른 창에서 연 주문서와 섞이지 않게 요청한 주문서로 세션을 맞춘다. 번호표가 없는 기존 스킨은 그대로 둔다.
+function shop_order_checkout_select()
+{
+    if (!isset($_POST['g5_checkout_id'])) return '';
+    if (!shop_order_checkout_entry()) return "주문서를 연 지 오래되어 주문하지 않았습니다.\n주문서를 다시 열어 확인해 주세요.";
+    shop_order_checkout_restore();
+    return '';
+}
+
+// 주문서를 연 뒤 다른 창에서 바로구매하거나 장바구니를 고쳐 주문할 상품이 달라졌으면 안내 문구를 돌려준다.
+function shop_order_cart_changed($cart_id)
+{
+    $r =& shop_order_runtime();
+    if ($r['active'] !== '') {
+        $states = get_session('ss_order_data_access');
+        $entry = isset($states[$r['active']]) ? $states[$r['active']] : null;
+    } else {
+        $entry = shop_order_checkout_entry();
+    }
+    if (empty($entry['items']) || shop_order_equals($entry['items'], shop_order_cart_items($cart_id))) return '';
+    return "주문서를 연 뒤 주문할 상품이 바뀌어 주문하지 않았습니다.\n주문서를 다시 열어 상품을 확인해 주세요.";
+}
+
 function shop_order_checkout_fields($id, $personal = false)
 {
     if (!shop_order_access_id((string)$id)) return '';
@@ -125,8 +171,9 @@ function shop_order_checkout_fields($id, $personal = false)
     foreach ($map as $key=>$value) if ($value['expires'] <= G5_SERVER_TIME) unset($map[$key]);
     if (count($map) >= 30) array_shift($map);
     $nonce = shop_order_random_hex(24);
+    $cart_id = (string)get_session(get_session('ss_direct') ? 'ss_cart_direct' : 'ss_cart_id');
     $map[(string)$id] = array('nonce'=>$nonce, 'expires'=>G5_SERVER_TIME+7200,
-        'cart'=>(string)get_session(get_session('ss_direct') ? 'ss_cart_direct' : 'ss_cart_id'),
+        'cart'=>$cart_id, 'items'=>$personal ? '' : shop_order_cart_items($cart_id),
         'direct'=>(bool)get_session('ss_direct'), 'personal'=>$personal,
         'personal_hash'=>get_session('ss_personalpay_hash'));
     set_session('ss_order_checkouts', $map);

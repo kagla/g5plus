@@ -1,6 +1,9 @@
 <?php
 include_once('./_common.php');
 include_once(G5_LIB_PATH.'/shop_order_access.lib.php');
+// 여러 창에서 주문서를 열었어도 주문하기를 누른 주문서로 처리한다.
+$checkout_error = empty($_REQUEST['g5_order_state']) ? shop_order_checkout_select() : '';
+if ($checkout_error !== '') alert($checkout_error, G5_SHOP_URL.'/orderform.php'.(get_session('ss_direct') ? '?sw_direct=1' : ''));
 shop_order_state_prepare(false);
 // PG 호출 전에 저장된 비회원 비밀번호 해시의 주문 소유권을 확인한다.
 $od_settle_case = isset($od_settle_case) && is_string($od_settle_case) ? $od_settle_case : '';
@@ -78,10 +81,14 @@ else
 $cart_validation_error = get_cart_count($tmp_cart_id) == 0
     ? '장바구니가 비어 있습니다.'
     : shop_validate_order_cart($tmp_cart_id);
+// 주문서에 보이던 상품 그대로인지도 확인한다. 이미 승인된 결제는 아래에서 함께 취소한다.
+$cart_error_url = G5_SHOP_URL.'/cart.php';
+if ($cart_validation_error === '' && ($cart_validation_error = shop_order_cart_changed($tmp_cart_id)) !== '')
+    $cart_error_url = $page_return_url;
 if ($cart_validation_error !== '') {
     if ($default['de_pg_service'] === 'inicis')
         include G5_MSHOP_PATH.'/inicis/cart_validation_cancel.php';
-    alert($cart_validation_error, G5_SHOP_URL.'/cart.php');
+    alert($cart_validation_error, $cart_error_url);
 }
 
 // 변수 초기화
