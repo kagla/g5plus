@@ -166,7 +166,8 @@ if( ! function_exists('install_page_head') ){
 <body>
 <div class="ins_wrap<?php echo $class ? ' '.$class : ''; ?>">
 <header class="ins_head">
-    <svg class="ins_logo" viewBox="0 -13 219 113" aria-hidden="true"><path d="M81.4 23.6A41 41 0 1 0 91 50H56M175 9H131V44H151.5A23.5 23.5 0 0 1 151.5 91H123"/><path class="plus" d="M175 9H219M197 -13V31"/></svg>
+    <svg class="ins_logo ins_logo_wide" viewBox="0 0 476 100" aria-hidden="true"><path d="M81.4 23.6A41 41 0 1 0 91 50H56M175 9H131V44H151.5A23.5 23.5 0 0 1 151.5 91H123"/><path class="plus" d="M225 100V9H252A24 24 0 0 1 252 57H225M309 0V100M342 28V65A26 26 0 0 0 394 65V28M394 28V100M466 37H438.5A13.5 13.5 0 0 0 438.5 64H452.5A13.5 13.5 0 0 1 452.5 91H424"/></svg>
+    <svg class="ins_logo ins_logo_short" viewBox="0 -13 219 113" aria-hidden="true"><path d="M81.4 23.6A41 41 0 1 0 91 50H56M175 9H131V44H151.5A23.5 23.5 0 0 1 151.5 91H123"/><path class="plus" d="M175 9H219M197 -13V31"/></svg>
     <span><?php echo G5_RESPONSIVE_NAME.' '.G5_RESPONSIVE_VER; ?></span>
 </header>
 <?php if ($step >= 0) { ?>

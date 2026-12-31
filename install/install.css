@@ -17,6 +17,13 @@ h1:focus, .ins_error:focus {outline:0}
 .ins_head span {color:var(--text-3);font-size:14px;font-variant-numeric:tabular-nums}
 .ins_logo {display:block;width:auto;height:36px;fill:none;stroke:var(--text);stroke-width:18}
 .ins_logo .plus {stroke:var(--link)}
+/* 폭이 넓으면 G5 Plus, 좁으면 G5+ */
+.ins_logo_wide {height:32px}
+.ins_logo_short {display:none}
+@media (max-width:480px) {
+    .ins_logo_wide {display:none}
+    .ins_logo_short {display:block}
+}
 
 .ins_steps {display:flex;gap:8px;margin:0 0 28px;padding:0;color:var(--text-3);font-size:14px;list-style:none}
 .ins_steps li {flex:1;padding-top:8px;border-top:3px solid var(--line)}
