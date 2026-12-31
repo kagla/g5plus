@@ -28,6 +28,7 @@ $sql = " select * from $write_table where wr_parent = '$wr_id' and wr_is_comment
 $result = sql_query($sql);
 $comment_has_reply = array(); // 답글이 달린 댓글 묶음
 $comment_path = array();      // 예전에 여러 단계로 단 답글이 누구에게 쓴 것인지 찾는 데 쓴다.
+$comment_ids = array();       // 지금 남아 있는 댓글 번호
 for ($i=0; $row=sql_fetch_array($result); $i++)
 {
     $list[$i] = $row;
@@ -100,6 +101,8 @@ for ($i=0; $row=sql_fetch_array($result); $i++)
     if ($row['wr_comment_reply'] !== '')
         $comment_has_reply[$row['wr_comment']] = true;
 
+    $comment_ids[$row['wr_id']] = true;
+
     // 지금 다는 답글은 모두 같은 표시를 쓰므로 가장 먼저 쓴 것이 예전 답글이다.
     $path = $row['wr_comment'].'-'.$row['wr_comment_reply'];
     if (!isset($comment_path[$path]) || $row['wr_id'] < $comment_path[$path]['wr_id'])
@@ -112,12 +115,37 @@ for ($i=0; $i<count($list); $i++)
     if (!$is_admin && $list[$i]['wr_comment_reply'] === '' && isset($comment_has_reply[$list[$i]['wr_comment']]))
         $list[$i]['is_edit'] = $list[$i]['is_del'] = false;
 
-    // 예전에 두 단계 넘게 단 답글은 본문에 @닉네임이 없으므로 받는 사람을 따로 알려 준다.
+    // 답글이 가리키는 댓글. reply_to_id 는 그 댓글로 가는 링크에, reply_to 는 본문에서 @닉네임을 찾는 데 쓴다.
+    // 예전에 두 단계 넘게 단 답글은 본문에 @닉네임이 없으므로 reply_to_add 를 켜서 화면에 붙이게 한다.
     $list[$i]['reply_to'] = '';
+    $list[$i]['reply_to_id'] = 0;
+    $list[$i]['reply_to_add'] = false;
+    $target = null;
     if (strlen($list[$i]['wr_comment_reply']) > 1) {
         $path = $list[$i]['wr_comment'].'-'.substr($list[$i]['wr_comment_reply'], 0, -1);
-        if (isset($comment_path[$path]) && $comment_path[$path]['wr_id'] < $list[$i]['wr_id'])
-            $list[$i]['reply_to'] = $comment_path[$path]['wr_name'];
+        if (isset($comment_path[$path]) && $comment_path[$path]['wr_id'] < $list[$i]['wr_id']) {
+            $target = $comment_path[$path];
+            $list[$i]['reply_to_add'] = true;
+        }
+    } else if ($list[$i]['wr_comment_reply'] !== '' && substr($list[$i]['wr_content'], 0, 1) === '@') {
+        // 적어 둔 댓글의 닉네임이 본문과 다르면(고쳤거나 0.15.0에서 쓴 답글) 같은 닉네임이 바로 앞에 쓴 댓글을 찾는다.
+        // 적어 둔 댓글이 지워졌으면 엉뚱한 댓글로 보내지 않게 링크를 걸지 않는다.
+        $reply_to_id = (int) $list[$i]['wr_link1_hit'];
+        foreach ($reply_to_id && !isset($comment_ids[$reply_to_id]) ? array() : $list as $row) {
+            if ($row['wr_comment'] !== $list[$i]['wr_comment'] || $row['wr_id'] >= $list[$i]['wr_id']
+                || !preg_match('/^@'.preg_quote($row['wr_name'], '/').'(\s|$)/', $list[$i]['wr_content']))
+                continue;
+            if ($row['wr_id'] === $list[$i]['wr_link1_hit']) {
+                $target = $row;
+                break;
+            }
+            if (!$target || $row['wr_id'] > $target['wr_id'])
+                $target = $row;
+        }
+    }
+    if ($target) {
+        $list[$i]['reply_to'] = $target['wr_name'];
+        $list[$i]['reply_to_id'] = $target['wr_id'];
     }
 }
 

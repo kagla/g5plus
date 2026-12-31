@@ -175,7 +175,11 @@
 .cmt_contents p {word-break:keep-all;overflow-wrap:anywhere}
 .cmt_contents p a {text-decoration:underline;text-underline-offset:3px}
 .cmt_contents p a.s_cmt {color:var(--link)}
-.cmt_contents .cmt_to {color:var(--link);font-weight:600}
+.cmt_contents .cmt_to {color:var(--link);font-weight:600;text-decoration:none}
+.cmt_contents a.cmt_to:hover {text-decoration:underline}
+#bo_vc article {transition:box-shadow 0.4s, background-color 0.4s}
+#bo_vc article:focus {outline:0}
+#bo_vc article.cmt_on {background:var(--surface-2);box-shadow:0 0 0 8px var(--surface-2)}
 .cmt_contents .fa-lock {margin-right:4px;color:var(--text-3)}
 .cmt_act {display:flex;gap:4px}
 .cmt_act a {display:block;padding:4px 6px;color:var(--text-3);font-size:14px}

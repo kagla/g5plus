@@ -19,9 +19,12 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
         $comment_id = $list[$i]['wr_id'];
         $is_cmt_reply = $list[$i]['wr_comment_reply'] !== '';
         $comment = $list[$i]['content'];
-        // 답글 맨 앞의 @닉네임을 눈에 띄게 한다.
-        if ($list[$i]['reply_to'] !== '')
-            $comment = '<span class="cmt_to">@'.get_text($list[$i]['reply_to']).'</span> '.$comment;
+        // 답글 맨 앞의 @닉네임을 누르면 그 댓글로 간다. 그 댓글이 지워졌으면 색만 넣는다.
+        $reply_to = '@'.get_text($list[$i]['reply_to']);
+        if ($list[$i]['reply_to_add'])
+            $comment = $reply_to.' '.$comment;
+        if ($list[$i]['reply_to_id'] && strpos($comment, $reply_to) === 0)
+            $comment = '<a href="#c_'.$list[$i]['reply_to_id'].'" class="cmt_to">'.$reply_to.'</a>'.substr($comment, strlen($reply_to));
         else if ($is_cmt_reply)
             $comment = preg_replace('/^@[^\s<&]+/', '<span class="cmt_to">$0</span>', $comment);
         /*
@@ -85,6 +88,21 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
     <?php if ($i == 0) { //댓글이 없다면 ?><p id="bo_vc_empty">등록된 댓글이 없습니다.</p><?php } ?>
 
 </section>
+<script>
+// @닉네임을 누르면 그 댓글로 가서 잠깐 표시한다. 주소는 바꾸지 않는다(#c_번호가 남으면 쓰던 댓글을 되살리지 않는다).
+$("#bo_vc").on("click", "a.cmt_to", function(e) {
+    var $to = $($(this).attr("href"));
+
+    if (!$to.length) return;
+
+    e.preventDefault();
+    $("#bo_vc .cmt_on").removeClass("cmt_on");
+    $to.attr("tabindex", -1)[0].focus({ preventScroll: true });
+    $to[0].scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    $to.addClass("cmt_on");
+    setTimeout(function() { $to.removeClass("cmt_on"); }, 2500);
+});
+</script>
 <!-- } 댓글 끝 -->
 
 <?php if ($is_comment_write) {

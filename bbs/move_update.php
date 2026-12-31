@@ -73,6 +73,7 @@ while ($row = sql_fetch_array($result))
         // get_next_num 함수는 mysql 지연시 중복이 될수 있는 문제로 더 이상 사용하지 않습니다.
         // $next_wr_num = get_next_num($move_write_table);
         $next_wr_num = 0;
+        $comment_ids = array();
 
         $sql2 = " select * from $write_table where wr_num = '$wr_num' order by wr_parent, wr_is_comment, wr_comment desc, wr_id ";
         $result2 = sql_query($sql2);
@@ -99,6 +100,10 @@ while ($row = sql_fetch_array($result))
                 $wr_good = $row2['wr_good'];
                 $wr_nogood = $row2['wr_nogood'];
             }
+
+            // 답글이 가리키는 댓글 번호(write_comment_update.php)를 새 번호로 바꾼다. 가리키는 댓글은 먼저 옮겨져 있다.
+            if ($row2['wr_is_comment'] && $row2['wr_link1_hit'])
+                $row2['wr_link1_hit'] = isset($comment_ids[$row2['wr_link1_hit']]) ? $comment_ids[$row2['wr_link1_hit']] : -1; // -1: 지워진 댓글
 
             $sql = " insert into $move_write_table
                         set wr_num = " . ($next_wr_num ? "'$next_wr_num'" : "(SELECT IFNULL(MIN(wr_num) - 1, -1) FROM $move_write_table as sq) ") . ",
@@ -141,6 +146,9 @@ while ($row = sql_fetch_array($result))
             // 옮기지 못한 글이 있으면 원본을 지우기 전에 멈춘다.
             if (!$insert_id)
                 alert('글을 저장하지 못해 멈췄습니다. 원본 글은 그대로 있습니다. 대상 게시판을 확인한 뒤 다시 시도해 주십시오.');
+
+            if ($row2['wr_is_comment'])
+                $comment_ids[$row2['wr_id']] = $insert_id;
 
             if ($next_wr_num === 0) {
                 $tmp = sql_fetch("select wr_num from $move_write_table where wr_id = '$insert_id'");

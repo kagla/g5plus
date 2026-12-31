@@ -127,6 +127,7 @@ if ($w == 'c') // 댓글 입력
 
         // 답글은 모두 첫 댓글 아래 한 단계로 모으고 쓴 순서(wr_id)로 보여 준다. 여기에는 답글이라는 표시만 남긴다.
         $tmp_comment_reply = 'A';
+        $reply_to_id = (int) $reply_array['wr_id']; // 어느 댓글에 단 답글인지. 댓글에서는 쓰지 않는 wr_link1_hit 에 적는다.
     }
     else
     {
@@ -137,6 +138,7 @@ if ($w == 'c') // 댓글 입력
         $row['max_comment'] += 1;
         $tmp_comment = $row['max_comment'];
         $tmp_comment_reply = '';
+        $reply_to_id = 0;
     }
 
     $wr_subject = get_text(stripslashes($wr['wr_subject']));
@@ -150,6 +152,7 @@ if ($w == 'c') // 댓글 입력
                      wr_is_comment = 1,
                      wr_comment = '$tmp_comment',
                      wr_comment_reply = '$tmp_comment_reply',
+                     wr_link1_hit = '$reply_to_id',
                      wr_subject = '',
                      wr_content = '$wr_content',
                      mb_id = '$mb_id',
