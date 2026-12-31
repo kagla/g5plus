@@ -160,13 +160,14 @@ if( ! function_exists('install_page_head') ){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title><?php echo install_html_escape($title.' - '.G5_RESPONSIVE_NAME.' 설치'); ?></title>
+<link rel="icon" href="../img/g5plus/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="install.css?ver=<?php echo G5_RESPONSIVE_VER; ?>">
 </head>
 <body>
 <div class="ins_wrap<?php echo $class ? ' '.$class : ''; ?>">
 <header class="ins_head">
-    <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>5플러스</b></strong>
-    <span><?php echo G5_RESPONSIVE_VER; ?></span>
+    <svg class="ins_logo" viewBox="0 -13 219 113" aria-hidden="true"><path d="M81.4 23.6A41 41 0 1 0 91 50H56M175 9H131V44H151.5A23.5 23.5 0 0 1 151.5 91H123"/><path class="plus" d="M175 9H219M197 -13V31"/></svg>
+    <span><?php echo G5_RESPONSIVE_NAME.' '.G5_RESPONSIVE_VER; ?></span>
 </header>
 <?php if ($step >= 0) { ?>
 <ol class="ins_steps">

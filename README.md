@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/g5plus/logo-dark.svg">
+  <img src="img/g5plus/logo.svg" alt="G5 Plus" width="160">
+</picture>
+
 # 그누5플러스 (G5 Plus)
 
 **그누5플러스**(G5 Plus)는 반응형으로 새로 만든 그누보드5입니다. 무료 오픈소스이며, 공식 그누보드5와는 따로 배포합니다. 0.11.1까지는 그누O2, 0.13.1까지는 그누5II라는 이름을 썼습니다.

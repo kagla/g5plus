@@ -13,10 +13,10 @@ p {margin:0}
 h1:focus, .ins_error:focus {outline:0}
 
 .ins_wrap {max-width:560px;margin:0 auto;padding:40px 20px 64px}
-.ins_head {display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px}
+.ins_head {display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
 .ins_head span {color:var(--text-3);font-size:14px;font-variant-numeric:tabular-nums}
-.ins_logo {font-size:26px;font-weight:800;letter-spacing:-.03em}
-.ins_logo b {color:var(--link);font-weight:800}
+.ins_logo {display:block;width:auto;height:36px;fill:none;stroke:var(--text);stroke-width:18}
+.ins_logo .plus {stroke:var(--link)}
 
 .ins_steps {display:flex;gap:8px;margin:0 0 28px;padding:0;color:var(--text-3);font-size:14px;list-style:none}
 .ins_steps li {flex:1;padding-top:8px;border-top:3px solid var(--line)}
