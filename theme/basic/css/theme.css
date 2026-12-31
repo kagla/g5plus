@@ -258,7 +258,7 @@ a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:v
 #sch_res_ov {height:auto;margin-bottom:14px;padding:0 4px;border:0;background:none;line-height:1.6}
 #sch_res_ov h2 {font-size:18px}
 #sch_res_ov ul {margin-top:7px;color:var(--text-3)}
-#sch_res_ov li {border-color:var(--line-strong)}
+#sch_res_ov li {margin-bottom:5px;border-color:var(--line-strong);white-space:nowrap}
 .sch_res_list h2 {margin:0 0 8px;font-size:18px}
 .sch_res_list ul {border-top:0}
 .sch_res_list .sch_tit {padding:16px 0 6px}

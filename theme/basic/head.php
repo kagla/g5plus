@@ -31,12 +31,12 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
         <div class="hd_sch_wr">
             <fieldset id="hd_sch">
-                <legend>사이트 내 전체검색</legend>
+                <legend>통합 검색</legend>
                 <form name="fsearchbox" method="get" action="<?php echo G5_BBS_URL ?>/search.php" onsubmit="return fsearchbox_submit(this);">
                 <input type="hidden" name="sfl" value="wr_subject||wr_content">
                 <input type="hidden" name="sop" value="and">
                 <label for="sch_stx" class="sound_only">검색어 필수</label>
-                <input type="text" name="stx" id="sch_stx" maxlength="20" placeholder="통합 검색">
+                <input type="text" name="stx" value="<?php echo isset($g5['search_word']) ? $g5['search_word'] : ''; ?>" id="sch_stx" maxlength="20" placeholder="통합 검색">
                 <button type="submit" id="sch_submit" value="검색"><i class="fa fa-search" aria-hidden="true"></i><span class="sound_only">검색</span></button>
                 </form>
 

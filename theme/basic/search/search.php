@@ -5,7 +5,7 @@ if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
 add_stylesheet('<link rel="stylesheet" href="'.$search_theme_url.'/style.css">', 0);
 ?>
 
-<!-- 전체검색 시작 { -->
+<!-- 통합 검색 시작 { -->
 <form name="fsearch" onsubmit="return fsearch_submit(this);" method="get">
 <input type="hidden" name="srows" value="<?php echo $srows ?>">
 <fieldset id="sch_res_detail">
@@ -71,20 +71,41 @@ add_stylesheet('<link rel="stylesheet" href="'.$search_theme_url.'/style.css">',
 <div id="sch_result">
     <?php
     if ($stx) {
-        if ($board_count) {
+        if ($board_count || $shop_items['count']) {
     ?>
     <section id="sch_res_ov">
-        <h2><strong><?php echo $stx ?></strong> 전체검색 결과</h2>
+        <h2><strong><?php echo $stx ?></strong> 통합 검색 결과</h2>
         <ul>
+            <?php if ($shop_items['count']) { ?><li>상품 <?php echo number_format($shop_items['count']) ?>개</li><?php } ?>
+            <?php if ($board_count) { ?>
             <li>게시판 <?php echo $board_count ?>개</li>
             <li>게시물 <?php echo number_format($total_count) ?>개</li>
         	<li><?php echo number_format($page) ?>/<?php echo number_format($total_page) ?> 페이지 열람 중</li>
+            <?php } ?>
         </ul>
     </section>
     <?php
         }
     }
     ?>
+
+    <?php if ($shop_items['count']) { ?>
+    <section id="sch_res_item">
+        <h2><a href="<?php echo $shop_items['href'] ?>">상품</a></h2>
+        <a href="<?php echo $shop_items['href'] ?>" class="sch_more">더보기<span class="sound_only"> 상품 검색 결과</span></a>
+        <ul>
+        <?php foreach ($shop_items['list'] as $it) { ?>
+            <li>
+                <a href="<?php echo shop_item_url($it['it_id']) ?>">
+                    <span class="sch_item_img"><?php echo get_it_image($it['it_id'], 230, 230, false, '', '') ?><?php if (is_soldout($it['it_id'], true)) { ?><span class="sch_item_soldout">품절</span><?php } ?></span>
+                    <span class="sch_item_name"><?php echo search_font($stx, get_text(stripslashes($it['it_name']))) ?></span>
+                    <strong><?php echo display_price(get_price($it), $it['it_tel_inq']) ?></strong>
+                </a>
+            </li>
+        <?php } ?>
+        </ul>
+    </section>
+    <?php } ?>
 
     <?php
     if ($stx) {
@@ -95,7 +116,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$search_theme_url.'/style.css">',
         <?php echo $str_board_list; ?>
     </ul>
     <?php
-        } else {
+        } else if (!$shop_items['count']) {
      ?>
     <div class="empty_list">검색된 자료가 하나도 없습니다.</div>
     <?php } }  ?>
@@ -145,4 +166,4 @@ add_stylesheet('<link rel="stylesheet" href="'.$search_theme_url.'/style.css">',
     <?php echo $write_pages ?>
 
 </div>
-<!-- } 전체검색 끝 -->
+<!-- } 통합 검색 끝 -->

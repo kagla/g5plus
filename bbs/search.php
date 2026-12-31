@@ -1,7 +1,9 @@
 <?php
 include_once('./_common.php');
 
-$g5['title'] = '전체검색 결과';
+$g5['title'] = '통합 검색 결과';
+// 위쪽 검색 칸에 찾은 말을 남긴다.
+$g5['search_word'] = is_string($stx) ? get_text(get_search_string(strip_tags($stx))) : '';
 include_once('./_head.php');
 
 $search_table = Array();
@@ -9,6 +11,7 @@ $table_index = 0;
 $write_pages = "";
 $text_stx = "";
 $srows = 0;
+$shop_items = array('count' => 0, 'list' => array(), 'href' => '');
 
 $stx = strip_tags($stx);
 //$stx = preg_replace('/[[:punct:]]/u', '', $stx); // 특수문자 제거
@@ -236,6 +239,10 @@ if ($stx) {
 
     $write_pages = get_paging($config['cf_write_pages'], $page, $total_page, $_SERVER['SCRIPT_NAME'].'?'.$search_query.'&amp;gr_id='.$gr_id.'&amp;srows='.$srows.'&amp;onetable='.$onetable.'&amp;page=');
 }
+
+// 상품은 게시판이나 그룹을 고르지 않은 첫 페이지에만 보여 준다.
+if ($stx && !$gr_id && !$onetable && $page < 2 && defined('G5_USE_SHOP') && G5_USE_SHOP)
+    $shop_items = get_search_shop_items($stx, $sfl);
 
 $group_select = '<label for="gr_id" class="sound_only">게시판 그룹선택</label><select name="gr_id" id="gr_id" class="select"><option value="">전체 분류';
 // 들어갈 수 없는 그룹은 이름도 보이지 않는다.

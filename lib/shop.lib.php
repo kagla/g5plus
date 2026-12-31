@@ -3382,3 +3382,38 @@ function shop_stocksms_rate_allow($hp)
 //==============================================================================
 // 쇼핑몰 라이브러리 모음 끝
 //==============================================================================;
+
+// 통합 검색에 함께 보여 줄 상품. 찾는 조건은 상품 검색(shop/search.php)과 같아서 더보기를 누르면 같은 건수가 나온다.
+// $sfl 이 글쓴이를 찾는 것이면 상품은 찾지 않는다.
+function get_search_shop_items($stx, $sfl, $limit=4)
+{
+    global $g5;
+
+    $ranges = array(
+        'wr_subject||wr_content' => array("concat(a.it_name,' ',a.it_explan2,' ',a.it_id,' ',a.it_basic)", ''),
+        'wr_subject' => array('a.it_name', '&amp;qname=1'),
+        'wr_content' => array("concat(a.it_explan2,' ',a.it_basic)", '&amp;qexplan=1&amp;qbasic=1')
+    );
+    $result = array('count' => 0, 'list' => array(), 'href' => '');
+    $q = utf8_strcut(get_search_string(trim((string) $stx)), 30, '');
+
+    if (!isset($ranges[$sfl]) || trim($q) === '') return $result;
+
+    list($field, $query) = $ranges[$sfl];
+    $where = array(shop_item_visibility_sql('a'), 'a.it_use = 1', 'b.ca_use = 1');
+    foreach (explode(' ', $q) as $word) {
+        if ($word !== '') $where[] = $field." like '%".sql_escape_string($word)."%'";
+    }
+    $sql = " from {$g5['g5_shop_item_table']} a join {$g5['g5_shop_category_table']} b on a.ca_id = b.ca_id where ".implode(' and ', $where);
+
+    $row = sql_fetch(" select count(*) as cnt {$sql} ");
+    $result['count'] = isset($row['cnt']) ? (int) $row['cnt'] : 0;
+    $result['href'] = G5_SHOP_URL.'/search.php?q='.urlencode($q).$query;
+
+    if ($result['count']) {
+        $res = sql_query(" select a.* {$sql} order by a.it_order, a.it_id desc limit ".(int) $limit);
+        while ($row = sql_fetch_array($res)) $result['list'][] = $row;
+    }
+
+    return $result;
+}
