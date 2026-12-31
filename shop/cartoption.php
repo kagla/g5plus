@@ -74,7 +74,7 @@ if($option_2) {
 }
 ?>
 
-<div id="sit_sel_option">
+<div id="sit_sel_option" data-option-order="<?php echo htmlspecialchars(json_encode(get_item_option_order($it['it_id'])), ENT_QUOTES) ?>">
 	<h3>선택옵션</h3>
     <ul id="sit_opt_added">
         <?php
@@ -93,7 +93,7 @@ if($option_2) {
             if($row['io_type'])
                 $cls = 'spl';
         ?>
-        <li class="sit_<?php echo $cls; ?>_list">
+        <li class="sit_<?php echo $cls; ?>_list<?php if(!$row['io_id']) echo ' is_item'; ?>">
             <input type="hidden" name="io_type[<?php echo $it['it_id']; ?>][]" value="<?php echo $row['io_type']; ?>">
             <input type="hidden" name="io_id[<?php echo $it['it_id']; ?>][]" value="<?php echo $row['io_id']; ?>">
             <input type="hidden" name="io_value[<?php echo $it['it_id']; ?>][]" value="<?php echo get_text($row['ct_option']); ?>">
@@ -127,6 +127,8 @@ if($option_2) {
 </form>
 
 <script>
+sort_sel_option();
+
 function formcheck(f)
 {
     var val, io_type, result = true;

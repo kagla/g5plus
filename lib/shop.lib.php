@@ -1311,6 +1311,30 @@ function get_item_supply($it_id, $subject, $is_div='', $is_first_option_title=''
     return $str;
 }
 
+// 고른 옵션을 정렬할 순서. "옵션종류:옵션아이디"를 옵션 선택 목록에 나오는 순서대로 담는다.
+function get_item_option_order($it_id)
+{
+    global $g5;
+
+    $result = sql_query(" select io_type, io_id from {$g5['g5_shop_item_option_table']} where it_id = '$it_id' and io_use = '1' order by io_type, io_no ");
+
+    $seq = $keys = array();
+    while($row = sql_fetch_array($result)) {
+        // 선택 목록처럼 항목마다 처음 나온 순서로 번호를 매긴다.
+        $key = $row['io_type'];
+        foreach(explode(chr(30), $row['io_id']) as $k=>$val) {
+            $name = $row['io_type'].':'.$k;
+            if(!isset($seq[$name][$val]))
+                $seq[$name][$val] = isset($seq[$name]) ? count($seq[$name]) : 0;
+            $key .= sprintf('-%05d', $seq[$name][$val]);
+        }
+        $keys[$row['io_type'].':'.$row['io_id']] = $key;
+    }
+    asort($keys, SORT_STRING);
+
+    return array_map('strval', array_keys($keys));
+}
+
 function print_item_options($it_id, $cart_id)
 {
     global $g5;

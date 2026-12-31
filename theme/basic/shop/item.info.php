@@ -164,7 +164,7 @@ if ($default['de_rel_list_use']) {
 	            <h3>선택된 옵션</h3>
 	            <ul class="sit_opt_added">
                     <?php if( !$option_item ){ ?>
-                    <li>
+                    <li class="is_item">
                         <div class="opt_name">
                             <span class="sit_opt_subj"><?php echo get_text($it['it_name']); ?></span>
                         </div>
@@ -220,7 +220,7 @@ jQuery(function($){
         }
     });
 
-    $(document).on("add_sit_sel_option", "#sit_sel_option", function(e, opt) {
+    $(document).on("add_sit_sel_option", "#sit_sel_option", function(e, opt, $li) {
         
         opt = opt.replace('name="ct_qty[', 'name="'+change_name+'[');
 
@@ -228,7 +228,12 @@ jQuery(function($){
         $opt.removeClass("sit_opt_list");
         $("input[type=hidden]", $opt).remove();
 
-        $(".sit_sel_option .sit_opt_added").append($opt);
+        // 줄 번호로 짝을 맞추므로 위의 선택된 옵션과 같은 자리에 넣는다.
+        var $next = $(".sit_sel_option .sit_opt_added li").eq($li.index());
+        if( $next.length )
+            $next.before($opt);
+        else
+            $(".sit_sel_option .sit_opt_added").append($opt);
 
     });
 

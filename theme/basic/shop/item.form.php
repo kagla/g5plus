@@ -257,7 +257,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 	
 	        <?php if ($is_orderable) { ?>
 	        <!-- 선택된 옵션 시작 { -->
-	        <section id="sit_sel_option">
+	        <section id="sit_sel_option" data-option-order="<?php echo htmlspecialchars(json_encode(get_item_option_order($it['it_id'])), ENT_QUOTES) ?>">
 	            <h3>선택된 옵션</h3>
 	            <?php
 	            if(!$option_item) {
@@ -265,7 +265,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 	                    $it['it_buy_min_qty'] = 1;
 	            ?>
 	            <ul id="sit_opt_added">
-	                <li class="sit_opt_list">
+	                <li class="sit_opt_list is_item">
 	                    <input type="hidden" name="io_type[<?php echo $it_id; ?>][]" value="0">
 	                    <input type="hidden" name="io_id[<?php echo $it_id; ?>][]" value="">
 	                    <input type="hidden" name="io_value[<?php echo $it_id; ?>][]" value="<?php echo get_text($it['it_name']); ?>">
@@ -525,4 +525,4 @@ function fitem_submit(f)
 }
 </script>
 <?php /* 2017 리뉴얼한 테마 적용 스크립트입니다. 기존 스크립트를 오버라이드 합니다. */ ?>
-<script src="<?php echo G5_JS_URL; ?>/shop.override.js"></script>
+<script src="<?php echo get_versioned_asset_url(G5_JS_URL.'/shop.override.js'); ?>"></script>

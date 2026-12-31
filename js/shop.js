@@ -406,36 +406,45 @@ function add_sel_option(type, id, option, price, stock)
     opt += "<button type=\"button\" class=\"sit_opt_del btn_frmline\">삭제</button></div>";
     opt += "</li>";
 
-    if($("#sit_sel_option > ul").length < 1) {
-        $("#sit_sel_option").html("<ul id=\"sit_opt_added\"></ul>");
-        $("#sit_sel_option > ul").html(opt);
-    } else{
-        if(type) {
-            if($("#sit_sel_option .sit_spl_list").length > 0) {
-                $("#sit_sel_option .sit_spl_list:last").after(opt);
-            } else {
-                if($("#sit_sel_option .sit_opt_list").length > 0) {
-                    $("#sit_sel_option .sit_opt_list:last").after(opt);
-                } else {
-                    $("#sit_sel_option > ul").html(opt);
-                }
-            }
-        } else {
-            if($("#sit_sel_option .sit_opt_list").length > 0) {
-                $("#sit_sel_option .sit_opt_list:last").after(opt);
-            } else {
-                if($("#sit_sel_option .sit_spl_list").length > 0) {
-                    $("#sit_sel_option .sit_spl_list:first").before(opt);
-                } else {
-                    $("#sit_sel_option > ul").html(opt);
-                }
-            }
-        }
-    }
+    var $li = insert_sel_option(opt);
 
     price_calculate();
 
-    $("#sit_sel_option").trigger("add_sit_sel_option", [opt]);
+    $("#sit_sel_option").trigger("add_sit_sel_option", [opt, $li]);
+}
+
+// 선택된 옵션을 목록에 넣고 옵션 순서대로 정렬한다.
+function insert_sel_option(opt)
+{
+    var $li = $(opt);
+
+    if($("#sit_sel_option > ul").length < 1)
+        $("#sit_sel_option").html("<ul id=\"sit_opt_added\"></ul>");
+
+    $("#sit_sel_option > ul").append($li);
+    sort_sel_option();
+
+    return $li;
+}
+
+// 선택옵션, 추가옵션 순으로 모으고 그 안에서는 상품에 등록된 옵션 순서(data-option-order)를 따른다.
+function sort_sel_option()
+{
+    var $ul = $("#sit_sel_option > ul"),
+        order = $("#sit_sel_option").data("option-order") || [];
+
+    var items = $ul.children("li").map(function(index) {
+        var type = parseInt($(this).find("input[name^=io_type]").val()) || 0,
+            no = $.inArray(type + ":" + $(this).find("input[name^=io_id]").val(), order);
+
+        return { el: this, type: type, no: no < 0 ? order.length : no, index: index };
+    }).get();
+
+    items.sort(function(a, b) {
+        return a.type - b.type || a.no - b.no || a.index - b.index;
+    });
+
+    $ul.append($.map(items, function(item) { return item.el; }));
 }
 
 // 동일선택옵션있는지
