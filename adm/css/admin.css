@@ -278,6 +278,9 @@ tfoot th, tfoot td {background:var(--surface-2);font-weight:600}
 .btn_eye {position:absolute;top:0;right:0;width:40px;height:100%;padding:0;border:0;background:none;color:var(--text-3);cursor:pointer}
 .btn_eye:hover {color:var(--text)}
 .btn_eye svg {display:block;margin:0 auto}
+/* 포커스는 칸의 테두리에 걸치지 않게 눈에만 표시한다 */
+.btn_eye:focus-visible {outline:0}
+.btn_eye:focus-visible svg {border-radius:6px;outline:2px solid var(--point);outline-offset:3px}
 .btn_eye[aria-pressed="false"] .off {display:none}
 html:not([data-color="dark"]) #btn_color_mode .ico_sun, html[data-color="dark"] #btn_color_mode .ico_moon {display:none}
 .tbl_frm01 td :is(.frm_input, input[type="file"], select, img, iframe) {max-width:100%}

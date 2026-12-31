@@ -476,6 +476,9 @@ a.btn_admin,.btn_admin {display:inline-block;color:var(--link);text-decoration:n
 .btn_eye {position:absolute;top:0;right:0;width:42px;height:100%;padding:0;border:0;background:none;color:var(--text-3);cursor:pointer}
 .btn_eye:hover {color:var(--text)}
 .btn_eye svg {display:block;margin:0 auto}
+/* 포커스는 칸의 테두리에 걸치지 않게 눈에만 표시한다 */
+.btn_eye:focus-visible {outline:0}
+.btn_eye:focus-visible svg {border-radius:6px;outline:2px solid var(--primary);outline-offset:3px}
 .btn_eye[aria-pressed="false"] .off {display:none}
 #ol_before .pw_box {margin-bottom:8px}
 #login_fs .pw_box {margin-bottom:10px}
