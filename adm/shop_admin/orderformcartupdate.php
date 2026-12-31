@@ -393,7 +393,7 @@ if (in_array($ct_status, $status_cancel)) {
 
                 // PG 취소요청 성공했으면. 오류 번호 없이 글만 있으면 답을 받지 못한 것이므로 환불로 기록하지 않는다.
                 if($pg_res_cd == '' && $pg_res_msg == '') {
-                    $pg_cancel_log = ' PG '.$od['od_settle_case'].' 승인취소 처리';
+                    $pg_cancel_log = $od['od_pg'] === 'toss' && $od['od_settle_case'] === '가상계좌' ? ' 토스 가상계좌 닫음' : ' PG '.$od['od_settle_case'].' 승인취소 처리';
                     $sql = " update {$g5['g5_shop_order_table']}
                                 set od_refund_price = '{$od['od_receipt_price']}'
                                 where od_id = '$od_id' ";

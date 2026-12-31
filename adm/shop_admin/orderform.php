@@ -1489,7 +1489,7 @@ function form_submit(f)
             if(nicepayVbankCancel && f.nicepay_vbank_refund_confirmed.value == "1") {
                 f.pg_cancel.value = 1;
                 msg = cancel_pg+" 결제 취소와 함께 ";
-            } else if(confirm(cancel_pg+" 결제를 함께 취소하시겠습니까?\n\n한번 취소한 결제는 다시 복구할 수 없습니다.")) {
+            } else if(confirm(<?php if ($od['od_pg'] === 'toss' && $od['od_settle_case'] === '가상계좌') { ?>"입금 전인 토스 가상계좌를 함께 닫으시겠습니까?\n\n닫지 않으면 고객이 취소된 주문에 입금할 수 있습니다. 닫은 계좌는 다시 열 수 없습니다."<?php } else { ?>cancel_pg+" 결제를 함께 취소하시겠습니까?\n\n한번 취소한 결제는 다시 복구할 수 없습니다."<?php } ?>)) {
                 f.pg_cancel.value = 1;
                 msg = cancel_pg+" 결제 취소와 함께 ";
                 if (nicepayVbankCancel && f.nicepay_vbank_refund_confirmed.value != "1") {
