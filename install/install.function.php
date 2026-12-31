@@ -165,7 +165,7 @@ if( ! function_exists('install_page_head') ){
 <body>
 <div class="ins_wrap<?php echo $class ? ' '.$class : ''; ?>">
 <header class="ins_head">
-    <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>5II</b></strong>
+    <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>5투</b></strong>
     <span><?php echo G5_RESPONSIVE_VER; ?></span>
 </header>
 <?php if ($step >= 0) { ?>

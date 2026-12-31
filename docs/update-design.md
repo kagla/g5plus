@@ -173,9 +173,9 @@ GitHub 릴리스마다 다음 파일을 붙인다.
 
 | 용도 | 주소 |
 |---|---|
-| 최신 정보 | `https://github.com/kagla/gnuboard5-responsive/releases/latest/download/release.json` |
-| 고른 버전 | `https://github.com/kagla/gnuboard5-responsive/releases/download/<태그>/<파일>` |
-| 차이를 볼 소스 파일 하나 | `https://raw.githubusercontent.com/kagla/gnuboard5-responsive/<태그>/<경로>` |
+| 최신 정보 | `https://github.com/kagla/g5ii/releases/latest/download/release.json` |
+| 고른 버전 | `https://github.com/kagla/g5ii/releases/download/<태그>/<파일>` |
+| 차이를 볼 소스 파일 하나 | `https://raw.githubusercontent.com/kagla/g5ii/<태그>/<경로>` |
 
 - GitHub API는 쓰지 않는다. 로그인하지 않은 요청은 IP마다 한 시간에 60번까지라서, 여러 사이트가 IP를 함께 쓰는 웹호스팅에서는 쉽게 막힌다.
 - 최고관리자가 관리자 첫 화면을 열 때 마지막 확인에서 12시간이 지났으면 확인한다. 버전 업데이트의 버전 목록은 5분이 지났으면 확인한다. 방문자 화면에서는 확인하지 않는다.

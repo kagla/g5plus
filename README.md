@@ -1,6 +1,6 @@
-# 그누5II
+# 그누5투 (G5 II)
 
-**그누5II**(그누5투)는 그누보드5의 두 번째 에디션입니다. 공식 그누보드5와는 따로 배포합니다. 0.11.1까지는 그누O2라는 이름을 썼습니다.
+**그누5투**(G5 II)는 반응형으로 새로 만든 그누보드5의 두 번째 에디션입니다. 공식 그누보드5와는 따로 배포합니다. 0.11.1까지는 그누O2, 0.13.1까지는 그누5II라는 이름을 썼습니다.
 
 [그누보드5](https://github.com/gnuboard/gnuboard5)의 PC·모바일 화면을 소스 한 벌의 반응형 화면으로 바꾼 버전입니다.
 
@@ -8,7 +8,7 @@
 
 그누보드5는 PHP와 MySQL 또는 MariaDB 기반의 오픈소스 CMS입니다. 게시판과 회원 관리 기능을 제공하며 쇼핑몰 솔루션 영카트를 포함합니다.
 
-[`version.php`](version.php)의 `G5_GNUBOARD_VER`는 이 소스에 합친 공식 그누보드5의 버전이고, `G5_RESPONSIVE_VER`는 그누5II의 버전입니다.
+[`version.php`](version.php)의 `G5_GNUBOARD_VER`는 이 소스에 합친 공식 그누보드5의 버전이고, `G5_RESPONSIVE_VER`는 그누5투의 버전입니다.
 
 ## 요구사항
 
@@ -40,12 +40,12 @@
 
 ### 1. 내려받기
 
-- **배포본(권장):** [릴리스](https://github.com/kagla/gnuboard5-responsive/releases)에서 `gnuboard5-responsive-<버전>.zip`을 내려받아 풉니다. 풀린 파일을 모두 FTP, SFTP 등으로 업로드합니다. 관리자 화면의 버전 업데이트는 배포본으로 설치한 사이트에서만 됩니다. 릴리스에 함께 나오는 `Source code` 파일은 배포본이 아닙니다.
+- **배포본(권장):** [릴리스](https://github.com/kagla/g5ii/releases)에서 `gnuboard5-responsive-<버전>.zip`을 내려받아 풉니다. 풀린 파일을 모두 FTP, SFTP 등으로 업로드합니다. 관리자 화면의 버전 업데이트는 배포본으로 설치한 사이트에서만 됩니다. 릴리스에 함께 나오는 `Source code` 파일은 배포본이 아닙니다.
 
 - **Git:** Git을 사용할 수 있는 서버에서는 저장소를 복제합니다. 업데이트는 `git pull`로 합니다.
 
   ```bash
-  git clone https://github.com/kagla/gnuboard5-responsive.git
+  git clone https://github.com/kagla/g5ii.git
   ```
 
 받은 파일을 웹 서버의 서비스 경로에 배치합니다. 공식 그누보드5의 배포본이나 `*.patch.zip`은 이 버전에 사용하지 않습니다.
@@ -120,6 +120,6 @@
 
 ## 라이선스
 
-그누5II는 [MIT 라이선스](LICENSE.txt)로 배포합니다. 저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다.
+그누5투는 [MIT 라이선스](LICENSE.txt)로 배포합니다. 저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다.
 
 PHPExcel, PHPMailer, SmartEditor2, 결제 모듈처럼 함께 들어 있는 외부 프로그램은 각자의 라이선스를 따릅니다. [외부 프로그램 목록](THIRD-PARTY-LICENSES.md)을 확인하십시오. 0.9.0은 LGPL 2.1로 배포했습니다.
