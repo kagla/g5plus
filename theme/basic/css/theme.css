@@ -556,6 +556,10 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
     /* 카드의 안쪽 여백만큼 가운데가 좁아지므로 상품 네 개가 한 줄에 들어가게 한다 */
     .is_index .smt_10, .is_index .smt_20 .sct_ul {grid-template-columns:repeat(auto-fill, minmax(115px, 1fr))}
 }
+@media (max-width: 1180px) {
+    /* 쇼핑몰 첫 화면은 여기서부터 위아래로 쌓인다 */
+    .shop-content.is_index .idx_side {gap:16px;margin-top:16px}
+}
 @media (max-width: 1024px) {
     #aside {gap:16px;margin-top:16px;margin-bottom:28px}
     #aside > * {margin-bottom:0}
@@ -569,6 +573,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
     #container, #aside {margin-top:10px}
     #container.is_index, .idx_side, .idx_main, #aside {gap:10px !important}
     #container.is_index .idx_side {display:flex}
+    .shop-content.is_index .idx_side {margin-top:10px}
     .bx, .ol, #side_cate, .sct_wrap {padding:18px 16px;border-radius:16px}
     #container_wr > #container:not(.is_index), .shop-content:not(.is_index) {padding:18px 16px 24px;border-radius:16px}
     .idx_tabs button {padding:7px 13px}
