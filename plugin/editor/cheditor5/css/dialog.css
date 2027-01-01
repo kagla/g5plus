@@ -117,10 +117,10 @@ legend {
 .clear {
     clear: both;
 }
-.flash-movie-source {
+.movie-source {
     margin: 0 auto;
 }
-.flash-player-wrapper {
+.movie-player-wrapper {
     width: 560px;
     height: 315px;
     border: 1px #a0a0a0 solid;

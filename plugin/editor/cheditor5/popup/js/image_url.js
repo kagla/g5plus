@@ -4,39 +4,10 @@
 // Homepage: http://www.chcode.com
 // Copyright (c) 1997-2014 CHSOFT
 // ================================================================
-var AppWidth = "250";
-var AppHeight = "175";
-var AppID = "cheditorPreview";
 var oEditor = null;
 var button = [ { alt : "", img : 'submit.gif', cmd : doSubmit },
                { alt : "", img : 'cancel.gif', cmd : popupClose } ];
 var newImage = null;
-
-function CHEditorImagePreview () {
-// ----------------------------------------------------------------------------------
-// callBack function
-
-    document.getElementById(AppID).CHEditorImagePreview("1", "1");
-}
-
-function CHXUploadRUN(src) {
-// ----------------------------------------------------------------------------------
-// Preview
-//
-    chxupload_RUN("src", src,
-              "width", AppWidth,
-              "height", AppHeight,
-              "align", "middle",
-              "id", AppID,
-              "classid", AppID,
-              "quality", "high",
-              "bgcolor", "#ebe9ed",
-              "name", AppID,
-              "wmode", "transparent",
-              "allowScriptAccess","Always",
-              "type", "application/x-shockwave-flash",
-              "pluginspage", "http://www.adobe.com/go/getflashplayer");
-}
 
 function getFilename (file) {
     while (file.indexOf("/") != -1) {
@@ -79,83 +50,41 @@ function chkImgFormat (url)
     return imageName;
 }
 
-function previewImage (source) {
-    if (navigator.appName.indexOf("microsoft") != -1) {
-        window[AppID].CHEditorImagePreview(source, 0, 0);
-    }
-    else {
-        document[AppID].CHEditorImagePreview(source, 0, 0);
-    }
-}
-
-function checkImageComplete (img) {
-    if (img.complete != true) {
-        setTimeout("checkImageComplete(document.getElementById('"+img.id+"'))", 250);
-    }
-    else {
-        document.getElementById('imageSize').innerHTML = '';
-
-        newImage = new Image();
-        newImage.style.width = img.width + 'px';
-        newImage.style.height = img.height + 'px';
-        newImage.setAttribute("src", img.src);
-        newImage.setAttribute("alt", getFilename(img.src));
-    }
-}
-
 function doPreview () {
     var imgurl = document.getElementById('fm_imageUrl').value;
-    var fileName = chkImgFormat(imgurl);
-    if (!fileName) {
+    var preview = document.getElementById('imagePreview');
+    var img;
+
+    newImage = null;
+    preview.innerHTML = '';
+    outputImageSize(0, 0);
+    if (!chkImgFormat(imgurl)) {
         return;
     }
 
-    var img = new Image();
+    img = new Image();
+    img.style.maxWidth = '100%';
+    img.style.maxHeight = '100%';
+    img.onload = function () {
+        // 미리보기를 기다리는 동안 다른 주소로 바꿨으면 무시한다
+        if (img.parentNode !== preview) {
+            return;
+        }
+        outputImageSize(img.naturalWidth, img.naturalHeight);
+        newImage = new Image();
+        newImage.style.width = img.naturalWidth + 'px';
+        newImage.style.height = img.naturalHeight + 'px';
+        newImage.setAttribute('src', img.src);
+        newImage.setAttribute('alt', getFilename(img.src));
+    };
+    img.onerror = function () {
+        if (img.parentNode === preview) {
+            preview.innerHTML = '';
+            alert('사진을 불러올 수 없습니다. 주소를 확인해 주십시오.');
+        }
+    };
+    preview.appendChild(img);
     img.src = imgurl;
-    img.id = fileName;
-
-    document.getElementById('tmpImage').appendChild(img);
-    checkImageComplete(img);
-    previewImage(img.src);
-}
-
-function getElementById(id) {
-    var el = null;
-    try {
-        el = document.getElementById(id);
-    }
-    catch (ignore) {}
-    return el;
-}
-
-function removeObjectInIE(id) {
-    var obj = getElementById(id);
-    if (obj) {
-        var i;
-        for (i in obj) {
-            if (typeof obj[i] == "function") {
-                obj[i] = null;
-            }
-        }
-        obj.parentNode.removeChild(obj);
-    }
-}
-
-function removeSWF(id) {
-    var obj = getElementById(id);
-    if (obj && obj.nodeName == "OBJECT") {
-        if (oEditor.getBrowser().msie) {
-            obj.style.display = "none";
-            (function(){
-                if (obj.readyState == 4) {
-                    removeObjectInIE(id);
-                }
-            })();
-        }
-        else {
-            obj.parentNode.removeChild(obj);
-        }
-    }
 }
 
 function doSubmit ()
@@ -163,10 +92,6 @@ function doSubmit ()
     if (newImage == null) {
          alert("미리 보기 버튼을 클릭하여 이미지를 확인해 주십시오.");
          return;
-    }
-
-    if (navigator.userAgent.toLowerCase().indexOf("msie")  != -1) {
-        document.getElementById(AppID).style.display = 'none';
     }
 
     var fm_align = document.getElementById('fm_align').alignment;
@@ -182,17 +107,9 @@ function doSubmit ()
 
     newImage.setAttribute("align", align);
     var p = document.createElement("p");
-    var id = oEditor.makeRandomString();
-    p.id = id;
     p.setAttribute('align', align);
     p.appendChild(newImage);
-    oEditor.insertHtmlPopup(p.cloneNode(true));
-    p = oEditor._$(id);
-    var br = document.createElement('br');
-    oEditor.doc.body.insertBefore(br, p);
-    oEditor.doc.body.insertBefore(p, br);
-
-    removeSWF(AppID);
+    oEditor.insertHtmlPopup(p);
     oEditor.popupWinClose();
 }
 
@@ -200,24 +117,6 @@ function outputImageSize (w, h) {
     var txt = document.createTextNode(w + ' X ' + h);
     document.getElementById('imageSize').innerHTML = '';
     document.getElementById('imageSize').appendChild(txt);
-}
-
-function showImageSize (w, h) {
-    outputImageSize(w, h);
-}
-
-function setWrapper () {
-    var wrapper = document.getElementById('tmpImage');
-    wrapper.style.width = '0px';
-    wrapper.style.height = '0px';
-    wrapper.style.overflow = 'hidden';
-    
-    if (navigator.userAgent.toLowerCase().indexOf('opera') != -1) {
-        wrapper.style.visibility = 'hidden';
-    }
-    else {
-        wrapper.style.display = 'none';
-    }
 }
 
 function showPreviewButton() {
@@ -237,8 +136,6 @@ function init(dialog) {
     var dlg = new Dialog(oEditor);
     dlg.showButton(button);
 
-    CHXUploadRUN(oEditor.config.popupPath + 'flash/ImagePreview');
-    setWrapper();
     showPreviewButton();
     dlg.setDialogHeight();
 }

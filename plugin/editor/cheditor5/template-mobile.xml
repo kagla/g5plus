@@ -158,10 +158,10 @@
 
         </Group>
         <Group name="Media">
-            <Button name="Flash" tooltip="플래쉬 동영상">
+            <Button name="Flash" tooltip="동영상">
                 <Attribute class="cheditor-tb-bg" width="24" height="23">
                     <Icon position="662" width="16" class="cheditor-tb-icon" margin="4px" />
-                    <Execution method="windowOpen" value="FlashMovie" />
+                    <Execution method="windowOpen" value="Movie" />
                 </Attribute>
             </Button>
             <Button name="SmileyIcon" tooltip="표정 아이콘">

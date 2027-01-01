@@ -46,9 +46,9 @@ var GB = {
         ColorPicker :   {tmpl : 'color_picker.html',    width : 420, title : '색상 선택'},
         Embed :         {tmpl : 'media.html',           width : 430, title : '미디어'},
         EmotionIcon :   {tmpl : 'icon.html',            width : 300, title : '표정 아이콘'},
-        FlashMovie :    {tmpl : 'flash.html',           width : 584, title : '플래쉬 동영상'},
+        Movie :         {tmpl : 'movie.html',           width : 584, title : '동영상 넣기'},
         GoogleMap :     {tmpl : 'google_map.html',      width : 538, title : '구글 지도'},
-        ImageUpload :   {tmpl : 'image.html',           width : 700, title : '내 PC 사진 넣기'},
+        ImageUpload :   {tmpl : 'image.html5.html',     width : 700, title : '내 PC 사진 넣기'},
         ImageUrl :      {tmpl : 'image_url.html',       width : 350, title : '웹 사진 넣기'},
         Layout :        {tmpl : 'layout.html',          width : 430, title : '레이아웃'},
         Link :          {tmpl : 'link.html',            width : 350, title : '하이퍼링크'},
@@ -2970,60 +2970,6 @@ cheditor.prototype = {
         this.boxHideAll();
     },
 
-    insertFlash : function (elem) {
-        var embed = null, pos, str, obj, child, movieHeight, params = [], movieWidth, i,
-            div = this.doc.createElement('div');
-
-        this.editAreaFocus();
-        this.restoreRange();
-
-        if (typeof elem === 'string') {
-            elem = this.trimSpace(elem);
-            pos = elem.toLowerCase().indexOf('embed');
-
-            if (pos !== -1) {
-                str = elem.substr(pos);
-                pos = str.indexOf('>');
-                div.innerHTML = '<' + str.substr(0, pos) + '>';
-                embed = div.firstChild;
-            } else {
-                div.innerHTML = elem;
-                obj = div.getElementsByTagName('object')[0];
-
-                if (obj && obj.hasChildNodes()) {
-                    child = obj.firstChild;
-                    movieWidth  = (isNaN(obj.width) !== true) ? obj.width : 320;
-                    movieHeight = (isNaN(obj.height) !== true) ? obj.height : 240;
-                    do {
-                        if ((child.nodeName.toLowerCase() === 'param') &&
-                            (!this.undefined(child.name) && !this.undefined(child.value))) {
-                            params.push({key: (child.name === 'movie') ? 'src' : child.name, val: child.value});
-                        }
-                        child = child.nextSibling;
-                    } while (child);
-
-                    if (params.length > 0) {
-                        embed = this.doc.createElement('embed');
-                        embed.setAttribute('width', movieWidth);
-                        embed.setAttribute('height', movieHeight);
-                        for (i = 0; i < params.length; i++) {
-                            embed.setAttribute(params[i].key, params[i].val);
-                        }
-                        embed.setAttribute('type', 'application/x-shockwave-flash');
-                    }
-                }
-            }
-
-            if (embed) {
-                if (this.W3CRange) {
-                    this.insertNodeAtSelection(embed);
-                } else {
-                    this.doCmdPaste(embed.outerHTML);
-                }
-            }
-        }
-    },
-
     insertHtmlPopup : function (elem) {
         this.editAreaFocus();
         this.restoreRange();
@@ -4993,13 +4939,9 @@ cheditor.prototype = {
         this.backupRange();
         if (!(this.undefined(GB.popupWindow[popupName]))) {
             var popup = GB.popupWindow[popupName];
-            if (popupName === 'ImageUpload' && window.File && window.FileReader && window.FileList && window.Blob) {
-                if (this.browser.mobile) {
-                    popup.tmpl = 'image.html5.m.html';
-                    popup.width = 450; // 팝업 윈도우 가로 폭 크기(px)
-                } else {
-                    popup.tmpl = 'image.html5.html';
-                }
+            if (popupName === 'ImageUpload' && this.browser.mobile) {
+                popup.tmpl = 'image.html5.m.html';
+                popup.width = 450; // 팝업 윈도우 가로 폭 크기(px)
             }
             this.popupWinLoad(popup);
         } else {

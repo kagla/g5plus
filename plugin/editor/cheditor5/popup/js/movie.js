@@ -8,7 +8,6 @@ var button = [
 ],
     oEditor = null,
     iframeSource = null,
-    showMovie = false,
     defaultMovieWidth = 640,
     defaultMovieHeight = 360;
 
@@ -24,68 +23,32 @@ function getSource() {
     return oEditor.trimSpace(document.getElementById("fm_source").value);
 }
 
+// 입력한 주소나 IFRAME 소스로 미리보기를 만든다. 넣을 수 없는 값이면 false
 function doPlay() {
-    var embed = null,
-        div = document.createElement('div'),
-        pos, str, object, child, movieHeight, movieWidth, params = [], showWrapper,
-        source = getSource(), iframe;
+    var source = getSource(),
+        showWrapper = document.getElementById('fm_player');
 
-    showMovie = true;
+    iframeSource = null;
+    showWrapper.innerHTML = '';
     if (source === '') {
-        return;
+        return false;
     }
 
-    showWrapper = document.getElementById('fm_player');
-    if (source.toLowerCase().indexOf("iframe") !== -1) {
+    if (source.toLowerCase().indexOf('<iframe') !== -1) {
         showWrapper.innerHTML = source;
         iframeSource = source;
-        return;
-    }
-
-    if (/https?:\/\//.test(source)) {
-        iframe = createIframeElement(defaultMovieWidth, defaultMovieHeight, source);
-        if (iframe) {
-            showWrapper.innerHTML = '';
-            showWrapper.appendChild(iframe);
-            iframeSource = iframe;
-        }
-        return;
-    }
-
-    pos = source.toLowerCase().indexOf("embed");
-    if (pos !== -1) {
-        str = source.substr(pos);
-        pos = str.indexOf(">");
-        div.innerHTML = "<" + str.substr(0, pos) + ">";
-        embed = div.firstChild;
-    } else {
-        div.innerHTML = source;
-        object = div.getElementsByTagName('OBJECT')[0];
-        if (object && object.hasChildNodes()) {
-            child = object.firstChild;
-            movieWidth  = (isNaN(object.width) !== true) ? object.width : defaultMovieWidth;
-            movieHeight = (isNaN(object.height) !== true) ? object.height : defaultMovieHeight;
-
-            do {
-                if (child.nodeName === 'PARAM' && typeof child.name !== 'undefined' && typeof child.value !== 'undefined')
-                {
-                    params.push({
-                        key: child.name === 'movie' ? 'src' : child.name,
-                        val: child.value
-                    });
-                }
-                child = child.nextSibling;
-            } while (child);
-
-            if (params.length > 0) {
-                embed = createEmbedElement(movieWidth, movieHeight, params, null);
-            }
+    } else if (/^https?:\/\//i.test(source)) {
+        iframeSource = createIframeElement(defaultMovieWidth, defaultMovieHeight, source);
+        if (iframeSource) {
+            showWrapper.appendChild(iframeSource);
         }
     }
 
-    if (embed !== null) {
-        document.getElementById('fm_player').appendChild(embed);
+    if (!iframeSource) {
+        alert('넣을 수 없는 동영상입니다. 유튜브, 비메오, 네이버TV, 카카오TV 등의 동영상 주소나 IFRAME 소스 코드를 입력해 주십시오.');
+        return false;
     }
+    return true;
 }
 
 function createIframeElement(width, height, src) {
@@ -153,24 +116,6 @@ function createIframeElement(width, height, src) {
     return iframe;
 }
 
-function createEmbedElement(width, height, params, src) {
-    var embed = document.createElement('embed'), i;
-
-    embed.setAttribute("type", "application/x-shockwave-flash");
-    embed.setAttribute('width', width);
-    embed.setAttribute('height', height);
-
-    if (src) {
-        embed.setAttribute('src', src);
-    }
-
-    for (i = 0; i < params.length; i++) {
-        embed.setAttribute(params[i].key, params[i].val);
-    }
-
-    return embed;
-}
-
 function popupClose() {
     document.getElementById('fm_player').innerHTML = '';
     oEditor.popupWinCancel();
@@ -181,17 +126,13 @@ function doSubmit()
     var source = getSource();
     if (source === '') {
         popupClose();
+        return;
     }
-    if (!showMovie) {
-        document.getElementById('fm_player').style.visibility = 'hidden';
-        doPlay();
+    if (!doPlay()) {
+        return;
     }
 
-    if (iframeSource) {
-        oEditor.insertHtmlPopup(iframeSource);
-    } else {
-        oEditor.insertFlash(source);
-    }
+    oEditor.insertHtmlPopup(iframeSource);
 
     document.getElementById('fm_player').innerHTML = '';
     oEditor.popupWinClose();
