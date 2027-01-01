@@ -156,7 +156,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
     <!-- 게시물 버튼 시작 { -->
     <ul id="bo_v_btn">
         <li><a href="<?php echo $list_href ?>" class="bo_btn line">목록</a></li>
-        <?php if ($reply_href) { ?><li><a href="<?php echo $reply_href ?>" class="bo_btn line">답변</a></li><?php } ?>
+        <?php if ($reply_href) { ?><li><a href="<?php echo $reply_href ?>" class="bo_btn line bo_v_reply">답변</a></li><?php } ?>
         <?php if ($search_href) { ?><li><a href="<?php echo $search_href ?>" class="bo_btn line">검색 목록</a></li><?php } ?>
         <?php if ($update_href || $delete_href || $copy_href || $move_href) { ?>
         <li class="bo_v_manage"><!-- 넓은 화면에서는 단추로 늘어놓고, 좁은 화면에서는 ⋮ 단추를 누르면 메뉴로 보여준다 -->
