@@ -22,19 +22,9 @@ $admin = get_admin("super");
             <li><a href="<?php echo G5_SHOP_URL ?>/itemqalist.php">상품문의</a></li>
             <li><a href="<?php echo G5_SHOP_URL ?>/personalpay.php">개인결제</a></li>
         </ul>
-        <p id="ft_company">
-            <span>회사명 : <?php echo $default['de_admin_company_name']; ?></span>
-            <span>대표 : <?php echo $default['de_admin_company_owner']; ?></span>
-            <span>주소 : <?php echo $default['de_admin_company_addr']; ?></span>
-            <span>사업자등록번호 : <?php echo $default['de_admin_company_saupja_no']; ?></span>
-            <span>통신판매업신고번호 : <?php echo $default['de_admin_tongsin_no']; ?></span>
-            <?php if ($default['de_admin_buga_no']) echo '<span>부가통신사업신고번호 : '.$default['de_admin_buga_no'].'</span>'.PHP_EOL; ?>
-            <span>전화 : <?php echo $default['de_admin_company_tel']; ?></span>
-            <span>팩스 : <?php echo $default['de_admin_company_fax']; ?></span>
-            <span>개인정보보호책임자 : <?php echo $default['de_admin_info_name']; ?></span>
-        </p>
+        <?php include(get_theme_path('company.inc.php')); // 사업자정보 ?>
         <?php echo visit(); // 접속자집계 ?>
-        <p id="ft_copy">Copyright &copy; <?php echo $default['de_admin_company_name']; ?>. All rights reserved.</p>
+        <p id="ft_copy">Copyright &copy; <?php echo get_text(get_company_name()); ?>. All rights reserved.</p>
     </div>
 
     <button type="button" id="top_btn"><i class="fa fa-arrow-up" aria-hidden="true"></i><span class="sound_only">상단으로</span></button>

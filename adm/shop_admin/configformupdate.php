@@ -16,7 +16,7 @@ if(! (isset($_POST['de_admin_company_tel']) && check_vaild_callback($_POST['de_a
     alert('대표전화번호를 올바르게 입력해 주세요.');
 
 // 로그인을 바로 이 주소로 하는 경우 쇼핑몰설정값이 사라지는 현상을 방지
-if (!$_POST['de_admin_company_owner']) goto_url("./configform.php");
+if (!isset($_POST['de_admin_company_owner'])) goto_url("./configform.php");
 
 $logo_img_fields = array('logo_img', 'logo_img2');
 foreach ($logo_img_fields as $logo_img_field) {

@@ -246,6 +246,15 @@ if ($config_extra !== false && isset($_POST['turnstile_site_key']) && isset($_PO
     set_config_extra($turnstile);
 }
 
+// 사업자정보. 쇼핑몰을 쓰는 사이트는 쇼핑몰설정에서만 저장한다.
+if ($config_extra !== false && !(defined('G5_USE_SHOP') && G5_USE_SHOP)) {
+    $company = array();
+    foreach (get_company_fields() as $key => $field) {
+        if (isset($_POST[$key]) && is_string($_POST[$key])) $company[$key] = trim(clean_xss_tags(stripslashes($_POST[$key]), 1, 1));
+    }
+    set_config_extra($company);
+}
+
 // SMTP 서버. 메일 서비스를 고르면 서버 주소는 정해진 값을 쓰고, 기타이면 적은 값을 쓴다.
 if ($config_extra !== false && isset($_POST['smtp_service'])) {
     $smtp = array();

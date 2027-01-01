@@ -36,37 +36,26 @@ else
 $co['co_tag_filter_use'] = 1;
 $str = conv_content($co['co_content'], $co['co_html'], $co['co_tag_filter_use']);
 
-// $src 를 $dst 로 변환
-$src = $dst = array();
-$src[] = "/{{쇼핑몰명}}|{{홈페이지제목}}/";
-$dst[] = $config['cf_title'];
-if(isset($default) && isset($default['de_admin_company_name'])){
-    $src[] = "/{{회사명}}|{{상호}}/";
-    $dst[] = isset($default['de_admin_company_name']) ? $default['de_admin_company_name'] : '';
-    $src[] = "/{{대표자명}}/";
-    $dst[] = isset($default['de_admin_company_owner']) ? $default['de_admin_company_owner'] : '';
-    $src[] = "/{{사업자등록번호}}/";
-    $dst[] = isset($default['de_admin_company_saupja_no']) ? $default['de_admin_company_saupja_no'] : '';
-    $src[] = "/{{대표전화번호}}/";
-    $dst[] = isset($default['de_admin_company_tel']) ? $default['de_admin_company_tel'] : '';
-    $src[] = "/{{팩스번호}}/";
-    $dst[] = isset($default['de_admin_company_fax']) ? $default['de_admin_company_fax'] : '';
-    $src[] = "/{{통신판매업신고번호}}/";
-    $dst[] = isset($default['de_admin_company_tongsin_no']) ? $default['de_admin_company_tongsin_no'] : '';
-    $src[] = "/{{사업장우편번호}}/";
-    $dst[] = isset($default['de_admin_company_zip']) ? $default['de_admin_company_zip'] : '';
-    $src[] = "/{{사업장주소}}/";
-    $dst[] = isset($default['de_admin_company_addr']) ? $default['de_admin_company_addr'] : '';
-    $src[] = "/{{운영자명}}|{{관리자명}}/";
-    $dst[] = isset($default['de_admin_name']) ? $default['de_admin_name'] : '';
-    $src[] = "/{{운영자e-mail}}|{{관리자e-mail}}/i";
-    $dst[] = isset($default['de_admin_email']) ? $default['de_admin_email'] : '';
-    $src[] = "/{{정보관리책임자명}}/";
-    $dst[] = isset($default['de_admin_info_name']) ? $default['de_admin_info_name'] : '';
-    $src[] = "/{{정보관리책임자e-mail}}|{{정보책임자e-mail}}/i";
-    $dst[] = isset($default['de_admin_info_email']) ? $default['de_admin_info_email'] : '';
+// {{회사명}} 같은 치환 글자를 설정값으로 바꾼다. 사업자정보는 하단과 같은 값을 쓰며, 입력하지 않은 항목은 빈칸이 된다.
+$company = get_company_info();
+$replace = array(
+    '쇼핑몰명|홈페이지제목' => $config['cf_title'],
+    '회사명|상호' => get_text($company['company_name']),
+    '대표자명' => get_text($company['company_owner']),
+    '사업자등록번호' => get_text($company['company_saupja_no']),
+    '대표전화번호' => get_text($company['company_tel']),
+    '팩스번호' => get_text($company['company_fax']),
+    '통신판매업신고번호' => get_text($company['company_tongsin_no']),
+    '사업장우편번호' => get_text($company['company_zip']),
+    '사업장주소' => get_text($company['company_addr']),
+    '운영자명|관리자명' => '', // 입력하는 곳이 없어진 항목
+    '운영자e-mail|관리자e-mail' => '',
+    '정보관리책임자명' => get_text($company['company_info_name']),
+    '정보관리책임자e-mail|정보책임자e-mail' => get_text($company['company_info_email']),
+);
+foreach ($replace as $names => $value) {
+    foreach (explode('|', $names) as $name) $str = str_ireplace('{{'.$name.'}}', $value, $str);
 }
-$str = preg_replace($src, $dst, $str);
 
 $content_theme_path = get_theme_path('content');
 $content_theme_url  = get_theme_url('content');

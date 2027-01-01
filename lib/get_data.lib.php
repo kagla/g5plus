@@ -71,6 +71,61 @@ function set_config_extra($values)
     }
 }
 
+// 사업자정보 항목. 저장 이름 => (이름표, 쇼핑몰설정의 칸, 설치할 때 들어가는 예시 값)
+// 입력하는 곳은 한 군데이다. 쇼핑몰을 쓰면 쇼핑몰설정, 쓰지 않으면 기본환경설정(g5_config_extra)의 값을 쓴다.
+function get_company_fields()
+{
+    return array(
+        'company_name'       => array('회사명', 'de_admin_company_name', '회사명'),
+        'company_saupja_no'  => array('사업자등록번호', 'de_admin_company_saupja_no', '123-45-67890'),
+        'company_owner'      => array('대표자명', 'de_admin_company_owner', '대표자명'),
+        'company_tel'        => array('대표전화번호', 'de_admin_company_tel', '02-123-4567'),
+        'company_fax'        => array('팩스번호', 'de_admin_company_fax', '02-123-4568'),
+        'company_tongsin_no' => array('통신판매업 신고번호', 'de_admin_tongsin_no', '제 OO구 - 123호'),
+        'company_buga_no'    => array('부가통신 사업자번호', 'de_admin_buga_no', '12345호'),
+        'company_zip'        => array('사업장우편번호', 'de_admin_company_zip', '123-456'),
+        'company_addr'       => array('사업장주소', 'de_admin_company_addr', 'OO도 OO시 OO구 OO동 123-45'),
+        'company_info_name'  => array('정보관리책임자명', 'de_admin_info_name', '정보책임자명'),
+        'company_info_email' => array('정보책임자 e-mail', 'de_admin_info_email', '정보책임자 E-mail'),
+    );
+}
+
+// 화면에 보여 줄 사업자정보. 예시 값 그대로인 항목은 빈 값으로 돌려준다. ($hide_example 이 false 이면 저장한 그대로) 값은 출력할 때 get_text() 를 거친다.
+// 문자 발신번호와 결제에는 쓰지 않는다. 그쪽은 저장한 값($default)을 그대로 쓴다.
+function get_company_info($hide_example = true)
+{
+    global $config, $default;
+
+    $use_shop = defined('G5_USE_SHOP') && G5_USE_SHOP;
+    $info = array();
+
+    foreach (get_company_fields() as $key => $field) {
+        if ($use_shop) $value = isset($default[$field[1]]) ? $default[$field[1]] : '';
+        else $value = isset($config[$key]) ? $config[$key] : '';
+
+        $value = trim((string) $value);
+        $info[$key] = $hide_example && $value === $field[2] ? '' : $value;
+    }
+
+    return $info;
+}
+
+// 화면에 보여 줄 회사 이름. 입력하지 않았으면 홈페이지 제목을 쓴다.
+function get_company_name()
+{
+    global $config;
+
+    $info = get_company_info();
+
+    return $info['company_name'] !== '' ? $info['company_name'] : $config['cf_title'];
+}
+
+// 사업자정보를 입력하는 관리자 화면
+function get_company_admin_url()
+{
+    return G5_ADMIN_URL.(defined('G5_USE_SHOP') && G5_USE_SHOP ? '/shop_admin/configform.php#anc_scf_info' : '/config_form.php#anc_cf_company');
+}
+
 // 제거한 KCB 본인확인 설정이 DB에 남아 있어도 화면에 KCB·아이핀 본인확인이 나오지 않게 한다.
 // 업그레이드(마이그레이션) 전 사이트와 설정을 DB에서 직접 읽는 관리자 화면에서 함께 쓴다.
 function g5_remove_unsupported_cert_config($row)

@@ -40,7 +40,7 @@ if( function_exists('pg_setting_check') ){
     <h2 class="h2_frm">사업자정보</h2>
     <div class="local_desc02 local_desc">
         <p>
-            사업자정보는 tail.php 와 content.php 에서 표시합니다.<br>
+            커뮤니티와 쇼핑몰의 하단, 내용 페이지의 {{회사명}} 같은 치환 글자에 나옵니다. 비워 둔 항목과 설치할 때 들어간 예시 값은 방문자에게 보이지 않습니다.<br>
             대표전화번호는 SMS 발송번호로 사용되므로 사전등록된 발신번호와 일치해야 합니다.
         </p>
     </div>

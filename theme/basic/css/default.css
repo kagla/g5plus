@@ -242,6 +242,8 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 #ft_link a {display:block;padding:5px 0;color:var(--text-2);font-weight:500}
 #ft_link a:hover {color:var(--link)}
 #ft_company {display:flex;flex-wrap:wrap;gap:0 16px;margin:8px 0;line-height:1.8}
+#ft_company_admin {margin:8px 0}
+#ft_company_admin a {color:var(--link);text-decoration:underline}
 #top_btn {position:fixed;bottom:20px;right:20px;width:46px;height:46px;border:1px solid var(--line-strong);border-radius:4px;color:var(--text);text-align:center;font-size:15px;z-index:90;background:var(--surface);opacity:0.95}
 #top_btn.is_top {visibility:hidden}
 #ft #top_btn:hover {border-color:var(--primary);background:var(--primary);color:var(--on-primary)}

@@ -47,18 +47,9 @@ if(G5_COMMUNITY_USE === false) {
             <li><a href="<?php echo get_pretty_url('content', 'provision'); ?>">이용약관</a></li>
             <li><a href="<?php echo get_pretty_url('content', 'privacy'); ?>">개인정보처리방침</a></li>
         </ul>
-        <p id="ft_company">
-            <span>회사명 : 회사명</span>
-            <span>대표 : 대표자명</span>
-            <span>주소 : OO도 OO시 OO구 OO동 123-45</span>
-            <span>사업자등록번호 : 123-45-67890</span>
-            <span>통신판매업신고번호 : 제 OO구 - 123호</span>
-            <span>전화 : 02-123-4567</span>
-            <span>팩스 : 02-123-4568</span>
-            <span>개인정보관리책임자 : 정보책임자명</span>
-        </p>
+        <?php include(get_theme_path('company.inc.php')); // 사업자정보 ?>
         <?php echo visit(); // 접속자집계 ?>
-        <p id="ft_copy">Copyright &copy; 소유하신 도메인. All rights reserved.</p>
+        <p id="ft_copy">Copyright &copy; <?php echo get_text(get_company_name()); ?>. All rights reserved.</p>
     </div>
 
     <button type="button" id="top_btn">

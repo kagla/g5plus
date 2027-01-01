@@ -1,16 +1,6 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
-// 화면 맨 아래. tail.php 와 shop/shop.tail.php 가 불러온다. 회사 정보는 쇼핑몰설정의 사업자정보를 쓴다.
-
-$company = defined('G5_USE_SHOP') && G5_USE_SHOP ? array(
-    $default['de_admin_company_name'],
-    '대표 '.$default['de_admin_company_owner'],
-    $default['de_admin_company_addr'],
-    '사업자등록번호 '.$default['de_admin_company_saupja_no'],
-    '통신판매업신고번호 '.$default['de_admin_tongsin_no'],
-    '전화 '.$default['de_admin_company_tel'],
-    '개인정보보호책임자 '.$default['de_admin_info_name'],
-) : array('회사명', '대표 대표자명', 'OO도 OO시 OO구 OO동 123-45', '사업자등록번호 123-45-67890', '전화 02-123-4567');
+// 화면 맨 아래. 기본 테마는 쓰지 않는다. tail.php 를 따로 둔 테마가 자기 bottom.php 가 없을 때 이 파일을 불러온다.
 ?>
 <!-- 하단 시작 { -->
 <div id="ft">
@@ -26,7 +16,7 @@ $company = defined('G5_USE_SHOP') && G5_USE_SHOP ? array(
             <li><a href="<?php echo G5_SHOP_URL ?>/personalpay.php">개인결제</a></li>
             <?php } ?>
         </ul>
-        <p id="ft_company"><?php foreach ($company as $text) echo '<span>'.$text.'</span> '; ?></p>
+        <?php include(get_theme_path('company.inc.php')); // 사업자정보 ?>
         <div id="ft_visit"><?php echo visit(); // 접속자집계 ?></div>
     </div>
 

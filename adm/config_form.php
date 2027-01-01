@@ -29,6 +29,7 @@ require_once './admin.head.php';
 
 $pg_anchor = '<ul class="anchor">
     <li><a href="#anc_cf_basic">기본환경</a></li>
+    <li><a href="#anc_cf_company">사업자정보</a></li>
     <li><a href="#anc_cf_board">게시판기본</a></li>
     <li><a href="#anc_cf_join">회원가입</a></li>
     <li><a href="#anc_cf_cert">본인확인</a></li>
@@ -262,6 +263,48 @@ $pg_anchor = '<ul class="anchor">
                 </tbody>
             </table>
         </div>
+    </section>
+
+    <section id="anc_cf_company">
+        <h2 class="h2_frm">사업자정보</h2>
+        <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
+        <div class="local_desc02 local_desc">
+            <p>쇼핑몰을 쓰는 사이트는 쇼핑몰설정에서 입력합니다. 커뮤니티와 쇼핑몰의 하단에 같은 내용이 나옵니다.</p>
+            <p><a href="<?php echo get_company_admin_url(); ?>" class="btn btn_03">쇼핑몰설정의 사업자정보로 가기</a></p>
+        </div>
+        <?php } elseif ($config_extra === false) { ?>
+        <div class="local_desc02 local_desc">
+            <p>사업자정보를 저장하려면 먼저 <a href="<?php echo G5_ADMIN_URL; ?>/dbupgrade.php">DB업그레이드</a>를 실행해 주십시오.</p>
+        </div>
+        <?php } else { ?>
+        <div class="local_desc02 local_desc">
+            <p>하단과 내용 페이지의 {{회사명}} 같은 치환 글자에 나옵니다. 비워 둔 항목은 보이지 않습니다.</p>
+        </div>
+        <div class="tbl_frm01 tbl_wrap">
+            <table>
+                <caption>사업자정보 입력</caption>
+                <colgroup>
+                    <col class="grid_4">
+                    <col>
+                    <col class="grid_4">
+                    <col>
+                </colgroup>
+                <tbody>
+                    <?php
+                    foreach (array_chunk(get_company_fields(), 2, true) as $fields) {
+                        echo '<tr>';
+                        foreach ($fields as $key => $field) {
+                            $type = in_array($key, array('company_tel', 'company_fax'), true) ? 'tel' : 'text';
+                            echo '<th scope="row"><label for="'.$key.'">'.$field[0].'</label></th>'
+                                .'<td'.(count($fields) === 1 ? ' colspan="3"' : '').'><input type="'.$type.'" name="'.$key.'" value="'.get_sanitize_input(isset($config[$key]) ? $config[$key] : '').'" id="'.$key.'" class="frm_input" size="30" maxlength="255"></td>';
+                        }
+                        echo '</tr>'.PHP_EOL;
+                    }
+                    ?>
+                </tbody>
+            </table>
+        </div>
+        <?php } ?>
     </section>
 
     <section id="anc_cf_board">
