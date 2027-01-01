@@ -51,6 +51,18 @@ class OrderStateFakeToss {
     }
 }
 
+// 테이블의 실제 구조. SHOW CREATE TABLE 은 같은 문자셋도 물려받았는지 직접 적었는지에 따라 글자가 달라져 견줄 수 없다.
+function order_state_schema($table) {
+    $schema=array();
+    $status=sql_fetch("SHOW TABLE STATUS LIKE '$table'");
+    $schema['table']=array($status['Engine'],$status['Collation']);
+    $q=sql_query("SHOW FULL COLUMNS FROM `$table`");
+    while($row=sql_fetch_array($q)){unset($row['Privileges']);$schema['columns'][]=$row;}
+    $q=sql_query("SHOW INDEX FROM `$table`");
+    while($row=sql_fetch_array($q))$schema['index'][]=array($row['Key_name'],$row['Seq_in_index'],$row['Column_name'],$row['Sub_part'],$row['Non_unique'],$row['Index_type'],$row['Collation']);
+    return $schema;
+}
+
 $action=$test_input['action'];$result=null;
 if ($action==='sql') {
     $q=sql_query($test_input['sql'],false);
@@ -104,9 +116,21 @@ elseif ($action==='migration' || $action==='migration-sandbox') {
         foreach ($collation['statements'] as $stmt) {
             if (strpos($stmt['sql'], 'g5_oa_test_state') !== false && g5_migration_should_run_statement($stmt['conditions'])) g5_migration_execute_statement($stmt);
         }
-        $installed=sql_fetch('SHOW CREATE TABLE g5_shop_order_access');
-        $upgraded=sql_fetch('SHOW CREATE TABLE g5_oa_test_state');
-        $result['same_schema']=str_replace('g5_shop_order_access','TABLE',$installed['Create Table'])===str_replace('g5_oa_test_state','TABLE',$upgraded['Create Table']);
+        // 예전 사이트의 DB업그레이드는 마이그레이션 다음에 '이모지를 저장할 수 있게 바꾸기'까지다. 두 단계를 모두 거친 구조를 새 설치와 견준다.
+        require_once G5_LIB_PATH.'/db_charset.lib.php';
+        $key='Az./+'.str_repeat('k',195);
+        sql_query("INSERT INTO g5_oa_test_state SET od_id=1,token_hash='hash',pg='toss',status='paid',state_json='한글 주문',payment_key='$key',response_json='{}'");
+        $result['utf8_found']=in_array('g5_oa_test_state',g5_db_charset_old_tables(),true);
+        $result['unconverted_differs']=order_state_schema('g5_shop_order_access')!==order_state_schema('g5_oa_test_state');
+        $result['converted']=(bool)sql_query(g5_db_charset_alter_sql('g5_oa_test_state'),false);
+        $row=sql_fetch('SELECT * FROM g5_oa_test_state WHERE od_id=1');
+        $result['data_kept']=$row['state_json']==='한글 주문' && $row['payment_key']===$key && $row['status']==='paid';
+        $result['key_case']=!sql_fetch("SELECT od_id FROM g5_oa_test_state WHERE payment_key='".strtolower($key)."'") && (bool)sql_fetch("SELECT od_id FROM g5_oa_test_state WHERE payment_key='$key'");
+        sql_query("UPDATE g5_oa_test_state SET state_json='주문 😀 𠮷' WHERE od_id=1");
+        $row=sql_fetch('SELECT state_json FROM g5_oa_test_state WHERE od_id=1');
+        $result['four_byte']=$row['state_json']==='주문 😀 𠮷';
+        $result['convert_repeat']=!in_array('g5_oa_test_state',g5_db_charset_old_tables(),true);
+        $result['same_schema']=order_state_schema('g5_shop_order_access')===order_state_schema('g5_oa_test_state');
         $result['repeat_skipped']=!g5_migration_should_run_statement($m['statements'][0]['conditions']);
         sql_query('DROP TABLE g5_oa_test_state,g5_oa_test_data');
         $result['no_shop_skipped']=!g5_migration_should_run_statement($m['statements'][0]['conditions']);
