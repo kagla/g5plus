@@ -129,6 +129,7 @@ Git으로 설치한 사이트는 평소처럼 `git pull`을 실행하고 4번부
    - `plugin/editor/smarteditor2/photo_uploader/popup/swfupload` 폴더
    - `plugin/lgxpay/lgdacom`의 `patch.php`와 `ping.php`
    - `img/g5plus` 폴더
+   - `adm/css/theme.css`
    - 0.10.1 이하에서 올렸으면 `plugin/kcaptcha`의 `kcaptcha_mp3.php`와 `mp3` 폴더, `img/sound.gif`, `install`의 `install.inc2.php`와 `img/pat01.png`
 6. 관리자 메뉴 **환경설정 → 버전 업데이트**에서 지금 버전을 확인합니다. 최신 버전이 "확인하지 못했습니다"로 나오면 **다시 확인**을 누릅니다.
 
