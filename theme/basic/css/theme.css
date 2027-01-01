@@ -24,7 +24,7 @@ html:root {
     --surface:#ffffff;        /* 카드 */
     --surface-2:#f4f6f8;      /* 카드 안의 옅은 칸, 입력칸 */
     --surface-3:#eef1f4;      /* 회색 단추 */
-    --btn-hover:#e2e7ec;      /* 회색 단추에 마우스를 올렸을 때 */
+    --btn-hover:#d5dce4;      /* 회색 단추에 마우스를 올렸을 때 */
     --text:#191f28;
     --text-2:#4a5462;
     --text-3:#646f7d;
@@ -50,7 +50,7 @@ html[data-color="dark"]:root {
     --surface:#1b1e24;
     --surface-2:#252931;
     --surface-3:#2a2f38;
-    --btn-hover:#353b46;
+    --btn-hover:#434b58;
     --text:#eef0f3;
     --text-2:#c3c9d1;
     --text-3:#a0a8b3;
@@ -115,7 +115,7 @@ html[data-color="dark"] :is(.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #mod
     --surface:#292e37;
     --surface-2:#353b46;
     --surface-3:#3a414d;
-    --btn-hover:#485060;
+    --btn-hover:#566173;
     --line:#4d5664;
 }
 /* 사진은 상자에 꽉 차게, 글만 있으면 안쪽 여백을 준다 */
