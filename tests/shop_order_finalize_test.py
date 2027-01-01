@@ -54,7 +54,10 @@ def run():
         T.call('session',sid=sid,data=dict(ss_personalpay_id=oid,ss_personalpay_hash=hashlib.md5((oid+'1000'+dt).encode()).hexdigest()))
         body,h=T.http('/shop/ajax.orderdatasave.php',sid,dict(pp_id=oid,pp_name='PERSONAL_FAKE',pp_email='fake@example.invalid',pp_hp='000',pp_settle_case='신용카드',amountValue='1000',good_mny='1000',orderId=oid))
         token=h['X-G5-Order-State'];body=T.return_page(oid,token=token,mobile=mobile,paymentKey=OPAQUE_KEY);parser=Form();parser.feed(body)
+        log=Path(T.C['log']) if 'log' in T.C else None;start=log.stat().st_size if log else 0
         response,_=T.http(('/mobile' if mobile else '')+'/shop/personalpayformupdate.php',data=parser.fields)
+        if log:
+            time.sleep(.3);T.check(('mobile' if mobile else 'pc')+' personal payment leaves no PHP warning',b'PHP Warning' not in log.read_bytes()[start:])
         pp=T.sql("SELECT pp_tno,pp_receipt_price FROM g5_shop_personalpay WHERE pp_id='%s'"%oid)[0]
         if not pp['pp_tno']:print(response[-1000:])
         T.check(('mobile' if mobile else 'pc')+' personal payment completes without session cookie',pp['pp_tno']==OPAQUE_KEY and int(pp['pp_receipt_price'])==1000)

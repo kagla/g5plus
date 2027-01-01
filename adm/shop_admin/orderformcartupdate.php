@@ -37,6 +37,10 @@ if (in_array($ct_status, $status_normal, true) && shop_order_coupon_is_reused($o
 if (in_array($ct_status, $status_normal, true) && shop_order_point_is_short($od_id))
     alert('이 주문을 취소하면서 돌려준 포인트를 고객이 이미 써서 다시 뺄 수 없습니다.\\n\\n취소한 주문을 되살릴 수 없습니다. 고객에게 새로 주문해 달라고 알려 주십시오.');
 
+// 적립한 포인트는 주문한 회원에게서 거둔다. 화면에서 보낸 회원 아이디는 쓰지 않는다.
+$mb_row = sql_fetch(" select mb_id from {$g5['g5_shop_order_table']} where od_id = '".sql_escape_string($od_id)."' ");
+$mb_id = isset($mb_row['mb_id']) ? sql_real_escape_string($mb_row['mb_id']) : '';
+
 $live_row = sql_fetch(" select count(*) as cnt from {$g5['g5_shop_cart_table']} where od_id = '".sql_escape_string($od_id)."' and ct_status not in ('취소','반품','품절') ");
 $was_live = (int) $live_row['cnt'] > 0;
 

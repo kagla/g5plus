@@ -1157,9 +1157,9 @@ if($is_member) {
         sql_query($sql);
     }
 
-    $ad_subject = addslashes(clean_xss_tags(stripslashes($ad_subject)));
+    $ad_subject = isset($ad_subject) ? addslashes(clean_xss_tags(stripslashes($ad_subject))) : '';
 
-    if($row['ad_id']){
+    if(!empty($row['ad_id'])){
         $sql = " update {$g5['g5_shop_order_address_table']}
                       set ad_default = '$ad_default',
                           ad_subject = '$ad_subject',

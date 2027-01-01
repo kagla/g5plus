@@ -12,6 +12,7 @@ $post_enc_data = isset($_POST['enc_data']) ? $_POST['enc_data'] : '';
 
 $post_lgd_paykey = isset($_POST['LGD_PAYKEY']) ? $_POST['LGD_PAYKEY'] : '';
 $paymentKey = isset($_POST['paymentKey']) ? $_POST['paymentKey'] : '';
+$pp_deposit_name = '';
 
 $post_p_hash = isset($_POST['P_HASH']) ? $_POST['P_HASH'] : '';
 

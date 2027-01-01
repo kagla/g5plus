@@ -50,6 +50,12 @@ if ($posts['od_receipt_time']) {
         alert('결제일시 오류입니다.');
 }
 
+// 문자에 쓰는 이름과 연락처는 보낸 값이 아니라 주문에 저장된 값으로 한다.
+$od_name = $od['od_name'];
+$od_hp = $od['od_hp'];
+$od_sms_ipgum_check = !empty($_POST['od_sms_ipgum_check']);
+$od_sms_baesong_check = !empty($_POST['od_sms_baesong_check']);
+
 // 결제정보 반영
 $sql = " update {$g5['g5_shop_order_table']}
             set od_deposit_name    = '{$posts['od_deposit_name']}',
