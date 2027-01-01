@@ -157,8 +157,8 @@
 /* 글 아래 단추 */
 #bo_v_btn {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:34px}
 /* 단추의 배경은 모두 같게 하고 글자색으로 구분한다 */
-#bo_v_btn .bo_btn.line {border-color:var(--line-strong);background:var(--surface);font-weight:500}
-#bo_v_btn .bo_btn.line:hover {background:var(--surface-2)}
+#bo_v_btn .bo_btn.line {border-color:transparent;background:var(--surface-2)}
+#bo_v_btn .bo_btn.line:hover {background:var(--surface-3)}
 #bo_v_btn .bo_v_reply {color:var(--link)}
 #bo_v_btn .bo_v_del {color:var(--danger)}
 #bo_v_manage {display:flex;gap:8px}
