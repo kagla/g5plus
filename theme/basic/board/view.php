@@ -20,7 +20,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
 
         <div id="bo_v_info">
             <span class="bo_v_name"><span class="sound_only">작성자</span> <?php echo $view['name'] ?><?php if ($is_ip_view) { echo "&nbsp;($ip)"; } ?></span>
-            <span><span class="sound_only">작성일</span> <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($view['wr_datetime'])) ?>"><?php echo substr($view['wr_datetime'], 2, 14) ?></time></span>
+            <span><span class="sound_only">작성일</span> <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($view['wr_datetime'])) ?>"><?php echo date('y.m.d H:i:s', strtotime($view['wr_datetime'])) ?></time></span>
             <span>조회 <?php echo number_format($view['wr_hit']) ?></span>
             <a href="#bo_vc">댓글 <?php echo number_format($view['wr_comment']) ?></a>
 
