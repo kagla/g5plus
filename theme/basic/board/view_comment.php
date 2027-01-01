@@ -91,11 +91,10 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 
 </section>
 
-<!-- 댓글의 ⋮ 단추를 누르면 뜨는 수정·삭제 창. 모든 댓글이 함께 쓴다. -->
-<dialog id="cmt_menu" aria-label="댓글 관리">
+<!-- 댓글의 ⋮ 단추를 누르면 그 옆에 뜨는 수정·삭제 메뉴. 모든 댓글이 함께 쓴다. 바깥을 누르거나 Esc, 스크롤로 닫힌다. -->
+<dialog id="cmt_menu" aria-label="댓글 관리" tabindex="-1" autofocus>
     <a href="#" class="cmt_menu_edit">수정</a>
     <a href="#" class="cmt_menu_del">삭제</a>
-    <button type="button" class="cmt_menu_close">닫기</button>
 </dialog>
 <script>
 $(function() {
@@ -108,10 +107,20 @@ $(function() {
         $(".cmt_menu_edit", menu).attr("href", edit || "#").toggle(!!edit);
         $(".cmt_menu_del", menu).attr("href", del || "#").toggle(!!del);
         menu.showModal();
+
+        // 단추 아래에 오른쪽 끝을 맞춰 둔다. 화면 아래가 모자라면 단추 위에 둔다.
+        var btn = this.getBoundingClientRect(), top = btn.bottom + 2;
+        if (top + menu.offsetHeight > window.innerHeight)
+            top = btn.top - menu.offsetHeight - 2;
+        menu.style.top = Math.max(top, 0) + "px";
+        menu.style.left = Math.max(btn.right - menu.offsetWidth, 0) + "px";
     });
     $(menu).on("click", function(e) {
-        if (e.target === menu || $(e.target).is(".cmt_menu_close")) // 창 바깥이나 닫기
+        if (e.target === menu) // 메뉴 바깥
             menu.close();
+    });
+    $(window).on("scroll resize", function() {
+        if (menu.open) menu.close();
     });
     $(".cmt_menu_edit", menu).on("click", function(e) {
         e.preventDefault();
