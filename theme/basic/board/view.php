@@ -77,10 +77,13 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
             </span>
             <?php } ?>
         </div>
-        <?php } else if ($board['bo_use_good'] || $board['bo_use_nogood']) { ?>
+        <?php } else if ($board['bo_use_good'] || $board['bo_use_nogood']) {
+            // 로그인하지 않았을 때도 같은 단추를 보여주고, 누르면 로그인한 뒤 이 글로 돌아오게 한다.
+            $good_login_href = G5_BBS_URL.'/login.php?url='.urlencode(get_pretty_url($bo_table, $wr_id));
+        ?>
         <div id="bo_v_act">
-            <?php if ($board['bo_use_good']) { ?><span>추천 <strong><?php echo number_format($view['wr_good']) ?></strong></span><?php } ?>
-            <?php if ($board['bo_use_nogood']) { ?><span>비추천 <strong><?php echo number_format($view['wr_nogood']) ?></strong></span><?php } ?>
+            <?php if ($board['bo_use_good']) { ?><a href="<?php echo $good_login_href ?>" class="bo_btn line bo_v_good bo_v_good_login"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> 추천 <strong><?php echo number_format($view['wr_good']) ?></strong></a><?php } ?>
+            <?php if ($board['bo_use_nogood']) { ?><a href="<?php echo $good_login_href ?>" class="bo_btn line bo_v_good_login"><i class="fa fa-thumbs-o-down" aria-hidden="true"></i> 비추천 <strong><?php echo number_format($view['wr_nogood']) ?></strong></a><?php } ?>
         </div>
         <?php } ?>
         <!-- }  추천 비추천 끝 -->
@@ -222,6 +225,10 @@ $(function() {
             e.preventDefault();
             $(this).click();
         }
+    });
+
+    $(".bo_v_good_login").click(function() {
+        return confirm("회원만 추천 또는 비추천 하실 수 있습니다.\n로그인하시겠습니까?");
     });
 
     // 주소 복사. http 주소에서는 clipboard 를 쓸 수 없어 입력칸을 거쳐 복사한다.

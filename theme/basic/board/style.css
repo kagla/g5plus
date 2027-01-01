@@ -131,8 +131,6 @@
 
 #bo_v_act {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-bottom:24px;color:var(--text-3)}
 #bo_v_act .bo_btn {height:50px;padding:0 24px;font-size:16px}
-#bo_v_act .bo_v_good {border-color:var(--link);color:var(--link);font-weight:700}
-#bo_v_act .bo_v_good:hover {background:var(--primary-soft)}
 /* 내가 누른 단추 */
 #bo_v_act .bo_btn[aria-pressed="true"] {border-color:var(--ink);background:var(--ink);color:var(--on-ink);font-weight:700}
 #bo_v_act .bo_v_good[aria-pressed="true"] {border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
