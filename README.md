@@ -1,11 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/g5plus/logo-wide-dark.svg">
-  <img src="img/g5plus/logo-wide.svg" alt="G5 Plus" width="296">
+  <source media="(prefers-color-scheme: dark)" srcset="img/g5pro/logo-wide-dark.svg">
+  <img src="img/g5pro/logo-wide.svg" alt="G5 Pro" width="250">
 </picture>
 
-# 그누5플러스 (G5 Plus)
+# 그누5프로 (G5 Pro)
 
-**그누5플러스**(G5 Plus)는 반응형으로 새로 만든 그누보드5입니다. 무료 오픈소스이며, 공식 그누보드5와는 따로 배포합니다. 0.11.1까지는 그누O2, 0.13.1까지는 그누5II라는 이름을 썼습니다.
+**그누5프로**(G5 Pro)는 반응형으로 새로 만든 그누보드5입니다. 무료 오픈소스이며, 공식 그누보드5와는 따로 배포합니다. 0.11.1까지는 그누O2, 0.13.1까지는 그누5II, 0.15.2까지는 그누5플러스라는 이름을 썼습니다.
 
 [그누보드5](https://github.com/gnuboard/gnuboard5)의 PC·모바일 화면을 소스 한 벌의 반응형 화면으로 바꾼 버전입니다.
 
@@ -13,7 +13,7 @@
 
 그누보드5는 PHP와 MySQL 또는 MariaDB 기반의 오픈소스 CMS입니다. 게시판과 회원 관리 기능을 제공하며 쇼핑몰 솔루션 영카트를 포함합니다.
 
-[`version.php`](version.php)의 `G5_GNUBOARD_VER`는 이 소스에 합친 공식 그누보드5의 버전이고, `G5_RESPONSIVE_VER`는 그누5플러스의 버전입니다.
+[`version.php`](version.php)의 `G5_GNUBOARD_VER`는 이 소스에 합친 공식 그누보드5의 버전이고, `G5_RESPONSIVE_VER`는 그누5프로의 버전입니다.
 
 ## 요구사항
 
@@ -125,6 +125,6 @@
 
 ## 라이선스
 
-그누5플러스는 [MIT 라이선스](LICENSE.txt)로 배포합니다. 저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다.
+그누5프로는 [MIT 라이선스](LICENSE.txt)로 배포합니다. 저작권 표시를 남기면 누구나 쓰고, 고치고, 판매할 수 있습니다.
 
 PHPExcel, PHPMailer, SmartEditor2, 결제 모듈처럼 함께 들어 있는 외부 프로그램은 각자의 라이선스를 따릅니다. [외부 프로그램 목록](THIRD-PARTY-LICENSES.md)을 확인하십시오. 0.9.0은 LGPL 2.1로 배포했습니다.

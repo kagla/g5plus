@@ -15,9 +15,9 @@ h1:focus, .ins_error:focus {outline:0}
 .ins_wrap {max-width:560px;margin:0 auto;padding:40px 20px 64px}
 .ins_head {display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
 .ins_head span {color:var(--text-3);font-size:14px;font-variant-numeric:tabular-nums}
-.ins_logo {display:block;width:auto;height:36px;fill:none;stroke:var(--text);stroke-width:18}
-.ins_logo .plus {stroke:var(--link)}
-/* 폭이 넓으면 G5 Plus, 좁으면 G5+ */
+.ins_logo {display:block;width:auto;height:32px;fill:none;stroke:var(--text);stroke-width:18}
+.ins_logo .point {stroke:var(--link)}
+/* 폭이 넓으면 G5 Pro, 좁으면 G5 */
 .ins_logo_short {display:none}
 @media (max-width:480px) {
     .ins_logo_wide {display:none}
