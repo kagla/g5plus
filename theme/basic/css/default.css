@@ -114,6 +114,7 @@ border-color:var(--primary) !important;
 .hd_login > li > a:hover {color:var(--link)}
 .hd_icon {position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--text);font-size:20px;line-height:1}
 .hd_icon:hover {color:var(--link)}
+.hd_sch_open, .hd_sch_close {display:none}
 .hd_icon .count {position:absolute;top:3px;right:1px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;line-height:18px;text-align:center}
 #btn_color_mode .fa-sun-o,
 html[data-color="dark"] #btn_color_mode .fa-moon-o {display:none}
@@ -267,15 +268,18 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 
     .hd_pops_pc {display:none}
 
-    /* 로고와 회원 메뉴를 한 줄에, 검색을 다음 줄에 둔다 */
-    #hd_wrapper {flex-wrap:wrap;justify-content:space-between;gap:4px 10px;min-height:0;padding-top:4px;padding-bottom:10px}
+    /* 로고와 회원 메뉴를 한 줄에 두고, 돋보기를 누르면 그 자리에 검색창을 연다 (js/head_search.js) */
+    #hd_wrapper {position:relative;justify-content:space-between;gap:8px;min-height:0;padding-top:8px;padding-bottom:8px}
     #logo {flex:0 1 auto;max-width:40%}
     #logo a {font-size:24px}
-    .hd_sch_wr {order:3;flex:1 0 100%}
+    .hd_sch_wr {display:none;position:absolute;inset:0;gap:4px;padding:0 6px 0 14px}
+    .is_sch .hd_sch_wr {display:flex}
+    .is_sch #logo, .is_sch .hd_user {visibility:hidden}
+    .hd_sch_open, .hd_sch_close {display:grid}
     #hd_sch {flex:1}
     .hd_login {margin-right:2px}
     .hd_login > li > a {padding:10px 6px}
-    .hd_user .hd_icon {width:40px}
+    .hd_user .hd_icon {width:38px}
     .hd_login .hd_edit {display:none}
 
     /* 메뉴는 한 줄로 두고 옆으로 민다. 전체메뉴 단추는 왼쪽에 고정한다 */
@@ -581,6 +585,15 @@ html[data-color="dark"] .is_light_bg {color:#16191d}
 }
 
 /* 아주 좁은 폰에서도 그림, 입력칸, 새로고침이 한 줄에 들어가게 한다. */
+/* 좁은 휴대폰: 로고와 회원 메뉴가 한 줄에 들어가게 간격을 줄인다 */
+@media (max-width: 400px) {
+    .hd_login > li > a {padding:10px 4px}
+    .hd_user .hd_icon {width:36px}
+}
+@media (max-width: 359px) {
+    .hd_login > li > a {padding:10px 3px}
+    .hd_user .hd_icon {width:32px}
+}
 @media (max-width:340px) {
     .g-recaptcha {zoom:.78} /* 구글 캡챠는 가로 304px로 정해져 있다. */
     #captcha #captcha_img {height:36px}

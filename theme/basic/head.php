@@ -72,6 +72,7 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
             </fieldset>
                 
+            <button type="button" class="hd_icon hd_sch_close" title="검색창 닫기"><i class="fa fa-times" aria-hidden="true"></i><span class="sound_only">검색창 닫기</span></button>
             <?php echo popular(3); // 인기검색어 ?>
         </div>
         <div class="hd_user">
@@ -87,6 +88,7 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
             <li><a href="<?php echo G5_BBS_URL ?>/login.php">로그인</a></li>
             <?php }  ?>
         </ul>
+        <button type="button" class="hd_icon hd_sch_open" title="검색" aria-expanded="false" aria-controls="hd_sch"><i class="fa fa-search" aria-hidden="true"></i><span class="sound_only">검색창 열기</span></button>
         <?php if (defined('G5_USE_SHOP') && G5_USE_SHOP) { ?>
         <a href="<?php echo G5_SHOP_URL ?>/cart.php" class="hd_icon hd_cart"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="sound_only">장바구니</span><?php if ($cart_count = get_boxcart_datas_count()) echo '<span class="count">'.$cart_count.'</span>'; ?></a>
         <?php } ?>

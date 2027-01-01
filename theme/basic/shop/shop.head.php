@@ -54,6 +54,7 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
                 }
                 </script>
             </fieldset>
+            <button type="button" class="hd_icon hd_sch_close" title="검색창 닫기"><i class="fa fa-times" aria-hidden="true"></i><span class="sound_only">검색창 닫기</span></button>
         </div>
 
         <div class="hd_user">
@@ -65,6 +66,7 @@ add_stylesheet('<link rel="stylesheet" href="'.G5_JS_URL.'/owlcarousel/owl.carou
                 <li><a href="<?php echo G5_BBS_URL ?>/login.php?url=<?php echo $urlencode; ?>">로그인</a></li>
                 <?php }  ?>
             </ul>
+            <button type="button" class="hd_icon hd_sch_open" title="검색" aria-expanded="false" aria-controls="hd_sch"><i class="fa fa-search" aria-hidden="true"></i><span class="sound_only">검색창 열기</span></button>
             <a href="<?php echo G5_SHOP_URL; ?>/cart.php" class="hd_icon hd_cart"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="sound_only">장바구니</span><?php if ($cart_count = get_boxcart_datas_count()) echo '<span class="count">'.$cart_count.'</span>'; ?></a>
             <button type="button" id="btn_color_mode" class="hd_icon" title="다크모드로 보기"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i></button>
         </div>

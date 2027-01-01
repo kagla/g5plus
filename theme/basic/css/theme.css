@@ -559,7 +559,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
     #aside > * {margin-bottom:0}
 }
 @media (max-width: 768px) {
-    #hd_wrapper {gap:6px 10px;min-height:0;padding-top:8px;padding-bottom:12px}
+    #hd_wrapper {min-height:0}
     #gnb .gnb_menu_btn {height:38px;background:var(--surface)}
     #gnb .gnb_1dli, #hd_qnb li {line-height:38px}
     .gnb_1da, .gnb_1dli.gnb_al_li_plus .gnb_1da {padding:0 13px}
