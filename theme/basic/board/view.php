@@ -158,10 +158,17 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
         <li><a href="<?php echo $list_href ?>" class="bo_btn line">목록</a></li>
         <?php if ($reply_href) { ?><li><a href="<?php echo $reply_href ?>" class="bo_btn line">답변</a></li><?php } ?>
         <?php if ($search_href) { ?><li><a href="<?php echo $search_href ?>" class="bo_btn line">검색 목록</a></li><?php } ?>
-        <?php if ($update_href) { ?><li class="is_mine"><a href="<?php echo $update_href ?>">수정</a></li><?php } ?>
-        <?php if ($delete_href) { ?><li class="is_mine"><a href="<?php echo $delete_href ?>" onclick="del(this.href); return false;">삭제</a></li><?php } ?>
-        <?php if ($copy_href) { ?><li class="is_mine"><a href="<?php echo $copy_href ?>" onclick="board_move(this.href); return false;">복사</a></li><?php } ?>
-        <?php if ($move_href) { ?><li class="is_mine"><a href="<?php echo $move_href ?>" onclick="board_move(this.href); return false;">이동</a></li><?php } ?>
+        <?php if ($update_href || $delete_href || $copy_href || $move_href) { ?>
+        <li class="bo_v_manage"><!-- 넓은 화면에서는 단추로 늘어놓고, 좁은 화면에서는 ⋮ 단추를 누르면 메뉴로 보여준다 -->
+            <button type="button" class="bo_btn line bo_v_more" aria-expanded="false" aria-controls="bo_v_manage"><i class="fa fa-ellipsis-v" aria-hidden="true"></i><span class="sound_only">글 관리</span></button>
+            <ul id="bo_v_manage">
+                <?php if ($update_href) { ?><li><a href="<?php echo $update_href ?>" class="bo_btn line">수정</a></li><?php } ?>
+                <?php if ($delete_href) { ?><li><a href="<?php echo $delete_href ?>" class="bo_btn line bo_v_del" onclick="del(this.href); return false;">삭제</a></li><?php } ?>
+                <?php if ($copy_href) { ?><li><a href="<?php echo $copy_href ?>" class="bo_btn line" onclick="board_move(this.href); return false;">복사</a></li><?php } ?>
+                <?php if ($move_href) { ?><li><a href="<?php echo $move_href ?>" class="bo_btn line" onclick="board_move(this.href); return false;">이동</a></li><?php } ?>
+            </ul>
+        </li>
+        <?php } ?>
         <?php if ($write_href) { ?><li class="is_write"><a href="<?php echo $write_href ?>" class="bo_btn"><i class="fa fa-pencil" aria-hidden="true"></i> 글쓰기</a></li><?php } ?>
     </ul>
     <!-- } 게시물 버튼 끝 -->
@@ -225,6 +232,20 @@ $(function() {
             e.preventDefault();
             $(this).click();
         }
+    });
+
+    // 좁은 화면의 글 관리 메뉴. 메뉴 밖을 누르거나 Esc 를 누르면 닫힌다.
+    var $more = $(".bo_v_more");
+    $more.click(function() {
+        $more.attr("aria-expanded", String($more.attr("aria-expanded") !== "true"));
+        // 단추의 오른쪽 끝에 맞추되, 화면 왼쪽으로 벗어나면 왼쪽 끝에 맞춘다.
+        var $menu = $("#bo_v_manage").css({left: "", right: ""});
+        if ($menu[0].getBoundingClientRect().left < 0) $menu.css({left: 0, right: "auto"});
+    });
+    $(document).on("click", function(e) {
+        if (!$(e.target).closest(".bo_v_more").length) $more.attr("aria-expanded", "false");
+    }).on("keydown", function(e) {
+        if (e.key === "Escape" && $more.attr("aria-expanded") === "true") $more.attr("aria-expanded", "false").focus();
     });
 
     $(".bo_v_good_login").click(function() {
