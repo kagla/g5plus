@@ -8,14 +8,19 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 상품리스트가 일정 시간마다 위로 롤링되는 스킨
 롤링되기 위해서는 상품이 2줄 이상이어야 함
 */
+
+// 한 줄뿐이면 넘길 것이 없으므로 재생, 정지 단추를 보여주지 않는다.
+$is_rolling = $this->list_mod > 1 && count(array_filter((array) $list)) > $this->list_mod;
 ?>
 
+<?php if ($is_rolling) { ?>
 <!-- 이전 재생 정지 다음 버튼 시작 { -->
 <ul id="btn_smt_<?php echo $this->type; ?>" class="sctrl">
     <li><button type="button" class="sctrl_play">효과재생<span></span></button></li>
     <li><button type="button" class="sctrl_stop">효과정지<span></span></button></li>
 </ul>
 <!-- } 이전 재생 정지 다음 버튼 끝 -->
+<?php } ?>
 
 <!-- 상품진열 20 시작 { -->
 <?php
