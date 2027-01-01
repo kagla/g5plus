@@ -113,18 +113,19 @@ for ($i=0; $i<count($list); $i++)
         $list[$i]['is_edit'] = $list[$i]['is_del'] = false;
 
     // 답글이 가리키는 댓글. reply_to_id 는 그 댓글로 가는 링크에, reply_to 는 본문에서 @닉네임을 찾는 데 쓴다.
-    // 예전에 두 단계 넘게 단 답글은 본문에 @닉네임이 없으므로 reply_to_add 를 켜서 화면에 붙이게 한다.
+    // 첫 댓글에 바로 단 답글과 예전에 여러 단계로 단 답글은 본문에 @닉네임이 없으므로 reply_to_add 를 켜서 화면에 붙이게 한다.
     $list[$i]['reply_to'] = '';
     $list[$i]['reply_to_id'] = 0;
     $list[$i]['reply_to_add'] = false;
     $target = null;
-    if (strlen($list[$i]['wr_comment_reply']) > 1) {
+    $reply_len = strlen($list[$i]['wr_comment_reply']);
+    if ($reply_len > 1 || ($reply_len === 1 && substr($list[$i]['wr_content'], 0, 1) !== '@')) {
         $path = $list[$i]['wr_comment'].'-'.substr($list[$i]['wr_comment_reply'], 0, -1);
         if (isset($comment_path[$path]) && $comment_path[$path]['wr_id'] < $list[$i]['wr_id']) {
             $target = $comment_path[$path];
             $list[$i]['reply_to_add'] = true;
         }
-    } else if ($list[$i]['wr_comment_reply'] !== '' && substr($list[$i]['wr_content'], 0, 1) === '@') {
+    } else if ($reply_len) {
         // 어느 댓글에 단 답글인지는 저장하지 않는다. 같은 묶음에서 그 닉네임이 이 답글 바로 앞에 쓴 댓글로 본다.
         foreach ($list as $row) {
             if ($row['wr_comment'] !== $list[$i]['wr_comment'] || $row['wr_id'] >= $list[$i]['wr_id']
