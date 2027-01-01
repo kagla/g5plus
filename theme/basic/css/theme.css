@@ -106,7 +106,7 @@ a.gnb_2da:hover, a.gnb_2da:focus {background:var(--surface-2);color:var(--text)}
 #sod_fin_cancelfrm .btn_frmline {height:44px;padding:0;border-radius:var(--field);background:var(--primary);color:var(--on-primary);font-weight:600}
 .od_coupon .btn_close {border-left:0}
 :is(#cp_frm, #sc_coupon_frm, #od_coupon_frm) .tbl_head02 :is(th, td) {text-align:center}
-.od_coupon .cp_apply {height:34px;border:0;border-radius:10px;background:var(--surface-2);font-weight:600;line-height:34px}
+.od_coupon .cp_apply {height:34px;border:0;border-radius:10px;background:var(--surface-3);font-weight:600;line-height:34px}
 /* 다크모드에서는 그림자가 잘 보이지 않으므로 떠 있는 창의 바탕을 카드보다 한 단계 밝게 한다 */
 html[data-color="dark"] :is(.bo_sch, .review_detail_in, #sod_fin_cancelfrm, #mod_option_frm, #cp_frm, #sc_coupon_frm, #od_coupon_frm, .od_coupon, .hd_pops, #gnb_all, #category,
     .gnb_2dul_box, .side_cate_2, .sv, #autosave_pop, .more_opt, .more_add, .menulist, .sns_area, .sps_opt_li, .coupon_info) {
@@ -129,13 +129,13 @@ a.btn_b02, .btn_b02, a.btn_b03, .btn_b03, a.btn_b04, .btn_b04, #ol_submit, #poll
 #sit_ov_btn button, #sit_ov_btn a, .sit_btn_cart, .sit_btn_buy, .sit_btn_wish, #sit_btn_alm, .cp_btn, .cp_cancel, .btn_cart_del button, .btn_address,
 .sod_option_btn .mod_options, #sod_fin_cancel .sod_fin_c_btn, .s_ol_btn a {border-radius:var(--field) !important}
 .bo_btn {padding:0 18px;font-weight:600}
-.bo_btn.line {border-color:transparent;background:var(--surface-2);font-weight:600}
-.bo_btn.line:hover {border-color:transparent;background:var(--surface-3)}
+.bo_btn.line {border-color:transparent;background:var(--surface-3);font-weight:600}
+.bo_btn.line:hover {border-color:transparent;background:var(--line)}
 /* 취소와 닫기: 진한 회색 대신 옅은 칸 */
 .btn_close, a.btn_cancel, button.btn_cancel, .btn_cancel:hover, a.btn01, button.btn01, .cp_btn, .cp_cancel, .btn_cart_del button, .sod_option_btn .mod_options,
-.sit_btn_cart, .sit_btn_wish, #sod_fin_cancel .sod_fin_c_btn, a.btn_b03, .btn_b03, a.btn_b04, .btn_b04 {border-color:transparent;background:var(--surface-2);color:var(--text)}
+.sit_btn_cart, .sit_btn_wish, #sod_fin_cancel .sod_fin_c_btn, a.btn_b03, .btn_b03, a.btn_b04, .btn_b04 {border-color:transparent;background:var(--surface-3);color:var(--text)}
 .btn_close:hover, a.btn_cancel:hover, button.btn_cancel:hover, a.btn01:hover, button.btn01:hover, .cp_btn:hover, .cp_cancel:hover, .btn_cart_del button:hover, .sod_option_btn .mod_options:hover,
-.sit_btn_cart:hover, .sit_btn_wish:hover, #sod_fin_cancel .sod_fin_c_btn:hover, a.btn_b03:hover, .btn_b03:hover, a.btn_b04:hover, .btn_b04:hover {background:var(--surface-3)}
+.sit_btn_cart:hover, .sit_btn_wish:hover, #sod_fin_cancel .sod_fin_c_btn:hover, a.btn_b03:hover, .btn_b03:hover, a.btn_b04:hover, .btn_b04:hover {background:var(--line)}
 a.btn_frmline, button.btn_frmline {background:var(--primary-soft);color:var(--link);font-weight:600}
 a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:var(--on-primary)}
 .sit_btn_buy:hover, .btn02:hover {background:var(--primary-hover) !important}
@@ -192,15 +192,15 @@ a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:v
 .idx_posts td {padding:10px 6px;border-bottom-color:var(--line)}
 .idx_posts tr:last-child td {border-bottom:0}
 .idx_posts .td_bo {width:88px}
-.idx_more {margin-top:8px;padding:12px 0;border-radius:var(--field);background:var(--surface-2);font-weight:500}
+.idx_more {margin-top:8px;padding:12px 0;border-radius:var(--field);background:var(--surface-3);font-weight:500}
 .idx_posts .td_tit a:hover, .bo_tbl .bo_tit:hover, #bo_notice a:hover, .sct_txt a:hover, .pic_lt li a:hover {color:var(--link);text-decoration:none}
 
 /* === 알약 모양의 분류와 탭 === */
 #bo_cate ul, #sch_res_board ul, .sct_ct ul, #ssch_cate ul, .new_win .win_ul {display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 14px;border-bottom:0}
 #bo_cate ul:after, #sch_res_board ul:after, .sct_ct ul:after, #ssch_cate ul:after, .new_win .win_ul:after {display:none}
 #bo_cate li, #sch_res_board li, .sct_ct li, #ssch_cate li, #sct_ct_1 li, #sct_ct_2 li, #sct_ct_3 li {float:none;width:auto;margin:0;padding:0}
-#bo_cate a, #sch_res_board a, .sct_ct a, #ssch_cate a, #sct_ct_1 li a, #sct_ct_2 a, .new_win .win_ul li a {display:block;width:auto;padding:7px 15px;border:0;border-radius:99px;background:var(--surface-2);color:var(--text-2);font-size:15px;font-weight:500;line-height:1.5}
-#bo_cate a:hover, #sch_res_board a:hover, #sch_res_board a:focus, .sct_ct a:hover, #ssch_cate a:hover, #sct_ct_1 li a:hover, .new_win .win_ul li a:hover {background:var(--surface-3);color:var(--text)}
+#bo_cate a, #sch_res_board a, .sct_ct a, #ssch_cate a, #sct_ct_1 li a, #sct_ct_2 a, .new_win .win_ul li a {display:block;width:auto;padding:7px 15px;border:0;border-radius:99px;background:var(--surface-3);color:var(--text-2);font-size:15px;font-weight:500;line-height:1.5}
+#bo_cate a:hover, #sch_res_board a:hover, #sch_res_board a:focus, .sct_ct a:hover, #ssch_cate a:hover, #sct_ct_1 li a:hover, .new_win .win_ul li a:hover {background:var(--line);color:var(--text)}
 #bo_cate #bo_cate_on, #sch_res_board .sch_on, #sch_res_board .sch_on:hover, .new_win .win_ul .selected a {background:var(--ink);color:var(--on-ink);font-weight:600}
 #sch_res_board a:hover .cnt_cmt {color:var(--link)}
 
@@ -217,8 +217,8 @@ a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:v
 #bo_v_title {font-size:27px}
 .bo_vc_w .btn_confirm {border-top:0}
 
-#bo_w .bo_w_cate label {border:0;border-radius:99px;background:var(--surface-2);line-height:38px}
-#bo_w .bo_w_cate label:hover {background:var(--surface-3)}
+#bo_w .bo_w_cate label {border:0;border-radius:99px;background:var(--surface-3);line-height:38px}
+#bo_w .bo_w_cate label:hover {background:var(--line)}
 #bo_w .bo_w_cate input:checked + label {box-shadow:none;background:var(--ink);color:var(--on-ink);font-weight:600}
 #bo_w_btn {margin-top:10px;padding-top:16px;border-top-color:var(--line)}
 .bo_w_pic {border-color:var(--box);background:var(--surface-2)}
@@ -435,7 +435,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .sit_order_btn .sit_btn_cart {margin-bottom:8px}
 .sit_use_top {border:0;border-radius:14px;background:var(--surface-2)}
 #sit_use_ol, #sit_qa_ol {border-top:0}
-.sit_use_li_title, .sps_con_btn button.review_detail, .sqa_con_btn button {padding:6px 13px;border:0;border-radius:99px;background:var(--surface-2);font-size:13px}
+.sit_use_li_title, .sps_con_btn button.review_detail, .sqa_con_btn button {padding:6px 13px;border:0;border-radius:99px;background:var(--surface-3);font-size:13px}
 .sit_qaa_done, .sit_qaa_yet {height:24px;padding:0 9px;border-radius:99px;font-weight:600;line-height:24px}
 .sit_qa_p, .sqa_con {border-radius:12px;overflow:hidden}
 #sit_use_wbtn a, #sit_qa_wbtn a {line-height:42px;font-size:15px;font-weight:600}
@@ -479,22 +479,22 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .od_zip .btn_address:hover {background:var(--primary);color:var(--on-primary)}
 #od_addr_card {border-radius:14px}
 .od_field select.frm_input {background:var(--arrow) no-repeat right 14px center/12px var(--surface);appearance:none}
-.od_addr_pick label {border:0;background:var(--surface-2);font-weight:500}
-#od_addr_edit {border:0;background:var(--surface-2);font-weight:600}
-#od_addr_edit:hover {background:var(--surface-3)}
-.od_dc .btn_frmline, .od_dc .cp_cancel, .od_point button {border:0;border-radius:var(--field);background:var(--surface-2);font-weight:600}
+.od_addr_pick label {border:0;background:var(--surface-3);font-weight:500}
+#od_addr_edit {border:0;background:var(--surface-3);font-weight:600}
+#od_addr_edit:hover {background:var(--line)}
+.od_dc .btn_frmline, .od_dc .cp_cancel, .od_point button {border:0;border-radius:var(--field);background:var(--surface-3);font-weight:600}
 .od_dc .btn_frmline, .od_dc .cp_cancel {border-radius:9px;line-height:34px}
 .od_point button {height:auto}
-.od_dc .btn_frmline:hover, .od_dc .cp_cancel:hover, .od_point button:hover {background:var(--surface-3)}
+.od_dc .btn_frmline:hover, .od_dc .cp_cancel:hover, .od_point button:hover {background:var(--line)}
 #sod_frm_paysel .lb_icon {border-radius:12px}
 #settle_bank {border-radius:14px}
 #sod_frm_sum {border-radius:14px}
 #sod_frm #sod_frm_sum h2, #sod_frm_sum h2 {font-size:18px}
 #display_pay_button .btn_submit {border:0;font-size:16px;font-weight:600}
 #sod_fin_cancel .sod_fin_c_btn {color:var(--text-2)}
-#sod_addr .td_mng .mng_btn {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px}
+#sod_addr .td_mng .mng_btn {border:0;border-radius:8px;background:var(--surface-3);color:var(--text-2);font-size:14px}
 #sod_addr .td_mng .sel_address {background:var(--primary-soft);color:var(--link)}
-#sod_addr .default_lb {border:0;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px;text-align:center}
+#sod_addr .default_lb {border:0;border-radius:8px;background:var(--surface-3);color:var(--text-2);font-size:14px;text-align:center}
 #sod_addr .frm_input {height:36px;margin-top:6px}
 
 /* 주문 상세 */
@@ -531,8 +531,8 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
     #sod_ws li .sod_ws_img img {display:block;width:100%;height:auto}
     #sod_ws li .wish_info {height:auto;padding:0 40px 0 28px;border-bottom:0}
 }
-#sod_ws li .wish_del {border-radius:10px;background:var(--surface-2)}
-#sod_ws li .wish_del:hover {background:var(--surface-3);color:var(--text)}
+#sod_ws li .wish_del {border-radius:10px;background:var(--surface-3)}
+#sod_ws li .wish_del:hover {background:var(--line);color:var(--text)}
 
 /* 쿠폰존 */
 .couponzone_list h2 {font-size:18px}
@@ -572,7 +572,7 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
     #sch_res_detail .sch_wr, #new_sch .sch_wr {flex:1 0 100%}
     #sch_res_ov {padding:0 4px}
     #faq_con .con_inner {padding-right:20px}
-    .sct_btn .sct_cart {border:0;border-radius:10px;background:var(--surface-2);font-weight:600}
+    .sct_btn .sct_cart {border:0;border-radius:10px;background:var(--surface-3);font-weight:600}
     #sit_tab .tab_tit li button {padding:8px 13px}
     #sod_bsk #sod_bsk_tot {padding:8px 0}
     #sod_bsk #sod_bsk_tot ul {display:block}
