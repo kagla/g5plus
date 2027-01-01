@@ -125,6 +125,7 @@ $refund_box = function () use ($claim, $od, $calc, $mode, $type, $account, $gone
     <dl class="claim_sum"><div class="total"><dt>환불할 금액</dt><dd data-refund><?php echo number_format($calc['refund']); ?>원</dd></div></dl>
     <?php if ($calc['point']) { ?><p class="claim_note">이 가운데 <?php echo number_format($calc['point']); ?>점은 포인트로 돌아갑니다. 배송비를 바꾸면 포인트부터 줄어듭니다.</p><?php } ?>
     <?php if ($claim['cm_soldout'] !== '') { ?><p class="claim_note">품절 때문에 교환에서 바뀐 신청이라 배송비를 빼지 않았습니다. 고객이 교환 배송비를 이미 냈다면 따로 돌려주세요.</p><?php } ?>
+    <?php if ($mode === 'bank' && $account === '') { ?><p class="claim_note claim_stop"><b>이 신청에는 환불 계좌가 없습니다</b><br>고객에게 은행, 계좌번호, 예금주를 따로 확인해 직접 보내야 합니다. 환불 처리를 눌러도 돈은 나가지 않습니다.</p><?php } ?>
     <?php if ($gone && $type === 'return') { ?><p class="claim_note">삭제된 상품은 재고에 넣지 않습니다.</p><?php } ?>
     <?php if ($type === 'return' && !$all_gone) { ?><label class="claim_check"><input type="checkbox" name="restock" value="1"<?php echo $fault && $claim['cm_soldout'] === '' ? '' : ' checked'; ?>> 받은 상품을 재고에 다시 넣기</label><?php } ?>
     <input type="hidden" name="max" value="<?php echo $calc['max']; ?>">
