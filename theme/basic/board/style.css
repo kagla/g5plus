@@ -345,11 +345,13 @@
     .bo_tbl .td_subject > div {display:block}
     .bo_tbl .bo_mark {display:inline;white-space:nowrap}
     .bo_tbl .bo_mark:before {content:"\00a0"} /* 표시(N 등)만 다음 줄로 떨어지지 않게 제목 끝 단어에 붙인다 */
-    .bo_tbl .bo_cate_link {margin-right:3px}
+    .bo_tbl .bo_cate_link {margin-right:5px;padding:0} /* 아랫줄의 글쓴이와 왼쪽 끝을 맞춘다 */
     .bo_tbl .td_subject .fa, .bo_tbl .new_icon, .bo_tbl .hot_icon {margin-left:3px}
     .bo_tbl .bo_tit {padding:0;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
     .bo_tbl .td_name, .bo_tbl .td_date, .bo_tbl .td_hit {margin-top:2px;padding-left:0}
     .bo_tbl .td_name {max-width:60%}
+    .bo_tbl .td_chk ~ .td_name {margin-left:32px}
+    .bo_tbl .td_name .profile_img img {width:18px;height:18px;margin-right:1px;vertical-align:-4px}
     .bo_tbl .td_date {order:1}
     .bo_tbl .td_hit {order:2}
     .bo_tbl .td_date:before {margin:0 5px;content:"·"}
