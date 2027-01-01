@@ -76,7 +76,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
             }
         ?>
         <?php if ($list[$i]['is_edit'] || $list[$i]['is_del']) { ?>
-        <button type="button" class="cmt_more" aria-haspopup="dialog" title="더보기" data-id="<?php echo $comment_id ?>"<?php if ($list[$i]['is_edit']) { ?> data-edit="<?php echo $c_edit_href ?>"<?php } ?><?php if ($list[$i]['is_del']) { ?> data-del="<?php echo $list[$i]['del_link'] ?>"<?php } ?>><i class="fa fa-ellipsis-h" aria-hidden="true"></i><span class="sound_only"><?php echo get_text($list[$i]['wr_name']) ?>님의 <?php echo $is_cmt_reply ? '답글' : '댓글' ?> 더보기</span></button>
+        <button type="button" class="cmt_more" aria-haspopup="dialog" title="더보기" data-id="<?php echo $comment_id ?>"<?php if ($list[$i]['is_edit']) { ?> data-edit="<?php echo $c_edit_href ?>"<?php } ?><?php if ($list[$i]['is_del']) { ?> data-del="<?php echo $list[$i]['del_link'] ?>"<?php } ?>><i class="fa fa-ellipsis-v" aria-hidden="true"></i><span class="sound_only"><?php echo get_text($list[$i]['wr_name']) ?>님의 <?php echo $is_cmt_reply ? '답글' : '댓글' ?> 더보기</span></button>
         <?php } ?>
         <?php } ?>
 
@@ -91,7 +91,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 
 </section>
 
-<!-- 댓글의 ⋯ 단추를 누르면 뜨는 수정·삭제 창. 모든 댓글이 함께 쓴다. -->
+<!-- 댓글의 ⋮ 단추를 누르면 뜨는 수정·삭제 창. 모든 댓글이 함께 쓴다. -->
 <dialog id="cmt_menu" aria-label="댓글 관리">
     <a href="#" class="cmt_menu_edit">수정</a>
     <a href="#" class="cmt_menu_del">삭제</a>
