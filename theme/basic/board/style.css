@@ -63,11 +63,13 @@
 .bo_tbl .td_chk {width:42px;padding-left:12px}
 .bo_tbl .td_subject {width:auto;padding-left:12px;text-align:left}
 .bo_tbl .td_chk ~ .td_subject {padding-left:4px}
-.bo_tbl .td_name {width:112px}
+.bo_tbl .td_name {width:140px;padding-left:10px;text-align:left}
 .bo_tbl .td_good {width:52px}
 .bo_tbl .td_hit, .bo_tbl .td_date {width:64px}
 .bo_tbl td.empty_table {height:180px;text-align:center}
-.td_name .sv_wrap {display:inline-block}
+.td_name .sv_wrap {display:inline-block;max-width:100%;vertical-align:middle}
+.td_name .sv_member, .td_name .sv_guest {display:block;overflow:hidden;text-overflow:ellipsis}
+.td_name .profile_img img, .bo_v_name .profile_img img {margin-right:2px;border-radius:50%;vertical-align:middle}
 .td_name .sv {text-align:left}
 
 .bo_tbl .td_subject > div, .bo_tbl .bo_mark {display:flex;align-items:center;gap:7px}
@@ -105,8 +107,7 @@
 #bo_v_info > a {color:inherit}
 #bo_v_info > a:hover {color:var(--link)}
 .bo_v_name {color:var(--text);font-size:15px;font-weight:600}
-.bo_v_name .sv_wrap {display:inline-block}
-.bo_v_name .profile_img {display:none}
+.bo_v_name .sv_wrap {display:inline-block;font-weight:inherit}
 .bo_v_tool {display:flex;gap:4px;margin-left:auto}
 .bo_v_tool a, .bo_v_tool button {display:flex;align-items:center;gap:6px;height:40px;padding:0 8px;border:0;background:none;color:var(--text-3);font-size:14px}
 .bo_v_tool a:hover, .bo_v_tool button:hover {color:var(--link)}
@@ -345,7 +346,8 @@
     .bo_tbl .bo_cate_link {margin-right:3px}
     .bo_tbl .td_subject .fa, .bo_tbl .new_icon, .bo_tbl .hot_icon {margin-left:3px}
     .bo_tbl .bo_tit {padding:0;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
-    .bo_tbl .td_name, .bo_tbl .td_date, .bo_tbl .td_hit {margin-top:2px}
+    .bo_tbl .td_name, .bo_tbl .td_date, .bo_tbl .td_hit {margin-top:2px;padding-left:0}
+    .bo_tbl .td_name {max-width:60%}
     .bo_tbl .td_date {order:1}
     .bo_tbl .td_hit {order:2}
     .bo_tbl .td_date:before {margin:0 5px;content:"·"}
