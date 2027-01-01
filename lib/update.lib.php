@@ -10,9 +10,9 @@ if (!defined('_GNUBOARD_')) exit;
 // 0.15.2 이하에서 올리는 중에는 이 파일이 먼저 바뀌고 version.php 는 나중에 바뀌므로, 옛 이름의 버전을 이어 쓴다.
 if (!defined('G5_PRO_VER') && defined('G5_RESPONSIVE_VER')) define('G5_PRO_VER', G5_RESPONSIVE_VER);
 define('G5_UPDATE_PRODUCT', 'gnuboard5-responsive');
-// 2026-12-31 gnuboard5-responsive, g5ii 에서 바꿨다. 이전 버전은 GitHub가 넘겨주는 옛 주소로 확인하므로 두 이름의 저장소를 다시 만들지 않는다.
+// gnuboard5-responsive, g5ii, g5plus 를 거쳐 2027-01-01 에 바꿨다. 이전 버전은 GitHub가 넘겨주는 옛 주소로 확인하므로 세 이름의 저장소를 다시 만들지 않는다.
 // 제품 표시(G5_UPDATE_PRODUCT)와 태그 형식은 이전 버전이 비교하므로 바꾸지 않는다.
-define('G5_UPDATE_REPO', 'kagla/g5plus');
+define('G5_UPDATE_REPO', 'kagla/g5pro');
 define('G5_UPDATE_MAX_INFO', 2097152);   // release.json 의 최대 크기
 define('G5_UPDATE_MAX_FILES', 8388608);  // files.json 의 최대 크기
 define('G5_UPDATE_MAX_DIFF', 600);       // 이보다 많이 바뀐 파일은 차이를 보여주지 않는다

@@ -45,12 +45,12 @@
 
 ### 1. 내려받기
 
-- **배포본(권장):** [릴리스](https://github.com/kagla/g5plus/releases)에서 `gnuboard5-responsive-<버전>.zip`을 내려받아 풉니다. 풀린 파일을 모두 FTP, SFTP 등으로 업로드합니다. 관리자 화면의 버전 업데이트는 배포본으로 설치한 사이트에서만 됩니다. 릴리스에 함께 나오는 `Source code` 파일은 배포본이 아닙니다.
+- **배포본(권장):** [릴리스](https://github.com/kagla/g5pro/releases)에서 `gnuboard5-responsive-<버전>.zip`을 내려받아 풉니다. 풀린 파일을 모두 FTP, SFTP 등으로 업로드합니다. 관리자 화면의 버전 업데이트는 배포본으로 설치한 사이트에서만 됩니다. 릴리스에 함께 나오는 `Source code` 파일은 배포본이 아닙니다.
 
 - **Git:** Git을 사용할 수 있는 서버에서는 저장소를 복제합니다. 업데이트는 `git pull`로 합니다.
 
   ```bash
-  git clone https://github.com/kagla/g5plus.git
+  git clone https://github.com/kagla/g5pro.git
   ```
 
 받은 파일을 웹 서버의 서비스 경로에 배치합니다. 공식 그누보드5의 배포본이나 `*.patch.zip`은 이 버전에 사용하지 않습니다.
