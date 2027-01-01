@@ -67,6 +67,7 @@ $file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size'])
         <input type="radio" name="ca_name" value="<?php echo get_text($category) ?>" id="ca_name_<?php echo $i ?>" class="selec_chk" required<?php if ($category === trim($ca_name)) echo ' checked'; ?>>
         <label for="ca_name_<?php echo $i ?>"><?php echo get_text($category) ?></label>
         <?php } ?>
+        <p id="ca_name_msg" role="alert" hidden>분류를 선택하세요.</p>
     </fieldset>
     <?php } ?>
 
@@ -266,6 +267,14 @@ $file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size'])
             $hidden.first().prop("hidden", false).find("input").focus();
             $(this).prop("hidden", $hidden.length < 2);
         }).prop("hidden", !$("#bo_w_link > div[hidden]").length);
+    });
+
+    // 분류의 라디오 단추는 화면에서 숨겨 두어 브라우저의 안내 말풍선이 보이지 않는다. 그래서 안내를 직접 보여준다.
+    $("#fwrite input[name=ca_name]").on("invalid", function() {
+        $("#ca_name_msg").prop("hidden", false);
+        this.parentNode.scrollIntoView({block: "center"});
+    }).on("change", function() {
+        $("#ca_name_msg").prop("hidden", true);
     });
 
     function fwrite_submit(f)
