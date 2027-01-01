@@ -11,4 +11,4 @@ if (trim($board['bo_include_head'])) {
         include_once(G5_BBS_PATH.'/_head.php');
     }
 }
-echo run_replace('board_content_head', html_purifier(stripslashes($board['bo_content_head'])), $board);
+echo run_replace('board_content_head', get_editor_content_html(html_purifier(stripslashes($board['bo_content_head']))), $board);

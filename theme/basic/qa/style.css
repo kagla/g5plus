@@ -201,9 +201,7 @@ html.no-overflowscrolling #autosave_pop {height:auto;max-height:10000px !importa
 #bo_v_img:after {display:block;visibility:hidden;clear:both;content:""}
 #bo_v_img img {margin-bottom:20px;max-width:100%;height:auto}
 
-#bo_v_con {margin-bottom:30px;width:100%;line-height:1.7em;word-break:break-all;overflow:hidden}
-#bo_v_con a {color:var(--text);text-decoration:underline}
-#bo_v_con img {max-width:100%;height:auto}
+#bo_v_con {margin-bottom:30px;width:100%;overflow:hidden}
 
 #bo_v_act {margin-bottom:30px;text-align:center}
 #bo_v_act a {margin-right:5px;vertical-align:top}
@@ -223,8 +221,7 @@ html.no-overflowscrolling #autosave_pop {height:auto;max-height:10000px !importa
 #bo_v_ans h2 {font-size:1.6em;padding:20px 20px 10px}
 #bo_v_ans h2 span {display:inline-block;font-size:11px;background:var(--surface);border-radius:30px;vertical-align:text-bottom;height:22px;line-height:22px;border:1px solid var(--primary-line);line-height:22px;padding:0 5px;color:var(--link);font-weight:normal}
 #bo_v_ans #ans_datetime {padding:0 20px 20px;font-size:0.92em;background:var(--surface);border-bottom:1px solid var(--line);color:var(--text-2)}
-#bo_v_ans #ans_con {margin:0 0 10px;padding:15px;line-height:1.8em}
-#bo_v_ans #ans_con img {max-width:100%;height:auto}
+#bo_v_ans #ans_con {margin:0 0 10px;padding:15px}
 #bo_v_ans #ans_add {position:absolute;top:-10px;right:15px;text-align:right}
 #bo_v_ans .more_add {display:none;position:relative;margin-top:10px;border:1px solid var(--line);background:var(--surface)}
 #bo_v_ans .more_add:before {content:"";position:absolute;top:-8px;right:5px;width:0;height:0;border-style:solid;border-width:0 6px 8px 6px;border-color:transparent transparent var(--line) transparent}

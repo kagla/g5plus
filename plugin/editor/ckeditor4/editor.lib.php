@@ -2,7 +2,8 @@
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
 // CKEditor 4.22.1 (LGPL). ckeditor 폴더는 공식 full 배포판에서 쓰지 않는 파일만 뺀 것이고,
-// 그누보드에 맞춘 설정은 이 파일과 editor.js, editor.css, content.css, upload.php 에 있다.
+// 그누보드에 맞춘 설정은 이 파일과 editor.js, editor.css, upload.php 에 있다.
+// 본문 모양은 글 보기와 함께 쓰는 테마의 css/editor_content.css 에 있다.
 
 // 사진 올리기 요청이 이 사이트의 글쓰기 화면에서 온 것인지 확인하는 값
 function get_ckeditor4_token()
@@ -59,19 +60,20 @@ function editor_html($id, $content, $is_dhtml_editor=true)
             'url' => $url,
             'upload_url' => $url.'/upload.php?token='.get_ckeditor4_token(),
             'max_size' => get_ckeditor4_max_size(),
-            'content_css' => $url.'/content.css?ver='.filemtime($path.'/content.css'),
+            'content_css' => get_editor_content_css(),
             'panel_css' => $url.'/panel.css?ver='.filemtime($path.'/panel.css')
         );
 
         $html .= "\n".'<link rel="stylesheet" href="'.$url.'/editor.css?ver='.filemtime($path.'/editor.css').'">';
         $html .= "\n".'<script src="'.$url.'/ckeditor/ckeditor.js"></script>';
+        $html .= "\n".'<script src="'.get_versioned_asset_url(G5_JS_URL.'/editor_content.js').'"></script>';
         $html .= "\n".'<script>var g5_ckeditor4_options = '.json_encode($options, JSON_HEX_TAG | JSON_HEX_AMP).';</script>';
         $html .= "\n".'<script src="'.$url.'/editor.js?ver='.filemtime($path.'/editor.js').'"></script>';
         $js = false;
     }
 
     $html .= "\n<textarea id=\"$id\" name=\"$id\" class=\"ckeditor4\" maxlength=\"65536\" style=\"width:100%;height:300px\">$content</textarea>";
-    $html .= "\n<script>g5_ckeditor4.create('$id');</script>";
+    $html .= "\n<script>g5_ckeditor4.create('$id', '".get_editor_content_class($id)."');</script>";
     $html .= "\n<span class=\"sound_only\">웹 에디터 끝</span>";
 
     return $html;

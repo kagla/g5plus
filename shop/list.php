@@ -48,7 +48,7 @@ var itemlist_ca_id = "<?php echo $ca_id; ?>";
     include get_theme_path('shop/navigation.php');
 
     // 상단 HTML
-    echo '<div id="sct_hhtml" class="shop_con">'.conv_content($ca['ca_head_html'], 1).'</div>';
+    echo '<div id="sct_hhtml" class="shop_con ed_con">'.conv_content($ca['ca_head_html'], 1).'</div>';
 
     include get_theme_path('shop/listcategory.php');
 
@@ -112,7 +112,7 @@ var itemlist_ca_id = "<?php echo $ca_id; ?>";
     echo get_paging($config['cf_write_pages'], $page, $total_page, $_SERVER['SCRIPT_NAME'].'?'.$qstr1.'&amp;page=');
 
     // 하단 HTML
-    echo '<div id="sct_thtml" class="shop_con">'.conv_content($ca['ca_tail_html'], 1).'</div>';
+    echo '<div id="sct_thtml" class="shop_con ed_con">'.conv_content($ca['ca_tail_html'], 1).'</div>';
 
 ?>
 </div>

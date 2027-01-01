@@ -96,7 +96,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 	            			</div>
 	            			
 	            			<div id="sps_con_<?php echo $i; ?>" class="review_bt_cnt shop_con">
-				                <?php echo $is_content; // 사용후기 내용 ?>
+				                <div class="ed_con"><?php echo $is_content; // 사용후기 내용 ?></div>
 				                <?php
 				                if( !empty($row['is_reply_subject']) ){     //사용후기 답변이 있다면
 				                    $is_reply_content = get_view_thumbnail(conv_content($row['is_reply_content'], 1), $thumbnail_width);
@@ -107,7 +107,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 				                        <div class="sps_dl">
 				                            <i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo $row['is_reply_name']; ?>
 				                        </div>
-				                        <div id="sps_con_<?php echo $i; ?>_reply">
+				                        <div id="sps_con_<?php echo $i; ?>_reply" class="ed_con">
 				                            <?php echo $is_reply_content; // 사용후기 답변 내용 ?>
 				                        </div>
 				                    </section>

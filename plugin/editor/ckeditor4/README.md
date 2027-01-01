@@ -10,7 +10,8 @@
 |---|---|
 | `editor.lib.php` | 글쓰기 화면에 에디터를 넣고 내용을 확인 |
 | `editor.js` | 도구 모음, 사진 올리기, 다크모드 전환 |
-| `editor.css`, `panel.css`, `content.css` | 도구 모음과 창, 펼침 상자, 본문의 색 |
+| `editor.css`, `panel.css` | 도구 모음과 창, 펼침 상자의 색. 아이콘은 CKEditor의 것을 그대로 쓴다 |
+| 테마의 `css/editor_content.css` | 본문 모양. 글 보기와 함께 쓰므로 쓴 대로 보인다 |
 | `upload.php` | 사진 받기. 제한은 `extend/editor_upload.extend.php`에서 정합니다. |
 
 ## 보안

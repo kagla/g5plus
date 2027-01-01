@@ -1,0 +1,55 @@
+@charset "utf-8";
+
+/* 에디터로 쓴 내용의 모양.
+   글 보기, 상품 설명 같은 화면과 두 에디터(CKEditor4, SmartEditor2)의 편집 화면이 이 파일을 함께 쓴다.
+   그래서 여기를 고치면 쓸 때와 볼 때의 모양이 같이 바뀐다. 본문 모양을 다른 파일에 따로 적으면 쓴 대로 보이지 않게 된다.
+   내용을 감싸는 곳에 class="ed_con" 을 붙인다. is_post: 게시판 글, is_popup: 팝업 */
+
+.ed_con {font-size:15px;line-height:1.7;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+.ed_con.is_post {font-size:17px;line-height:1.85}
+.ed_con.is_popup {line-height:1.5}
+
+.ed_con p {margin:0;word-break:inherit}
+.ed_con :is(h1, h2, h3, h4, h5, h6) {margin:1em 0 .4em;font-weight:700;line-height:1.4}
+.ed_con :is(h1, h2, h3, h4, h5, h6):first-child {margin-top:0}
+.ed_con h1 {font-size:1.65em}
+.ed_con h2 {font-size:1.45em}
+.ed_con h3 {font-size:1.25em}
+.ed_con h4 {font-size:1.1em}
+.ed_con a {color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.ed_con :is(ul, ol) {display:block;margin:1em 0;padding:0 0 0 40px}
+.ed_con ul {list-style:disc}
+.ed_con ol {list-style:decimal}
+.ed_con :is(ul, ol) :is(ul, ol) {margin:0}
+.ed_con ul ul {list-style-type:circle}
+.ed_con li {display:list-item}
+.ed_con hr {display:block;clear:both;height:1px;margin:1.2em 0;border:0;background:var(--line)}
+.ed_con blockquote {margin:1em 0;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--text-2)}
+.ed_con pre {max-width:100%;margin:1em 0;padding:14px 16px;border-radius:var(--round-s, 8px);background:var(--surface-2);font-family:Consolas, 'D2Coding', monospace;font-size:.9em;line-height:1.6;overflow-x:auto;white-space:pre-wrap}
+
+.ed_con img {max-width:100%;height:auto;border-radius:var(--round, 0)}
+.ed_con :is(iframe, video) {max-width:100%;vertical-align:middle}
+.ed_con table {max-width:100%;border-collapse:collapse}
+.ed_con table[border]:not([border="0"]) {border:0}
+.ed_con table[border]:not([border="0"]) > * > tr > :is(th, td) {padding:7px 10px;border:1px solid var(--line-strong)}
+.ed_con table[border]:not([border="0"]) > * > tr > th {background:var(--surface-2)}
+
+.ed_con .__se_tbl > * > tr > :is(th, td) {padding:7px 10px} /* SmartEditor2 로 만든 표 */
+
+/* SmartEditor2 의 인용구. 저장할 때 에디터가 style 에 다른 값을 적어 넣으므로 !important 로 이 모양에 맞춘다. */
+.ed_con blockquote[class^="se2_quote"] {margin:0 0 30px !important;padding:12px 14px !important;border:1px solid var(--line) !important;background:none !important;color:var(--text-2) !important}
+.ed_con blockquote:is(.se2_quote1, .se2_quote2) {padding:0 14px !important;border-width:0 0 0 3px !important}
+.ed_con blockquote:is(.se2_quote3, .se2_quote4, .se2_quote5) {border-style:dashed !important}
+.ed_con blockquote:is(.se2_quote4, .se2_quote7) {border-color:#66b246 !important}
+.ed_con blockquote:is(.se2_quote9, .se2_quote10) {border-width:2px !important}
+.ed_con blockquote:is(.se2_quote5, .se2_quote8, .se2_quote10) {background:var(--surface-2) !important}
+
+/* 에디터의 편집 화면. js/editor_content.js 가 html 에 ed_frame 을 붙인다. */
+html.ed_frame {overflow-y:auto;background:var(--surface)}
+html.ed_frame body.ed_con {margin:0;padding:16px;background:var(--surface)}
+html.ed_frame body.ed_con a {cursor:text}
+
+/* 직접 지정한 어두운 글자색과 밝은 바탕색. 글 보기에서는 color_mode.js 가 붙이는 is_dark_text, is_light_bg 와 같다.
+   두 속성은 에디터가 저장할 때 빼므로 글에는 남지 않는다. */
+html[data-color="dark"] .ed_con [data-cke-g5-dark] {color:inherit !important}
+html[data-color="dark"] .ed_con [data-cke-g5-light] {color:#16191d}

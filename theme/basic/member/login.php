@@ -48,7 +48,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
         <h2>비회원 구매</h2>
         <p>비회원으로 주문하시는 경우 포인트는 지급하지 않습니다.</p>
 
-        <div id="guest_privacy">
+        <div id="guest_privacy" class="ed_con">
             <?php echo conv_content($default['de_guest_privacy'], $config['cf_editor']); ?>
         </div>
 		

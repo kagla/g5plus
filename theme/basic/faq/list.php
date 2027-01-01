@@ -11,7 +11,7 @@ if ($himg_src)
     echo '<div id="faq_himg" class="faq_img"><img src="'.$himg_src.'" alt=""></div>';
 
 // 상단 HTML
-echo '<div id="faq_hhtml">'.conv_content($fm['fm_head_html'], 1).'</div>';
+echo '<div id="faq_hhtml" class="ed_con">'.conv_content($fm['fm_head_html'], 1).'</div>';
 ?>
 
 <fieldset id="faq_sch">
@@ -66,7 +66,7 @@ if( count($faq_master_list) ){
                 	<button class="tit_btn" onclick="return faq_open(this);"><i class="fa fa-plus" aria-hidden="true"></i><span class="sound_only">열기</span></button>
                 </h3>
                 <div class="con_inner">
-                    <?php echo conv_content($v['fa_content'], 1); ?>
+                    <div class="ed_con"><?php echo conv_content($v['fa_content'], 1); ?></div>
                     <button type="button" class="closer_btn"><i class="fa fa-minus" aria-hidden="true"></i><span class="sound_only">닫기</span></button>
                 </div>
             </li>
@@ -94,7 +94,7 @@ if( count($faq_master_list) ){
 
 <?php
 // 하단 HTML
-echo '<div id="faq_thtml">'.conv_content($fm['fm_tail_html'], 1).'</div>';
+echo '<div id="faq_thtml" class="ed_con">'.conv_content($fm['fm_tail_html'], 1).'</div>';
 
 if ($timg_src)
     echo '<div id="faq_timg" class="faq_img"><img src="'.$timg_src.'" alt=""></div>';

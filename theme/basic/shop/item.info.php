@@ -44,7 +44,7 @@ if ($default['de_rel_list_use']) {
 	
 	            <?php if ($it['it_explan']) { // 상품 상세설명 ?>
 	            <h3>상품 상세설명</h3>
-	            <div id="sit_inf_explan" class="shop_con">
+	            <div id="sit_inf_explan" class="shop_con ed_con">
 	                <?php echo conv_content($it['it_explan'], 1); ?>
 	            </div>
 	            <?php } ?>
@@ -104,7 +104,7 @@ if ($default['de_rel_list_use']) {
 	            <!-- 배송 시작 { -->
 	            <div id="sit_dvr" class="shop_con">
 	                <h3>배송</h3>
-	                <?php echo conv_content($default['de_baesong_content'], 1); ?>
+	                <div class="ed_con"><?php echo conv_content($default['de_baesong_content'], 1); ?></div>
 	            </div>
 	            <!-- } 배송 끝 -->
 	            <?php } ?>
@@ -113,7 +113,7 @@ if ($default['de_rel_list_use']) {
 	            <!-- 교환 시작 { -->
 	            <div id="sit_ex" class="shop_con">
 	                <h3>교환</h3>
-	                <?php echo conv_content($default['de_change_content'], 1); ?>
+	                <div class="ed_con"><?php echo conv_content($default['de_change_content'], 1); ?></div>
 	            </div>
 	            <!-- } 교환 끝 -->
 	            <?php } ?>

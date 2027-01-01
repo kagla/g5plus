@@ -9,4 +9,4 @@ if($qaconfig['qa_include_head'] && is_include_path_check($qaconfig['qa_include_h
     @include ($qaconfig['qa_include_head']);
 else
     include ('./_head.php');
-echo run_replace('qa_content_head', conv_content($qaconfig['qa_content_head'], 1), $qaconfig);
+echo run_replace('qa_content_head', get_editor_content_html(conv_content($qaconfig['qa_content_head'], 1)), $qaconfig);

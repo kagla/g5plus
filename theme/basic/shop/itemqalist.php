@@ -94,13 +94,13 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                 <div class="sit_qa_qaq shop_con">
                     <strong class="sound_only">문의내용</strong>
                     <span class="qa_alp">Q</span>
-                    <?php echo $iq_question; // 상품 문의 내용 ?>
+                    <div class="ed_con"><?php echo $iq_question; // 상품 문의 내용 ?></div>
                 </div>
                 <?php if(!$is_secret) { ?>
                 <div class="sit_qa_qaa shop_con">
                     <strong class="sound_only">답변</strong>
                     <span class="qa_alp">A</span>
-                    <?php echo $iq_answer; ?>
+                    <div class="ed_con"><?php echo $iq_answer; ?></div>
                 </div>
                 <?php } ?>
             </div>

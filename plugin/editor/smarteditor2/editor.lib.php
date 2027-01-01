@@ -27,8 +27,10 @@ function editor_html($id, $content, $is_dhtml_editor=true)
 
     if ($is_dhtml_editor && $js) {
         $html .= "\n".'<script src="'.$editor_url.'/js/service/HuskyEZCreator.js"></script>';
+        $html .= "\n".'<script src="'.get_versioned_asset_url(G5_JS_URL.'/editor_content.js').'"></script>';
+        $html .= "\n".'<script>var g5_smarteditor_css = '.json_encode(get_editor_content_css(), JSON_HEX_TAG | JSON_HEX_AMP).';</script>';
         $html .= "\n".'<script>var g5_editor_url = "'.$editor_url.'", oEditors = [], ed_nonce = "'.ft_nonce_create('smarteditor').'";</script>';
-        $html .= "\n".'<script src="'.$editor_url.'/config.js"></script>';
+        $html .= "\n".'<script src="'.get_versioned_asset_url($editor_url.'/config.js').'"></script>';
         $html .= "\n<script>";
         $html .= '
         $(function(){
@@ -50,7 +52,7 @@ function editor_html($id, $content, $is_dhtml_editor=true)
     }
 
     $smarteditor_class = $is_dhtml_editor ? "smarteditor2" : "";
-    $html .= "\n<textarea id=\"$id\" name=\"$id\" class=\"$smarteditor_class\" maxlength=\"65536\" style=\"width:100%;height:300px\">$content</textarea>";
+    $html .= "\n<textarea id=\"$id\" name=\"$id\" class=\"$smarteditor_class\" data-content-class=\"".get_editor_content_class($id)."\" maxlength=\"65536\" style=\"width:100%;height:300px\">$content</textarea>";
     $html .= "\n<span class=\"sound_only\">웹 에디터 끝</span>";
     return $html;
 }

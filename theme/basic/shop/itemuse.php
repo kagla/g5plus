@@ -55,7 +55,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 			<button type="button" class="sit_use_li_title">내용보기 <i class="fa fa-caret-down" aria-hidden="true"></i></button>
 
             <div id="sit_use_con_<?php echo $i; ?>" class="sit_use_con">
-                <div class="sit_use_p shop_con">
+                <div class="sit_use_p shop_con ed_con">
                     <?php echo $is_content; // 사용후기 내용 ?> 
                 </div>
 
@@ -75,7 +75,7 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
                     <div class="use_reply_name">
                         <?php echo $is_reply_name; // 답변자 이름 ?>
                     </div>
-                    <div class="use_reply_p">
+                    <div class="use_reply_p ed_con">
                         <?php echo $is_reply_content; // 답변 내용 ?>
                     </div>
                 </div>

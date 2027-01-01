@@ -88,7 +88,7 @@ var g5_ckeditor4 = (function() {
     CKEDITOR.plugins.add("g5photo", {
         init: function(editor) {
             editor.addCommand("g5photo", { exec: choose, async: true });
-            editor.ui.addButton("G5Photo", { label: "사진 올리기", command: "g5photo" });
+            editor.ui.addButton("G5Photo", { label: "사진 올리기", command: "g5photo", icon: "image" });
         }
     });
 
@@ -98,41 +98,7 @@ var g5_ckeditor4 = (function() {
         return root.getAttribute("data-color") === "dark";
     }
 
-    function luminance(color) {
-        var m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s\/]+([\d.]+))?/.exec(color), rgb;
-
-        if (!m || (m[4] !== undefined && parseFloat(m[4]) < 0.5)) return null;
-        rgb = [m[1], m[2], m[3]].map(function(v) {
-            v = v / 255;
-            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        });
-        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-    }
-
-    // 직접 지정한 어두운 글자색과 밝은 바탕색을 표시한다. 글 보기 화면과 같은 기준이고(color_mode.js),
-    // data-cke- 로 시작하는 속성은 CKEditor 가 저장할 때 빼므로 글에는 남지 않는다.
-    function mark(editor) {
-        var body = editor.mode !== "source" && editor.document ? editor.document.$.body : null, nodes, view;
-
-        if (!body) return;
-        view = body.ownerDocument.defaultView;
-        nodes = Array.prototype.slice.call(body.querySelectorAll("[style], font[color], [bgcolor]"));
-        nodes.forEach(function(el) {
-            el.removeAttribute("data-cke-g5-light");
-            el.removeAttribute("data-cke-g5-dark");
-        });
-        if (!is_dark()) return;
-        nodes.forEach(function(el) {
-            var value = el.style.backgroundColor || el.getAttribute("bgcolor") ? luminance(view.getComputedStyle(el).backgroundColor) : null;
-            if (value !== null && value > 0.35) el.setAttribute("data-cke-g5-light", "1");
-        });
-        nodes.forEach(function(el) {
-            var value = el.style.color || el.getAttribute("color") ? luminance(view.getComputedStyle(el).color) : null;
-            if (value !== null && value < 0.18 && !el.closest("[data-cke-g5-light]")) el.setAttribute("data-cke-g5-dark", "1");
-        });
-    }
-
-    // 에디터 안은 다른 문서라 화면의 색 변수를 옮겨 적는다. 변수가 없는 테마에서는 CSS 에 적은 색을 쓴다.
+    // 글자 크기와 색을 고르는 상자에 화면의 색 변수를 옮겨 적는다. 변수가 없는 테마에서는 CSS 에 적은 색을 쓴다.
     function copy_colors(doc) {
         var colors = getComputedStyle(root);
 
@@ -147,8 +113,17 @@ var g5_ckeditor4 = (function() {
 
     function paint(editor) {
         if (editor.mode === "source" || !editor.document || !editor.document.$.documentElement) return;
-        copy_colors(editor.document.$);
-        mark(editor);
+        g5_editor_content.paint(editor.document.$);
+        show_video(editor);
+    }
+
+    // CKEditor 는 동영상을 회색 상자로 대신 보여 주므로, 유튜브는 그 영상의 대표 사진을 넣는다.
+    function show_video(editor) {
+        Array.prototype.forEach.call(editor.document.$.querySelectorAll("img.cke_iframe"), function(img) {
+            var m = /(?:youtube(?:-nocookie)?\.com\/embed\/)([\w-]{11})/.exec(decodeURIComponent(img.getAttribute("data-cke-realelement") || ""));
+
+            if (m) img.style.background = "#000 url(https://i.ytimg.com/vi/" + m[1] + "/hqdefault.jpg) center / cover no-repeat";
+        });
     }
 
     // 글자 크기와 색을 고르는 상자는 저마다 iframe 이라 색을 따로 넣어야 한다.
@@ -167,10 +142,10 @@ var g5_ckeditor4 = (function() {
         });
     }
 
-    new MutationObserver(function() {
+    g5_editor_content.on_color(function() {
         CKEDITOR.tools.object.values(CKEDITOR.instances).forEach(paint);
         paint_panels();
-    }).observe(root, { attributes: true, attributeFilter: ["data-color"] });
+    });
 
     /* 에디터 */
 
@@ -209,7 +184,7 @@ var g5_ckeditor4 = (function() {
                 ["Bold", "Italic", "Underline", "Strike", "TextColor", "BGColor", "RemoveFormat"],
                 ["JustifyLeft", "JustifyCenter", "JustifyRight"],
                 ["NumberedList", "BulletedList", "Blockquote"],
-                ["G5Photo", "Link", "Unlink", "Table", "HorizontalRule", "Iframe"],
+                ["G5Photo", "Link", "Table", "HorizontalRule", "Iframe"],
                 ["Undo", "Redo"],
                 ["Source", "Maximize"]
             ]
@@ -226,8 +201,8 @@ var g5_ckeditor4 = (function() {
         });
     }
 
-    function create(id) {
-        var editor = CKEDITOR.replace(id, get_config()), timer;
+    function create(id, content_class) {
+        var editor = CKEDITOR.replace(id, CKEDITOR.tools.extend(get_config(), { bodyClass: content_class })), timer;
 
         if (!editor) return;
         // 처음 열 때, 내용을 새로 넣을 때, 소스 보기에서 돌아올 때
@@ -237,7 +212,7 @@ var g5_ckeditor4 = (function() {
         editor.on("panelShow", function() { paint_panels(); setTimeout(paint_panels, 100); });
         editor.on("change", function() {
             clearTimeout(timer);
-            timer = setTimeout(function() { mark(editor); }, 200);
+            timer = setTimeout(function() { paint(editor); }, 200);
         });
     }
 

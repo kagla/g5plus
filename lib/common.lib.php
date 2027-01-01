@@ -5123,6 +5123,32 @@ function get_theme_url($name='')
     return str_replace(G5_PATH, G5_URL, get_theme_path($name));
 }
 
+// 에디터의 편집 화면에 넣을 CSS 주소. 글 보기와 같은 파일을 같은 차례로 넣어야 쓴 대로 보인다.
+function get_editor_content_css()
+{
+    $urls = defined('G5_THEME_FONT_URL') && G5_THEME_FONT_URL ? explode(' ', G5_THEME_FONT_URL) : array();
+    foreach (array('color', 'default', 'editor_content', 'theme') as $name) {
+        if (is_file(get_theme_path('css/'.$name.'.css')))
+            $urls[] = get_versioned_asset_url(get_theme_url('css/'.$name.'.css'));
+    }
+
+    return run_replace('editor_content_css', $urls);
+}
+
+// 에디터의 편집 화면에 붙일 class. 그 내용을 보여 주는 화면과 같아야 한다.
+function get_editor_content_class($id)
+{
+    $class = array('wr_content' => 'ed_con is_post', 'nw_content' => 'ed_con is_popup');
+
+    return run_replace('editor_content_class', isset($class[$id]) ? $class[$id] : 'ed_con', $id);
+}
+
+// 에디터로 쓴 내용을 감싼다. 비어 있으면 아무것도 넣지 않는다.
+function get_editor_content_html($html)
+{
+    return trim((string) $html) === '' ? '' : '<div class="ed_con">'.$html.'</div>';
+}
+
 // 최신글, 외부로그인처럼 모양이 여러 가지인 화면 조각의 폴더
 // 예) get_theme_form('latest', 'notice') : latest/notice, 없는 모양이면 latest/basic
 function get_theme_form($dir, $form='')

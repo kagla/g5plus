@@ -53,6 +53,8 @@ if (defined('G5_THEME_FONT_URL') && G5_THEME_FONT_URL) {
 foreach (defined('_SHOP_') ? array('default', 'default_shop') : array('default') as $head_css) {
     echo '<link rel="stylesheet" href="'.get_versioned_asset_url(run_replace('head_css_url', get_theme_url('css/'.$head_css.'.css'), G5_THEME_URL)).'">'.PHP_EOL;
 }
+// 에디터로 쓴 내용의 모양. 에디터의 편집 화면도 이 파일을 쓴다.
+echo '<link rel="stylesheet" href="'.get_versioned_asset_url(get_theme_url('css/editor_content.css')).'">'.PHP_EOL;
 // 기본 테마의 모양에서 이 테마만 다르게 하는 것. add_stylesheet() 로 넣은 css 는 <title> 바로 뒤에 들어가므로 여기에 두면 맨 나중이 된다.
 if (is_file(get_theme_path('css/theme.css')))
     echo '<link rel="stylesheet" href="'.get_versioned_asset_url(get_theme_url('css/theme.css')).'">'.PHP_EOL;

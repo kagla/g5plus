@@ -8,6 +8,18 @@
 <link href="css/ko_KR/smart_editor2.css" rel="stylesheet" type="text/css">
 <style type="text/css">
 	body { margin: 10px; }
+	/* 자주 쓰는 단추만 보인다. 감춘 것도 에디터가 찾으므로 지우지 않는다. 다시 보이려면 아래에서 그 줄만 뺀다. */
+	.husky_seditor_ui_fontName,     /* 글꼴: 보는 사람의 기기에 없으면 다르게 보인다 */
+	.husky_seditor_ui_superscript,
+	.husky_seditor_ui_subscript,
+	.husky_seditor_ui_justifyfull,
+	.husky_seditor_ui_lineHeight,
+	.husky_seditor_ui_text_more,    /* 내어쓰기와 들여쓰기. Shift+Tab 과 Tab 으로 된다 */
+	.husky_seditor_ui_sCharacter,
+	.husky_seditor_ui_findAndReplace,
+	.se2_conversion_mode li:has(.se2_to_text) { display: none !important; }
+	/* 단추가 줄어 왼쪽으로 옮겨졌으므로 펼침 상자도 단추 아래로 옮긴다 */
+	.husky_seditor_blockquote_layer { margin-left: -120px !important; }
 </style>
 <script type="text/javascript" src="./js/lib/jindo2.all.js" charset="utf-8"></script>
 <script type="text/javascript" src="./js/lib/jindo_component.js" charset="utf-8"></script>
@@ -241,11 +253,12 @@
 					<!-- //줄간격 레이어 -->
 				</li>
 </ul><ul>
+				<li class="husky_seditor_ui_orderedlist first_child"><button type="button" title="번호매기기" class="se2_ol"><span class="_buttonRound">번호매기기</span></button></li>
+				<li class="husky_seditor_ui_unorderedlist last_child"><button type="button" title="글머리기호" class="se2_ul"><span class="_buttonRound">글머리기호</span></button></li>
+</ul><ul>
                 <li class="husky_seditor_ui_text_more" id="se2_text_more"><button title="더보기" type="button" class="se2_text_tool_more"><span>더보기</span></button>
 					<div class="se2_sub_text_tool se2_sub_step1">
 						<ul>
-						<li class="husky_seditor_ui_orderedlist"><button type="button" title="번호매기기" class="se2_ol"><span class="_buttonRound">번호매기기</span></button></li>
-						<li class="husky_seditor_ui_unorderedlist"><button type="button" title="글머리기호" class="se2_ul"><span class="_buttonRound">글머리기호</span></button></li>
 						<li class="husky_seditor_ui_outdent"><button type="button" title="내어쓰기[Shift+Tab]" class="se2_outdent"><span class="_buttonRound">내어쓰기[Shift+Tab]</span></button></li>
 						<li class="husky_seditor_ui_indent"><button type="button" title="들여쓰기[Tab]" class="se2_indent"><span class="_buttonRound">들여쓰기[Tab]</span></button></li>
 						</ul>

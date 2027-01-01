@@ -44,7 +44,7 @@ if (!defined("_GNUBOARD_")) exit; // 개별 페이지 접근 불가
         }
         ?>
 
-        <?php echo get_view_thumbnail(conv_content($answer['qa_content'], $answer['qa_html']), $qaconfig['qa_image_width']); ?>
+        <div class="ed_con"><?php echo get_view_thumbnail(conv_content($answer['qa_content'], $answer['qa_html']), $qaconfig['qa_image_width']); ?></div>
 
         <?php if(isset($answer['download_count']) && $answer['download_count']) { ?>
         <!-- 첨부파일 시작 { -->
