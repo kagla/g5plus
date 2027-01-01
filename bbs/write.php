@@ -333,14 +333,7 @@ $content = '';
 if ($w == '') {
     $content = html_purifier($board['bo_insert_content']);
 } else if ($w == 'r') {
-    if (!strstr($write['wr_option'], 'html')) {
-        $content = "\n\n\n &gt; "
-                 ."\n &gt; "
-                 ."\n &gt; ".str_replace("\n", "\n> ", get_text($write['wr_content'], 0))
-                 ."\n &gt; "
-                 ."\n &gt; ";
-
-    }
+    // 에디터를 쓰는지 정해진 뒤에 아래에서 원글을 넣는다.
 } else {
     $content = get_text($write['wr_content'], 0);
 }
@@ -380,6 +373,10 @@ if ($config['cf_editor'] && $is_dhtml_editor_use && $board['bo_use_dhtml_editor'
     if(is_file(G5_EDITOR_PATH.'/'.$config['cf_editor'].'/autosave.editor.js'))
         $editor_content_js = '<script src="'.G5_EDITOR_URL.'/'.$config['cf_editor'].'/autosave.editor.js"></script>'.PHP_EOL;
 }
+
+if ($w == 'r')
+    $content = get_reply_quote($write['wr_content'], $write['wr_option'], $is_dhtml_editor);
+
 $editor_html = editor_html('wr_content', $content, $is_dhtml_editor);
 $editor_js = '';
 $editor_js .= get_editor_js('wr_content', $is_dhtml_editor);

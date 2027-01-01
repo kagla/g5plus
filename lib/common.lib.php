@@ -2070,6 +2070,46 @@ function cut_str($str, $len, $suffix="…")
 }
 
 
+// 답글 입력칸에 미리 넣을 원글. 줄마다 앞에 > 를 붙인다.
+// 원글이 HTML 이면 태그를 걷어내고 줄바꿈만 살려, 글의 html 옵션과 관계없이 같은 모양이 된다.
+// 결과는 textarea 안에 그대로 출력할 수 있는 값이다.
+function get_reply_quote($content, $wr_option, $is_dhtml_editor)
+{
+    $text = str_replace(array("\r\n", "\r"), "\n", (string) $content);
+
+    if (strpos((string) $wr_option, 'html') !== false) {
+        if (strpos($wr_option, 'html2') === false)
+            $text = str_replace("\n", ' ', $text); // 자동 줄바꿈(html2)이 아니면 소스의 줄바꿈은 빈칸이다
+
+        $block = 'p|div|li|h[1-6]|tr|blockquote|pre|table|ul|ol';
+        $text = preg_replace('#<(script|style)\b.*?</\1\s*>#is', '', $text);
+        $text = preg_replace('#<br\s*/?>\s*(?=</(?:'.$block.')\s*>)#i', '', $text); // <p><br></p> 는 빈 줄 하나다
+        $text = preg_replace('#<br\s*/?>|</(?:'.$block.')\s*>#i', "\n", $text);
+        $text = preg_replace('#</t[dh]\s*>#i', ' ', $text);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace("\xC2\xA0", ' ', $text);
+        $text = preg_replace('/^[ \t]+|[ \t]+$/m', '', $text);
+    }
+
+    $text = trim($text, "\n");
+    if (trim($text) === '')
+        return '';
+
+    $lines = array();
+    foreach (explode("\n", $text) as $line)
+        $lines[] = rtrim('> '.$line);
+
+    if (!$is_dhtml_editor)
+        return "\n\n\n".htmlspecialchars(implode("\n", $lines), ENT_QUOTES, 'UTF-8');
+
+    // 에디터는 textarea 의 값을 HTML 로 읽는다. 원글의 글자가 태그로 바뀌지 않게 한 번, textarea 에 넣으려고 한 번 더 변환한다.
+    $html = '<p><br></p><p><br></p>';
+    foreach ($lines as $line)
+        $html .= '<p>'.htmlspecialchars($line, ENT_QUOTES, 'UTF-8').'</p>';
+
+    return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+}
+
 // TEXT 형식으로 변환
 function get_text($str, $html=0, $restore=false)
 {
