@@ -335,7 +335,8 @@ function shop_claim_available($od, $lines = null)
     return $kinds;
 }
 
-// 바꿀 수 있는 옵션. 값이 같은 옵션만 바꿀 수 있다. 판매가 끝난 상품이면 빈 배열
+// 바꿀 수 있는 옵션. 값이 같은 옵션만 바꿀 수 있다. 상품이 지워졌으면 빈 배열
+// 판매 중지(it_use=0) 상품도 재고가 있으면 교환을 받는다. 교환까지 막으려면 품절(it_soldout)로 표시한다.
 // 돌려주는 값: io_id => (option 이름, stock 살 수 있는 수량, same 지금 옵션인지)
 function shop_claim_options($ct)
 {
