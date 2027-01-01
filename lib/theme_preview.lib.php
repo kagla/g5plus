@@ -198,7 +198,7 @@ function show_theme_preview_error()
 
     while (ob_get_level() > 0 && @ob_end_clean());
     if (!headers_sent()) {
-        http_response_code(500);
+        header('HTTP/1.1 500 Internal Server Error', true, 500); // 앞에서 header('HTTP/...') 를 쓴 화면도 있다
         header('Content-Type: text/html; charset=utf-8');
     }
 
