@@ -1,0 +1,152 @@
+@charset "utf-8";
+
+/* parts 폴더의 부품을 쓰는 테마들이 함께 쓰는 모양. 테마의 css/theme.css 가 이 파일보다 나중에 온다.
+   아래 변수만 theme.css 에서 바꿔도 폭과 모서리가 달라진다. */
+
+:root {
+    --wide:1200px;            /* 본문의 가장 넓은 폭 */
+    --gutter:24px;            /* 화면 양옆 여백 */
+    --card:14px;              /* 상자 모서리 */
+    --btn:8px;                /* 단추 모서리 */
+    --field:8px;              /* 입력칸 모서리 */
+    --items:4;                /* 상품을 한 줄에 놓는 수 */
+}
+
+body {letter-spacing:-0.01em}
+input[type=search] {margin:0;border:0;outline:none;-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button {display:none}
+
+/* 화면 폭 */
+#wrapper > #container, #ft_wr, .t_wide {width:100%;max-width:calc(var(--wide) + var(--gutter) * 2);margin:0 auto;padding-right:var(--gutter);padding-left:var(--gutter)}
+#wrapper > #container {min-height:calc(100vh - 260px);padding-top:24px;padding-bottom:50px}
+#container_title, #wrapper_title {font-size:23px;font-weight:600;letter-spacing:-0.03em}
+.shop-content.is_index {display:block}
+
+/* 옆으로 미는 줄 */
+.t_scroll {display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.t_scroll::-webkit-scrollbar {display:none}
+.t_scroll > li, .t_scroll > a {flex:none;white-space:nowrap}
+.t_scroll > li > ul {display:none}
+
+/* 로고, 검색, 그림 단추 */
+.t_logo {display:block;min-width:0;overflow:hidden;font-size:22px;font-weight:700;letter-spacing:-0.04em;white-space:nowrap;text-overflow:ellipsis}
+.t_logo img {display:block;max-width:100%;max-height:38px}
+#t_sch {display:flex;height:42px;border-radius:var(--field);background:var(--surface-2)}
+#t_sch:focus-within {box-shadow:0 0 0 2px var(--primary)}
+#t_sch input {flex:1;min-width:0;height:100%;padding:0 0 0 14px;background:none;color:var(--text);font-family:var(--font);font-size:15px}
+#t_sch button {flex:none;width:42px;border:0;background:none;color:var(--text-2);font-size:16px}
+#t_sch button:hover {color:var(--link)}
+.t_open span {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0, 0, 0, 0)}
+
+/* 쇼핑몰의 작은 링크: 주문내역, 오늘 본 상품, 위시리스트 */
+.links {display:flex;flex:none;gap:16px}
+.links a, .links button {display:block;padding:6px 0;border:0;background:none;color:var(--text-3);font-size:14px;line-height:1.5}
+.links a:hover, .links button:hover {color:var(--link)}
+
+/* 로그인, 내 정보 */
+.t_user {display:flex;align-items:center;font-size:14px}
+.t_user li {flex:none;white-space:nowrap}
+.t_user li a {display:flex;align-items:center;gap:7px;padding:8px;color:var(--text-2)}
+.t_user li a:hover {color:var(--link)}
+.t_user li b {font-weight:600}
+.t_user .memo b, .t_user .point b, .t_user .scrap b {color:var(--link)}
+.t_user .adm .fa {color:var(--link);font-size:17px}
+.t_user .t_av {width:28px;height:28px;font-size:13px}
+
+/* 얼굴 사진: 올린 사진이 없으면 이름의 첫 글자. 색은 이름마다 정해진다 */
+.t_av {flex:none;display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border-radius:50%;background:var(--surface-3);color:var(--text-2);font-size:16px;font-weight:600;line-height:1}
+.t_av img {display:block;width:100%;height:100%;object-fit:cover}
+.t_av.c1 {background:#dfe3fb;color:#3d47b8}
+.t_av.c2 {background:#fbdfd6;color:#9d3d20}
+.t_av.c3 {background:#d3eef0;color:#0c5f69}
+.t_av.c4 {background:#dbefda;color:#2a6434}
+.t_av.c5 {background:#fae8c0;color:#775100}
+.t_av.c6 {background:#f6dbea;color:#93306a}
+html[data-color="dark"] .t_av.c1 {background:#31365e;color:#c6cdff}
+html[data-color="dark"] .t_av.c2 {background:#50332a;color:#ffc0ad}
+html[data-color="dark"] .t_av.c3 {background:#1f464b;color:#9fdfe6}
+html[data-color="dark"] .t_av.c4 {background:#294530;color:#abdfb4}
+html[data-color="dark"] .t_av.c5 {background:#493b1a;color:#f0cf88}
+html[data-color="dark"] .t_av.c6 {background:#4c2d3f;color:#f4b6d5}
+
+/* 전체 메뉴: 오른쪽에서 나온다 */
+#t_dim {position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,0.4)}
+#t_all {position:fixed;top:0;right:0;bottom:0;z-index:1101;width:320px;max-width:86vw;padding:18px 24px 40px;overflow-y:auto;background:var(--surface);color:var(--text)}
+#t_all[hidden], #t_dim[hidden] {display:none}
+.t_all_on body {overflow:hidden}
+#t_all #t_close {position:absolute;top:10px;right:10px}
+#t_all .t_user {flex-wrap:wrap;margin:0 40px 14px -8px}
+#t_all section {padding:14px 0;border-top:1px solid var(--line)}
+#t_all h2 {margin-bottom:4px;color:var(--text-3);font-size:13px;font-weight:400}
+#t_all h2 a {color:inherit}
+#t_all li a {display:block;padding:8px 0;font-size:16px}
+#t_all li a:hover {color:var(--link)}
+#t_all li [aria-current] {color:var(--link);font-weight:600}
+#t_all li ul {display:flex;flex-wrap:wrap;gap:0 14px;margin:-4px 0 6px}
+#t_all li li a {padding:4px 0;color:var(--text-3);font-size:14px}
+#t_all .t_user li a {display:flex;padding:8px;font-size:14px}
+
+/* 댓글 수 */
+.cnt_cmt {color:var(--link);font-size:0.875em;font-weight:400;white-space:nowrap}
+.cnt_cmt:hover {text-decoration:underline;text-underline-offset:3px}
+
+/* 상자 제목과 목록 */
+.bx_tit, .bo_h {padding-bottom:8px;border-bottom:0;font-size:17px;font-weight:600}
+.bx_list a, .bx_rank a, .bx_pic a {border-bottom-color:var(--line)}
+.bx_rank b, .bx_pic .p {font-weight:600}
+.bx_empty {border-bottom:0}
+
+/* 단추와 입력칸. t_btn 은 게시판 css 를 쓰지 않는 화면에서도 쓰는 단추 */
+.t_btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 18px;border:1px solid var(--primary);border-radius:var(--btn);background:var(--primary);color:var(--on-primary);font-weight:600;white-space:nowrap}
+.t_btn:hover {border-color:var(--primary-hover);background:var(--primary-hover)}
+.t_btn.line {border-color:var(--line);background:none;color:var(--text);font-weight:500}
+.t_btn.line:hover {border-color:var(--line-strong)}
+.bo_btn {height:42px;padding:0 18px;font-weight:600}
+.bo_btn.line {font-weight:500}
+.btn_submit {font-weight:600}
+.bo_btn, .btn_submit, .btn_close, a.btn_cancel, button.btn_cancel, a.btn_b02, .btn_b02, #sit_ov_btn button, .sit_order_btn button {border-radius:var(--btn)}
+.frm_input, textarea, select, a.btn_frmline, button.btn_frmline, #fviewcomment, .bo_w_cate label, #bo_sch {border-radius:var(--field)}
+#bo_sch {height:42px}
+#new_sch .btn_submit, #sch_res_detail .btn_submit, #faq_sch .btn_submit {border-color:transparent;background:var(--primary)}
+.pg_current, #bo_list .pg_current, #bo_gall .pg_current {border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.pg_page, .pg_current, #bo_list .pg_page, #bo_list .pg_current, #bo_gall .pg_page, #bo_gall .pg_current {border-radius:var(--btn);font-weight:500}
+#top_btn {border-color:var(--line);border-radius:var(--btn)}
+
+/* 게시판 */
+#bo_notice strong, .bo_v_name, #bo_v_where a, #bo_vc .member, #bo_vc .guest, #bo_vc .sv_member, #bo_vc .sv_guest {font-weight:600}
+.t_sort {display:flex;justify-content:flex-end;gap:16px;padding:8px 2px;font-size:13px}
+.t_sort a {color:var(--text-3)}
+.t_sort a:hover {color:var(--link)}
+#bo_v_title {font-size:27px;font-weight:600}
+.bo_v_nb {border-top-color:var(--line)}
+#bo_w #wr_subject {font-weight:500}
+#ft_link a {font-weight:400}
+
+/* 상품 목록: 옆으로 미는 줄 대신 바둑판으로 놓는다 */
+.shop-content .smt_40, #container .smt_40, .shop-content .sct_10 {display:grid;grid-auto-flow:row;grid-template-columns:repeat(var(--items), minmax(0, 1fr));gap:28px 18px;margin:0;overflow:visible}
+.shop-content .sct_10 {margin-top:16px}
+.shop-content .smt_40 .sct_li, #container .smt_40 .sct_li, .shop-content .sct_10 .sct_li {width:auto;margin:0;padding:0}
+.sct_img img {display:block;width:100%;height:auto;border-radius:var(--round)}
+.sct_li {position:relative}
+.sct_txt {margin-top:10px;font-size:15px;font-weight:400}
+.sct_cost, .sct_li .sct_cost {font-size:16px;font-weight:600}
+
+/* 상품 상세의 단추 */
+#sit_ov_btn {display:flex;flex-wrap:wrap;gap:8px}
+#sit_ov_btn button, #sit_ov_btn #sit_btn_alm {flex:1;width:auto;margin:0;font-weight:600}
+#sit_ov_btn .sit_btn_wish {flex:0 0 52px;order:-1;width:52px;margin:0}
+
+/* 1:1문의의 글쓰기는 좁은 화면에서도 넘치지 않게 */
+#bo_w input[type=file] {max-width:100%}
+
+@media (max-width: 1024px) {
+    :root {--items:3}
+}
+@media (max-width: 768px) {
+    :root {--gutter:16px;--items:2}
+    #wrapper > #container {padding-top:16px;padding-bottom:24px}
+    #container_title, #wrapper_title {font-size:20px}
+    #t_sch input {font-size:16px}
+    #bo_v_title {font-size:22px}
+    .shop-content .smt_40, #container .smt_40, .shop-content .sct_10 {gap:22px 12px}
+}

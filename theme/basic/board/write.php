@@ -117,6 +117,7 @@ $file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size'])
         </div>
     </div>
 
+    <?php if (function_exists('print_site_write_fields')) print_site_write_fields(); // 업종 테마: 매물의 가격, 시공의 평수처럼 게시판마다 더 받는 칸 ?>
 
     <div class="write_div">
         <label for="wr_content" class="bo_w_lb">내용<strong class="sound_only"> 필수</strong></label>

@@ -701,6 +701,16 @@ function get_photo_posts($bo_table, $list)
     return $photos;
 }
 
+// 글 내용에서 태그를 빼고 앞부분만 한 줄로 돌려준다. 그대로 화면에 출력할 수 있다.
+function get_post_excerpt($content, $length=120)
+{
+    $text = preg_replace('/<(br|\/p|\/div|\/li)[^>]*>/i', ' ', $content);
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
+    $text = trim(preg_replace('/\s+/u', ' ', str_replace("\xc2\xa0", ' ', $text)));
+
+    return get_text(cut_str($text, $length, '…'));
+}
+
 // get_list 의 alias
 function get_view($write_row, $board, $skin_url)
 {
@@ -5197,6 +5207,45 @@ function get_theme_colors($theme='')
     }
 
     return $theme_colors;
+}
+
+// 메뉴설정의 메뉴를 테마에서 쓰기 좋게 정리한다. 메뉴설정에 쇼핑몰이 없으면 마지막에 붙인다.
+// name, href, target, class(PC 또는 모바일 전용), is_here(지금 보는 메뉴), sub(하위 메뉴, 같은 모양)
+function get_theme_menus()
+{
+    global $bo_table, $co_id;
+
+    $here = !empty($bo_table) ? get_pretty_url($bo_table) : (!empty($co_id) ? get_pretty_url('content', $co_id) : '');
+    $use_shop = defined('G5_USE_SHOP') && G5_USE_SHOP;
+    $menus = array();
+
+    foreach (get_menu_db('all', true) as $row) {
+        if (empty($row)) continue;
+
+        $menu = array();
+        foreach (array_merge(array($row), array_filter((array) (isset($row['sub']) ? $row['sub'] : array()))) as $i => $item) {
+            $item = array(
+                'name'    => $item['me_name'],
+                'href'    => $item['me_link'],
+                'target'  => $item['me_target'],
+                'class'   => isset($item['device_class']) ? $item['device_class'] : '',
+                'is_here' => $here && $item['me_link'] === $here,
+            );
+            if ($i) $menu['sub'][] = $item;
+            else $menu = $item + array('sub' => array());
+        }
+
+        if ($use_shop && rtrim($menu['href'], '/') === G5_SHOP_URL) {
+            $menu['is_here'] = defined('_SHOP_');
+            $use_shop = false;
+        }
+        $menus[] = $menu;
+    }
+
+    if ($use_shop)
+        $menus[] = array('name' => '쇼핑몰', 'href' => G5_SHOP_URL.'/', 'target' => 'self', 'class' => '', 'is_here' => defined('_SHOP_'), 'sub' => array());
+
+    return $menus;
 }
 
 // 관리자가 고른 강조색의 이름. 고르지 않았거나 목록에 없는 값이면 첫 번째 색을 쓴다.

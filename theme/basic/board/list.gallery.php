@@ -94,6 +94,7 @@ $can_read = $member['mb_level'] >= $board['bo_read_level']; // 읽을 수 없는
                             ?>
                             <?php if ($list[$i]['comment_cnt']) { ?><span class="cnt_cmt"><span class="sound_only">댓글 </span>(<?php echo number_format($list[$i]['wr_comment']) ?>)</span><?php } ?>
                          </a>
+                         <?php if ($can_read && !$is_secret && function_exists('get_site_list_fields') && $s_line = get_site_list_fields($list[$i])) { ?><p class="s_lf"><?php echo $s_line; ?></p><?php } ?>
                          <?php if ($can_read && !$is_secret) { ?><span class="bo_cnt"><?php echo utf8_strcut(strip_tags($list[$i]['wr_content']), 68, '..'); ?></span><?php } ?>
                     </div>
 

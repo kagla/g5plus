@@ -155,3 +155,37 @@ function sort_recent_posts($list, $field)
 
     return $list;
 }
+
+// get_recent_posts() 의 결과에 본문 앞부분, 사진, 추천수, 회원아이디를 더한다. 화면에 보일 글만 잘라서 넘긴다.
+// 읽기 권한이 없는 게시판의 글과 비밀글은 본문과 사진을 비워 둔다.
+function get_recent_post_details($list, $thumb_width, $thumb_height, $length=120)
+{
+    global $g5;
+
+    $wr_ids = $rows = array();
+    foreach ($list as $post)
+        $wr_ids[$post['bo_table']][] = (int) $post['wr_id'];
+
+    foreach ($wr_ids as $bo_table => $ids) {
+        $can_read = g5_board_visible(get_board_db($bo_table, true), true);
+        $result = sql_query(" select wr_id, wr_option, wr_good, wr_file, mb_id".($can_read ? ", wr_content" : "")." from {$g5['write_prefix']}{$bo_table} where wr_id in (".implode(',', $ids).") ");
+        while ($row = sql_fetch_array($result))
+            $rows[$bo_table.'-'.$row['wr_id']] = $row + array('wr_content' => null);
+    }
+
+    foreach ($list as &$post) {
+        $row = isset($rows[$post['bo_table'].'-'.$post['wr_id']]) ? $rows[$post['bo_table'].'-'.$post['wr_id']] : array('wr_content' => null, 'wr_good' => 0, 'mb_id' => '');
+        $post['wr_good'] = (int) $row['wr_good'];
+        $post['mb_id'] = $row['mb_id'];
+        $post['excerpt'] = $post['thumb'] = $post['thumb_alt'] = '';
+        if ($row['wr_content'] === null || $post['is_secret']) continue;
+
+        $post['excerpt'] = get_post_excerpt($row['wr_content'], $length);
+
+        $thumb = get_list_thumbnail($post['bo_table'], $post['wr_id'], $thumb_width, $thumb_height, false, true);
+        $post['thumb'] = $thumb['src'];
+        $post['thumb_alt'] = $thumb['alt'];
+    }
+
+    return $list;
+}

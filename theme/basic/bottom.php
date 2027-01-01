@@ -1,6 +1,13 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 // 화면 맨 아래. 기본 테마는 쓰지 않는다. tail.php 를 따로 둔 테마가 자기 bottom.php 가 없을 때 이 파일을 불러온다.
+
+// 업종 테마는 site.php 의 업체 정보를 쓴다.
+if (function_exists('get_site')) {
+    include get_theme_path('biz/foot.php');
+    if ($config['cf_analytics']) echo $config['cf_analytics'];
+    return;
+}
 ?>
 <!-- 하단 시작 { -->
 <div id="ft">
