@@ -19,10 +19,15 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
         <h2 id="bo_v_title"><?php echo cut_str(get_text($view['wr_subject']), 70); // 글제목 출력 ?></h2>
 
         <div id="bo_v_info">
-            <span class="bo_v_name"><span class="sound_only">작성자</span> <?php echo $view['name'] ?><?php if ($is_ip_view) { echo "&nbsp;($ip)"; } ?></span>
-            <span><span class="sound_only">작성일</span> <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($view['wr_datetime'])) ?>"><?php echo date('y.m.d H:i:s', strtotime($view['wr_datetime'])) ?></time></span>
-            <span>조회 <?php echo number_format($view['wr_hit']) ?></span>
-            <a href="#bo_vc">댓글 <?php echo number_format($view['wr_comment']) ?></a>
+            <span class="bo_v_img" aria-hidden="true"><?php echo get_member_profile_img($view['mb_id']) ?></span>
+            <div class="bo_v_by">
+                <span class="bo_v_name"><span class="sound_only">작성자</span> <?php echo $view['name'] ?><?php if ($is_ip_view) { echo "&nbsp;($ip)"; } ?></span>
+                <div class="bo_v_meta">
+                    <span><span class="sound_only">작성일</span> <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($view['wr_datetime'])) ?>"><?php echo date('y.m.d H:i:s', strtotime($view['wr_datetime'])) ?></time></span>
+                    <span>조회 <?php echo number_format($view['wr_hit']) ?></span>
+                    <a href="#bo_vc">댓글 <?php echo number_format($view['wr_comment']) ?></a>
+                </div>
+            </div>
 
             <ul class="bo_v_tool">
                 <?php if ($scrap_href) { ?><li><a href="<?php echo $scrap_href; ?>" target="_blank" onclick="win_scrap(this.href); return false;"><i class="fa fa-bookmark-o" aria-hidden="true"></i> 스크랩</a></li><?php } ?>

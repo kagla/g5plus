@@ -69,7 +69,7 @@
 .bo_tbl td.empty_table {height:180px;text-align:center}
 .td_name .sv_wrap {display:inline-block;max-width:100%;vertical-align:middle}
 .td_name .sv_member, .td_name .sv_guest {display:block;overflow:hidden;text-overflow:ellipsis}
-.td_name .profile_img img, .bo_v_name .profile_img img {margin-right:2px;border-radius:50%;vertical-align:middle}
+.td_name .profile_img img {margin-right:2px;border-radius:50%;vertical-align:middle}
 .td_name .sv {text-align:left}
 
 .bo_tbl .td_subject > div, .bo_tbl .bo_mark {display:flex;align-items:center;gap:7px}
@@ -103,11 +103,15 @@
 #bo_v_where a {margin-right:8px;color:var(--link);font-weight:600}
 #bo_v_where a:hover {text-decoration:underline;text-underline-offset:3px}
 #bo_v_title {margin-top:4px;font-size:29px;font-weight:700;line-height:1.35;letter-spacing:-0.04em;word-break:keep-all;overflow-wrap:anywhere}
-#bo_v_info {display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:6px;padding:4px 0;border-bottom:1px solid var(--line);color:var(--text-3);font-size:14px}
-#bo_v_info > a {color:inherit}
-#bo_v_info > a:hover {color:var(--link)}
+#bo_v_info {display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:10px;padding:4px 0;border-bottom:1px solid var(--line);color:var(--text-3);font-size:14px}
+.bo_v_img img {display:block;width:40px;height:40px;border-radius:50%;object-fit:cover}
+.bo_v_by {flex:1;min-width:0}
+.bo_v_meta {display:flex;flex-wrap:wrap;gap:0 12px}
+.bo_v_meta a {color:inherit}
+.bo_v_meta a:hover {color:var(--link)}
 .bo_v_name {color:var(--text);font-size:15px;font-weight:600}
 .bo_v_name .sv_wrap {display:inline-block;font-weight:inherit}
+.bo_v_name .profile_img {display:none} /* 왼쪽에 회원이미지가 있으므로 회원아이콘은 넣지 않는다 */
 .bo_v_tool {display:flex;gap:4px;margin-left:auto}
 .bo_v_tool a, .bo_v_tool button {display:flex;align-items:center;gap:6px;height:40px;padding:0 8px;border:0;background:none;color:var(--text-3);font-size:14px}
 .bo_v_tool a:hover, .bo_v_tool button:hover {color:var(--link)}
