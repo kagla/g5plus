@@ -41,7 +41,8 @@ define('G5_PRO_VER', '1.0.0');    // 그누보드5 반응형 버전
   - **주:** 테마나 플러그인을 고쳐야 하는 변경
   - **부:** 기능 추가, 공식 새 버전 합치기
   - **수:** 오류와 보안 수정
-- 태그는 `responsive-v1.0.0` 형식을 쓴다. 공식 저장소의 `v5.6.70` 같은 태그와 섞이지 않게 한다.
+- 태그는 `g5pro-v1.0.0` 형식을 쓴다. 공식 저장소의 `v5.6.70` 같은 태그와 섞이지 않게 한다. 0.15.2까지의 태그는 `responsive-v0.15.2` 형식이며, 이미 낸 태그와 릴리스는 지우거나 이름을 바꾸지 않는다.
+- 0.16.0에서 태그, 제품 표시(`product`), 압축 파일 이름을 `g5pro`로 바꿨다. 0.15.2 이하의 사이트는 새 `release.json`을 받아들이지 않으므로 한 번은 파일을 직접 올려야 한다. 이 사이트들이 「README의 방법으로 업데이트해 주세요」라고 안내하도록 `format`도 2로 올렸다.
 - **한 번 낸 번호는 다시 쓰지 않는다.** 잘못 냈으면 배포를 취소하고 다음 번호로 낸다. 같은 번호의 내용이 두 가지면 파일 지문을 비교할 기준이 없어진다.
 
 ## 릴리스 파일
@@ -50,7 +51,7 @@ GitHub 릴리스마다 다음 파일을 붙인다.
 
 | 파일 | 내용 |
 |---|---|
-| `gnuboard5-responsive-1.0.0.zip` | 전체 소스. 테마는 `theme/basic`만 들어 있음 |
+| `g5pro-1.0.0.zip` | 전체 소스. 테마는 `theme/basic`만 들어 있음 |
 | `files.json` | 압축 파일에 든 모든 파일의 목록과 지문 |
 | `release.json` | 버전, 조건, DB 변경, 버전 이력, 압축 파일과 `files.json`의 지문 |
 | `SHA256SUMS` | 직접 내려받는 사람을 위한 지문 |
@@ -99,10 +100,10 @@ GitHub 릴리스마다 다음 파일을 붙인다.
 
 ```json
 {
-  "format": 1,
-  "product": "gnuboard5-responsive",
+  "format": 2,
+  "product": "g5pro",
   "version": "1.2.0",
-  "tag": "responsive-v1.2.0",
+  "tag": "g5pro-v1.2.0",
   "released_at": "2027-01-20T10:00:00+09:00",
   "gnuboard_version": "5.6.72",
   "requires": {
@@ -112,7 +113,7 @@ GitHub 릴리스마다 다음 파일을 붙인다.
     "update_from": "1.0.0"
   },
   "package": {
-    "name": "gnuboard5-responsive-1.2.0.zip",
+    "name": "g5pro-1.2.0.zip",
     "size": 12345678,
     "sha256": "<64자리 지문>"
   },
@@ -129,7 +130,7 @@ GitHub 릴리스마다 다음 파일을 붙인다.
   "history": [
     {
       "version": "1.2.0",
-      "tag": "responsive-v1.2.0",
+      "tag": "g5pro-v1.2.0",
       "released_at": "2027-01-20T10:00:00+09:00",
       "security": true,
       "withdrawn": false,
@@ -137,7 +138,7 @@ GitHub 릴리스마다 다음 파일을 붙인다.
     },
     {
       "version": "1.1.0",
-      "tag": "responsive-v1.1.0",
+      "tag": "g5pro-v1.1.0",
       "released_at": "2027-01-10T10:00:00+09:00",
       "security": false,
       "withdrawn": true,
@@ -533,7 +534,7 @@ php tools/make_release.php           태그의 커밋을 공개할 배포본으�
 ```
 
 1. `version.php`의 번호를 고치고 `release/info.json`에 이력, 조건, 새 DB 변경의 `old_code_ok`를 적는다. 이 파일은 배포본에 들어가지 않는다.
-2. `--test`로 만들어 신규 설치와 바로 전 버전에서의 업데이트를 시험한다. 끝나면 커밋에 `responsive-v<버전>` 태그를 단다.
+2. `--test`로 만들어 신규 설치와 바로 전 버전에서의 업데이트를 시험한다. 끝나면 커밋에 `g5pro-v<버전>` 태그를 단다.
 3. 태그의 커밋에서 `git archive`로 파일을 모은다. 작업 폴더의 저장하지 않은 파일이 섞이지 않게 한다.
 4. `theme/basic`이 아닌 테마를 뺀 뒤 `files.json`, 압축 파일, `release.json`, `SHA256SUMS`를 만든다. `migrations`는 폴더에서 읽고, 새 항목에 `old_code_ok`가 정해지지 않았으면 중단한다.
 5. 만든 파일을 처음부터 다시 읽어 지문과 파일 목록이 맞는지 확인한다.

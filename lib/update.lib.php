@@ -7,11 +7,11 @@ if (!defined('_GNUBOARD_')) exit;
  * 확인 화면에서 쓰기 시험 파일을 잠깐 만들었다 지우기만 한다. 설계는 docs/update-design.md 에 있다.
  */
 
-// 0.15.2 이하에서 올리는 중에는 이 파일이 먼저 바뀌고 version.php 는 나중에 바뀌므로, 옛 이름의 버전을 이어 쓴다.
+// 0.15.2 이하의 사이트에 새 파일을 올리는 동안 이 파일만 먼저 바뀌어도 관리자 화면이 열리게, 옛 이름의 버전을 이어 쓴다.
 if (!defined('G5_PRO_VER') && defined('G5_RESPONSIVE_VER')) define('G5_PRO_VER', G5_RESPONSIVE_VER);
-define('G5_UPDATE_PRODUCT', 'gnuboard5-responsive');
+define('G5_UPDATE_PRODUCT', 'g5pro');
 // gnuboard5-responsive, g5ii, g5plus 를 거쳐 2027-01-01 에 바꿨다. 이전 버전은 GitHub가 넘겨주는 옛 주소로 확인하므로 세 이름의 저장소를 다시 만들지 않는다.
-// 제품 표시(G5_UPDATE_PRODUCT)와 태그 형식은 이전 버전이 비교하므로 바꾸지 않는다.
+// 0.16.0 부터 제품 표시와 태그도 g5pro 로 바꿨다. 0.15.2 이하는 새 배포본을 받지 못하고 README 의 방법을 안내한다. 앞으로는 바꾸지 않는다.
 define('G5_UPDATE_REPO', 'kagla/g5pro');
 define('G5_UPDATE_MAX_INFO', 2097152);   // release.json 의 최대 크기
 define('G5_UPDATE_MAX_FILES', 8388608);  // files.json 의 최대 크기
@@ -150,6 +150,12 @@ function g5_update_source_dir($version)
     return isset($found[$version]) ? $found[$version] : '';
 }
 
+// 버전의 GitHub 태그. 0.15.2 까지는 responsive-v 로 냈다.
+function g5_update_tag($version)
+{
+    return (version_compare($version, '0.16.0', '<') ? 'responsive-v' : 'g5pro-v') . $version;
+}
+
 // 릴리스에 붙은 파일을 받는다. $version 이 빈 값이면 가장 최신 릴리스에서 받는다.
 function g5_update_get_asset($version, $name, $max_bytes, $seconds)
 {
@@ -159,7 +165,7 @@ function g5_update_get_asset($version, $name, $max_bytes, $seconds)
         if (filesize($dir . '/' . $name) > $max_bytes) throw new Exception('받은 파일이 정해진 크기보다 큽니다.');
         return (string) file_get_contents($dir . '/' . $name);
     }
-    $path = $version === '' ? 'latest/download' : 'download/responsive-v' . $version;
+    $path = $version === '' ? 'latest/download' : 'download/' . g5_update_tag($version);
     return g5_update_download('https://github.com/' . G5_UPDATE_REPO . '/releases/' . $path . '/' . $name, $max_bytes, $seconds);
 }
 
@@ -176,7 +182,7 @@ function g5_update_get_source_file($version, $path, $item)
         }
         if ($body === false) throw new Exception('시험용 폴더에 ' . $version . ' 버전의 파일이 없습니다.');
     } else {
-        $url = 'https://raw.githubusercontent.com/' . G5_UPDATE_REPO . '/responsive-v' . $version . '/' . implode('/', array_map('rawurlencode', explode('/', $path)));
+        $url = 'https://raw.githubusercontent.com/' . G5_UPDATE_REPO . '/' . g5_update_tag($version) . '/' . implode('/', array_map('rawurlencode', explode('/', $path)));
         $body = g5_update_download($url, max(1, $item['size']), 10);
     }
     if (hash('sha256', $body) !== $item['sha256']) throw new Exception('받은 파일의 지문이 다릅니다.');
@@ -191,11 +197,11 @@ function g5_update_read_release($json)
     $release = json_decode($json, true, 32);
     if (!is_array($release) || !isset($release['format'])) throw new Exception('버전 정보를 읽지 못했습니다.');
     if (!empty($release['test']) && g5_update_source() === '') throw new Exception('시험용 배포본입니다. 사이트에는 쓸 수 없습니다.');
-    if ($release['format'] !== 1) throw new Exception('이 사이트가 읽을 수 없는 새 형식의 배포본입니다. README의 방법으로 업데이트해 주세요.');
+    if ($release['format'] !== 2) throw new Exception('이 사이트가 읽을 수 없는 새 형식의 배포본입니다. README의 방법으로 업데이트해 주세요.');
 
     $ok = isset($release['product'], $release['version'], $release['tag'], $release['gnuboard_version'], $release['requires'], $release['package'], $release['files'], $release['migrations'], $release['history'])
         && $release['product'] === G5_UPDATE_PRODUCT
-        && g5_update_is_version($release['version']) && $release['tag'] === 'responsive-v' . $release['version']
+        && g5_update_is_version($release['version']) && $release['tag'] === g5_update_tag($release['version'])
         && g5_update_is_version($release['gnuboard_version'])
         && g5_update_is_asset($release['package']) && g5_update_is_asset($release['files']) && $release['files']['name'] === 'files.json'
         && is_array($release['requires']) && is_array($release['migrations']) && is_array($release['history']) && $release['history'];

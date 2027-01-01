@@ -29,9 +29,9 @@ function item($body, $mode = '')
 // 1. 배포본 정보
 $hash = str_repeat('a', 64);
 $release = array(
-    'format' => 1, 'product' => 'gnuboard5-responsive', 'version' => '1.2.0', 'tag' => 'responsive-v1.2.0', 'released_at' => '2027-01-20T10:00:00+09:00', 'gnuboard_version' => '5.6.72',
+    'format' => 2, 'product' => 'g5pro', 'version' => '1.2.0', 'tag' => 'g5pro-v1.2.0', 'released_at' => '2027-01-20T10:00:00+09:00', 'gnuboard_version' => '5.6.72',
     'requires' => array('php' => '7.0.0', 'mysql' => '5.5.0', 'extensions' => array('gd'), 'update_from' => '1.0.0'),
-    'package' => array('name' => 'gnuboard5-responsive-1.2.0.zip', 'size' => 10, 'sha256' => $hash), 'files' => array('name' => 'files.json', 'size' => 10, 'sha256' => $hash),
+    'package' => array('name' => 'g5pro-1.2.0.zip', 'size' => 10, 'sha256' => $hash), 'files' => array('name' => 'files.json', 'size' => 10, 'sha256' => $hash),
     'migrations' => array(), 'server_settings' => array(), 'notices' => array(),
     'history' => array(
         array('version' => '1.2.0', 'released_at' => '2027-01-20T10:00:00+09:00', 'security' => true, 'withdrawn' => false, 'summary' => array('가')),
@@ -45,8 +45,10 @@ $read = function ($change = array()) use ($release) {
 check($read()['version'] === '1.2.0', '맞는 정보는 받아들인다');
 check(message(function () { g5_update_read_release('<html>'); }) === '버전 정보를 읽지 못했습니다.', 'JSON이 아니면 거부한다');
 check(strpos(message(function () use ($read) { $read(array('test' => true)); }), '시험용') === 0, 'GitHub에서 받은 시험용 배포본은 거부한다');
-check(strpos(message(function () use ($read) { $read(array('format' => 2)); }), '새 형식') !== false, '모르는 형식이면 멈춘다');
-foreach (array(array('product' => 'x'), array('tag' => 'v1.2.0'), array('version' => '1.2'), array('package' => array('name' => '../a.zip')), array('files' => array('name' => 'x.json')), array('history' => array(array('version' => '1.2.1')))) as $bad) {
+check(strpos(message(function () use ($read) { $read(array('format' => 3)); }), '새 형식') !== false, '모르는 형식이면 멈춘다');
+check(g5_update_tag('0.15.2') === 'responsive-v0.15.2' && g5_update_tag('0.9.0') === 'responsive-v0.9.0', '0.15.2까지는 옛 태그');
+check(g5_update_tag('0.16.0') === 'g5pro-v0.16.0' && g5_update_tag('1.0.0') === 'g5pro-v1.0.0', '0.16.0부터는 g5pro 태그');
+foreach (array(array('product' => 'x'), array('tag' => 'v1.2.0'), array('tag' => 'responsive-v1.2.0'), array('product' => 'gnuboard5-responsive'), array('version' => '1.2'), array('package' => array('name' => '../a.zip')), array('files' => array('name' => 'x.json')), array('history' => array(array('version' => '1.2.1')))) as $bad) {
     check(message(function () use ($read, $bad) { $read($bad); }) === '버전 정보의 형식이 맞지 않습니다.', '잘못된 정보 거부 ' . json_encode($bad));
 }
 check(array_keys(g5_update_newer($read())) === array('1.2.0'), '지금보다 높고 취소되지 않은 버전만 고른다');

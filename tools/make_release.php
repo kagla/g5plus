@@ -10,9 +10,12 @@
  */
 if (PHP_SAPI !== 'cli') { header('HTTP/1.0 404 Not Found'); exit; }
 
-const PRODUCT = 'gnuboard5-responsive';
+const PRODUCT = 'g5pro';
 const FILES_JSON = 'release/files.json';
 const JSON_STYLE = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR;
+
+/** 버전의 GitHub 태그. 0.15.2까지는 responsive-v로 냈다. */
+function tag_name($version) { return (version_compare($version, '0.16.0', '<') ? 'responsive-v' : 'g5pro-v') . $version; }
 
 function fail($message) { throw new RuntimeException($message); }
 
@@ -121,7 +124,7 @@ function release_info($version, $gnuboard, array $files, array $info)
         if (!isset($entry['security'], $entry['withdrawn']) || !is_bool($entry['security']) || !is_bool($entry['withdrawn'])) fail("$v 의 security와 withdrawn은 true나 false여야 합니다.");
         $summary = check_texts(isset($entry['summary']) ? $entry['summary'] : null, "$v summary");
         if (!$summary) fail("$v 의 summary가 비어 있습니다.");
-        $history[] = array('version' => $v, 'tag' => "responsive-v$v", 'released_at' => $entry['released_at'], 'security' => $entry['security'], 'withdrawn' => $entry['withdrawn'], 'summary' => $summary);
+        $history[] = array('version' => $v, 'tag' => tag_name($v), 'released_at' => $entry['released_at'], 'security' => $entry['security'], 'withdrawn' => $entry['withdrawn'], 'summary' => $summary);
     }
     if (!$history || $history[0]['version'] !== $version) fail("release/info.json의 첫 history가 version.php의 $version 과 다릅니다.");
     if ($history[0]['withdrawn']) fail('지금 내는 버전이 배포 취소로 적혀 있습니다.');
@@ -153,7 +156,7 @@ function release_info($version, $gnuboard, array $files, array $info)
     if ($decided) fail('old_code_ok에 없는 DB 변경이 적혀 있습니다: ' . implode(', ', array_keys($decided)));
 
     return array(
-        'format' => 1, 'product' => PRODUCT, 'version' => $version, 'tag' => "responsive-v$version", 'released_at' => $history[0]['released_at'],
+        'format' => 2, 'product' => PRODUCT, 'version' => $version, 'tag' => tag_name($version), 'released_at' => $history[0]['released_at'],
         'gnuboard_version' => $gnuboard, 'requires' => $requires, 'package' => null, 'files' => null, 'migrations' => $migrations,
         'server_settings' => check_texts(isset($info['server_settings']) ? $info['server_settings'] : array(), 'server_settings'),
         'notices' => check_texts(isset($info['notices']) ? $info['notices'] : array(), 'notices'),
@@ -220,7 +223,7 @@ function main()
     $version = check_version($m[1], 'version.php');
     $commit = $head;
     if (!$test) {
-        $tag = "responsive-v$version";
+        $tag = tag_name($version);
         try { $commit = trim(git('rev-parse', '--verify', "refs/tags/$tag^{commit}")); } catch (RuntimeException $e) { fail("태그 $tag 가 없습니다."); }
         if ($commit !== $head) fail("태그 $tag 와 지금 커밋이 다릅니다.");
     }
