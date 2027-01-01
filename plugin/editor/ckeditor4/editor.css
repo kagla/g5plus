@@ -1,0 +1,57 @@
+@charset "utf-8";
+
+/* CKEditor 4 의 도구 모음, 상자, 안내 (moono-lisa 스킨 위에 덧씌움)
+   색은 화면의 변수(color.css)를 쓰고, 변수가 없는 테마에서는 뒤에 적은 색을 쓴다. */
+.cke_chrome {
+    --cke-surface:var(--surface, #fff);
+    --cke-bar:var(--surface-2, #f6f6f6);
+    --cke-on:var(--surface-3, #e9e9e9);
+    --cke-text:var(--text, #1b1b1b);
+    --cke-line:var(--line, #e4e4e4);
+}
+.cke_dialog, .cke_notifications_area, .cke_panel {
+    --cke-surface:var(--surface, #fff);
+    --cke-bar:var(--surface-2, #f6f6f6);
+    --cke-on:var(--surface-3, #e9e9e9);
+    --cke-text:var(--text, #1b1b1b);
+    --cke-line:var(--line, #e4e4e4);
+}
+
+.cke_chrome {border:1px solid var(--cke-line);border-radius:var(--round, 8px);overflow:hidden}
+.cke_chrome.cke_maximized {border-radius:0}
+.cke_top, .cke_bottom {border-color:var(--cke-line);background:var(--cke-bar)}
+.cke_contents, .cke_wysiwyg_frame, .cke_wysiwyg_div {background-color:var(--cke-surface)}
+.cke_reset_all .cke_source, .cke_source {background-color:var(--cke-surface) !important;color:var(--cke-text) !important}
+.cke_toolbar_separator, .cke_toolgroup a.cke_button:last-child:after, .cke_toolgroup a.cke_button.cke_button_disabled:hover:last-child:after {border-color:var(--cke-line);background-color:var(--cke-line)}
+.cke_toolbar:not(.cke_toolbar_last) .cke_toolgroup:after {border-color:var(--cke-line)}
+a.cke_button:is(:hover, :focus, :active), a.cke_button_on, a.cke_button_on:is(:hover, :focus, :active) {border-color:var(--cke-line) !important;background:var(--cke-on) !important}
+a.cke_button_disabled:is(:hover, :focus, :active) {border-color:transparent !important;background:transparent !important}
+a.cke_combo_button {border-color:var(--cke-line)}
+.cke_combo_on a.cke_combo_button, .cke_combo_off a.cke_combo_button:is(:hover, :focus, :active) {border-color:var(--cke-line);background:var(--cke-on)}
+.cke_reset_all .cke_combo_text, .cke_reset_all .cke_button_label {color:var(--cke-text)}
+
+/* 만든 단추라 그림이 따로 없다. */
+.cke_button__g5photo_icon {background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23474747' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.4' y='3.8' width='15.2' height='12.4' rx='2.2'/%3E%3Ccircle cx='7' cy='8.4' r='1.4'/%3E%3Cpath d='m3.2 14.4 4.1-3.6 3 2.6 2.7-2.3 3.8 3.3'/%3E%3C/svg%3E") center/16px 16px no-repeat !important}
+
+.cke_panel {border-color:var(--cke-line);background:var(--cke-surface)}
+
+/* 링크, 표, 사진 설정 창 */
+.cke_dialog_body {border:1px solid var(--cke-line);background:var(--cke-surface);max-width:calc(100vw - 16px)}
+.cke_reset_all .cke_dialog_title {border-color:var(--cke-line);background:var(--cke-bar);color:var(--cke-text)}
+.cke_dialog_contents {border-color:var(--cke-line);background:var(--cke-surface)}
+.cke_dialog_contents_body {overflow-x:auto}
+.cke_dialog_footer {outline-color:var(--cke-line);border-color:var(--cke-line);background:var(--cke-bar)}
+
+.cke_dialog a.cke_dialog_ui_button_ok, .cke_dialog a.cke_dialog_ui_button_ok:is(:hover, :focus, :active) {border-color:var(--primary, #1560d4) !important;background:var(--primary, #1560d4) !important}
+
+html[data-color="dark"] .cke_button_icon, html[data-color="dark"] .cke_dialog_close_button {filter:invert(1) hue-rotate(180deg)}
+html[data-color="dark"] :is(.cke_combo_arrow, .cke_button_arrow) {border-top-color:#f0f0f0}
+html[data-color="dark"] .cke_resizer {border-color:transparent #ababab transparent transparent}
+html[data-color="dark"] .cke_dialog, html[data-color="dark"] .cke_dialog * {color:var(--cke-text)}
+html[data-color="dark"] .cke_dialog_background_cover {background-color:#000 !important}
+html[data-color="dark"] a.cke_dialog_tab {border-color:var(--cke-line);background:var(--cke-bar)}
+html[data-color="dark"] a.cke_dialog_tab:is(:hover, .cke_dialog_tab_selected) {background:var(--cke-surface)}
+html[data-color="dark"] :is(input.cke_dialog_ui_input_text, input.cke_dialog_ui_input_password, input.cke_dialog_ui_input_tel, textarea.cke_dialog_ui_input_textarea, select.cke_dialog_ui_input_select) {border-color:var(--line-strong, #747474) !important;background-color:var(--cke-bar) !important;color:var(--cke-text) !important}
+html[data-color="dark"] a.cke_dialog_ui_button {border-color:var(--line-strong, #747474);background:var(--cke-on)}
+html[data-color="dark"] .cke_dialog a.cke_dialog_ui_button_ok * {color:#fff}
+html[data-color="dark"] .cke_dialog .ImagePreviewBox {border-color:var(--cke-line);background:var(--cke-bar)}

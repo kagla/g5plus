@@ -13,6 +13,7 @@
 | PHPMailer | `plugin/PHPMailer/` | PHPMailer |
 | HTML Purifier | `plugin/htmlpurifier/` | Edward Z. Yang |
 | SmartEditor2 | `plugin/editor/smarteditor2/` | NAVER Corp. |
+| CKEditor 4.22.1 | `plugin/editor/ckeditor4/ckeditor/` | CKSource (GPL 2, LGPL 2.1, MPL 1.1 가운데 LGPL을 고름) |
 
 ## MIT, BSD, OFL, PHP License
 

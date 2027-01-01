@@ -125,7 +125,7 @@ define('G5_COOKIE_PATH', '/shop1');
 
 ## 3. 에디터 이미지 업로드 제한 (5.6.55)
 
-SmartEditor2·CHEditor5의 이미지 업로드 제한입니다(KVE-2026-3251). 기본값은 `extend/editor_upload.extend.php`에 들어 있습니다.
+SmartEditor2·CHEditor5·CKEditor4의 이미지 업로드 제한입니다(KVE-2026-3251). 기본값은 `extend/editor_upload.extend.php`에 들어 있습니다.
 
 | 상수 | 기본값 | 설명 |
 |---|---|---|
