@@ -491,8 +491,7 @@ document.onkeydown = noRefresh ;
                             $ext = 'bmp';
                             break;
                         default:
-                            continue;
-                            break;
+                            continue 2; // 지원하지 않는 이미지는 건너뛰고 다음 이미지로
                     }
 
                     // 이미지복사
