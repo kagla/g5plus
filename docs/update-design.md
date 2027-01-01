@@ -22,7 +22,7 @@
 | DB 변경 실행, 이력, 체크섬, 동시 실행 잠금 | 있음 ([데이터베이스 마이그레이션](database-migrations.md)) |
 | 요청 출처와 관리자 토큰 확인 | 있음 (`check_request_origin()`, `check_admin_token()`) |
 | 최고관리자 비밀번호 재확인 | 있음 (`adm/update.php`) |
-| 반응형 버전 번호 | 있음 (`version.php`의 `G5_RESPONSIVE_VER`, 시험용 0.9.0) |
+| 반응형 버전 번호 | 있음 (`version.php`의 `G5_PRO_VER`, 시험용 0.9.0) |
 | 배포본, 파일 목록, 지문 | 만드는 도구가 있음 (`tools/make_release.php`) |
 | 새 버전 알림, 버전 고르기, 서버 검사, 고친 파일과 차이 보기 | 있음 (`adm/update.php`, `lib/update.lib.php`) |
 | 태그, GitHub 릴리스 | 없음 |
@@ -34,7 +34,7 @@
 
 ```php
 define('G5_GNUBOARD_VER', '5.6.70');     // 합쳐진 공식 그누보드5 버전
-define('G5_RESPONSIVE_VER', '1.0.0');    // 그누보드5 반응형 버전
+define('G5_PRO_VER', '1.0.0');    // 그누보드5 반응형 버전
 ```
 
 - 번호는 `주.부.수` 세 자리 숫자이고 `version_compare()`로 비교한다.

@@ -7,6 +7,8 @@ if (!defined('_GNUBOARD_')) exit;
  * 확인 화면에서 쓰기 시험 파일을 잠깐 만들었다 지우기만 한다. 설계는 docs/update-design.md 에 있다.
  */
 
+// 0.15.2 이하에서 올리는 중에는 이 파일이 먼저 바뀌고 version.php 는 나중에 바뀌므로, 옛 이름의 버전을 이어 쓴다.
+if (!defined('G5_PRO_VER') && defined('G5_RESPONSIVE_VER')) define('G5_PRO_VER', G5_RESPONSIVE_VER);
 define('G5_UPDATE_PRODUCT', 'gnuboard5-responsive');
 // 2026-12-31 gnuboard5-responsive, g5ii 에서 바꿨다. 이전 버전은 GitHub가 넘겨주는 옛 주소로 확인하므로 두 이름의 저장소를 다시 만들지 않는다.
 // 제품 표시(G5_UPDATE_PRODUCT)와 태그 형식은 이전 버전이 비교하므로 바꾸지 않는다.
@@ -327,7 +329,7 @@ function g5_update_newer($release)
 {
     $newer = array();
     foreach ($release['history'] as $row) {
-        if (!$row['withdrawn'] && version_compare($row['version'], G5_RESPONSIVE_VER, '>')) $newer[$row['version']] = $row;
+        if (!$row['withdrawn'] && version_compare($row['version'], G5_PRO_VER, '>')) $newer[$row['version']] = $row;
     }
     return $newer;
 }
@@ -632,7 +634,7 @@ function g5_update_review($version, $latest, $path = '')
 
     // 2. 배포본
     try {
-        $review['old'] = g5_update_read_files((string) file_get_contents($file), G5_RESPONSIVE_VER);
+        $review['old'] = g5_update_read_files((string) file_get_contents($file), G5_PRO_VER);
     } catch (Exception $e) {
         $checks[] = array('fail', '설치한 버전의 파일 목록을 쓸 수 없습니다', $e->getMessage());
         return $review;
@@ -670,7 +672,7 @@ function g5_update_review($version, $latest, $path = '')
         if (!extension_loaded($name)) $off[] = $name;
     }
     $checks[] = $off ? array('fail', 'PHP 확장 ' . implode(', ', $off) . ' 꺼짐', '호스팅 업체에 켜 달라고 요청해 주세요.') : array('ok', 'PHP 확장 기능', '모두 켜짐');
-    if (version_compare(G5_RESPONSIVE_VER, $need['update_from'], '<')) {
+    if (version_compare(G5_PRO_VER, $need['update_from'], '<')) {
         $checks[] = array('fail', '한 번에 올릴 수 없습니다', $need['update_from'] . ' 버전으로 먼저 올려 주세요.');
     }
 
@@ -696,7 +698,7 @@ function g5_update_review($version, $latest, $path = '')
         if (!isset($review['old'][$path], $review['new'][$path])) continue;
         try {
             $moved = g5_update_move_config(
-                g5_update_get_source_file(G5_RESPONSIVE_VER, $path, $review['old'][$path]),
+                g5_update_get_source_file(G5_PRO_VER, $path, $review['old'][$path]),
                 (string) file_get_contents(G5_PATH . '/' . $path),
                 g5_update_get_source_file($version, $path, $review['new'][$path])
             );
@@ -728,7 +730,7 @@ function g5_update_file_diffs($review, $path)
 {
     $mine = @file_get_contents(G5_PATH . '/' . $path);
     if ($mine === false) throw new Exception('서버의 파일을 읽지 못했습니다.');
-    $old = isset($review['old'][$path]) ? g5_update_get_source_file(G5_RESPONSIVE_VER, $path, $review['old'][$path]) : null;
+    $old = isset($review['old'][$path]) ? g5_update_get_source_file(G5_PRO_VER, $path, $review['old'][$path]) : null;
     $new = isset($review['new'][$path]) ? g5_update_get_source_file($review['version'], $path, $review['new'][$path]) : null;
     foreach (array($mine, $old, $new) as $body) {
         if ($body !== null && strpos($body, "\0") !== false) throw new Exception('글자 파일이 아니어서 차이를 보여줄 수 없습니다.');

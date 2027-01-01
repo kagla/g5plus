@@ -176,11 +176,11 @@ if (function_exists("imagewebp")) {
 }
 
 $sql = " insert into `{$table_prefix}config`
-            set cf_title = '".G5_RESPONSIVE_NAME."',
+            set cf_title = '".G5_PRO_NAME."',
                 cf_theme = 'basic',
                 cf_admin = '$admin_id',
                 cf_admin_email = '$admin_email',
-                cf_admin_email_name = '".G5_RESPONSIVE_NAME.'_'.substr(base_convert(mt_rand(), 10, 36), 0, 6)."',
+                cf_admin_email_name = '".G5_PRO_NAME.'_'.substr(base_convert(mt_rand(), 10, 36), 0, 6)."',
                 cf_use_point = '1',
                 cf_use_copy_log = '1',
                 cf_login_point = '100',

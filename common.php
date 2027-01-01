@@ -210,14 +210,14 @@ if (file_exists($dbconfig_file)) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title><?php echo G5_RESPONSIVE_NAME; ?> 설치하기</title>
-<link rel="stylesheet" href="<?php echo G5_URL; ?>/install/install.css?ver=<?php echo G5_RESPONSIVE_VER; ?>">
+<title><?php echo G5_PRO_NAME; ?> 설치하기</title>
+<link rel="stylesheet" href="<?php echo G5_URL; ?>/install/install.css?ver=<?php echo G5_PRO_VER; ?>">
 </head>
 <body>
 <div class="ins_wrap">
 <header class="ins_head">
-    <strong class="ins_logo" role="img" aria-label="<?php echo G5_RESPONSIVE_NAME; ?>">그누<b>5플러스</b></strong>
-    <span><?php echo G5_RESPONSIVE_VER; ?></span>
+    <strong class="ins_logo" role="img" aria-label="<?php echo G5_PRO_NAME; ?>">그누<b>5프로</b></strong>
+    <span><?php echo G5_PRO_VER; ?></span>
 </header>
 <main>
 <h1>설치를 시작해 주세요</h1>

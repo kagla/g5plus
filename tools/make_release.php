@@ -216,7 +216,7 @@ function main()
     $test = (bool) $arguments;
 
     $head = trim(git('rev-parse', 'HEAD'));
-    if (!preg_match("/^define\\('G5_RESPONSIVE_VER', '([^']*)'\\);/m", git('show', "$head:version.php"), $m)) fail('version.php에 G5_RESPONSIVE_VER이 없습니다.');
+    if (!preg_match("/^define\\('G5_PRO_VER', '([^']*)'\\);/m", git('show', "$head:version.php"), $m)) fail('version.php에 G5_PRO_VER이 없습니다.');
     $version = check_version($m[1], 'version.php');
     $commit = $head;
     if (!$test) {

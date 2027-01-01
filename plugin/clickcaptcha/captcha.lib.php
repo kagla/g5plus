@@ -56,13 +56,13 @@ function captcha_html($class="captcha")
 {
     $html = "\n".'<fieldset id="captcha" class="'.$class.' clickcaptcha" data-url="'.G5_CAPTCHA_URL.'/challenge.php">';
     $html .= '<legend>자동등록방지</legend>';
-    $html .= '<link rel="stylesheet" href="'.G5_CAPTCHA_URL.'/clickcaptcha.css?ver='.G5_RESPONSIVE_VER.'">';
+    $html .= '<link rel="stylesheet" href="'.G5_CAPTCHA_URL.'/clickcaptcha.css?ver='.G5_PRO_VER.'">';
     $html .= '<input type="hidden" name="captcha_key" id="captcha_key" value="">';
     $html .= '<button type="button" id="clickcaptcha_box" role="checkbox" aria-checked="false">';
     $html .= '<span class="clickcaptcha_mark" aria-hidden="true"></span><span class="clickcaptcha_text" aria-live="polite">로봇이 아닙니다</span><small>자동등록방지</small>';
     $html .= '</button>';
     $html .= '<noscript>자바스크립트를 켜야 확인할 수 있습니다.</noscript>';
-    $html .= '<script src="'.G5_CAPTCHA_URL.'/clickcaptcha.js?ver='.G5_RESPONSIVE_VER.'"></script>';
+    $html .= '<script src="'.G5_CAPTCHA_URL.'/clickcaptcha.js?ver='.G5_PRO_VER.'"></script>';
     $html .= '</fieldset>';
 
     return run_replace('clickcaptcha_captcha_html', $html, $class);

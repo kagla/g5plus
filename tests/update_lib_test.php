@@ -3,7 +3,7 @@
 // 버전 업데이트의 배포본 정보 확인, 경로 검사, 파일 비교, 설정값 옮기기, 차이 보기를 DB 없이 검사한다.
 if (PHP_SAPI !== 'cli') exit(1);
 define('_GNUBOARD_', true);
-define('G5_RESPONSIVE_VER', '1.0.0');
+define('G5_PRO_VER', '1.0.0');
 require dirname(__DIR__) . '/lib/update.lib.php';
 
 $checks = 0;

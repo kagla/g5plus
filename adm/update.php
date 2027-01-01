@@ -2,6 +2,8 @@
 $sub_menu = '100420';
 require_once './_common.php';
 require_once G5_LIB_PATH . '/update_run.lib.php';
+// 올리다가 멈추어 이 파일만 새것일 때도 화면이 열리게 한다.
+if (!defined('G5_PRO_VER')) define('G5_PRO_VER', G5_RESPONSIVE_VER);
 
 auth_check_menu($auth, $sub_menu, 'r');
 
@@ -397,13 +399,13 @@ foreach ($latest ? $latest['history'] : array() as $row) if ($row['version'] ===
 <?php
 $current = null;
 foreach ($latest ? $latest['history'] : array() as $row) {
-    if ($row['version'] === G5_RESPONSIVE_VER) $current = $row;
+    if ($row['version'] === G5_PRO_VER) $current = $row;
 }
 // 지금 버전의 색: 취소된 버전은 빨강, 새 버전이 있으면 회색, 최신이면 최신 버전과 같은 초록
 $current_class = $current && $current['withdrawn'] ? ' is_bad' : ($latest && !$newer ? ' is_new' : '');
 ?>
 <div class="upd_list">
-    <div class="upd_row"><b>지금 버전</b><div><span class="upd_ver<?php echo $current_class; ?>"><?php echo G5_RESPONSIVE_VER; ?></span> <span class="upd_sub">공식 <?php echo G5_GNUBOARD_VER; ?></span></div></div>
+    <div class="upd_row"><b>지금 버전</b><div><span class="upd_ver<?php echo $current_class; ?>"><?php echo G5_PRO_VER; ?></span> <span class="upd_sub">공식 <?php echo G5_GNUBOARD_VER; ?></span></div></div>
     <div class="upd_row"><b>최신 버전</b>
         <div><?php if ($latest) { ?><span class="upd_ver is_new"><?php echo $latest['version']; ?></span> <span class="upd_sub">공식 <?php echo $latest['gnuboard_version']; ?></span><?php } else { echo $state['none'] ? '아직 나온 버전이 없습니다' : '확인하지 못했습니다'; } ?></div>
         <form method="post" action="<?php echo $page_url; ?>" class="upd_check">
@@ -432,7 +434,7 @@ $current_class = $current && $current['withdrawn'] ? ' is_bad' : ($latest && !$n
 <p class="upd_note upd_fail" role="alert">새 버전을 확인하지 못했습니다. <?php echo update_h($state['error']); ?></p>
 <?php } ?>
 <?php if ($current && $current['withdrawn']) { ?>
-<p class="upd_note upd_fail" role="alert">지금 쓰는 <?php echo G5_RESPONSIVE_VER; ?> 버전은 배포를 취소한 버전입니다. 새 버전으로 올려 주세요.</p>
+<p class="upd_note upd_fail" role="alert">지금 쓰는 <?php echo G5_PRO_VER; ?> 버전은 배포를 취소한 버전입니다. 새 버전으로 올려 주세요.</p>
 <?php } ?>
 
 <?php
@@ -459,7 +461,7 @@ if ($latest) {
         <td><?php if ($can) { ?><label><input type="radio" name="version" value="<?php echo $row['version']; ?>"<?php echo $picked === $row['version'] ? ' checked' : ''; ?>> <?php echo $row['version']; ?></label><?php } else { echo '<span>' . $row['version'] . '</span>'; } ?></td>
         <td><?php echo update_h(substr($row['released_at'], 0, 10)); ?></td>
         <td>
-            <?php if ($row['version'] === G5_RESPONSIVE_VER) { ?><strong>사용 중</strong><?php } ?>
+            <?php if ($row['version'] === G5_PRO_VER) { ?><strong>사용 중</strong><?php } ?>
             <?php if ($row['withdrawn']) { ?><strong>배포 취소</strong><?php } ?>
             <?php if ($row['security']) { ?><strong class="upd_security">보안</strong><?php } ?>
             <?php echo implode('<br>', array_map('update_h', $row['summary'])); ?>
@@ -504,7 +506,7 @@ foreach ($review['checks'] as $check) {
 $plan = $review['plan'];
 $release = $review['release'];
 ?>
-<h2 class="upd_title"><?php echo G5_RESPONSIVE_VER; ?>에서 <?php echo $version; ?> 버전으로 올릴 때 바뀌는 것</h2>
+<h2 class="upd_title"><?php echo G5_PRO_VER; ?>에서 <?php echo $version; ?> 버전으로 올릴 때 바뀌는 것</h2>
 <div class="upd_list">
     <?php foreach ($failed as $check) { ?>
     <div class="upd_row"><b class="upd_fail">안 됨</b><div><?php echo update_h($check[1]); ?><div class="upd_sub"><?php echo update_h($check[2]); ?></div></div></div>

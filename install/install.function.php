@@ -160,16 +160,16 @@ if( ! function_exists('install_page_head') ){
 <?php } ?>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title><?php echo install_html_escape($title.' - '.G5_RESPONSIVE_NAME.' 설치'); ?></title>
+<title><?php echo install_html_escape($title.' - '.G5_PRO_NAME.' 설치'); ?></title>
 <link rel="icon" href="../img/g5pro/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="install.css?ver=<?php echo G5_RESPONSIVE_VER; ?>">
+<link rel="stylesheet" href="install.css?ver=<?php echo G5_PRO_VER; ?>">
 </head>
 <body>
 <div class="ins_wrap<?php echo $class ? ' '.$class : ''; ?>">
 <header class="ins_head">
     <svg class="ins_logo ins_logo_wide" viewBox="0 0 425 100" aria-hidden="true"><path d="M81.4 23.6A41 41 0 1 0 91 50H56M175 9H131V44H151.5A23.5 23.5 0 0 1 151.5 91H123"/><path class="point" d="M222 100V9H249A24 24 0 0 1 249 57H222M306 28V100M306 65A28 28 0 0 1 334 37H343M416 64A27 27 0 1 0 362 64A27 27 0 1 0 416 64Z"/></svg>
     <svg class="ins_logo ins_logo_short" viewBox="0 0 184 100" aria-hidden="true"><path d="M81.4 23.6A41 41 0 1 0 91 50H56"/><path class="point" d="M175 9H131V44H151.5A23.5 23.5 0 0 1 151.5 91H123"/></svg>
-    <span><?php echo G5_RESPONSIVE_NAME.' '.G5_RESPONSIVE_VER; ?></span>
+    <span><?php echo G5_PRO_NAME.' '.G5_PRO_VER; ?></span>
 </header>
 <?php if ($step >= 0) { ?>
 <ol class="ins_steps">

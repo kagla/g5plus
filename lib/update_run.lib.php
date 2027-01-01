@@ -139,7 +139,7 @@ function g5_update_run_begin($review, $choices, $release_json, $pending, $info)
 function g5_update_run_state($info)
 {
     return array(
-        'format' => 1, 'id' => date('Ymd-His') . '-' . bin2hex(random_bytes(4)), 'from' => G5_RESPONSIVE_VER, 'to' => '', 'step' => 'download', 'started_at' => date('c'),
+        'format' => 1, 'id' => date('Ymd-His') . '-' . bin2hex(random_bytes(4)), 'from' => G5_PRO_VER, 'to' => '', 'step' => 'download', 'started_at' => date('c'),
         'admin' => $info['admin'], 'base' => $info['base'], 'theme' => $info['theme'], 'color' => $info['color'], 'source' => '', 'recover_hash' => $info['recover_hash'], 'key_hash' => '', 'key_at' => 0, 'tries' => 0, 'stalls' => 0, 'locked_until' => 0,
         'release_sha256' => '', 'package' => 'package-' . bin2hex(random_bytes(16)) . '.zip', 'backup' => 'backup-' . bin2hex(random_bytes(16)) . '.zip',
         'actions' => array(), 'pos' => 0, 'kept' => array(), 'dirs' => array(), 'tz' => date_default_timezone_get(), 'pending' => array(), 'unsafe' => array(),
@@ -214,7 +214,7 @@ function g5_update_previous()
 {
     $previous = null;
     foreach (g5_update_previous_list() as $item) {
-        if ($item['to'] === G5_RESPONSIVE_VER && $item['from'] !== $item['to']) {
+        if ($item['to'] === G5_PRO_VER && $item['from'] !== $item['to']) {
             $previous = $item;
             break;
         }
