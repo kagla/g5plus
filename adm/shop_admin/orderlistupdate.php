@@ -32,8 +32,15 @@ $od_receipt_point = isset($_POST['od_receipt_point']) ? clean_xss_tags($_POST['o
 $od_receipt_coupon = isset($_POST['od_receipt_coupon']) ? clean_xss_tags($_POST['od_receipt_coupon'], 1, 1) : '';
 $search = isset($_POST['search']) ? get_search_string($_POST['search']) : '';
 
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+$claim_locked = '';
+$claim_skip = array();
+
 for ($i=0; $i<$count_post_chk; $i++)
 {
+    if ($claim_locked !== '') shop_order_state_unlock('partial_refund', $claim_locked); // 앞에서 끝낸 주문
+    $claim_locked = '';
+
     // 실제 번호를 넘김
     $k     = isset($_POST['chk'][$i]) ? $_POST['chk'][$i] : 0;
     $od_id = isset($_POST['od_id'][$k]) ? safe_replace_regex($_POST['od_id'][$k], 'od_id') : '';
@@ -41,6 +48,14 @@ for ($i=0; $i<$count_post_chk; $i++)
     $invoice      = isset($_POST['od_invoice'][$k]) ? clean_xss_tags($_POST['od_invoice'][$k], 1, 1) : '';
     $invoice_time = isset($_POST['od_invoice_time'][$k]) ? safe_replace_regex($_POST['od_invoice_time'][$k], 'time') : '';
     $delivery_company = isset($_POST['od_delivery_company'][$k]) ? clean_xss_tags($_POST['od_delivery_company'][$k], 1, 1) : '';
+
+    if ($od_id === '') continue;
+    $claim_hold = shop_claim_lock_order($od_id, false);
+    $claim_locked = $od_id;
+    if ($claim_hold !== '') {
+        $claim_skip[] = $od_id;
+        continue;
+    }
 
     $od = sql_fetch(" select * from {$g5['g5_shop_order_table']} where od_id = '$od_id' ");
     if (!$od) continue;
@@ -191,5 +206,8 @@ $qstr .= "&amp;od_receipt_coupon=$od_receipt_coupon";
 //$qstr .= "&amp;page=$page";
 
 //exit;
+
+if ($claim_skip)
+    alert('환불 결과를 확인하는 중이거나 다른 창에서 처리하고 있는 주문 '.count($claim_skip).'건은 바꾸지 않았습니다.\\n\\n'.implode('\\n', array_slice($claim_skip, 0, 10)).(count($claim_skip) > 10 ? '\\n…' : ''), "./orderlist.php?$qstr");
 
 goto_url("./orderlist.php?$qstr");

@@ -40,6 +40,10 @@ foreach($check_keys as $key){
 
 $od_send_mail = $posts['od_send_mail'];
 
+// 환불됐는지 모르는 신청이 있으면 결제 금액과 배송 상태를 바꾸지 않는다.
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+if ($claim_hold = shop_claim_lock_order($od_id)) alert($claim_hold, './orderform.php?od_id='.$od_id);
+
 $sql = " select * from {$g5['g5_shop_order_table']} where od_id = '$od_id' ";
 $od  = sql_fetch($sql);
 if(! (isset($od['od_id']) && $od['od_id']))

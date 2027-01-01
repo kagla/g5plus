@@ -31,9 +31,14 @@ if(isset($_FILES['excelfile']['name']) && is_string($_FILES['excelfile']['name']
     $fail_count = 0;
     $succ_count = 0;
 
+    require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+    $claim_locked = '';
+
     // $i 사용시 ordermail.inc.php의 $i 때문에 무한루프에 빠짐
     for ($k = 2; $k <= $num_rows; $k++) {
         $total_count++;
+        if ($claim_locked !== '') shop_order_state_unlock('partial_refund', $claim_locked); // 앞에서 끝낸 주문
+        $claim_locked = '';
 
         $rowData = $sheet->rangeToArray('A' . $k . ':' . $highestColumn . $k,
                                             NULL,
@@ -47,6 +52,15 @@ if(isset($_FILES['excelfile']['name']) && is_string($_FILES['excelfile']['name']
         $od_invoice          = isset($rowData[0][9]) && is_scalar($rowData[0][9]) ? clean_xss_tags((string)$rowData[0][9], 1, 1, 255) : '';
 
         if(!$od_id || !$od_delivery_company || !$od_invoice) {
+            $fail_count++;
+            $fail_od_id[] = $od_id;
+            continue;
+        }
+
+        // 환불됐는지 모르는 신청이 있거나 다른 창에서 처리하는 주문은 실패로 센다.
+        $claim_hold = shop_claim_lock_order($od_id, false);
+        $claim_locked = $od_id;
+        if ($claim_hold !== '') {
             $fail_count++;
             $fail_od_id[] = $od_id;
             continue;

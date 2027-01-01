@@ -22,6 +22,9 @@ if($od['od_pg'] == 'inicis' && $od['od_settle_case'] == '계좌이체')
 if($od['od_settle_case'] == '계좌이체' && substr($od['od_receipt_time'], 0, 10) >= G5_TIME_YMD)
         alert_close('실시간 계좌이체건의 부분취소 요청은 결제일 익일에 가능합니다.');
 
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+if ($checking = shop_claim_checking($od_id)) alert_close(shop_claim_checking_text($checking));
+
 $od_misu = shop_order_partial_refund_limit($od);
 if ($od_misu <= 0)
     alert_close('부분취소 처리할 금액이 없습니다.');

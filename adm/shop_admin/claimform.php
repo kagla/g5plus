@@ -21,6 +21,9 @@ $calc = $is_open && $od && $status !== 'check' ? shop_claim_calc($od, $type, $cl
 $mode = $calc && $type !== 'exchange' ? shop_claim_refund_mode($od, $calc) : '';
 $short = $status === 'receive' && $type === 'exchange' && $rows ? shop_claim_short($claim, $rows) : array();
 $late = shop_claim_late_days($claim);
+// 같은 주문에 환불됐는지 확인하지 못한 다른 신청이 있으면 환불하거나 교환품을 보낼 수 없다.
+$checking = $rows && ($status === 'receive' || ($status === 'request' && $type === 'cancel')) ? shop_claim_checking($claim['od_id'], $claim['cm_id']) : null;
+$changed = $status === 'check' && shop_claim_is_changed($claim);
 $can_write = $is_admin === 'super' || (isset($auth[$sub_menu]) && strpos($auth[$sub_menu], 'w') !== false);
 $account = trim($claim['cm_bank'].' '.$claim['cm_bank_account'].' '.$claim['cm_bank_holder']);
 
@@ -160,9 +163,19 @@ $reject_box = function ($text, $got = false) use ($button) { ?>
 
 if ($is_open && !$can_write) { ?>
     <h2>보기만 할 수 있습니다</h2><p class="claim_note">이 메뉴의 쓰기 권한이 있어야 처리할 수 있습니다.</p>
+<?php } elseif ($checking) { ?>
+    <h2>먼저 확인할 신청이 있습니다</h2>
+    <p class="claim_note claim_stop"><b>같은 주문의 <?php echo $types[$checking['cm_type']]; ?> 신청 <?php echo $checking['cm_id']; ?>번이 환불됐는지 아직 모릅니다</b><br>그 신청을 먼저 확인해야 이 신청을 처리할 수 있습니다. 먼저 처리하면 두 신청의 수량과 금액이 어긋날 수 있습니다.</p>
+    <p><a href="./claimform.php?cm_id=<?php echo $checking['cm_id']; ?>" class="btn btn_submit">확인할 신청 보기</a></p>
+<?php } elseif ($changed) { ?>
+    <h2>직접 맞춰 주세요</h2>
+    <p class="claim_note claim_stop"><b>이 신청을 보류한 뒤 주문이 바뀌었습니다</b><br>자동으로 처리하면 나중에 끝난 환불의 수량과 금액이 지워질 수 있어 멈췄습니다. 주문은 그대로입니다.</p>
+    <p class="claim_note">결제사 관리자 화면에서 이 신청의 <?php if (!empty($claim['cm_undo']['calc'])) echo number_format($claim['cm_undo']['calc']['cash']).'원이 '; ?>환불됐는지 먼저 확인하세요. 아래 단추를 누르면 주문은 바꾸지 않고 신청만 닫습니다. 그 뒤 <a href="./orderform.php?od_id=<?php echo $claim['od_id']; ?>">주문서</a>에서 상품 상태와 환불 금액을 맞추세요.</p>
+    <?php if ($claim['cm_answer'] !== '') { ?><p class="claim_note">받은 내용: <?php echo shop_claim_h($claim['cm_answer']); ?></p><?php } ?>
+    <?php echo $button('manual', '주문서에서 직접 맞추기', 'btn_submit', 'data-ask="결제사 취소 내역을 확인했나요? 주문은 바꾸지 않고 신청만 닫습니다."'); ?>
 <?php } elseif ($status === 'check') { $c = $claim['cm_undo']['calc']; ?>
     <h2>환불됐는지 확인해 주세요</h2>
-    <p class="claim_note claim_stop"><b>결제사의 답을 받지 못했습니다</b><br><?php echo number_format($c['cash']); ?>원이 이미 환불됐을 수도 있습니다. 두 번 환불하지 않도록 결제사 관리자 화면에서 먼저 확인하세요.</p>
+    <p class="claim_note claim_stop"><b>결제사의 답을 받지 못했습니다</b><br><?php echo number_format($c['cash']); ?>원이 이미 환불됐을 수도 있습니다. 두 번 환불하지 않도록 결제사 관리자 화면에서 먼저 확인하세요. 확인하기 전에는 이 주문의 상품과 금액을 바꿀 수 없습니다.</p>
     <?php if ($claim['cm_answer'] !== '') { ?><p class="claim_note">받은 내용: <?php echo shop_claim_h($claim['cm_answer']); ?></p><?php } ?>
     <?php echo $button('paid', '환불된 것을 확인함'); ?>
     <?php echo $button('retry', '환불 안 됨, 다시 하기', 'btn_02', 'data-ask="결제사 관리자 화면에서 환불되지 않은 것을 확인했나요?"'); ?>

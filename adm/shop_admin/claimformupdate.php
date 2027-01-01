@@ -31,16 +31,21 @@ $allow = array(
     'request' => $type === 'cancel' ? array('refund', 'reject', 'sent', 'close') : array('approve', 'reject', 'close'),
     'approve' => array('receive', 'close'),
     'receive' => $type === 'exchange' ? array('ship', 'toreturn', 'reject', 'close') : array('refund', 'reject', 'close'),
-    'check'   => array('paid', 'retry'),
+    'check'   => array('paid', 'retry', 'manual'),
 );
 if (!isset($allow[$status]) || !in_array($act, $allow[$status], true) || !$od)
     alert('지금은 할 수 없는 처리입니다.', $back);
+
+// 환불됐는지 모르는 다른 신청이 있으면, 그 신청을 되돌릴 수 있도록 주문을 바꾸지 않는다.
+if (in_array($act, array('refund', 'ship'), true) && ($checking = shop_claim_checking($claim['od_id'], $cm_id)))
+    alert(shop_claim_checking_text($checking), $back);
 
 $rows = shop_claim_check_items($claim);
 if (!$rows && in_array($act, array('approve', 'receive', 'refund', 'ship', 'toreturn'), true))
     alert('신청한 상품이 주문에 없거나 상태가 바뀌었습니다. 주문서를 확인해 주십시오.', $back);
 
 $claim_pg = null; // PG 에 보낼 환불. 아래에서 처리한다.
+$claim_held = ''; // 보류한 뒤 주문이 바뀌어 자동으로 처리하지 않은 까닭
 try {
     switch ($act) {
         case 'approve':
@@ -85,12 +90,26 @@ try {
             break;
 
         case 'paid':
+            if (shop_claim_is_changed($claim)) {
+                $claim_held = '환불된 것을 확인했지만';
+                break;
+            }
             shop_claim_finish($claim, '환불된 것을 확인하고 끝냄');
             break;
 
         case 'retry':
+            if (shop_claim_is_changed($claim)) {
+                $claim_held = '환불되지 않은 것을 확인했지만';
+                break;
+            }
             shop_claim_undo($claim);
             shop_claim_save($cm_id, array('cm_status' => $type === 'cancel' ? 'request' : 'receive', 'cm_undo' => '', 'cm_answer' => ''), '환불되지 않은 것을 확인함');
+            break;
+
+        case 'manual':
+            // 보류한 뒤 주문이 바뀐 신청을 주문은 그대로 두고 닫는다. 되돌릴 때 쓰던 기록(cm_undo)은 견주어 볼 수 있게 남긴다.
+            if (!shop_claim_is_changed($claim)) throw new ShopClaimStop('주문이 그대로라 직접 맞추지 않아도 됩니다. 환불됐는지 확인하고 단추를 눌러 주십시오.');
+            shop_claim_save($cm_id, array('cm_status' => 'close', 'cm_answer' => '판매자가 주문서에서 직접 처리합니다. 궁금한 점은 고객센터로 연락해 주세요.', 'cm_end_time' => G5_TIME_YMDHIS), '주문을 바꾸지 않고 닫음. 주문서에서 직접 맞추기로 함');
             break;
 
         case 'refund':
@@ -112,6 +131,11 @@ try {
     }
 } catch (ShopClaimStop $e) {
     alert($e->getMessage(), $back);
+}
+
+if ($claim_held !== '') {
+    shop_claim_save($cm_id, array(), $claim_held.' 보류한 뒤 주문이 바뀌어 자동으로 처리하지 않음');
+    alert('이 신청을 보류한 뒤 주문이 바뀌어 자동으로 처리하지 않았습니다. 주문은 그대로입니다.\\n\\n결제사 취소 내역과 주문서를 견주어 직접 맞춰 주십시오.', $back);
 }
 
 if ($claim_pg) {

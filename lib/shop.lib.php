@@ -2821,11 +2821,15 @@ function save_order_point($ct_status="완료")
 
     // 완료 시각이 없는 기존 상품에만 종전의 장바구니 생성 시각 기준을 유지한다.
     $beforedays = date("Y-m-d H:i:s", ( time() - (86400 * (int)$default['de_point_days']) ) ); // 86400초는 하루
+    // 환불됐는지 확인하는 중인 주문은 수량이 되돌아갈 수 있으므로 확인이 끝난 뒤에 적립한다.
+    require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+    $sql_checking = shop_claim_ready() ? " and od_id not in (select od_id from {$g5['g5_shop_claim_table']} where cm_status = 'check') " : '';
     $sql = " select * from {$g5['g5_shop_cart_table']}
               where ct_status = '$ct_status'
                 and ct_point_use = '0'
                 and ((ct_complete_time is not null and ct_complete_time <= '$beforedays')
-                     or (ct_complete_time is null and ct_time <= '$beforedays')) ";
+                     or (ct_complete_time is null and ct_time <= '$beforedays'))
+                $sql_checking ";
     $result = sql_query($sql);
     for ($i=0; $row=sql_fetch_array($result); $i++) {
         // 회원 ID 를 얻는다.

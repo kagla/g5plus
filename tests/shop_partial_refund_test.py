@@ -55,15 +55,16 @@ $db = new mysqli(G5_MYSQL_HOST, G5_MYSQL_USER, G5_MYSQL_PASSWORD, G5_MYSQL_DB);
 $db->set_charset('utf8mb4');
 $db->query("SET SESSION sql_mode=''");
 $fixture = json_decode(getenv('REFUND_FIXTURE'),true);
-$g5 = array('g5_shop_order_table'=>'fixture_order','g5_shop_cart_table'=>'fixture_cart');
+$g5 = array('g5_shop_order_table'=>'fixture_order','g5_shop_cart_table'=>'fixture_cart','g5_shop_claim_table'=>'fixture_claim');
 $default = array('de_send_cost_case'=>'무료');
 $config = array('cf_toss_client_key'=>'','cf_toss_secret_key'=>'','cf_lg_mid'=>'');
 $auth = array();
-foreach (array('order','cart') as $table)
+foreach (array('order','cart','claim') as $table)
     $db->query("CREATE TEMPORARY TABLE fixture_$table LIKE ".G5_SHOP_TABLE_PREFIX.$table);
 $stmt = $db->prepare("INSERT INTO fixture_order SET od_id=?, od_tno=?, od_pg=?, od_misu=?, od_receipt_price=1500, od_refund_price=?");
 $stmt->bind_param('sssii',$fixture['id'],$fixture['key'],$fixture['pg'],$fixture['misu'],$fixture['before']);
 $stmt->execute();
+if (!empty($fixture['claim'])) $db->query("INSERT INTO fixture_claim SET od_id='{$fixture['id']}', cm_type='cancel', cm_status='{$fixture['claim']}'");
 $_POST = array('od_id'=>$fixture['id'],'refund_before'=>(string)$fixture['form'],
     'mod_tax_mny'=>$fixture['tax'],'mod_free_mny'=>$fixture['free'],'mod_memo'=>'test');
 function sql_query($q,$error=true) {
@@ -139,7 +140,10 @@ class XPay {
     pg.key = key.swapcase()
     assert request()[0] != 'ok' and not pg.posts
     pg.key = key
-    assert request() == ['ok', 500, -1000]
+    # 환불 결과를 모르는 신청이 남은 주문은 PG 를 부르기 전에 막는다.
+    held = request(claim='check')
+    assert '먼저 확인' in held[0] and held[1:] == [0,-1500] and not pg.posts, held
+    assert request(claim='close') == ['ok', 500, -1000]
     first_key, first_body = pg.posts[0]
     assert first_body['cancelAmount'] == 500 and first_body['taxFreeAmount'] == 200 and first_body['paymentKey'] == key
     assert request(before=500,misu=-1000)[0] != 'ok' and len(pg.posts) == 1
@@ -162,4 +166,4 @@ class XPay {
         outcomes = list(pool.map(lambda _: request(), range(2)))
     assert sum(out[0] == 'ok' for out in outcomes) == 1 and len(pg.posts) == count + 1
     pg.shutdown()
-print('통과: 환불 한도, XPay 면세 차단, 취소 3회(잔액 0 PARTIAL_CANCELED·CANCELED), 오래된 폼, 응답 유실·불일치·DB 실패 후 중복 방지')
+print('통과: 환불 한도, 확인 중인 신청이 있는 주문 차단, XPay 면세 차단, 취소 3회(잔액 0 PARTIAL_CANCELED·CANCELED), 오래된 폼, 응답 유실·불일치·DB 실패 후 중복 방지')

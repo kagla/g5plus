@@ -19,12 +19,13 @@ function shop_order_lock_name($kind, $id)
     return substr('g5oa_'.hash('sha256', G5_MYSQL_DB.G5_SHOP_TABLE_PREFIX.$kind.$id), 0, 64);
 }
 
-function shop_order_state_lock($kind, $id)
+// $stop 을 false 로 넘기면 다른 처리가 잡고 있을 때 멈추지 않고 false 를 돌려준다. 여러 주문을 한꺼번에 처리할 때 쓴다.
+function shop_order_state_lock($kind, $id, $stop = true)
 {
     $r =& shop_order_runtime();
     $key = shop_order_lock_name($kind, $id);
     shop_order_state_check_locks();
-    if (isset($r['locks'][$key])) return;
+    if (isset($r['locks'][$key])) return true;
     // MySQL 5.0은 연결당 이름 잠금 하나만 유지한다. 업무/포인트 연결과도 분리한다.
     if (!function_exists('mysqli_connect')) shop_order_access_fail();
     $host = G5_MYSQL_HOST;
@@ -44,8 +45,10 @@ function shop_order_state_lock($kind, $id)
     $row = $result ? mysqli_fetch_assoc($result) : false;
     if (!$row || (int)$row['acquired'] !== 1) {
         shop_order_state_unlock($kind, $id);
+        if (!$stop) return false;
         shop_order_access_fail();
     }
+    return true;
 }
 
 // 잠금 연결이 끊겼거나 자동 재접속되면 기존 잠금을 보유한 것으로 취급하지 않는다.

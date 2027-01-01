@@ -5,6 +5,7 @@ if (PHP_SAPI !== 'cli') exit;
 define('_GNUBOARD_', true);
 define('G5_TIME_YMDHIS', date('Y-m-d H:i:s'));
 $root = dirname(dirname(__FILE__));
+define('G5_LIB_PATH', $root.'/lib');
 require $root.'/data/dbconfig.php';
 require $root.'/lib/shop.lib.php';
 require $root.'/adm/shop_admin/admin.shop.lib.php';
@@ -14,6 +15,8 @@ $db = new mysqli(G5_MYSQL_HOST, G5_MYSQL_USER, G5_MYSQL_PASSWORD, G5_MYSQL_DB);
 $db->set_charset('utf8mb4');
 $g5['g5_shop_cart_table'] = 'test_completion_cart_'.getmypid();
 $g5['g5_shop_order_table'] = 'test_completion_order_'.getmypid();
+$g5['g5_shop_claim_table'] = 'test_completion_claim_'.getmypid();
+$claim = $g5['g5_shop_claim_table'];
 $cart = $g5['g5_shop_cart_table'];
 $order = $g5['g5_shop_order_table'];
 $points = array();
@@ -48,6 +51,7 @@ function complete_item($id, $status) {
 }
 sql_query("CREATE TEMPORARY TABLE $order (od_id bigint PRIMARY KEY, mb_id varchar(255), od_status varchar(255))");
 sql_query("CREATE TEMPORARY TABLE $cart (ct_id int PRIMARY KEY, od_id bigint, ct_status varchar(255), ct_point_use int DEFAULT 0, ct_point int DEFAULT 10, ct_qty int DEFAULT 2, ct_stock_use int DEFAULT 0, ct_history text, ct_time datetime, ct_select_time datetime)");
+sql_query("CREATE TEMPORARY TABLE $claim (cm_id int PRIMARY KEY, od_id bigint, cm_status varchar(20))");
 $old = date('Y-m-d H:i:s', time() - 86400 * 30);
 $now = G5_TIME_YMDHIS;
 sql_query("INSERT INTO $order VALUES (1, 'member', '배송'), (2, '', '완료')");
@@ -97,6 +101,10 @@ foreach ($rows as $row) {
     sql_query("INSERT INTO $cart (ct_id, od_id, ct_status, ct_point_use, ct_time, ct_complete_time) VALUES ($id, $od_id, '$status', $used, '$created', $completed_sql)");
 }
 $default = array('de_point_days' => 7);
+sql_query("INSERT INTO $claim VALUES (1, 1, 'check')");
+save_order_point();
+expect_completion(!$points && completion_row(3)['ct_point_use'] == 0, '환불 결과를 확인하는 중인 주문은 적립하지 않음');
+sql_query("UPDATE $claim SET cm_status = 'done'");
 save_order_point();
 expect_completion($points === array(array('member', 20, '1,2'), array('member', 20, '1,3'), array('member', 20, '1,7')), '배송완료 기간, 기존 정책, 상태, 회원, 수량 검증');
 save_order_point();
@@ -109,4 +117,4 @@ foreach (array('orderformcartupdate.php', 'orderlistupdate.php') as $file) {
     $source = file_get_contents($root.'/adm/shop_admin/'.$file);
     expect_completion(strpos($source, 'save_order_point();') !== false, $file.' 완료 후 적립 호출');
 }
-echo "배송완료 시각 기록·유지·초기화, 부분 완료, 기존 상품 전환, 7일·0일 지급, 중복 지급 방지 통과\n";
+echo "배송완료 시각 기록·유지·초기화, 부분 완료, 기존 상품 전환, 7일·0일 지급, 중복 지급 방지, 환불 확인 중 적립 보류 통과\n";

@@ -23,8 +23,8 @@ if(!trim($mod_memo))
     alert('요청사유를 입력해 주십시오.');
 
 if (!$od_id) alert_close('주문정보가 존재하지 않습니다.');
-require_once(G5_LIB_PATH.'/shop_order_access.lib.php');
-shop_order_state_lock('partial_refund', $od_id);
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+if ($claim_hold = shop_claim_lock_order($od_id)) alert_close($claim_hold);
 
 // 잠금 획득 이후의 주문 금액으로 검사한다.
 $sql = " select * from {$g5['g5_shop_order_table']} where od_id = '$od_id' ";

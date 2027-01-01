@@ -8,6 +8,7 @@ if (!defined('_GNUBOARD_')) exit;
 //   반품 return   : request -> approve -> receive -> done
 //   교환 exchange : request -> approve -> receive -> done
 //   check    : 환불을 요청했지만 PG의 답을 받지 못했거나 도중에 멈춘 상태. 관리자가 확인해야 끝난다.
+//              되돌릴 때 주문 상품을 환불 전으로 돌려놓으므로, 끝날 때까지 같은 주문의 상품과 금액을 바꾸지 않는다.
 //   reject   : 판매자가 거절, withdraw : 고객이 거둬들임, close : 닫음
 //
 // 주문 상품(cart)은 신청만으로는 바꾸지 않는다. 환불하거나 교환품을 보낼 때 한 번에 바꾼다.
@@ -177,6 +178,30 @@ function shop_claim_timeline($od, $claims)
 function shop_claim_is_open($claim)
 {
     return in_array($claim['cm_status'], array('request', 'approve', 'receive', 'check'), true);
+}
+
+// 환불됐는지 아직 확인하지 못한 신청. 없으면 null
+function shop_claim_checking($od_id, $except = 0)
+{
+    global $g5;
+    if (!shop_claim_ready()) return null;
+    return shop_claim_row(sql_fetch(" select * from {$g5['g5_shop_claim_table']}
+                                       where od_id = '".sql_real_escape_string($od_id)."' and cm_status = 'check' and cm_id <> '".(int)$except."' order by cm_id limit 1 "));
+}
+
+function shop_claim_checking_text($claim)
+{
+    $types = shop_claim_types();
+    return $types[$claim['cm_type']].' 신청 '.$claim['cm_id'].'번의 환불 결과를 아직 확인하지 못했습니다. 그 신청을 먼저 확인해야 이 주문을 바꿀 수 있습니다.';
+}
+
+// 주문의 상품이나 금액을 바꾸기 전에 부른다. 주문을 잠근 뒤 환불을 확인하는 중인지 보고, 바꿀 수 없으면 그 이유를 돌려준다.
+function shop_claim_lock_order($od_id, $stop = true)
+{
+    require_once(G5_LIB_PATH.'/shop_order_access.lib.php');
+    if (!shop_order_state_lock('partial_refund', $od_id, $stop)) return '다른 창에서 이 주문을 처리하고 있습니다. 잠시 뒤 다시 해 주십시오.';
+    $claim = shop_claim_checking($od_id);
+    return $claim ? shop_claim_checking_text($claim) : '';
 }
 
 // 신청을 저장한다. 배열은 JSON 으로 바꾸고 null 은 비운다. $log 는 처리 기록에 한 줄 더한다.
@@ -565,7 +590,7 @@ function shop_claim_apply($claim, $od, $rows, $calc, $restock)
     $before = get_order_info($od['od_id']);
     $undo = array('rows' => array(), 'new' => array(), 'stock' => array(), 'points' => array(),
         'order' => array('od_send_cost2' => $od['od_send_cost2'], 'od_receipt_point' => $od['od_receipt_point'], 'od_status' => $od['od_status']),
-        'refund_before' => (int)$od['od_refund_price'], 'calc' => $calc);
+        'refund_before' => (int)$od['od_refund_price'], 'calc' => $calc, 'done' => shop_claim_done_count($od['od_id']));
 
     foreach ($claim['cm_items'] as $i => $item) {
         $ct = $rows[$i];
@@ -594,8 +619,68 @@ function shop_claim_apply($claim, $od, $rows, $calc, $restock)
     $adjust = (int)$before['od_misu'] - ((int)$after['od_misu'] + (int)$calc['cash']);
     if ($adjust) sql_query(" update {$g5['g5_shop_order_table']} set od_send_cost2 = od_send_cost2 + ($adjust) where od_id = '{$od['od_id']}' ");
     shop_claim_order_save($od['od_id'], $calc['last'] ? ", od_status = '취소'" : '');
+    $undo['send_after'] = (int)$od['od_send_cost2'] + $adjust;
 
     return $undo;
+}
+
+function shop_claim_done_count($od_id)
+{
+    $count = 0;
+    foreach (shop_claim_list($od_id) as $claim) if ($claim['cm_status'] === 'done') $count++;
+    return $count;
+}
+
+function shop_claim_cart_row($ct_id, $od_id)
+{
+    global $g5;
+    return sql_fetch(" select * from {$g5['g5_shop_cart_table']} where ct_id = '".(int)$ct_id."' and od_id = '".sql_real_escape_string($od_id)."' ");
+}
+
+/**
+ * 환불을 확인하는 사이에 주문이 바뀌었는지.
+ *
+ * 확인 중에는 주문을 바꾸지 못하게 막지만, 막기 전 버전에서 이미 다른 환불이 끝났거나 DB를 직접 고친 주문이 있을 수 있다.
+ * 그대로 되돌리면 나중에 끝난 환불의 수량과 금액을 지우므로, 환불을 시작한 직후와 하나라도 다르면 손대지 않는다.
+ */
+function shop_claim_is_changed($claim)
+{
+    $undo = $claim['cm_undo'];
+    $od = shop_claim_order($claim['od_id']);
+    if (!$od || empty($undo['rows']) || empty($undo['calc'])) return true;
+
+    $calc = $undo['calc'];
+    if ((int)$od['od_refund_price'] !== (int)$undo['refund_before']
+        || (int)$od['od_receipt_point'] !== (int)$undo['order']['od_receipt_point'] - (int)$calc['point']
+        || $od['od_status'] !== ($calc['last'] ? '취소' : $undo['order']['od_status'])
+        || (isset($undo['send_after']) && (int)$od['od_send_cost2'] !== (int)$undo['send_after'])) return true;
+
+    // 이 신청보다 나중에 끝난 환불이나 교환이 있는지
+    if (isset($undo['done'])) {
+        if (shop_claim_done_count($claim['od_id']) !== (int)$undo['done']) return true;
+    } else {
+        // 예전 버전에서 보류한 신청에는 수가 없으므로 환불을 시작한 시각과 견준다.
+        $from = preg_match_all('/^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) .* 환불 시작 \(/mu', $claim['cm_history'], $m) ? end($m[1]) : '';
+        foreach (shop_claim_list($claim['od_id']) as $other)
+            if ($other['cm_status'] === 'done' && $other['cm_end_time'] >= $from) return true;
+    }
+
+    $status = $claim['cm_type'] === 'cancel' ? '취소' : '반품';
+    $new = $undo['new'];
+    foreach ($undo['rows'] as $i => $before) {
+        $qty = (int)$claim['cm_items'][$i]['qty'];
+        $now = $moved = shop_claim_cart_row($before['ct_id'], $claim['od_id']);
+        if (!$now) return true;
+        if ($qty < (int)$before['ct_qty']) {
+            // 신청한 수량만 떼어 낸 줄과 남은 줄을 따로 본다.
+            $moved = $new ? shop_claim_cart_row(array_shift($new), $claim['od_id']) : null;
+            if (!$moved || (int)$now['ct_qty'] !== (int)$before['ct_qty'] - $qty || (int)$now['cp_price'] + (int)$moved['cp_price'] !== (int)$before['cp_price']) return true;
+            foreach (array('ct_status', 'ct_stock_use', 'ct_point_use', 'ct_price', 'io_id', 'io_price') as $name)
+                if ((string)$now[$name] !== (string)$before[$name]) return true;
+        }
+        if ((int)$moved['ct_qty'] !== $qty || $moved['ct_status'] !== $status || $moved['ct_stock_use'] || (string)$moved['io_id'] !== (string)$before['io_id']) return true;
+    }
+    return false;
 }
 
 function shop_claim_undo($claim)

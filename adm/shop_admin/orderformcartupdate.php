@@ -29,6 +29,10 @@ if (in_array($ct_status, $status_normal) || in_array($ct_status, $status_cancel)
     alert('변경할 상태가 올바르지 않습니다.');
 }
 
+// 환불됐는지 모르는 신청이 있으면 결제사 취소나 상품 변경을 하지 않는다.
+require_once(G5_LIB_PATH.'/shop_claim.lib.php');
+if ($claim_hold = shop_claim_lock_order($od_id)) alert($claim_hold, './orderform.php?od_id='.$od_id);
+
 // 취소하면서 돌려준 쿠폰을 고객이 다른 주문에 썼으면 같은 할인을 두 번 줄 수 없으므로 되살리지 않는다.
 if (in_array($ct_status, $status_normal, true) && shop_order_coupon_is_reused($od_id))
     alert('이 주문을 취소하면서 돌려준 쿠폰을 고객이 이미 다른 주문에 썼습니다.\\n\\n취소한 주문을 되살릴 수 없습니다. 고객에게 새로 주문해 달라고 알려 주십시오.');
@@ -458,7 +462,6 @@ $sql .= " where od_id = '$od_id' ";
 sql_query($sql);
 
 // 신청이 들어온 상품을 주문서에서 바로 처리했으면 그 신청을 닫는다.
-require_once(G5_LIB_PATH.'/shop_claim.lib.php');
 shop_claim_sync($od_id);
 
 $qstr = "sort1=$sort1&amp;sort2=$sort2&amp;sel_field=$sel_field&amp;search=$search&amp;page=$page";
