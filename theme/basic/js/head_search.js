@@ -1,4 +1,4 @@
-// 좁은 화면에서 돋보기 단추를 누르면 머리말 자리에 검색창을 연다. (모양은 default.css)
+// 머리말의 돋보기 단추를 누르면 검색창을 연다. (모양은 default.css)
 document.addEventListener("DOMContentLoaded", function() {
     var head = document.getElementById("hd_wrapper");
     var open_btn = head && head.querySelector(".hd_sch_open");

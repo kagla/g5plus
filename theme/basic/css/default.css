@@ -100,21 +100,25 @@ border-color:var(--primary) !important;
 #logo a {display:block;overflow:hidden;font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-0.05em;white-space:nowrap;text-overflow:ellipsis}
 #logo img {display:block;max-width:100%;max-height:50px}
 
-.hd_sch_wr {flex:1;display:flex;align-items:center;gap:20px;min-width:0}
+/* 돋보기를 누르면 회원 메뉴 왼쪽에 검색창을 연다 (js/head_search.js) */
+.hd_sch_wr {flex:1;display:none;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin:-1px 0}
+.is_sch .hd_sch_wr {display:flex}
+.is_sch .hd_sch_open {display:none}
+.hd_sch_wr #popular {order:-1;margin-right:16px}
+.hd_sch_wr #popular ul {justify-content:flex-end}
 #hd_sch {flex:0 1 440px;min-width:0}
 #hd_sch form {display:flex;border:2px solid var(--point);border-radius:4px;background:var(--surface)}
 #hd_sch #sch_stx {flex:1;min-width:0;height:44px;padding:0 14px;border:0;background:transparent;font-size:16px;color:var(--text);box-shadow:none}
 #hd_sch form:focus-within {box-shadow:0 0 0 3px var(--focus)}
 #hd_sch #sch_submit {flex:none;width:52px;height:44px;border:0;background:transparent;color:var(--link);font-size:19px}
 
-.hd_user {display:flex;align-items:center;flex:none}
+.hd_user {display:flex;align-items:center;flex:none;margin-left:auto}
 .hd_login {display:flex;align-items:center;margin-right:6px}
 .hd_login > li {position:relative;white-space:nowrap}
 .hd_login > li > a {display:block;padding:10px 8px;font-size:14px;color:var(--text-2)}
 .hd_login > li > a:hover {color:var(--link)}
 .hd_icon {position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--text);font-size:20px;line-height:1}
 .hd_icon:hover {color:var(--link)}
-.hd_sch_open, .hd_sch_close {display:none}
 .hd_icon .count {position:absolute;top:3px;right:1px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;line-height:18px;text-align:center}
 #btn_color_mode .fa-sun-o,
 html[data-color="dark"] #btn_color_mode .fa-moon-o {display:none}
@@ -268,14 +272,12 @@ a.gnb_2da:hover, a.gnb_2da:focus {color:var(--link)}
 
     .hd_pops_pc {display:none}
 
-    /* 로고와 회원 메뉴를 한 줄에 두고, 돋보기를 누르면 그 자리에 검색창을 연다 (js/head_search.js) */
+    /* 로고와 회원 메뉴를 한 줄에 두고, 검색창은 그 자리를 덮어서 연다 */
     #hd_wrapper {position:relative;justify-content:space-between;gap:8px;min-height:0;padding-top:8px;padding-bottom:8px}
     #logo {flex:0 1 auto;max-width:40%}
     #logo a {font-size:24px}
-    .hd_sch_wr {display:none;position:absolute;inset:0;gap:4px;padding:0 6px 0 14px}
-    .is_sch .hd_sch_wr {display:flex}
+    .hd_sch_wr {position:absolute;inset:0;margin:0;padding:0 6px 0 14px}
     .is_sch #logo, .is_sch .hd_user {visibility:hidden}
-    .hd_sch_open, .hd_sch_close {display:grid}
     #hd_sch {flex:1}
     .hd_login {margin-right:2px}
     .hd_login > li > a {padding:10px 6px}
