@@ -6,7 +6,7 @@ define('G5_GNUBOARD_VER', '5.6.72');
 // 이 프로그램의 이름과 버전. 위의 번호는 합쳐진 공식 그누보드5의 버전이다.
 // G5_VERSION 은 .htaccess 의 주소 규칙을 찾는 표시로도 쓰므로 바꾸지 않는다.
 define('G5_PRO_NAME', '그누5프로');
-define('G5_PRO_VER', '0.16.0');
+define('G5_PRO_VER', '0.16.1');
 // 0.15.2까지 쓰던 이름. 이 이름을 쓰는 사용자 파일과 업데이트 되돌리기를 위해 남긴다.
 define('G5_RESPONSIVE_NAME', G5_PRO_NAME);
 define('G5_RESPONSIVE_VER', G5_PRO_VER);
