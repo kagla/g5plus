@@ -57,6 +57,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
                 <?php if (strstr($list[$i]['wr_option'], "secret")) { ?><i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span><?php } ?>
                 <?php echo $comment ?>
             </p>
+            <?php if ($list[$i]['is_reply']) { ?><a href="<?php echo $c_reply_href; ?>" class="cmt_reply_btn" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답글</a><?php } ?>
         </div>
 
         <?php if($is_comment_reply_edit) {
@@ -71,11 +72,9 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
                 }
             }
         ?>
-        <ul class="cmt_act">
-            <?php if ($list[$i]['is_reply']) { ?><li><a href="<?php echo $c_reply_href; ?>" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답글</a></li><?php } ?>
-            <?php if ($list[$i]['is_edit']) { ?><li><a href="<?php echo $c_edit_href; ?>" onclick="comment_box('<?php echo $comment_id ?>', 'cu'); return false;">수정</a></li><?php } ?>
-            <?php if ($list[$i]['is_del']) { ?><li><a href="<?php echo $list[$i]['del_link']; ?>" onclick="return comment_delete();">삭제</a></li><?php } ?>
-        </ul>
+        <?php if ($list[$i]['is_edit'] || $list[$i]['is_del']) { ?>
+        <button type="button" class="cmt_more" aria-haspopup="dialog" title="더보기" data-id="<?php echo $comment_id ?>"<?php if ($list[$i]['is_edit']) { ?> data-edit="<?php echo $c_edit_href ?>"<?php } ?><?php if ($list[$i]['is_del']) { ?> data-del="<?php echo $list[$i]['del_link'] ?>"<?php } ?>><i class="fa fa-ellipsis-h" aria-hidden="true"></i><span class="sound_only"><?php echo get_text($list[$i]['wr_name']) ?>님의 <?php echo $is_cmt_reply ? '답글' : '댓글' ?> 더보기</span></button>
+        <?php } ?>
         <?php } ?>
 
         <span id="edit_<?php echo $comment_id ?>" class="bo_vc_w"></span><!-- 수정 -->
@@ -88,7 +87,41 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
     <?php if ($i == 0) { //댓글이 없다면 ?><p id="bo_vc_empty">등록된 댓글이 없습니다.</p><?php } ?>
 
 </section>
+
+<!-- 댓글의 ⋯ 단추를 누르면 뜨는 수정·삭제 창. 모든 댓글이 함께 쓴다. -->
+<dialog id="cmt_menu" aria-label="댓글 관리">
+    <a href="#" class="cmt_menu_edit">수정</a>
+    <a href="#" class="cmt_menu_del">삭제</a>
+    <button type="button" class="cmt_menu_close">닫기</button>
+</dialog>
 <script>
+$(function() {
+    var menu = document.getElementById("cmt_menu"), id;
+
+    $("#bo_vc").on("click", ".cmt_more", function() {
+        var edit = this.getAttribute("data-edit"), del = this.getAttribute("data-del");
+
+        id = this.getAttribute("data-id");
+        $(".cmt_menu_edit", menu).attr("href", edit || "#").toggle(!!edit);
+        $(".cmt_menu_del", menu).attr("href", del || "#").toggle(!!del);
+        menu.showModal();
+    });
+    $(menu).on("click", function(e) {
+        if (e.target === menu || $(e.target).is(".cmt_menu_close")) // 창 바깥이나 닫기
+            menu.close();
+    });
+    $(".cmt_menu_edit", menu).on("click", function(e) {
+        e.preventDefault();
+        menu.close();
+        comment_box(id, "cu");
+        document.getElementById("wr_content").focus();
+    });
+    $(".cmt_menu_del", menu).on("click", function(e) {
+        if (!confirm("이 댓글을 삭제하시겠습니까?"))
+            e.preventDefault();
+    });
+});
+
 // @닉네임을 누르면 그 댓글로 가서 잠깐 표시한다. 주소는 바꾸지 않는다(#c_번호가 남으면 쓰던 댓글을 되살리지 않는다).
 $("#bo_vc").on("click", "a.cmt_to", function(e) {
     var $to = $($(this).attr("href"));
@@ -349,11 +382,6 @@ function comment_box(comment_id, work)
             content.setSelectionRange(content.value.length, content.value.length);
         }
     }
-}
-
-function comment_delete()
-{
-    return confirm("이 댓글을 삭제하시겠습니까?");
 }
 
 comment_box('', 'c'); // 댓글 입력폼이 보이도록 처리하기위해서 추가 (root님)

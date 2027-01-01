@@ -181,9 +181,16 @@
 #bo_vc article:focus {outline:0}
 #bo_vc article.cmt_on {background:var(--surface-2);box-shadow:0 0 0 8px var(--surface-2)}
 .cmt_contents .fa-lock {margin-right:4px;color:var(--text-3)}
-.cmt_act {display:flex;gap:4px}
-.cmt_act a {display:block;padding:4px 6px;color:var(--text-3);font-size:14px}
-.cmt_act a:hover {color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.cmt_reply_btn {display:inline-block;margin-left:-6px;padding:4px 6px;color:var(--link);font-size:14px}
+.cmt_reply_btn:hover {text-decoration:underline;text-underline-offset:3px}
+.cmt_more {align-self:start;width:36px;height:32px;margin:-6px 0;border:0;border-radius:6px;background:none;color:var(--text-3);font-size:16px}
+.cmt_more:hover {background:var(--surface-2);color:var(--text)}
+#cmt_menu {width:min(300px, calc(100% - 32px));margin:auto;padding:8px;border:0;border-radius:12px;background:var(--surface);color:var(--text)}
+#cmt_menu::backdrop {background:rgba(0,0,0,.45)}
+#cmt_menu a, #cmt_menu button {display:block;width:100%;height:48px;border:0;border-radius:8px;background:none;color:var(--text);font-size:16px;line-height:48px;text-align:center}
+#cmt_menu a:hover, #cmt_menu button:hover {background:var(--surface-2)}
+#cmt_menu .cmt_menu_del {color:var(--danger)}
+#cmt_menu .cmt_menu_close {color:var(--text-3)}
 #bo_vc article > .bo_vc_w {grid-column:1 / -1}
 #bo_vc article > .bo_vc_w:empty {display:none}
 #bo_vc_empty {padding:44px 0;border-bottom:1px solid var(--line);color:var(--text-3);text-align:center}
@@ -191,8 +198,7 @@
 /* 댓글 쓰기: 입력칸과 단추를 한 상자에 담는다 */
 .bo_vc_w {display:block;margin-top:14px}
 #fviewcomment {border:1px solid var(--line);border-radius:4px;background:var(--surface)}
-#fviewcomment:focus-within {border-color:var(--primary)}
-#fviewcomment textarea {display:block;width:100%;height:92px;padding:12px 14px;border:0;background-color:transparent;color:var(--text);font-size:16px;line-height:1.6;box-shadow:none;resize:vertical}
+#fviewcomment textarea {display:block;width:100%;height:92px;padding:12px 14px;border:0;background-color:transparent;color:var(--text);font-size:16px;line-height:1.6;box-shadow:none;outline:0;resize:vertical}
 #char_cnt {display:block;padding:8px 14px 0;color:var(--text-3);font-size:13px;font-weight:400}
 .bo_vc_w_info {display:flex;flex-wrap:wrap;gap:8px;padding:8px}
 .bo_vc_w_info:not(:has(input, fieldset, li)) {display:none}
@@ -362,7 +368,7 @@
     #bo_vc article.cmt_reply {padding-left:14px;padding-right:4px}
     #bo_vc header {grid-column:1;grid-row:1}
     #bo_vc header time {display:inline;margin-left:4px}
-    .cmt_act {grid-column:2;grid-row:1}
+    .cmt_more {grid-column:2;grid-row:1}
     .cmt_contents {grid-column:1 / -1}
     .bo_vc_w_info .frm_input, .bo_vc_w_info .pw_box {width:calc(50% - 4px)}
 
