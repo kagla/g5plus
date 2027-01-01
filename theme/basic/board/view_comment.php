@@ -58,7 +58,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
             </p>
             <div class="cmt_foot">
                 <span class="sound_only">작성일</span>
-                <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($list[$i]['wr_datetime'])) ?>"><?php echo date('Y.m.d. H:i', strtotime($list[$i]['wr_datetime'])) ?></time>
+                <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($list[$i]['wr_datetime'])) ?>"><?php echo date('y.m.d H:i:s', strtotime($list[$i]['wr_datetime'])) ?></time>
                 <?php if ($list[$i]['is_reply']) { ?><a href="<?php echo $c_reply_href; ?>" class="cmt_reply_btn" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답글쓰기</a><?php } ?>
             </div>
         </div>
