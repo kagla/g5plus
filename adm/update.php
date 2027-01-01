@@ -127,6 +127,7 @@ function update_info($pass)
 // 임시 키를 주고 상태를 저장한다. 진행은 adm/update_run.php 가 맡는다.
 function update_open($state)
 {
+    end_theme_preview(); // 교체 뒤 화면 확인을 방문자가 보는 테마로 한다.
     g5_update_new_key($state);
     g5_update_run_save($state);
     @unlink(G5_DATA_PATH . '/update/result.php');

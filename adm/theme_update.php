@@ -36,6 +36,7 @@ if(!in_array($theme, $theme_dir))
 // 테마적용
 $sql = " update {$g5['config_table']} set cf_theme = '$theme' ";
 sql_query($sql);
+end_theme_preview(); // 적용한 테마가 바로 보이게 미리보기를 끝낸다.
 
 run_event('adm_theme_update', $theme, '');
 

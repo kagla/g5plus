@@ -41,12 +41,10 @@ $default = sql_fetch(" select * from {$g5['g5_shop_default_table']} ");
 include_once(G5_LIB_PATH.'/shop.easypay.lib.php');
 $default = shop_easypay_normalize($default);
 
-if(!defined('_THEME_PREVIEW_')) {
-    // 테마 경로 설정
-    if(defined('G5_THEME_PATH')) {
-        define('G5_THEME_SHOP_PATH',   G5_THEME_PATH.'/'.G5_SHOP_DIR);
-        define('G5_THEME_SHOP_URL',    G5_THEME_URL.'/'.G5_SHOP_DIR);
-    }
+// 테마 경로 설정
+if(defined('G5_THEME_PATH')) {
+    define('G5_THEME_SHOP_PATH',   G5_THEME_PATH.'/'.G5_SHOP_DIR);
+    define('G5_THEME_SHOP_URL',    G5_THEME_URL.'/'.G5_SHOP_DIR);
 }
 
 if( !isset($g5['g5_shop_post_log_table']) || !$g5['g5_shop_post_log_table'] ){

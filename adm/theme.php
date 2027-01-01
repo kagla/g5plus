@@ -27,6 +27,13 @@ include_once('./admin.head.php');
 
 </div>
 
+<?php if($theme_preview = get_theme_preview()) { ?>
+<div id="theme_preview_on" class="local_desc" data-theme="<?php echo get_text($theme_preview['theme']); ?>">
+    <strong><?php echo get_text($theme_preview['name']); ?></strong> 테마를 미리보는 중입니다. 사이트 화면이 이 브라우저에서만 이 테마로 보입니다.
+    <a href="./theme_preview.php?end=1" class="btn btn_03">미리보기 끝내기</a>
+</div>
+<?php } ?>
+
 <?php if($total_count > 0) { ?>
 <ul id="theme_list">
     <?php
@@ -56,7 +63,7 @@ include_once('./admin.head.php');
             </div>
         </div>
         <?php echo $btn_active; ?>
-        <a href="./theme_preview.php?theme=<?php echo $theme[$i]; ?>" class="theme_pr" target="theme_preview">미리보기</a>
+        <a href="./theme_preview.php?theme=<?php echo rawurlencode($theme[$i]); ?>" class="theme_pr" target="theme_preview">미리보기</a>
         <button type="button" class="tmli_dt theme_preview" data-theme="<?php echo $theme[$i]; ?>">상세보기</button>
     </li>
     <?php

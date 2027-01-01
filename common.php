@@ -779,16 +779,23 @@ if (isset($member['mb_id']) && $member['mb_id']) {
 }
 
 // 테마경로
-if(defined('_THEME_PREVIEW_') && _THEME_PREVIEW_ === true)
-    $config['cf_theme'] = isset($_GET['theme']) && is_string($_GET['theme']) && preg_match('/^[\w\-]+$/', $_GET['theme']) ? $_GET['theme'] : '';
-
 // 사용자 화면은 모두 테마에 있으므로 테마가 없거나 잘못 지정되면 기본 테마를 쓴다.
 $config['cf_theme'] = isset($config['cf_theme']) ? trim($config['cf_theme']) : '';
 if($config['cf_theme'] === '' || !is_dir(G5_PATH.'/'.G5_THEME_DIR.'/'.$config['cf_theme']))
     $config['cf_theme'] = G5_DEFAULT_THEME;
 
-define('G5_THEME_PATH',        G5_PATH.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
-define('G5_THEME_URL',         G5_URL.'/'.G5_THEME_DIR.'/'.$config['cf_theme']);
+// 최고관리자가 테마 미리보기를 켜 두었으면 그 관리자에게만 고른 테마로 보여 준다.
+// 저장된 설정을 쓰는 곳이 있으므로 $config['cf_theme'] 은 바꾸지 않는다.
+$theme_preview = array();
+if($is_admin === 'super') {
+    include_once(G5_LIB_PATH.'/theme_preview.lib.php');
+    if(!defined('G5_IS_ADMIN') && ($theme_preview = get_theme_preview()))
+        open_theme_preview($theme_preview);
+}
+
+define('G5_THEME_PATH',        G5_PATH.'/'.G5_THEME_DIR.'/'.($theme_preview ? $theme_preview['theme'] : $config['cf_theme']));
+define('G5_THEME_URL',         G5_URL.'/'.G5_THEME_DIR.'/'.($theme_preview ? $theme_preview['theme'] : $config['cf_theme']));
+unset($theme_preview);
 define('G5_THEME_LIB_PATH',    G5_THEME_PATH.'/'.G5_LIB_DIR);
 define('G5_THEME_CSS_URL',     G5_THEME_URL.'/'.G5_CSS_DIR);
 define('G5_THEME_IMG_URL',     G5_THEME_URL.'/'.G5_IMG_DIR);

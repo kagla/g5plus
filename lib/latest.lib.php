@@ -18,7 +18,8 @@ function latest($form='', $bo_table='', $rows=10, $subject_len=40, $cache_time=1
     // 본문/이미지를 출력하는 화면과 캐시 적중에도 같은 권한을 적용한다.
     $board = get_board_db($bo_table, true);
     if (!$board || !g5_board_visible($board, true)) return '';
-    $use_cache = G5_USE_CACHE && g5_board_public($board);
+    // 미리보기 테마의 주소가 방문자용 캐시에 섞이지 않게 미리보기에서는 캐시를 쓰지 않는다.
+    $use_cache = G5_USE_CACHE && !defined('G5_THEME_PREVIEW') && g5_board_public($board);
     $caches = false;
 
     if($use_cache) {

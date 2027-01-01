@@ -91,4 +91,14 @@ $(function() {
             }
         });
     });
+
+    // 미리보기 띠의 [테마 적용]으로 왔으면 그 테마의 적용 단추를 누른 것과 같게 한다.
+    if (location.hash === "#preview_apply") {
+        var preview = $("#theme_preview_on").data("theme");
+
+        history.replaceState(null, "", location.pathname);
+        $(".theme_active").filter(function() {
+            return $(this).data("theme") === preview;
+        }).trigger("click");
+    }
 });
