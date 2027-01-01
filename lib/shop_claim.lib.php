@@ -740,30 +740,46 @@ function shop_claim_save_photos($field)
     $saved = array();
     if (empty($_FILES[$field]['name']) || !is_array($_FILES[$field]['name'])) return $saved;
 
+    // 모두 올릴 수 있는 사진인지 먼저 보고, 그 뒤에 저장한다.
+    $ready = array();
     $types = array(IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif');
     if (defined('IMAGETYPE_WEBP')) $types[IMAGETYPE_WEBP] = 'webp';
     foreach ($_FILES[$field]['name'] as $i => $name) {
         $error = $_FILES[$field]['error'][$i];
         if ($error === UPLOAD_ERR_NO_FILE) continue;
-        if (count($saved) >= 3) break;
+        if (count($ready) >= 3) break;
         if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) throw new ShopClaimStop('사진이 너무 큽니다. 크기를 줄여 다시 올려 주십시오.');
         $tmp = $_FILES[$field]['tmp_name'][$i];
         $size = $error === UPLOAD_ERR_OK && is_uploaded_file($tmp) ? @getimagesize($tmp) : false;
         if (!$size || !isset($types[$size[2]])) throw new ShopClaimStop('사진은 JPG, PNG, GIF, WEBP 파일만 올릴 수 있습니다.');
-        $dir = 'claim/'.date('ym', G5_SERVER_TIME);
-        foreach (array('claim', $dir) as $path) {
-            if (!is_dir(G5_DATA_PATH.'/'.$path)) {
-                @mkdir(G5_DATA_PATH.'/'.$path, G5_DIR_PERMISSION);
-                @chmod(G5_DATA_PATH.'/'.$path, G5_DIR_PERMISSION);
-            }
-            if (!is_file(G5_DATA_PATH.'/'.$path.'/index.php')) @file_put_contents(G5_DATA_PATH.'/'.$path.'/index.php', '');
+        $ready[] = array($tmp, $types[$size[2]]);
+    }
+    if (!$ready) return $saved;
+
+    $dir = 'claim/'.date('ym', G5_SERVER_TIME);
+    foreach (array('claim', $dir) as $path) {
+        if (!is_dir(G5_DATA_PATH.'/'.$path)) {
+            @mkdir(G5_DATA_PATH.'/'.$path, G5_DIR_PERMISSION);
+            @chmod(G5_DATA_PATH.'/'.$path, G5_DIR_PERMISSION);
         }
-        $file = $dir.'/'.bin2hex(random_bytes(16)).'.'.$types[$size[2]];
-        if (!move_uploaded_file($tmp, G5_DATA_PATH.'/'.$file)) throw new ShopClaimStop('사진을 저장하지 못했습니다.');
+        if (!is_file(G5_DATA_PATH.'/'.$path.'/index.php')) @file_put_contents(G5_DATA_PATH.'/'.$path.'/index.php', '');
+    }
+    foreach ($ready as $photo) {
+        $file = $dir.'/'.bin2hex(random_bytes(16)).'.'.$photo[1];
+        if (!@move_uploaded_file($photo[0], G5_DATA_PATH.'/'.$file)) {
+            shop_claim_delete_photos($saved); // 부른 쪽은 아직 파일 이름을 모르므로 여기에서 지운다.
+            throw new ShopClaimStop('사진을 저장하지 못했습니다.');
+        }
         @chmod(G5_DATA_PATH.'/'.$file, G5_FILE_PERMISSION);
         $saved[] = $file;
     }
     return $saved;
+}
+
+// 신청을 저장하지 못했을 때 이번에 올린 사진만 지운다.
+function shop_claim_delete_photos($files)
+{
+    foreach ($files as $file) @unlink(G5_DATA_PATH.'/'.$file);
 }
 
 // 주문 상세를 볼 수 있는 고객인지 확인하고 주문을 돌려준다. (shop/orderinquiryview.php 와 같은 기준)

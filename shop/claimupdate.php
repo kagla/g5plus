@@ -91,6 +91,7 @@ try {
             'cm_ip' => $_SERVER['REMOTE_ADDR'], 'cm_time' => G5_TIME_YMDHIS,
         );
         if (!sql_query(" insert into {$g5['g5_shop_claim_table']} set ".shop_claim_cart_set($values), false)) throw new ShopClaimStop('신청을 저장하지 못했습니다. 잠시 뒤 다시 해 주십시오.');
+        $photos = array(); // 이제 저장한 신청의 사진이므로 지우지 않는다.
         run_event('shop_claim_requested', sql_insert_id(), $od);
         goto_url($view_url.'#claim');
     }
@@ -112,7 +113,7 @@ try {
         throw new ShopClaimStop('올바른 방법으로 이용해 주십시오.');
     }
 } catch (ShopClaimStop $e) {
-    foreach ($photos as $file) @unlink(G5_DATA_PATH.'/'.$file);
+    shop_claim_delete_photos($photos);
     alert($e->getMessage(), $act === 'request' ? '' : $view_url);
 }
 
