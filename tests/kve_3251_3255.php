@@ -225,8 +225,9 @@ check(strpos($se, "include_once(G5_LIB_PATH.'/editor_upload.lib.php')") !== fals
 $uh = src('plugin/editor/smarteditor2/photo_uploader/popup/php/UploadHandler.php');
 check(strpos($uh, 'g5_editor_upload_reserve(') !== false && strpos($uh, 'g5_editor_upload_reserve(') < strpos($uh, 'move_uploaded_file($uploaded_file, $file_path)')
     && strpos($uh, 'g5_editor_upload_release($limit_reservation)') !== false, '3251 SmartEditor2: 저장 전 예약, 실패 시 되돌림');
-$ch = src('plugin/editor/cheditor5/imageUpload/upload.php');
-check(strpos($ch, 'g5_editor_upload_access_error()') !== false && strpos($ch, 'g5_editor_upload_reserve(') < strpos($ch, 'move_uploaded_file($tempfile, $savefile)')
-    && substr_count($ch, 'g5_editor_upload_release($upload_limit_reservation)') === 3, '3251 CHEditor5: 비회원 거부, 저장 전 예약, 실패 시 되돌림');
+$ck = src('plugin/editor/ckeditor4/upload.php');
+check(strpos($ck, 'g5_editor_upload_access_error()') !== false && strpos($ck, 'g5_editor_upload_size_error($bytes)') !== false
+    && strpos($ck, 'g5_editor_upload_reserve(') !== false && strpos($ck, 'g5_editor_upload_reserve(') < strpos($ck, "move_uploaded_file(\$file['tmp_name'], \$path)")
+    && strpos($ck, 'g5_editor_upload_release($reservation)') !== false, '3251 CKEditor4: 비회원 거부, 파일당 크기, 저장 전 예약, 실패 시 되돌림');
 
 echo 'TOTAL '.$checks."\n";

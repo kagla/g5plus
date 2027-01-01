@@ -22,7 +22,7 @@ function get_config($is_cache=false){
     }
 
     $sql = " select * from {$g5['config_table']} ";
-    $row = g5_fix_page_rows(g5_remove_unsupported_cert_config(sql_fetch($sql)), array('cf_page_rows', 'cf_new_rows'));
+    $row = g5_fix_page_rows(g5_fix_missing_editor(g5_remove_unsupported_cert_config(sql_fetch($sql))), array('cf_page_rows', 'cf_new_rows'));
 
     // 새 설정은 g5_config 에 필드를 늘리지 않고 g5_config_extra 에 한 줄씩 넣는다. 이름이 같으면 g5_config 의 값을 쓴다.
     $extra = get_config_extra();
@@ -31,6 +31,16 @@ function get_config($is_cache=false){
     $cache = run_replace('get_config', $row);
 
     return $cache;
+}
+
+// 고른 에디터가 없으면(업데이트로 빠진 cheditor5 등) ckeditor4 를 쓰고, 그것도 없으면 에디터 없이 쓴다.
+function g5_fix_missing_editor($config)
+{
+    if (!empty($config['cf_editor']) && !is_file(G5_EDITOR_PATH."/{$config['cf_editor']}/editor.lib.php")) {
+        $config['cf_editor'] = is_file(G5_EDITOR_PATH.'/ckeditor4/editor.lib.php') ? 'ckeditor4' : '';
+    }
+
+    return $config;
 }
 
 // g5_config_extra 에 저장한 설정을 이름 => 값 으로 읽는다. DB업그레이드 전이라 테이블이 없으면 false 를 돌려준다.

@@ -54,8 +54,6 @@ var write_draft = (function($) {
             return oEditors.getById[id].getIR();
         if (typeof CKEDITOR != "undefined" && CKEDITOR.instances[id] && CKEDITOR.instances[id].status == "ready")
             return CKEDITOR.instances[id].getData();
-        if (window["ed_" + id] && window["ed_" + id].outputBodyHTML)
-            return window["ed_" + id].outputBodyHTML();
 
         return null;
     }

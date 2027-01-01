@@ -1,7 +1,7 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
-// 에디터(SmartEditor2·CHEditor5·CKEditor4) 이미지 업로드 제한 설정 (KVE-2026-3251)
+// 에디터(SmartEditor2·CKEditor4) 이미지 업로드 제한 설정 (KVE-2026-3251)
 // 값을 바꾸려면 이 파일을 고치거나, 이 파일보다 먼저 읽히는 설정(config.php 등)에서 같은 상수를 정의한다.
 
 // 비회원의 에디터 이미지 업로드 허용 여부. 기본값은 허용하지 않음(false).

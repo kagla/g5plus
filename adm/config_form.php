@@ -10,7 +10,7 @@ if ($is_admin != 'super') {
 
 // https://github.com/gnuboard/gnuboard5/issues/296 이슈처리
 $sql = " select * from {$g5['config_table']} limit 1";
-$config = g5_remove_unsupported_cert_config(sql_fetch($sql));
+$config = g5_fix_missing_editor(g5_remove_unsupported_cert_config(sql_fetch($sql)));
 // 새 설정은 g5_config_extra 에 있다. DB업그레이드 전이라 테이블이 없으면 false 이다.
 $config_extra = get_config_extra();
 if ($config_extra) $config += $config_extra;

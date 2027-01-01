@@ -43,7 +43,6 @@
 
 | 프로그램 | 위치 | 제공한 곳 |
 |---|---|---|
-| CHEditor 5 | `plugin/editor/cheditor5/` | CHSOFT |
 | KCAPTCHA | `plugin/kcaptcha/` | Kruglov Sergei (저작권 표시를 남겨야 함) |
 | HybridAuth | `plugin/social/Hybrid/` | HybridAuth |
 | Remodal | `js/remodal/` | 제작자의 배포 조건 |

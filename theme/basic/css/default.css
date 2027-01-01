@@ -566,13 +566,6 @@ box-shadow:0 1px 10px rgba(0,0,0,.1)}
 
 .pg_current {display:inline-block;background:var(--ink);border:1px solid var(--ink);color:var(--on-ink);font-weight:bold;height:30px;line-height:30px;padding:0 10px;min-width:30px;border-radius:3px}
 
-/* cheditor 이슈 */
-.cheditor-popup-window *, .cheditor-popup-window :after, .cheditor-popup-window :before {
--webkit-box-sizing:content-box;
--moz-box-sizing:content-box;
-box-sizing:content-box;
-}
-
 /* 다크모드에서 글쓴이가 직접 지정한 색 때문에 글자가 묻히는 것을 막는다. (js/color_mode.js 가 표시한다) */
 html[data-color="dark"] .is_dark_text {color:inherit !important}
 html[data-color="dark"] .is_light_bg {color:#16191d}

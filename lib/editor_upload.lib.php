@@ -1,7 +1,7 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 
-// 에디터(SmartEditor2·CHEditor5·CKEditor4) 이미지 업로드 제한 (KVE-2026-3251)
+// 에디터(SmartEditor2·CKEditor4) 이미지 업로드 제한 (KVE-2026-3251)
 // - 비회원 업로드 허용 여부, 파일당 최대 크기
 // - 세션·회원(비회원은 세션·IP) 단위로 일정 시간 동안의 업로드 파일 수와 누적 바이트
 // 설정값은 extend/editor_upload.extend.php에서 바꾼다. 아래는 그 파일이 없을 때의 기본값이다.

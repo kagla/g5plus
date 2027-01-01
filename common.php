@@ -750,7 +750,7 @@ if ($bo_table) {
     }
 
     // 게시판에서 사용하는 에디터를 설정
-    if (isset($board['bo_select_editor']) && $board['bo_select_editor']) {
+    if (isset($board['bo_select_editor']) && $board['bo_select_editor'] && is_file(G5_EDITOR_PATH."/{$board['bo_select_editor']}/editor.lib.php")) {
         $config['cf_editor'] = $board['bo_select_editor'];
     }
 }
