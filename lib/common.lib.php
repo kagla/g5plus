@@ -720,7 +720,7 @@ function search_font($stx, $str)
     if (!trim($stx) && $stx !== '0') return $str;
 
     // 검색어 전체를 공란으로 나눈다
-    $s = explode(' ', $stx);
+    $s = explode(' ', stripslashes($stx));
 
     // "/(검색1|검색2)/i" 와 같은 패턴을 만듬
     $pattern = '';
@@ -996,6 +996,7 @@ function get_sql_search($search_ca_name, $search_field, $search_text, $search_op
         // 검색어
         $search_str = trim($s[$i]);
         if ($search_str == "") continue;
+        $search_str = sql_real_escape_string($search_str);
 
         // 인기검색어 (허용한 컬럼 검색만 기록한다)
         if ($is_allowed_search) insert_popular($field, $search_str);
@@ -1019,12 +1020,12 @@ function get_sql_search($search_ca_name, $search_field, $search_text, $search_op
             switch ($field[$k]) {
                 case "mb_id" :
                 case "wr_name" :
-                    $str .= " $field[$k] = '$s[$i]' ";
+                    $str .= " $field[$k] = '$search_str' ";
                     break;
                 case "wr_hit" :
                 case "wr_good" :
                 case "wr_nogood" :
-                    $str .= " $field[$k] >= '$s[$i]' ";
+                    $str .= " $field[$k] >= '$search_str' ";
                     break;
                 // 번호는 해당 검색어에 -1 을 곱함
                 case "wr_num" :
@@ -1248,7 +1249,7 @@ function subject_sort_link($col, $query_string='', $flag='asc')
     $arr_query[] = 'page='.$page;
     $qstr = implode("&amp;", $arr_query);
 
-    parse_str(html_entity_decode($qstr), $qstr_array);
+    parse_str(html_entity_decode($qstr, ENT_QUOTES), $qstr_array);
     $url = short_url_clean(get_params_merge_url($qstr_array));
 
     return '<a href="'.$url.'">';
@@ -4463,6 +4464,13 @@ function get_search_string($stx)
     return $stx;
 }
 
+// 작은따옴표를 남긴 검색어 원문. O'Reilly 같은 말을 찾는 화면에서만 쓴다.
+// 돌려주는 값은 이스케이프하지 않은 글자이므로 SQL에 넣을 때 반드시 sql_real_escape_string()을 거친다.
+function get_search_text($stx)
+{
+    return implode("'", array_map('get_search_string', explode("'", stripslashes((string) $stx))));
+}
+
 // XSS 관련 태그 제거
 function clean_xss_tags($str, $check_entities=0, $is_remove_tags=0, $cur_str_len=0, $is_trim_both=1)
 {
@@ -4994,7 +5002,7 @@ function clean_query_string($query, $amp=true)
                     $q[$key] = $val;
                     break;
                 case 'stx':
-                    $val = get_search_string($val);
+                    $val = get_search_text($val);
                     $q[$key] = $val;
                     break;
                 case 'sst':

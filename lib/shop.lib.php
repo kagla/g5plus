@@ -3444,7 +3444,7 @@ function get_search_shop_items($stx, $sfl, $limit=4)
         'wr_content' => array("concat(a.it_explan2,' ',a.it_basic)", '&amp;qexplan=1&amp;qbasic=1')
     );
     $result = array('count' => 0, 'list' => array(), 'href' => '');
-    $q = utf8_strcut(get_search_string(trim((string) $stx)), 30, '');
+    $q = utf8_strcut(get_search_text(trim((string) $stx)), 30, '');
 
     if (!isset($ranges[$sfl]) || trim($q) === '') return $result;
 

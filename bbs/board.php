@@ -18,6 +18,9 @@ if (!$bo_table) {
 
 $g5['board_title'] = $board['bo_subject'];
 
+// 제목에 작은따옴표가 있는 글도 찾도록 원문을 쓴다. 다른 요청값처럼 이스케이프한 상태로 둔다.
+$stx = addslashes($g5_search_text);
+
 // wr_id 값이 있으면 글읽기
 if ((isset($wr_id) && $wr_id) || (isset($wr_seo_title) && $wr_seo_title)) {
     // 글이 없을 경우 해당 게시판 목록으로 이동

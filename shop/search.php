@@ -22,7 +22,7 @@ if (isset($_GET['qname']) || isset($_GET['qexplan']) || isset($_GET['qid']) || i
 foreach (array('qname', 'qexplan', 'qid', 'qbasic', 'qcaid', 'qfrom', 'qto', 'qsort', 'qorder') as $key) {
     if (isset($_GET[$key]) && !is_string($_GET[$key])) unset($_GET[$key]);
 }
-$q       = utf8_strcut(get_search_string(isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : ''), 30, "");
+$q       = utf8_strcut(get_search_text(isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : ''), 30, "");
 $qname   = isset($_GET['qname']) ? trim(clean_xss_tags($_GET['qname'])) : '';
 $qexplan = isset($_GET['qexplan']) ? trim(clean_xss_tags($_GET['qexplan'])) : '';
 $qid     = isset($_GET['qid']) ? trim(clean_xss_tags($_GET['qid'])) : '';
@@ -75,6 +75,7 @@ if ($q) {
     for ($i=0; $i<$arr_cnt; $i++) {
         $word = trim($arr[$i]);
         if (!$word) continue;
+        $word = sql_real_escape_string($word);
 
         $concat = array();
         if ($search_all || $qname)

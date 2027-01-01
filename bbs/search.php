@@ -3,7 +3,9 @@ include_once('./_common.php');
 
 $g5['title'] = '통합 검색 결과';
 // 위쪽 검색 칸에 찾은 말을 남긴다.
-$g5['search_word'] = is_string($stx) ? get_text(get_search_string(strip_tags($stx))) : '';
+// 작은따옴표가 든 말도 찾는다. 아래에서 $stx 는 이스케이프하지 않은 글자이므로 SQL에는 이스케이프한 값만 넣는다.
+$stx = trim(strip_tags($g5_search_text));
+$g5['search_word'] = get_text($stx);
 include_once('./_head.php');
 
 $search_table = Array();
@@ -13,11 +15,7 @@ $text_stx = "";
 $srows = 0;
 $shop_items = array('count' => 0, 'list' => array(), 'href' => '');
 
-$stx = strip_tags($stx);
-//$stx = preg_replace('/[[:punct:]]/u', '', $stx); // 특수문자 제거
-$stx = get_search_string($stx); // 특수문자 제거
 if ($stx) {
-    $stx = preg_replace('/\//', '\/', trim($stx));
     $sop = strtolower($sop);
     if (!$sop || !($sop == 'and' || $sop == 'or')) $sop = 'and'; // 연산자 and , or
     $srows = isset($_GET['srows']) ? (int)preg_replace('#[^0-9]#', '', $_GET['srows']) : 10;
@@ -69,7 +67,7 @@ if ($stx) {
         $stx = implode(' ', $s);
     }
 
-    $text_stx = get_text(stripslashes($stx));
+    $text_stx = get_text($stx);
     
     $search_query = 'sfl='.urlencode($sfl).'&amp;stx='.urlencode($stx).'&amp;sop='.$sop;
 
@@ -85,7 +83,7 @@ if ($stx) {
     for ($i=0; $i<$s_cnt; $i++) {
         if (trim($s[$i]) == '') continue;
 
-        $search_str = $s[$i];
+        $search_str = sql_real_escape_string($s[$i]);
 
         // 인기검색어
         insert_popular($field, $search_str);
@@ -100,7 +98,7 @@ if ($stx) {
             switch ($field[$k]) {
                 case 'mb_id' :
                 case 'wr_name' :
-                    $str .= "$field[$k] = '$s[$i]'";
+                    $str .= "$field[$k] = '$search_str'";
                     break;
                 case 'wr_subject' :
                 case 'wr_content' :

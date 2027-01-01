@@ -515,10 +515,13 @@ if (isset($_REQUEST['sfl']))  {
 
 if (isset($_REQUEST['stx']))  { // search text (검색어)
     $stx = get_search_string(trim($_REQUEST['stx']));
-    if ($stx || $stx === '0')
-        $qstr .= '&amp;stx=' . urlencode(cut_str($stx, 20, ''));
+    // $stx 는 SQL에 바로 넣는 화면이 많아 작은따옴표까지 뺀다. 원문이 필요한 게시판·통합 검색은 $g5_search_text 를 쓴다.
+    $g5_search_text = get_search_text(trim($_REQUEST['stx']));
+    if ($g5_search_text || $g5_search_text === '0')
+        $qstr .= '&amp;stx=' . urlencode(cut_str($g5_search_text, 20, ''));
 } else {
     $stx = '';
+    $g5_search_text = '';
 }
 
 if (isset($_REQUEST['sst']))  {

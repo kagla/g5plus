@@ -313,5 +313,5 @@ if ($board['bo_use_rss_view']) {
     $rss_href = G5_BBS_URL.'/rss.php?bo_table='.$bo_table;
 }
 
-$stx = get_text(stripslashes($stx));
+$stx = str_replace("'", '&#039;', get_text(stripslashes($stx)));
 include_once(get_theme_board_list($board['bo_skin']));
