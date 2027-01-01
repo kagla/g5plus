@@ -34,7 +34,11 @@ function curl_setopt_array($ch,$opts) { $GLOBALS['http'] = json_decode($opts[CUR
 function curl_exec($ch) { $GLOBALS['calls']++; return json_encode(array('res_cd'=>'0000','res_msg'=>'정상','tno'=>'25536002322422','amount'=>'1004','pay_method'=>'PACA','card_name'=>'국민카드','app_time'=>'20261029120000','app_no'=>'12345678')); }
 function curl_getinfo($ch,$n) { return 200; }
 function curl_close($ch) {}
-function get_session($key) { return '202610290001'; }
+require_once $root.'/lib/shop_order_sheet.lib.php';
+function get_session($key) {
+    if ($key === 'ss_order_sheet' || $key === 'ss_direct') return '';
+    return '202610290001';
+}
 function shop_order_access_load($id,$pg) { return empty($GLOBALS['pp']) ? array() : array('pp_id'=>$id); }
 function shop_order_access_fail() { throw new Exception('access denied'); }
 function shop_order_state_begin($id,$key,$amount) { return array('status'=>$GLOBALS['status'],'response_json'=>$GLOBALS['snapshot']); }

@@ -17,9 +17,16 @@ function check_auth_session_token($value) {
     $token_checks++;
     return $token_ok;
 }
+function get_session($key) { return $_SESSION[$key] ?? ''; }
+function get_token_encryption_key($value) { return 'fixture-'.$value; }
+$common = file_get_contents(dirname(__DIR__).'/lib/common.lib.php');
+foreach (array('check_session_password_key','reset_session_password_key') as $name) {
+    if (!preg_match('/^function '.$name.'\(.*?^\}/ms', $common, $match)) throw new Exception($name);
+    eval($match[0]);
+}
 function insert_point() { throw new Exception('회원 조회 실패 후 포인트 지급'); }
 function sql_query() { throw new Exception('회원 조회 실패 후 SQL 갱신'); }
-$valid = array('mb_id'=>'member','mb_intercept_date'=>'','mb_leave_date'=>'',
+$valid = array('mb_id'=>'member','mb_password'=>'fixture','mb_intercept_date'=>'','mb_leave_date'=>'',
     'mb_datetime'=>'2026-01-01 00:00:00','mb_today_login'=>G5_TIME_YMDHIS);
 $cases = array(
     array(null, true, false), array(array(), true, false),
@@ -34,6 +41,7 @@ foreach ($cases as $case) {
     eval($code);
     if ((bool)$_SESSION['ss_mb_id'] !== $logged_in
         || (bool)$_SESSION['ss_mb_token_key'] !== $logged_in
+        || (bool)get_session('ss_mb_password_key') !== $logged_in
         || $_SESSION['ss_cart_id'] !== 'cart') throw new Exception('로그인 세션 상태 불일치');
     if (empty($fixture['mb_id']) && $token_checks) throw new Exception('없는 회원의 토큰 검사');
 }

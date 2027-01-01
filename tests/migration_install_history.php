@@ -61,7 +61,10 @@ try {
             expect_history((bool)$db->query($query), '기본 스키마: ' . $db->error);
         }
         if ($shop) foreach (install_load_sql_file(G5_PATH . '/install/gnuboard5shop.sql', 'g5_shop_', G5_SHOP_TABLE_PREFIX) as $query) {
-            expect_history((bool)$db->query($query), '쇼핑몰 스키마: ' . $db->error);
+            if ($db->query($query)) continue;
+            // 설치기와 동일하게 인덱스 길이 제한에 해당하는 경우만 짧은 색인으로 재시도한다.
+            $short = install_short_index_sql($query, $db->errno);
+            expect_history($short !== '' && $db->query($short), '쇼핑몰 스키마: ' . $db->error);
         }
         $queries = array();
         expect_history(install_record_migrations(G5_TABLE_PREFIX) === '', '신규 설치 이력 등록');

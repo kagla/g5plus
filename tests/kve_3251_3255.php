@@ -29,7 +29,10 @@ function rrmdir($dir) {
 function php_bin() { return defined('PHP_BINARY') && PHP_BINARY ? PHP_BINARY : 'php'; }
 $tmp = sys_get_temp_dir().'/kve3251_'.bin2hex(random_bytes(4));
 mkdir($tmp, 0700);
-register_shutdown_function('rrmdir', $tmp);
+register_shutdown_function(function () use ($tmp) {
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    rrmdir($tmp);
+});
 
 // ---------- KVE-2026-3254 CSV ----------
 eval(func_src('lib/common.lib.php', 'csv_safe_cell', '    '));

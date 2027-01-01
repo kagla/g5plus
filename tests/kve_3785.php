@@ -42,9 +42,11 @@ class C_PP_CLI_T {
     function mf_get_res_data($n) { return ""; }
 }
 }');
-file_put_contents($dir.'/lib/shop_pg_approval.lib.php', '<?php
-function shop_pg_approval_card_fields($pg) { return array(); }
-function shop_pg_approval_log($pg, $od, $tno, $amount, $res, $card) { $GLOBALS["approval_log"][] = $tno; }');
+copy($root.'/lib/shop_pg_approval.lib.php', $dir.'/lib/shop_pg_approval.lib.php');
+define('G5_SHOP_TABLE_PREFIX', 'fixture_');
+define('G5_TIME_YMDHIS', date('Y-m-d H:i:s'));
+function sql_escape_string($value) { return addslashes($value); }
+function sql_query($sql, $error = true) { $GLOBALS['approval_log'][] = $sql; return true; }
 
 $default = array('de_kcp_payment_api' => 'legacy');
 $_SERVER['REQUEST_METHOD'] = 'POST';

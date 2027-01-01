@@ -26,7 +26,9 @@ async function main() {
             alert: message => { throw new Error(message); },
         });
         vm.runInContext(sdk + '\nfunction select(f, settle_method) {\n' + selectionCode + '\n}', context);
-        const form = {};
+        vm.runInContext(read('js/shop.order-state.js'), context);
+        const state = '123.' + 'a'.repeat(64);
+        const form = { elements: { g5_order_state: { value: state } } };
         for (const key of ['amountValue', 'method', 'taxFreeAmount', 'orderId', 'orderName', 'customerEmail', 'customerName', 'customerMobilePhone', 'cardflowMode', 'cardeasyPay', 'cardUseCardPoint', 'cardUseAppCardOnly', 'cardUseEscrow', 'escrowProducts']) {
             form[key] = { value: '' };
         }
@@ -39,6 +41,9 @@ async function main() {
             context.select(form, '간편결제');
             await context.launchCrossPlatform(form);
             const direct = requests.at(-1);
+            for (const url of [direct.successUrl, direct.failUrl]) {
+                assert.equal(new URL(url).searchParams.get('g5_order_state'), state);
+            }
             assert.equal(direct.card.easyPay, provider);
             assert.equal(direct.card.flowMode, 'DIRECT');
             assert.equal(direct.amount.value, 10000);

@@ -22,6 +22,8 @@ if (isset($argv[1])) {
     $g5 = array('g5_shop_personalpay_table'=>'personal');
     function get_session($key) {
         global $case;
+        if ($key === 'ss_order_id') return '202609300001';
+        if ($key === 'ss_personalpay_id') return '';
         if ($key === 'ss_order_inicis_id') return isset($case['oid']) ? $case['oid'] : '202609300001';
         return !empty($case['no_session']) ? array() : array('202609300001'=>array('pg'=>'inicis'));
     }
@@ -77,6 +79,7 @@ if (isset($argv[1])) {
         exit;
     }
     if (isset($case['callback'])) {
+        require_once $root.'/lib/shop_order_state.lib.php';
         $_REQUEST = array_merge(array('P_STATUS'=>'00', 'P_TID'=>'test', 'P_NOTI'=>'202609300001'), $case['callback']);
         function set_session($key, $value) {}
         function alert($message) { die(json_encode(array('error'=>$message))); }
