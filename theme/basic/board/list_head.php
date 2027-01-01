@@ -12,6 +12,8 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
 <div id="bo_top">
     <h2 id="container_title"><span><a href="<?php echo get_pretty_url($bo_table); ?>"><?php echo $board['bo_subject'] ?></a></span></h2>
 
+    <?php if ($admin_href) { ?><a href="<?php echo $admin_href ?>" id="btn_bo_admin" class="bo_btn line" title="게시판 설정"><i class="fa fa-cog" aria-hidden="true"></i><span class="sound_only">게시판 설정</span></a><?php } ?>
+
     <button type="button" id="btn_bo_sch" class="bo_btn line" aria-expanded="<?php echo $stx !== '' ? 'true' : 'false'; ?>" aria-controls="bo_sch"><i class="fa fa-search" aria-hidden="true"></i><span class="sound_only">게시판 검색 열기</span></button>
 
     <form name="fsearch" id="bo_sch" method="get" role="search"<?php if ($stx !== '') echo ' class="is_open"'; ?>>
