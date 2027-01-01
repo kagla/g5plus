@@ -11,9 +11,15 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 <section id="sit_qa_list">
     <h3>등록된 상품문의</h3>
 
-    <div id="sit_qa_wbtn">
-        <a href="<?php echo $itemqa_form; ?>" class="btn02 itemqa_form">상품문의 쓰기<span class="sound_only">새 창</span></a>
-        <a href="<?php echo $itemqa_list; ?>" id="itemqa_list" class="btn01">더보기</a>
+    <div class="sit_tab_top">
+        <div>
+        <h4>상품문의 <span>(총 <strong><?php echo $total_count; ?></strong> 건)</span></h4>
+        <p>상품에 대해 궁금한 점을 남겨 주세요.</p>
+        </div>
+        <div id="sit_qa_wbtn" class="sit_tab_btn">
+            <a href="<?php echo $itemqa_form; ?>" class="btn02 itemqa_form">상품문의 쓰기<span class="sound_only"> 새 창</span></a>
+            <a href="<?php echo $itemqa_list; ?>" id="itemqa_list" class="btn01">더보기</a>
+        </div>
     </div>
 
     <?php

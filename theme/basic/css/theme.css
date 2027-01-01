@@ -436,13 +436,15 @@ input::file-selector-button {margin-right:8px;height:28px;padding:0 12px;border:
 .sum_section {padding:4px 0 0}
 .sit_order_btn button {height:48px;padding:0;font-size:15px;font-weight:600}
 .sit_order_btn .sit_btn_cart {margin-bottom:8px}
-.sit_use_top {border:0;border-radius:14px;background:var(--surface-2)}
+.sit_tab_top {border-radius:14px;background:var(--surface-2)}
 #sit_use_ol, #sit_qa_ol {border-top:0}
 .sit_use_li_title, .sps_con_btn button.review_detail, .sqa_con_btn button {padding:6px 13px;border:0;border-radius:99px;background:var(--surface-3);font-size:13px}
 .sit_qaa_done, .sit_qaa_yet {height:24px;padding:0 9px;border-radius:99px;font-weight:600;line-height:24px}
 .sit_qa_p, .sqa_con {border-radius:12px;overflow:hidden}
-#sit_use_wbtn a, #sit_qa_wbtn a {line-height:42px;font-size:15px;font-weight:600}
-#sit_use_wbtn .btn02, #sit_qa_wbtn .btn02 {border:0;background:var(--primary);color:var(--on-primary)}
+.sit_tab_btn a {line-height:42px;font-size:15px;font-weight:600}
+.sit_tab_btn .btn02 {border:0;background:var(--primary);color:var(--on-primary)}
+.sit_tab_btn a.btn01 {background:var(--surface)}
+.sit_tab_btn a.btn01:hover {background:var(--btn-hover)}
 .sit_thum img {border-radius:var(--round)}
 
 /* === 쇼핑몰: 후기 모음과 문의 모음 === */

@@ -538,14 +538,15 @@ background:var(--icon-down) no-repeat right 14px center/12px var(--surface)}
 #sit_use h2 {position:absolute;font-size:0;line-height:0;content:""}
 #sit_use h3 {position:absolute;font-size:0;line-height:0;content:""}
 
-.sit_use_top {position:relative;background:var(--surface);border:2px solid var(--line);margin:0 0 15px;padding:15px;min-height:90px;vertical-align:middle}
-.sit_use_top h4 {font-size:1.028em;margin-bottom:10px}
-.sit_use_top h4 span {color:var(--text-3);font-size:0.85em;font-weight:normal}
-.sit_use_top .sit_star {height:20px}
-.sit_use_top .st_bg {background:var(--btn-dark)}
+/* 사용후기와 상품문의 탭의 위쪽: 왼쪽에 제목, 오른쪽에 쓰기 단추 */
+.sit_tab_top {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:90px;margin:0 0 15px;padding:15px 20px}
+.sit_tab_top h4 {font-size:1.028em;margin-bottom:10px}
+.sit_tab_top h4 span {color:var(--text-3);font-size:0.85em;font-weight:normal}
+.sit_tab_top p {color:var(--text-2);font-size:14px;line-height:20px}
+.sit_tab_top .sit_star {height:20px}
+.sit_tab_btn {display:flex;gap:6px}
+.sit_tab_btn a.btn01, .sit_tab_btn a.btn02 {padding:0 20px}
 
-#sit_use_wbtn {position:absolute;top:20px;right:30px}
-#sit_use_wbtn a {padding:0 20px;line-height:45px;font-weight:bold;font-size:1em}
 
 #sit_use_ol {margin:0 0 5px;padding:0;border-top:1px solid var(--line);list-style:none}
 .sit_use_li {position:relative;padding:10px 0;padding-left:110px;min-height:120px;border-bottom:1px solid var(--line)}
@@ -574,7 +575,7 @@ background:var(--icon-down) no-repeat right 14px center/12px var(--surface)}
 #sit_use_write_star li img {width:100px}
 
 /* 상품 상세보기 - 상품문의 */
-#sit_qa {margin:20px 0}
+#sit_qa {margin:0 0 20px}
 #sit_qa h2 {position:absolute;font-size:0;line-height:0;content:""}
 #sit_qa h3 {position:absolute;font-size:0;line-height:0;content:""}
 
@@ -601,8 +602,6 @@ background:var(--icon-down) no-repeat right 14px center/12px var(--surface)}
 .sit_qa_pw {display:none;position:absolute;top:30px;left:175px;padding:10px;width:348px;border:1px solid var(--line-strong);background:var(--surface);text-align:center}
 .sit_qa_pw span {display:block;margin:0 0 5px}
 
-#sit_qa_wbtn {text-align:right;margin:0 0 20px}
-#sit_qa_wbtn a {padding:0 20px;line-height:45px;font-weight:bold;font-size:1em}
 
 #sit_qa_write #iq_subject {width:100%}
 #sit_qa_write .chk_box input[type="checkbox"]:checked + label span {background:url('img/chk.png') no-repeat 50% 50% var(--primary)}
@@ -828,8 +827,6 @@ box-shadow:0px 1px 6px 0 var(--shadow)
     .sit_thum {position:static;float:left;margin-right:12px}
     .sit_use_li_title {position:static;margin-top:8px}
     .sit_use_con {margin-right:0;clear:both}
-    .sit_use_top .sit_star, #sit_use_wbtn {position:static}
-    #sit_use_wbtn {margin-top:12px}
     .sit_qa_li_title, .sit_qa_dl {float:none;width:auto;text-align:left}
     #sit_inf_open th, #sit_inf_open td {display:block;width:auto}
 

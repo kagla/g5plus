@@ -11,12 +11,17 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('shop/style.css').'
 <section id="sit_use_list">
     <h3>등록된 사용후기</h3>
 
-    <div class="sit_use_top">
+    <div class="sit_tab_top">
+        <div>
         <?php if ($star_score) { ?>
         <h4>구매고객 총평점 <span>(총 <strong><?php echo $total_count; ?></strong> 건 상품평 기준)</span></h4>
         <img src="<?php echo G5_SHOP_URL; ?>/img/s_star<?php echo $star_score?>.png" alt="" class="sit_star">
+        <?php } else { ?>
+        <h4>사용후기</h4>
+        <p>구매하신 상품의 후기를 남겨 주세요.</p>
         <?php } ?>
-        <div id="sit_use_wbtn">
+        </div>
+        <div id="sit_use_wbtn" class="sit_tab_btn">
             <a href="<?php echo $itemuse_form; ?>" class="btn02 itemuse_form">사용후기 쓰기<span class="sound_only"> 새 창</span></a>
             <a href="<?php echo $itemuse_list; ?>" class="btn01 itemuse_list">더보기</a>
         </div>
