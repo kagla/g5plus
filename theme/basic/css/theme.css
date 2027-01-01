@@ -216,9 +216,6 @@ a.btn_frmline:hover, button.btn_frmline:hover {background:var(--primary);color:v
 #bo_gall .gall_img {border-bottom:0}
 #bo_v_title {font-size:27px}
 .bo_vc_w .btn_confirm {border-top:0}
-#bo_vc article {padding:14px 0}
-#bo_vc article.cmt_reply:not(.cmt_on) {background:none}
-#bo_vc article.cmt_reply .cmt_contents {position:relative}
 
 #bo_w .bo_w_cate label {border:0;border-radius:99px;background:var(--surface-2);line-height:38px}
 #bo_w .bo_w_cate label:hover {background:var(--surface-3)}

@@ -163,15 +163,18 @@
 .bo_v_nb a:hover {text-decoration:underline;text-underline-offset:3px}
 
 /* 댓글 */
-#bo_vc article {display:grid;grid-template-columns:128px minmax(0, 1fr) auto;gap:0 14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
-#bo_vc article.cmt_reply {padding-left:26px;background:var(--surface-2)}
-#bo_vc header {position:relative;color:var(--text-3);font-size:13px}
+/* 왼쪽에 사진, 오른쪽에 이름·본문·날짜를 차례로 둔다. 답글은 사진 너비만큼 들여 쓴다. */
+#bo_vc {--cmt-img:40px;--cmt-gap:12px}
+#bo_vc article {display:grid;grid-template-columns:var(--cmt-img) minmax(0, 1fr) auto;gap:2px var(--cmt-gap);align-items:start;padding:16px 0 12px;border-bottom:1px solid var(--line)}
+#bo_vc article.cmt_reply {margin-left:calc(var(--cmt-img) + var(--cmt-gap))}
+.cmt_img {grid-row:1 / 3}
+.cmt_img img {display:block;width:var(--cmt-img);height:var(--cmt-img);border-radius:50%;object-fit:cover}
+#bo_vc header {position:relative;grid-column:2;color:var(--text-3);font-size:13px}
 #bo_vc header .profile_img {display:none}
 #bo_vc header .sv_wrap {display:inline-block}
 #bo_vc .member, #bo_vc .guest, #bo_vc .sv_member, #bo_vc .sv_guest {color:var(--text);font-size:15px;font-weight:600}
-#bo_vc header time {display:block}
 .is_writer {display:inline-block;padding:0 5px;border:1px solid;border-radius:3px;color:var(--link);font-size:12px;font-weight:600;line-height:18px}
-.cmt_contents {font-size:16px;line-height:1.6}
+.cmt_contents {grid-column:2;font-size:16px;line-height:1.6}
 .cmt_contents p {word-break:keep-all;overflow-wrap:anywhere}
 .cmt_contents p a {text-decoration:underline;text-underline-offset:3px}
 .cmt_contents p a.s_cmt {color:var(--link)}
@@ -181,9 +184,10 @@
 #bo_vc article:focus {outline:0}
 #bo_vc article.cmt_on {background:var(--surface-2);box-shadow:0 0 0 8px var(--surface-2)}
 .cmt_contents .fa-lock {margin-right:4px;color:var(--text-3)}
-.cmt_reply_btn {display:inline-block;margin-left:-6px;padding:4px 6px;color:var(--link);font-size:14px}
-.cmt_reply_btn:hover {text-decoration:underline;text-underline-offset:3px}
-.cmt_more {align-self:start;width:36px;height:32px;margin:-6px 0;border:0;border-radius:6px;background:none;color:var(--text-3);font-size:16px}
+.cmt_foot {display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:var(--text-3);font-size:14px}
+.cmt_reply_btn {padding:4px 6px;color:var(--text-2)}
+.cmt_reply_btn:hover {color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.cmt_more {grid-column:3;grid-row:1;width:36px;height:32px;margin:-6px 0;border:0;border-radius:6px;background:none;color:var(--text-3);font-size:16px}
 .cmt_more:hover {background:var(--surface-2);color:var(--text)}
 #cmt_menu {width:min(300px, calc(100% - 32px));margin:auto;padding:8px;border:0;border-radius:12px;background:var(--surface);color:var(--text)}
 #cmt_menu::backdrop {background:rgba(0,0,0,.45)}
@@ -364,12 +368,8 @@
     #bo_v_btn .bo_btn {padding:0 16px}
 
     /* 댓글 */
-    #bo_vc article {grid-template-columns:minmax(0, 1fr) auto;gap:3px 10px}
-    #bo_vc article.cmt_reply {padding-left:14px;padding-right:4px}
-    #bo_vc header {grid-column:1;grid-row:1}
-    #bo_vc header time {display:inline;margin-left:4px}
-    .cmt_more {grid-column:2;grid-row:1}
-    .cmt_contents {grid-column:1 / -1}
+    #bo_vc {--cmt-img:34px;--cmt-gap:10px}
+    .cmt_contents {grid-column:2 / -1}
     .bo_vc_w_info .frm_input, .bo_vc_w_info .pw_box {width:calc(50% - 4px)}
 
     /* 쓰기 */

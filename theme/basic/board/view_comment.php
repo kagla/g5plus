@@ -38,6 +38,7 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
 	?>
 
     <article id="c_<?php echo $comment_id ?>" <?php if ($is_cmt_reply) { ?>class="cmt_reply" data-reply-to="<?php echo get_text($list[$i]['wr_name']) ?>"<?php } ?>>
+        <span class="cmt_img" aria-hidden="true"><?php echo get_member_profile_img($list[$i]['mb_id']) ?></span>
         <header>
             <h3 class="sound_only"><?php echo get_text($list[$i]['wr_name']); ?>님의 <?php echo $is_cmt_reply ? '답글' : '댓글' ?></h3>
             <?php echo $list[$i]['name'] ?>
@@ -46,8 +47,6 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
             <span class="sound_only">아이피</span>
             <span class="cmt_ip">(<?php echo $list[$i]['ip']; ?>)</span>
             <?php } ?>
-            <span class="sound_only">작성일</span>
-            <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($list[$i]['wr_datetime'])) ?>"><?php echo $list[$i]['datetime'] ?></time>
             <?php include(G5_SNS_PATH.'/view_comment_list.sns.php'); ?>
         </header>
 
@@ -57,7 +56,11 @@ var char_max = parseInt(<?php echo $comment_max ?>); // 최대
                 <?php if (strstr($list[$i]['wr_option'], "secret")) { ?><i class="fa fa-lock" aria-hidden="true"></i><span class="sound_only">비밀글</span><?php } ?>
                 <?php echo $comment ?>
             </p>
-            <?php if ($list[$i]['is_reply']) { ?><a href="<?php echo $c_reply_href; ?>" class="cmt_reply_btn" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답글</a><?php } ?>
+            <div class="cmt_foot">
+                <span class="sound_only">작성일</span>
+                <time datetime="<?php echo date('Y-m-d\TH:i:sP', strtotime($list[$i]['wr_datetime'])) ?>"><?php echo date('Y.m.d. H:i', strtotime($list[$i]['wr_datetime'])) ?></time>
+                <?php if ($list[$i]['is_reply']) { ?><a href="<?php echo $c_reply_href; ?>" class="cmt_reply_btn" onclick="comment_box('<?php echo $comment_id ?>', 'c'); return false;">답글쓰기</a><?php } ?>
+            </div>
         </div>
 
         <?php if($is_comment_reply_edit) {
