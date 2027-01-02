@@ -7,7 +7,9 @@
 
 **그누5프로**(G5 Pro)는 반응형으로 새로 만든 그누보드5입니다. 무료 오픈소스이며, 공식 그누보드5와는 따로 배포합니다.
 
-[그누보드5](https://github.com/gnuboard/gnuboard5)의 PC·모바일 화면을 소스 한 벌의 반응형 화면으로 바꾼 버전입니다.
+[그누보드5](https://github.com/gnuboard/gnuboard5)의 PC·모바일 화면을 반응형 화면 하나로 합친 버전입니다.
+
+**공식 페이지:** <https://sir.kr/g5pro> · **데모:** <https://g5pro.gnuok.com>
 
 > **아직 만드는 중입니다.** 화면과 파일 구성이 예고 없이 바뀔 수 있습니다. 운영 중인 사이트에 바로 올리지 말고, 복사본에서 먼저 시험하십시오.
 
@@ -135,11 +137,11 @@ Git으로 설치한 사이트는 평소처럼 `git pull`을 실행하고 4번부
 
 ## 문서와 지원
 
-공식 문서와 매뉴얼은 원본 그누보드5를 기준으로 하므로, 스킨과 모바일 화면 설명은 이 버전과 다릅니다.
-
-- [그누보드5 공식 페이지](https://sir.kr/main/g5/)
-- [그누보드5 공식 매뉴얼](https://sir.kr/manuals/g5/1)
-- [그누보드5 Q&A](https://sir.kr/questions?s_tag=%EA%B7%B8%EB%88%84%EB%B3%B4%EB%93%9C5)
+- [그누5프로 공식 페이지](https://sir.kr/g5pro)
+- [자주 묻는 질문(FAQ)](https://sir.kr/g5pro#faq)
+- [그누5프로 Q&A](https://sir.kr/questions?tag=%EA%B7%B8%EB%88%845%ED%94%84%EB%A1%9C)
+- [그누토크](https://sir.kr/boards/g5_talk): 의견과 사용 이야기
+- [그누보드5 공식 매뉴얼](https://sir.kr/manuals/g5/1): 공식 그누보드5를 기준으로 하므로, 스킨과 모바일 화면 설명은 이 버전과 다릅니다.
 - 합친 공식 버전별 변경 내용: [`docs/`](docs/)의 `release-<버전>.md` (문서에 나오는 패치 파일은 이 버전에 사용하지 않습니다)
 - 버전별로 추가된 서버 설정(상수·훅·`data/.htaccess`): [서버 설정 모음](docs/server-settings.md)
 - 개발자용 DB 마이그레이션 규칙: [데이터베이스 마이그레이션 문서](docs/database-migrations.md)
