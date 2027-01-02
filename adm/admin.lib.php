@@ -151,6 +151,33 @@ function get_theme_info($dir)
 }
 
 
+// 테마가 쓰는 공통 부품 폴더(parts, biz) 가운데 지금 없는 것. 기본 테마는 쓰지 않으므로 지운 사이트가 있다.
+// 테마 폴더에 일부 파일만 둔 테마가 있어 폴더가 아니라 start.php 로 확인한다.
+function get_theme_missing_parts($dir)
+{
+    $path = G5_PATH . '/' . G5_THEME_DIR . '/' . $dir;
+    $file = $path . '/theme.config.php';
+    $code = is_file($file) ? php_strip_whitespace($file) : '';
+    $needs = $missing = array();
+
+    // 지금 쓰는 테마의 상수가 이미 정해져 있으므로 파일을 실행하지 않고 값만 읽는다.
+    if (preg_match('#define\(\s*[\'"]G5_THEME_PARTS[\'"]\s*,\s*(true|1|[\'"]\w+[\'"])\s*\)#i', $code, $m)) {
+        $needs[] = 'parts';
+        if (trim($m[1], '\'"') === 'biz') {
+            $needs[] = 'biz';
+        }
+    }
+
+    foreach ($needs as $name) {
+        if (!is_file($path . '/' . $name . '/start.php') && !is_file(G5_PATH . '/' . G5_THEME_DIR . '/' . G5_DEFAULT_THEME . '/' . $name . '/start.php')) {
+            $missing[] = G5_THEME_DIR . '/' . G5_DEFAULT_THEME . '/' . $name;
+        }
+    }
+
+    return $missing;
+}
+
+
 // 테마설정 정보
 function get_theme_config_value($dir, $key = '*')
 {

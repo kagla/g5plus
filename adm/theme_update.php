@@ -33,6 +33,9 @@ if($post_type == 'color') {
 if(!in_array($theme, $theme_dir))
     die('선택하신 테마가 설치되어 있지 않습니다.');
 
+if($missing = get_theme_missing_parts($theme))
+    die('이 테마에 필요한 '.implode(', ', $missing).' 폴더가 없어 적용하지 않았습니다. 지금 버전의 배포본에서 이 폴더를 꺼내 다시 올려 주십시오.');
+
 // 테마적용
 $sql = " update {$g5['config_table']} set cf_theme = '$theme' ";
 sql_query($sql);

@@ -68,6 +68,29 @@ theme/mytheme/
 
 `view_comment.php`, `write.php`, `member/`, `shop/orderform.php` 같은 입력 화면은 되도록 파일을 만들지 말고 CSS로 모양만 바꾼다. 복사해 두면 본체의 보안 수정과 기능 개선을 받지 못한다.
 
+## 공통 부품 폴더 지우기
+
+`theme/basic`의 `parts`와 `biz`는 다른 테마가 함께 쓰는 부품이다. 기본 테마는 쓰지 않으므로, 쓰는 테마에 필요하지 않으면 폴더째 지워도 된다.
+
+| 쓰는 테마 | `parts` | `biz` |
+|---|---|---|
+| 기본 테마 `basic` | 지워도 됨 | 지워도 됨 |
+| `theme.config.php`에 `G5_THEME_PARTS`가 없는 테마 | 지워도 됨 | 지워도 됨 |
+| `G5_THEME_PARTS`가 `true`인 테마 | 필요 | 지워도 됨 |
+| `G5_THEME_PARTS`가 `'biz'`인 테마 (업종 테마) | 필요 | 필요 |
+
+[테마 갤러리](https://gallery.gnuok.com)의 테마는 이렇게 나뉜다.
+
+- 둘 다 필요 없음: `feed`, `journal`, `line`, `moa`
+- `parts`만 필요: `bento`, `daybook`, `deck`, `forum`, `look`, `memo`, `metro`, `plain`, `split`, `talk`
+- 둘 다 필요: 나머지 업종 테마
+
+지울 때 지킬 것:
+
+- 파일을 골라 지우지 말고 폴더째 지운다. 폴더째 지우면 관리자 화면에서 업데이트해도 다시 생기지 않는다. 배포본을 직접 덮어쓰면 다시 생긴다.
+- `css/parts.css`, `css/biz.css`, `css/tour.css`는 그대로 둔다. 필요한 테마만 불러온다.
+- 나중에 필요한 테마를 쓰려면 지금 버전의 배포본에서 폴더를 꺼내 `theme/basic`에 다시 올린다. 폴더가 없으면 테마설정에 표시되고 적용되지 않는다.
+
 ## 가장 작은 테마
 
 아래 파일을 그대로 만들면 동작하는 테마가 된다. 여기에서 시작해 모양을 바꾼다.

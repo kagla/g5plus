@@ -232,9 +232,14 @@ function g5_update_revert_plan($previous)
 {
     $plan = array('replace' => array(), 'add' => array(), 'delete' => array(), 'choose' => array(), 'keep' => array(), 'missing' => array(), 'after' => array());
     $no_install = !is_dir(G5_PATH . '/install');
+    // 업데이트가 지운 폴더(delete)는 사용자가 지운 것이 아니므로 되돌린다.
+    $had = array();
+    foreach ($previous['actions'] as $action) if ($action['do'] !== 'delete') $had[] = $action['path'];
+    $removed = g5_update_removed_parts(G5_PATH, $had);
     foreach ($previous['actions'] as $action) {
         $path = $action['path'];
         if ($no_install && strpos($path, 'install/') === 0) continue; // 설치 뒤 지운 폴더는 다시 만들지 않는다.
+        if (g5_update_is_in($path, $removed)) continue;
         $was = $action['do'] === 'add' ? '' : $action['before'];
         $updated = $action['do'] === 'delete' ? '' : $action['after'];
         $now = file_exists(G5_PATH . '/' . $path) ? g5_update_hash_now($path) : null;
