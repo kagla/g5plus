@@ -22,7 +22,7 @@ if( ! (isset($co['co_seo_title']) && $co['co_seo_title']) && isset($co['co_id'])
 }
 
 // 내용관리에 없는 아이디는 업종 테마의 site.php 에 있는 화면에서 찾는다.
-if (empty($co['co_id']) && is_file(G5_THEME_PATH.'/site.php') && is_file(get_theme_path('biz/page.php')) && include(get_theme_path('biz/page.php')))
+if (empty($co['co_id']) && is_file(G5_THEME_PATH.'/site.php') && include(get_theme_path('biz/page.php')))
     return;
 
 if (! (isset($co['co_id']) && $co['co_id']))

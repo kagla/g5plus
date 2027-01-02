@@ -62,7 +62,6 @@ include_once('./admin.head.php');
                 <p><?php echo get_text($info['theme_name']); ?></p>
             </div>
         </div>
-        <?php if($missing = get_theme_missing_parts($theme[$i])) { ?><p class="tmli_missing">필요한 폴더가 없습니다: <?php echo implode(', ', $missing); ?></p><?php } ?>
         <?php echo $btn_active; ?>
         <a href="./theme_preview.php?theme=<?php echo rawurlencode($theme[$i]); ?>" class="theme_pr" target="theme_preview">미리보기</a>
         <button type="button" class="tmli_dt theme_preview" data-theme="<?php echo $theme[$i]; ?>">상세보기</button>

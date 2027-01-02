@@ -90,13 +90,6 @@ foreach ($case as $path => $row) {
     check($got === $row[3], '파일 비교 ' . $path . ' → ' . ($row[3] ? $row[3] : '그대로'));
 }
 check(strpos(json_encode($plan), 'mine_only') === false, '직접 넣은 파일은 건드리지 않는다');
-$parts_old = array('theme/basic/parts/a' => item('a'), 'theme/basic/parts/b' => item('a'), 'theme/basic/biz/a' => item('a'));
-$parts_new = array('theme/basic/parts/a' => item('b'), 'theme/basic/parts/b' => item('a'), 'theme/basic/parts/c' => item('a'), 'theme/basic/biz/a' => item('b'));
-check(!array_filter(g5_update_plan($root, $parts_old, $parts_new)), '폴더째 지운 공통 부품은 다시 만들지 않는다');
-check(count(g5_update_plan($root, array(), $parts_new)['add']) === 4, '전에 없던 공통 부품은 새로 만든다');
-mkdir($root . '/theme/basic/parts', 0777, true);
-$parts_plan = g5_update_plan($root, $parts_old, $parts_new);
-check($parts_plan['add'] === array('theme/basic/parts/a', 'theme/basic/parts/c') && $parts_plan['missing'] === array('theme/basic/parts/b'), '폴더가 남아 있으면 바뀐 파일을 올리고 지운 폴더만 건너뛴다');
 mkdir($root . '/install');
 check(in_array('install/a', g5_update_plan($root, $old, $new)['add'], true), 'install 폴더가 있으면 함께 올린다');
 file_put_contents($root . '/common.php', '');

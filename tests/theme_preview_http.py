@@ -192,41 +192,6 @@ def run(site):
     check(kind + ' 로그아웃하면 꺼짐', BAR not in site.open(site.admin, '/'))
 
 
-    # 공통 부품 폴더를 지운 사이트
-    def parts(value):
-        def edit(folder):
-            for d in ('parts', 'biz'):
-                shutil.rmtree(folder / d)
-            with open(folder / 'theme.config.php', 'a', encoding='utf8') as f:
-                f.write("\nif (!defined('G5_THEME_PARTS')) define('G5_THEME_PARTS', %s);\n" % value)
-        return edit
-
-    site.login()
-    site.theme('useparts', '부품 테마', parts('true'))
-    site.theme('usebiz', '업종 테마', parts("'biz'"))
-    (site.dir / 'theme/usebiz/site.php').write_text("<?php return array('name' => '업체', 'pages' => array('about' => array('title' => '소개', 'sections' => array())));", 'utf8')
-    apply = lambda name: site.open(site.admin, '/adm/theme_update.php', {'theme': name}, referer='/adm/theme.php')
-    check(kind + ' 부품이 있으면 적용됨', apply('usebiz') == '' and used() == 'usebiz', used())
-    about = '/bbs/content.php?co_id=about'
-    check(kind + ' 부품이 있으면 업종 화면이 열림', '등록된 내용이 없습니다' not in site.open(site.guest, about) and site.code == 200, site.code)
-    shutil.rmtree(site.dir / 'theme/basic/biz')
-    old = site.errors()
-    check(kind + ' biz를 지우면 업종 화면은 없는 내용으로 안내', '등록된 내용이 없습니다' in site.open(site.guest, about), site.code)
-    out = apply('usebiz')
-    check(kind + ' biz가 없으면 업종 테마는 거절', 'theme/basic/biz' in out and 'theme/basic/parts' not in out, out)
-    check(kind + ' biz가 없어도 parts만 쓰는 테마는 적용', apply('useparts') == '' and used() == 'useparts', used())
-    shutil.rmtree(site.dir / 'theme/basic/parts')
-    check(kind + ' parts가 없으면 거절', 'theme/basic/parts' in apply('useparts'))
-    check(kind + ' 둘 다 없어도 기본 테마는 적용', apply('basic') == '' and used() == 'basic', used())
-    out = site.open(site.admin, '/adm/theme.php')
-    check(kind + ' 테마설정에 없는 폴더 표시', out.count('class="tmli_missing"') == 2, out.count('tmli_missing'))
-    for page in pages + [link[0].replace('&amp;', '&').replace(site.base, '') for link in links]:
-        out = site.open(site.guest, page)
-        check('%s 부품 없이 기본 테마 %s' % (kind, page), site.code == 200 and '</html>' in out, site.code)
-    new = [x for x in site.errors() if x not in old]
-    check(kind + ' 부품이 없어도 PHP 경고와 오류 없음', not new, new[:4])
-
-
 WORK.mkdir(parents=True, exist_ok=True)
 if any(WORK.iterdir()):
     sys.exit('작업 폴더가 비어 있지 않습니다.')

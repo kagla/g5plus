@@ -355,23 +355,6 @@ function g5_update_same_body($body, $item)
     return isset($item['sha256_lf']) && hash('sha256', str_replace("\r\n", "\n", $body)) === $item['sha256_lf'];
 }
 
-// 다른 테마가 쓰는 공통 부품은 필요 없으면 폴더째 지울 수 있다. 전에 있던($paths) 폴더 가운데 지운 것을 돌려준다.
-// 일부 파일만 되살아나면 쓸 수 없으므로 이 폴더는 통째로 건너뛴다.
-function g5_update_removed_parts($root, $paths)
-{
-    $removed = array();
-    foreach (array('theme/basic/parts/', 'theme/basic/biz/') as $dir) {
-        if (!is_dir($root . '/' . $dir) && preg_grep('#^' . $dir . '#', $paths)) $removed[] = $dir;
-    }
-    return $removed;
-}
-
-function g5_update_is_in($path, $dirs)
-{
-    foreach ($dirs as $dir) if (strpos($path, $dir) === 0) return true;
-    return false;
-}
-
 /**
  * 설치한 버전($old), 서버의 파일($root), 새 버전($new)을 비교해 파일마다 할 일을 정한다.
  * replace 바꿈, add 새로 만듦, delete 지움, choose 관리자가 고름, keep 고쳤지만 그대로 둠, missing 없어졌지만 다시 만들지 않음
@@ -382,12 +365,10 @@ function g5_update_plan($root, $old, $new)
     $no_install = !is_dir($root . '/install');
     $paths = array_keys($old + $new);
     sort($paths, SORT_STRING);
-    $removed = g5_update_removed_parts($root, array_keys($old));
 
     foreach ($paths as $path) {
         $path = (string) $path;
         if ($no_install && strpos($path, 'install/') === 0) continue; // 설치 뒤 지운 폴더는 다시 만들지 않는다.
-        if (g5_update_is_in($path, $removed)) continue;
         $was = isset($old[$path]) ? $old[$path] : null;
         $next = isset($new[$path]) ? $new[$path] : null;
         $file = $root . '/' . $path;
