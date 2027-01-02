@@ -1,6 +1,6 @@
 <?php
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
-// 하단의 사업자정보. tail.php, shop/shop.tail.php, bottom.php 가 함께 쓴다.
+// 하단의 사업자정보. tail.php, shop/shop.tail.php 가 함께 쓴다.
 // 입력은 관리자에서 한다. (쇼핑몰을 쓰면 쇼핑몰설정, 쓰지 않으면 기본환경설정의 사업자정보)
 
 $company = get_company_info();

@@ -52,7 +52,6 @@ add_stylesheet('<link rel="stylesheet" href="'.get_theme_url('board/style.css').
         }
          ?>
 
-        <?php if (function_exists('print_site_view_fields')) print_site_view_fields(); ?>
 
         <!-- 본문 내용 시작 { -->
         <div id="bo_v_con" class="ed_con is_post"><?php echo get_view_thumbnail($view['content']); ?></div>
