@@ -1,6 +1,7 @@
 <?php
 include_once('./_common.php');
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+include_once(G5_LIB_PATH.'/spam_guard.lib.php');
 
 // 토큰체크
 check_write_token($bo_table);
@@ -158,6 +159,15 @@ if (isset($_POST['html']) && $_POST['html']) {
 
 check_filter_word($wr_subject, $wr_content, $html !== '');
 
+// 링크 칸을 쓸 수 없는 사람이 보낸 링크는 받지 않는다. 고칠 때는 전부터 있던 링크를 그대로 둔다.
+if ($member['mb_level'] < $board['bo_link_level'] || g5_spam_guard_blocks_link()) {
+    $wr_link1 = $w == 'u' ? addslashes($wr['wr_link1']) : '';
+    $wr_link2 = $w == 'u' ? addslashes($wr['wr_link2']) : '';
+}
+if ($spam_error = g5_spam_guard_link_error(stripslashes($wr_subject), stripslashes($wr_content), $html !== '', $w == 'u' ? $wr : null)) {
+    alert($spam_error);
+}
+
 $mail = '';
 if (isset($_POST['mail']) && $_POST['mail']) {
     if(preg_match('#mail#', strtolower($_POST['mail']), $matches))
@@ -268,23 +278,20 @@ if ($is_guest) {
     $_POST['wr_email'] = $guest_email;
 }
 
-$is_use_captcha = ((($board['bo_use_captcha'] && $w !== 'u') || $is_guest) && !$is_admin) ? 1 : 0;
+// 업종 테마의 예약·문의 신청서는 비밀글로 보내고 새 회원용 캡챠가 없다. 비밀글은 관리자와 본인만 보므로 새 회원의 캡챠를 요구하지 않는다.
+$is_use_captcha = (((($board['bo_use_captcha'] || (g5_spam_guard_needs_captcha() && !$secret)) && $w !== 'u') || $is_guest) && !$is_admin) ? 1 : 0;
 
 if ($is_use_captcha && !chk_captcha()) {
     alert(get_captcha_error());
 }
 
 if ($w == '' || $w == 'r') {
-    if (isset($_SESSION['ss_datetime'])) {
-        if ($_SESSION['ss_datetime'] >= (G5_SERVER_TIME - $config['cf_delay_sec']) && !$is_admin)
-            alert('너무 빠른 시간내에 게시물을 연속해서 올릴 수 없습니다.');
-    }
+    if ($is_guest && (!isset($_POST['wr_name']) || !is_string($_POST['wr_name']) || !trim($_POST['wr_name'])))
+        alert('이름은 필히 입력하셔야 합니다.');
 
-    set_session("ss_datetime", G5_SERVER_TIME);
+    if ($spam_error = g5_spam_guard_begin('write', stripslashes($wr_subject), stripslashes($wr_content)))
+        alert($spam_error);
 }
-
-if (!isset($_POST['wr_subject']) || !trim($_POST['wr_subject']))
-    alert('제목을 입력하여 주십시오.');
 
 $wr_seo_title = exist_seo_title_recursive('bbs', generate_seo_title($wr_subject), $write_table, $wr_id);
 
@@ -372,6 +379,7 @@ if ($w == '' || $w == 'r') {
 
     // 새글 INSERT
     sql_query(" insert into {$g5['board_new_table']} ( bo_table, wr_id, wr_parent, bn_datetime, mb_id ) values ( '{$bo_table}', '{$wr_id}', '{$wr_id}', '".G5_TIME_YMDHIS."', '{$member['mb_id']}' ) ");
+    g5_spam_guard_end();
 
     // 게시글 1 증가
     sql_query("update {$g5['board_table']} set bo_count_write = bo_count_write + 1 where bo_table = '{$bo_table}'");

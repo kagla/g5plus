@@ -171,6 +171,8 @@ $file_max_bytes = get_upload_max_bytes($is_admin ? 0 : $board['bo_upload_size'])
         <?php } ?>
         <button type="button" id="btn_add_link"><i class="fa fa-link" aria-hidden="true"></i> 관련 링크 추가</button>
     </div>
+    <?php } elseif (!empty($link_notice)) { ?>
+    <p class="bo_w_link_off"><?php echo $link_notice ?></p>
     <?php } ?>
 
     <?php if ($is_use_captcha) { //자동등록방지  ?>

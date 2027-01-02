@@ -17,6 +17,7 @@ if ($config_extra) $config += $config_extra;
 if (!$config['cf_captcha']) $config['cf_captcha'] = 'clickcaptcha'; // 기본 캡챠
 $config += array('turnstile_site_key' => '', 'turnstile_secret_key' => '', 'smtp_host' => '', 'smtp_port' => '', 'smtp_secure' => 'ssl', 'smtp_user' => '', 'smtp_password' => '');
 require_once G5_LIB_PATH.'/abuse_rate.lib.php';
+require_once G5_LIB_PATH.'/spam_guard.lib.php';
 $password_lost_policy = g5_password_lost_rate_policy();
 if ($password_lost_policy === false) $password_lost_policy = g5_password_lost_rate_defaults();
 
@@ -325,7 +326,7 @@ $pg_anchor = '<ul class="anchor">
                 <tbody>
                     <tr>
                         <th scope="row"><label for="cf_delay_sec">글쓰기 간격<strong class="sound_only">필수</strong></label></th>
-                        <td><input type="text" name="cf_delay_sec" value="<?php echo (int) $config['cf_delay_sec'] ?>" id="cf_delay_sec" required class="required numeric frm_input" size="3"> 초 지난후 가능</td>
+                        <td><input type="text" name="cf_delay_sec" value="<?php echo (int) $config['cf_delay_sec'] ?>" id="cf_delay_sec" required class="required numeric frm_input" size="3"> 초 지난후 가능<?php if ($config_extra !== false) echo help('아래의 스팸 방지를 쓰면 이 간격 대신 스팸 방지의 시간을 따릅니다.') ?></td>
                         <th scope="row"><label for="cf_link_target">새창 링크</label></th>
                         <td>
                             <select name="cf_link_target" id="cf_link_target">
@@ -337,6 +338,53 @@ $pg_anchor = '<ul class="anchor">
                             <?php echo help('글내용중 자동 링크되는 타켓을 지정합니다.') ?>
                         </td>
                     </tr>
+                    <?php if ($config_extra !== false) {
+                        $spam_guard = g5_spam_guard_policy();
+                        $spam_ranges = g5_spam_guard_ranges();
+                        $spam_number = function ($key, $title) use ($spam_guard, $spam_ranges) {
+                            return '<input type="number" name="spam_guard['.$key.']" value="'.$spam_guard[$key].'" id="spam_guard_'.$key.'" min="'.$spam_ranges[$key][0].'" max="'.$spam_ranges[$key][1].'" title="'.$title.'" class="frm_input">';
+                        };
+                        $spam_hidden = $spam_guard['use'] ? '' : ' hidden';
+                    ?>
+                    <tr>
+                        <th scope="row"><label for="spam_guard_use">스팸 방지</label></th>
+                        <td colspan="3">
+                            <input type="hidden" name="spam_guard[form]" value="1">
+                            <input type="checkbox" name="spam_guard[use]" value="1" id="spam_guard_use" <?php echo $spam_guard['use'] ? 'checked' : ''; ?>> 사용
+                            <?php echo help('새 회원의 링크를 막고, 글과 댓글을 이어서 많이 올리지 못하게 합니다. 다시 로그인해도 이어서 셉니다. 비회원에게는 새 회원과 같은 제한을 접속 주소(IP)로 적용하고, 관리자에게는 적용하지 않습니다.') ?>
+                        </td>
+                    </tr>
+                    <tr data-when="spam_guard_use"<?php echo $spam_hidden; ?>>
+                        <th scope="row"><label for="spam_guard_days">새 회원 기준</label></th>
+                        <td colspan="3">
+                            가입한 지 <?php echo $spam_number('days', '새 회원으로 보는 날수'); ?> 일이 지나지 않았거나, 쓴 글과 댓글이 <?php echo $spam_number('count', '새 회원에서 벗어나는 글과 댓글 수'); ?> 개보다 적은 회원
+                            <?php echo help('두 가지를 모두 채우면 저절로 일반 회원이 됩니다. 회원 권한(레벨)은 바뀌지 않습니다.') ?>
+                        </td>
+                    </tr>
+                    <tr data-when="spam_guard_use"<?php echo $spam_hidden; ?>>
+                        <th scope="row">새 회원 제한</th>
+                        <td colspan="3">
+                            <input type="checkbox" name="spam_guard[link]" value="1" id="spam_guard_link" <?php echo $spam_guard['link'] ? 'checked' : ''; ?>> <label for="spam_guard_link">링크 넣지 못하게 하기</label>
+                            <input type="checkbox" name="spam_guard[captcha]" value="1" id="spam_guard_captcha" <?php echo $spam_guard['captcha'] ? 'checked' : ''; ?>> <label for="spam_guard_captcha">글과 댓글을 쓸 때 캡챠 사용</label>
+                        </td>
+                    </tr>
+                    <?php foreach (array('new_' => '새 회원', '' => '일반 회원') as $spam_kind => $spam_name) { ?>
+                    <tr data-when="spam_guard_use"<?php echo $spam_hidden; ?>>
+                        <th scope="row"><?php echo $spam_name; ?> 연속 등록</th>
+                        <td colspan="3">
+                            <p>글 <?php echo $spam_number($spam_kind.'write_burst', $spam_name.'이 바로 올릴 수 있는 글 수'); ?> 개까지 바로, 그다음은 <?php echo $spam_number($spam_kind.'write_sec', $spam_name.'의 글 간격(초)'); ?> 초에 1개<?php if ($spam_kind) { ?>, 하루에 <?php echo $spam_number('new_day', '새 회원이 하루에 쓸 수 있는 글 수'); ?> 개까지 (0이면 하루 제한 없음)<?php } ?></p>
+                            <p>댓글 <?php echo $spam_number($spam_kind.'comment_burst', $spam_name.'이 바로 올릴 수 있는 댓글 수'); ?> 개까지 바로, 그다음은 <?php echo $spam_number($spam_kind.'comment_sec', $spam_name.'의 댓글 간격(초)'); ?> 초에 1개</p>
+                        </td>
+                    </tr>
+                    <?php } ?>
+                    <tr data-when="spam_guard_use"<?php echo $spam_hidden; ?>>
+                        <th scope="row"><label for="spam_guard_repeat">같은 내용 반복</label></th>
+                        <td colspan="3">
+                            <input type="checkbox" name="spam_guard[repeat]" value="1" id="spam_guard_repeat" <?php echo $spam_guard['repeat'] ? 'checked' : ''; ?>> 24시간 안에 다시 올리지 못하게 하기
+                            <?php echo help('"감사합니다"처럼 20글자가 안 되는 짧은 글은 1분이 지나면 다시 올릴 수 있습니다.') ?>
+                        </td>
+                    </tr>
+                    <?php } ?>
                     <tr>
                         <th scope="row"><label for="cf_read_point">글읽기 포인트<strong class="sound_only">필수</strong></label></th>
                         <td><input type="text" name="cf_read_point" value="<?php echo (int) $config['cf_read_point'] ?>" id="cf_read_point" required class="required frm_input" size="3"> 점</td>

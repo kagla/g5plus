@@ -19,13 +19,17 @@ add_stylesheet('<link rel="stylesheet" href="'.$member_theme_url.'/style.css">',
 	            <span class="sound_only">제목</span>
 	            <?php echo get_text(cut_str($write['wr_subject'], 255)) ?>
 	        </li>
+	        <?php if (!isset($is_scrap_comment) || $is_scrap_comment) { ?>
 	        <li>
 	            <label for="wr_content">댓글작성</label>
 	            <textarea name="wr_content" id="wr_content"></textarea>
 	        </li>
+	        <?php } ?>
 	    </ul>
 	</div>
+    <?php if (!isset($is_scrap_comment) || $is_scrap_comment) { ?>
     <p class="win_desc">스크랩을 하시면서 감사 혹은 격려의 댓글을 남기실 수 있습니다.</p>
+    <?php } ?>
 
     <div class="win_btn">
         <button type="submit" class="btn_submit">스크랩 확인</button>

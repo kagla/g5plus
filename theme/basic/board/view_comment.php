@@ -203,9 +203,7 @@ $("#bo_vc").on("click", "a.cmt_to", function(e) {
             <span class="sound_only">SNS 동시등록</span>
             <span id="bo_vc_send_sns"></span>
             <?php } ?>
-            <?php if ($is_guest) { ?>
-                <?php echo $captcha_html; ?>
-            <?php } ?>
+            <?php echo $captcha_html; // 비회원과 새 회원에게만 있다. ?>
         </div>
         <div class="btn_confirm">
             <span class="chk_box">
@@ -317,7 +315,7 @@ function fviewcomment_submit(f)
         }
     }
 
-    <?php if($is_guest) echo chk_captcha_js();  ?>
+    <?php if ($captcha_html) echo chk_captcha_js(); ?>
 
     if (!set_comment_token(f))
         return false;

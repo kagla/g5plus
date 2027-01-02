@@ -1,5 +1,6 @@
 <?php
 include_once('./_common.php');
+include_once(G5_LIB_PATH.'/spam_guard.lib.php');
 g5_require_board_read($board, $write);
 
 include_once(G5_PATH.'/head.sub.php');
@@ -31,8 +32,12 @@ $wr_content = isset($_POST['wr_content']) ? trim($_POST['wr_content']) : '';
 $is_scrap_comment = $wr_content && ($member['mb_level'] >= $board['bo_comment_level']);
 
 // 스크랩 댓글에도 연속 등록 제한을 적용한다. (기존 조건은 $w == 'c'일 때만 동작해 이 경로에 적용되지 않았다.)
-if ($is_scrap_comment && !$is_admin && isset($_SESSION['ss_datetime']) && $_SESSION['ss_datetime'] >= (G5_SERVER_TIME - $config['cf_delay_sec']))
-    alert_close('너무 빠른 시간내에 게시물을 연속해서 올릴 수 없습니다.');
+// 새 회원은 스크랩 창에서 캡챠를 할 수 없으므로 댓글은 글 아래에서만 쓴다.
+if ($is_scrap_comment) {
+    if (g5_spam_guard_needs_captcha()) alert_close('댓글은 글 아래의 댓글 칸에서 써 주십시오.');
+    if ($spam_error = g5_spam_guard_link_error('', stripslashes($wr_content))) alert_close($spam_error);
+    if ($spam_error = g5_spam_guard_begin('comment', '', stripslashes($wr_content))) alert_close($spam_error);
+}
 
 // 같은 회원·게시물의 중복 확인과 스크랩 등록은 이름 잠금 안에서 한 번에 처리한다.
 // 댓글·포인트는 스크랩 등록이 성공한 요청에서만 처리한다. (insert_point도 잠금을 쓰므로 잠금을 푼 뒤 처리)
@@ -80,8 +85,6 @@ if ($is_scrap_comment)
     if (isset($wr['wr_id']) && $wr['wr_id'])
     {
 
-        set_session('ss_datetime', G5_SERVER_TIME);
-
         $mb_id = $member['mb_id'];
         $wr_name = addslashes(clean_xss_tags($board['bo_use_name'] ? get_member_name($member) : $member['mb_nick']));
         $wr_password = ''; // 회원 글에는 비밀번호를 저장하지 않는다.
@@ -118,6 +121,7 @@ if ($is_scrap_comment)
 
         // 새글 INSERT
         sql_query(" insert into {$g5['board_new_table']} ( bo_table, wr_id, wr_parent, bn_datetime, mb_id ) values ( '$bo_table', '$comment_id', '$wr_id', '".G5_TIME_YMDHIS."', '{$member['mb_id']}' ) ");
+        g5_spam_guard_end();
 
         // 코멘트 1 증가
         sql_query(" update {$g5['board_table']}  set bo_count_comment = bo_count_comment + 1 where bo_table = '$bo_table' ");

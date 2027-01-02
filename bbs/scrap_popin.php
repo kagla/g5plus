@@ -60,6 +60,8 @@ HEREDOC;
     exit;
 }
 
+include_once(G5_LIB_PATH.'/spam_guard.lib.php');
+$is_scrap_comment = !g5_spam_guard_needs_captcha(); // 새 회원은 캡챠가 있는 글 아래의 댓글 칸에서만 댓글을 쓴다.
 $scrap_token = g5_get_form_token('scrap_'.$bo_table.'_'.(int)$wr_id, $member['mb_id']);
 include_once($member_theme_path.'/scrap_popin.php');
 

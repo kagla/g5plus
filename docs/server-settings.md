@@ -18,6 +18,7 @@
 | `G5_ORDER_DATA_ACCESS_TTL` | 5.6.39 | 7200초 | 결제창을 오래 띄워 두는 쇼핑몰 |
 | `password_lost_rate_policy` 훅 | 5.6.42 | IP 10회/6초 등 | 관리자 설정으로 부족한 경우 |
 | `login_guard_policy` 훅 | 반응형 | 5번 틀리면 캡챠, IP당 연속 50회·72초에 1회 | 한 IP를 많은 회원이 함께 쓰는 사이트 |
+| `spam_guard_ip_policy` 훅 | 그누5프로 | IP당 글 연속 20개·30초에 1개, 댓글 연속 60개·3초에 1개 | 한 IP를 많은 회원이 함께 쓰는 사이트 |
 | `shop_order_sms_rate_limits` 훅 | 5.6.67 | IP 연속 10회·6분에 1회, 수신번호 연속 3회·20분에 1회 | 한 IP에서 주문이 많이 들어오는 쇼핑몰 |
 | `shop_stocksms_rate_limits` 훅 | 5.6.69 | IP 연속 10회·6분에 1회, 휴대폰 번호 연속 5회·20분에 1회 | 한 IP에서 재입고SMS 알림 신청이 많이 들어오는 쇼핑몰 |
 | `G5_KCP_REST_*` | 5.6.44 / 5.6.59 | 없음 | KCP REST API를 사용하는 쇼핑몰 |
@@ -331,6 +332,20 @@ function site_login_guard_policy($policy) {
 }
 add_replace('login_guard_policy', 'site_login_guard_policy', 10, 1);
 ```
+
+### `spam_guard_ip_policy`: 한 접속 주소의 글·댓글 제한 (그누5프로)
+
+새 회원 기준과 회원별 제한은 **환경설정 → 기본환경설정 → 게시판 기본 설정 → 스팸 방지**에서 바꿉니다. 여러 아이디를 만들어 한곳에서 올리는 것을 막기 위해 같은 접속 주소(IP)에서 올린 글과 댓글도 함께 세는데, 이 값만 훅으로 바꿉니다. 횟수는 `g5_abuse_rate`에 기록하며, 기록하지 못하면 환경설정의 글쓰기 간격을 따릅니다.
+
+```php
+function site_spam_guard_ip_policy($policy) {
+    $policy['write'] = array('interval' => 10, 'burst' => 50);
+    return $policy;
+}
+add_replace('spam_guard_ip_policy', 'site_spam_guard_ip_policy', 10, 1);
+```
+
+특정 회원을 새 회원으로 보지 않으려면 `spam_guard_is_new` 훅에서 `false`를 돌려줍니다. 두 번째 값으로 회원 정보(`$member`)를 받습니다.
 
 ### `shop_order_sms_rate_limits`: 주문 완료 문자 발송 빈도 제한 (5.6.67)
 

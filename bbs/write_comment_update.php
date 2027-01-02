@@ -2,6 +2,7 @@
 define('G5_CAPTCHA', true);
 include_once('./_common.php');
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
+include_once(G5_LIB_PATH.'/spam_guard.lib.php');
 
 $comment_parent = get_write($write_table, $wr_id);
 g5_require_board_read($board, $comment_parent);
@@ -58,9 +59,10 @@ if ($is_guest) {
         $guest_email = is_string($_POST['wr_email']) ? trim($_POST['wr_email']) : '';
         if ($msg = valid_guest_email($guest_email, $config['cf_email_use'])) alert($msg);
     }
-    if(!chk_captcha())
-        alert(get_captcha_error());
 }
+
+if (($is_guest || g5_spam_guard_needs_captcha()) && !chk_captcha())
+    alert(get_captcha_error());
 
 if ($w == "c" || $w == "cu") {
     if ($member['mb_level'] < $board['bo_comment_level'])
@@ -68,13 +70,6 @@ if ($w == "c" || $w == "cu") {
 }
 else
     alert('w 값이 제대로 넘어오지 않았습니다.');
-
-// 세션의 시간 검사
-// 4.00.15 - 댓글 수정시 연속 게시물 등록 메시지로 인한 오류 수정
-if ($w == 'c' && !$is_admin && isset($_SESSION['ss_datetime']) && $_SESSION['ss_datetime'] >= (G5_SERVER_TIME - $config['cf_delay_sec']))
-    alert('너무 빠른 시간내에 게시물을 연속해서 올릴 수 없습니다.');
-
-set_session('ss_datetime', G5_SERVER_TIME);
 
 $wr = get_write($write_table, $wr_id);
 if (empty($wr['wr_id']))
@@ -141,6 +136,11 @@ if ($w == 'c') // 댓글 입력
 
     $wr_subject = get_text(stripslashes($wr['wr_subject']));
 
+    if ($spam_error = g5_spam_guard_link_error('', stripslashes($wr_content)))
+        alert($spam_error);
+    if ($spam_error = g5_spam_guard_begin('comment', '', stripslashes($wr_content)))
+        alert($spam_error);
+
     $sql = " insert into $write_table
                 set ca_name = '{$wr['ca_name']}',
                      wr_option = '$wr_secret',
@@ -182,6 +182,7 @@ if ($w == 'c') // 댓글 입력
 
     // 새글 INSERT
     sql_query(" insert into {$g5['board_new_table']} ( bo_table, wr_id, wr_parent, bn_datetime, mb_id ) values ( '$bo_table', '$comment_id', '$wr_id', '".G5_TIME_YMDHIS."', '{$member['mb_id']}' ) ");
+    g5_spam_guard_end();
 
     // 댓글 1 증가
     sql_query(" update {$g5['board_table']} set bo_count_comment = bo_count_comment + 1 where bo_table = '$bo_table' ");
@@ -258,7 +259,7 @@ if ($w == 'c') // 댓글 입력
 }
 else if ($w == 'cu') // 댓글 수정
 {
-    $sql = " select mb_id, wr_password, wr_comment, wr_comment_reply, wr_is_comment, wr_parent from $write_table
+    $sql = " select mb_id, wr_password, wr_comment, wr_comment_reply, wr_is_comment, wr_parent, wr_subject, wr_content, wr_option from $write_table
                 where wr_id = '$comment_id' ";
     $comment = $reply_array = sql_fetch($sql);
     if (empty($comment['wr_is_comment']) || (int)$comment['wr_parent'] !== (int)$wr_id) {
@@ -299,6 +300,9 @@ else if ($w == 'cu') // 댓글 수정
     // 답글이 달린 첫 댓글은 고칠 수 없다. 답글은 언제든 고칠 수 있다.
     if ($comment['wr_comment_reply'] === '' && !$is_admin && has_comment_reply($write_table, $wr_id, $tmp_comment))
         alert('이 댓글와 관련된 답변댓글이 존재하므로 수정 할 수 없습니다.');
+
+    if ($spam_error = g5_spam_guard_link_error('', stripslashes($wr_content), false, $comment))
+        alert($spam_error);
 
     $sql_ip = "";
     if (!$is_admin)

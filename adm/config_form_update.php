@@ -39,6 +39,16 @@ if (isset($ori_config['cf_password_lost_policy']) && (isset($_POST['password_los
     $password_lost_policy_sql = ", cf_password_lost_policy = '".sql_real_escape_string(json_encode($normalized_policy))."'";
 }
 
+// 스팸 방지. 아래에서 g5_config_extra 에 저장한다. 이 칸이 없는 화면에서 저장하면 전의 설정을 둔다.
+$spam_guard = null;
+if (isset($_POST['spam_guard']) && is_array($_POST['spam_guard'])) {
+    require_once G5_LIB_PATH.'/spam_guard.lib.php';
+    $spam_guard = g5_spam_guard_clean($_POST['spam_guard']);
+    if ($spam_guard === false) {
+        alert('스팸 방지의 숫자를 확인해 주십시오. 날수는 0~365, 글과 댓글 수는 100까지, 시간은 1~86400초로 적습니다.');
+    }
+}
+
 // 문자 업체(알리고·비즈뿌리오·솔라피) 계정. 아래에서 g5_config_extra 에 저장한다.
 include_once(G5_LIB_PATH.'/sms.lib.php');
 $sms_config = g5_sms_admin_config_values();
@@ -222,6 +232,9 @@ if ($check_captcha) {
 }
 
 set_config_extra($sms_config);
+if ($spam_guard && get_config_extra() !== false) {
+    set_config_extra(array('spam_guard' => json_encode($spam_guard)));
+}
 
 // Turnstile 키는 g5_config_extra 에 저장한다. DB업그레이드 전이라 테이블이 없으면 건너뛴다.
 $config_extra = get_config_extra();

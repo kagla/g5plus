@@ -2,8 +2,10 @@
 if (!defined('_GNUBOARD_')) exit; // 개별 페이지 접근 불가
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
 
+include_once(G5_LIB_PATH.'/spam_guard.lib.php');
+
 $captcha_html = "";
-if ($is_guest && $board['bo_comment_level'] < 2) {
+if ($member['mb_level'] >= $board['bo_comment_level'] && ($is_guest || g5_spam_guard_needs_captcha())) {
     $captcha_html = captcha_html('_comment');
 }
 

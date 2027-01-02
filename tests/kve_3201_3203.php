@@ -66,7 +66,7 @@ $cmt = pos_of($s, 'insert into $write_table'); $pt = pos_of($s, 'insert_point(')
 check($lock >= 0 && $lock < $dup && $dup < $ins && $ins < $rel && $rel < $cmt && $cmt < $pt, '3202 잠금→중복확인→스크랩 등록→잠금 해제→댓글→포인트 순서');
 check(substr_count($s, "insert into {\$g5['scrap_table']}") === 1, '3202 스크랩 INSERT 1곳');
 check(pos_of($s, "g5_check_form_token('scrap_'") >= 0 && pos_of($s, "g5_check_form_token('scrap_'") < $lock && pos_of($s, 'check_request_origin()') < $lock, '3202 등록 전 토큰·출처 검사');
-check(strpos($s, "if (\$w == 'c'") === false && pos_of($s, "cf_delay_sec") >= 0 && pos_of($s, "cf_delay_sec") < $lock, '3202 연속 등록 제한을 w와 관계없이 등록 전에 적용');
+check(strpos($s, "if (\$w == 'c'") === false && pos_of($s, "g5_spam_guard_begin(") >= 0 && pos_of($s, "g5_spam_guard_begin(") < $lock, '3202 연속 등록 제한을 w와 관계없이 등록 전에 적용');
 check(preg_match('/if \(!\$scrap_id\)/', $s) === 1 && pos_of($s, 'if (!$scrap_id)') < $cmt, '3202 스크랩 등록 실패 시 댓글·포인트 미처리');
 check(strpos(src('bbs/scrap_popin.php'), "g5_get_form_token('scrap_'") !== false, '3202 스크랩 창 토큰 발급');
 

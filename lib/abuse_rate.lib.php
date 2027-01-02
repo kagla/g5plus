@@ -414,6 +414,23 @@ function g5_abuse_rate_allow_locked($connection, $table, $buckets, &$reservation
     return $allowed;
 }
 
+// 한도를 모두 다시 쓸 수 있을 때까지 남은 시간(초). 횟수를 쓰지 않는다.
+function g5_abuse_rate_wait($limits)
+{
+    $wait = 0;
+    $connection = g5_abuse_rate_connection();
+    if (!$connection) return $wait;
+    $table = g5_abuse_rate_table();
+    foreach ($limits as $limit) {
+        $key = g5_abuse_rate_key($limit['scope'], $limit['identity']);
+        $tolerance = (int)$limit['interval'] * ((int)$limit['burst'] - 1);
+        $result = g5_abuse_rate_query($connection, "SELECT CAST(ar_next AS SIGNED) - UNIX_TIMESTAMP() - {$tolerance} AS wait FROM `{$table}` WHERE ar_key = '{$key}'");
+        $row = $result ? g5_abuse_rate_row($connection, $result) : false;
+        if ($row) $wait = max($wait, (int)$row['wait']);
+    }
+    return $wait;
+}
+
 function g5_abuse_rate_allow($scope, $identity, $interval, $burst)
 {
     return g5_abuse_rate_allow_many(array(array('scope'=>$scope, 'identity'=>$identity, 'interval'=>$interval, 'burst'=>$burst)));

@@ -216,9 +216,12 @@ if ($board['bo_use_category']) {
     $is_category = true;
 }
 
+include_once(G5_LIB_PATH.'/spam_guard.lib.php');
 $is_link = false;
+$link_notice = ''; // 새 회원이라 링크를 넣을 수 없을 때의 안내
 if ($member['mb_level'] >= $board['bo_link_level']) {
-    $is_link = true;
+    $is_link = !g5_spam_guard_blocks_link();
+    if (!$is_link) $link_notice = g5_spam_guard_link_notice();
 }
 
 $is_file = false;
@@ -348,7 +351,7 @@ else
 
 $captcha_html = '';
 $captcha_js   = '';
-$is_use_captcha = ((($board['bo_use_captcha'] && $w !== 'u') || $is_guest) && !$is_admin) ? 1 : 0;
+$is_use_captcha = (((($board['bo_use_captcha'] || g5_spam_guard_needs_captcha()) && $w !== 'u') || $is_guest) && !$is_admin) ? 1 : 0;
 
 if ($is_use_captcha) {
     $captcha_html = captcha_html();
